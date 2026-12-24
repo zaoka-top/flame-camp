@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>火焰營地：命運栽培 v55</title>
+<title>火焰營地：命運栽培 v56</title>
 <style>
 :root{
   --gold:#e8b64c; --gold2:#ffdf8e; --panel:rgba(24,17,34,.95);
@@ -189,7 +189,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v55</div>
+    <div id="verTag">v56</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -396,7 +396,7 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:54,v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:56,v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -535,7 +535,7 @@ function save(){
   if(!G.classesBy) G.classesBy=Object.assign({},DEFAULT_CLASSES);
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
-  G.version=54; G.v15Migrated=true; G.v16Migrated=true;
+  G.version=56; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
@@ -655,7 +655,7 @@ function load(){
   delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
   delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
   delete G.skillsOwned; delete G.skillsEquipped;
-  G.version=54; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  G.version=56; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
   /* 每次載入都是新的一輪：第 1 晚白天、三人與火焰全滿 */
   G.night=1; phase="day"; dawnTimer=0;
   fire.hp=fireMax();
@@ -840,6 +840,22 @@ function applyCloudData(data){
  closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
  return true;
 }
+function progressScore(d){
+ if(!d||!d.created)return -1;
+ let sc=(+d.bestNight||0)*100000+(+d.kills||0)*10;
+ const ab=d.attrsBy||{};
+ for(const k of ["c1","c2","c3"]){const a=ab[k]||{};
+  sc+=((+a.str||1)+(+a.agi||1)+(+a.int||1)+(+a.def||1))*100;}
+ const pb=d.progBy||{};
+ for(const k of ["c1","c2","c3"]){const a=pb[k]||{};
+  sc+=((+a.str||0)+(+a.agi||0)+(+a.int||0)+(+a.def||0))/100;}
+ return sc;
+}
+function cloudShouldWin(cloud,local){
+ const cs=progressScore(cloud),ls=progressScore(local);
+ if(cs!==ls)return cs>ls;
+ return (+cloud.savedAt||0)>=(+local.savedAt||0);
+}
 function linkCloud(){
  const name=($("cloudName").value||"").trim(),pass=$("cloudPass").value||"";
  if(name.length<2){toast("⚠️ 名字至少 2 個字",3000);return;}
@@ -849,8 +865,7 @@ function linkCloud(){
   if(res&&res.status==="bad_password"){toast("⚠️ 這個名字已有人用，密碼不對，換個名字或確認密碼",4500);return;}
   setCloudAcct({name:name,pass:pass});
   if(res&&res.status==="ok"&&res.data){
-   const cloudAt=+res.data.savedAt||0,localAt=+G.savedAt||0;
-   if(!G.created||cloudAt>=localAt){
+   if(cloudShouldWin(res.data,G)){
     if(applyCloudData(res.data))toast("☁️ 已接回雲端進度："+name,4000);
    }else{save();cloudUploadNow();toast("☁️ 已連結雲端，本機進度較新已上傳："+name,4000);}
   }else{
@@ -863,10 +878,9 @@ function cloudSyncOnStart(){
  if(!cloudAcct)return;
  cloudRpc("load_game",{p_name:cloudAcct.name,p_pass:cloudAcct.pass}).then(res=>{
   if(res&&res.status==="ok"&&res.data){
-   const cloudAt=+res.data.savedAt||0,localAt=+G.savedAt||0;
-   if(!G.created||cloudAt>localAt){
+   if(cloudShouldWin(res.data,G)){
     if(applyCloudData(res.data))toast("☁️ 已同步雲端進度："+cloudAcct.name,3500);
-   }else if(localAt>cloudAt){save();cloudUploadNow();}
+   }else{save();cloudUploadNow();}
   }else if(res&&res.status==="not_found"&&G.created){save();cloudUploadNow();}
  }).catch(()=>{});
 }
