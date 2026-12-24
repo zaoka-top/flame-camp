@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>火焰營地</title>
-<meta name="description" content="三人守營火，入夜連續守夜直到失敗。攻擊與被打累積成長，栽培你的角色。">
+<meta name="description" content="一人守營火，入夜連續守夜直到失敗。攻擊與被打累積成長，栽培你的角色。">
 <meta property="og:title" content="火焰營地">
-<meta property="og:description" content="三人守營火，入夜連續守夜直到失敗。攻擊與被打累積成長，栽培你的角色。">
+<meta property="og:description" content="一人守營火，入夜連續守夜直到失敗。攻擊與被打累積成長，栽培你的角色。">
 <meta property="og:type" content="website">
 <style>
 :root{
@@ -94,6 +94,13 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   background:radial-gradient(circle at 35% 30%,#2f9e57,#14532d);
   box-shadow:0 0 14px rgba(87,201,107,.75),0 3px 10px rgba(0,0,0,.55);}
 #btnAutoCast:active{transform:scale(.93);}
+/* v60 單人搖桿（小尺寸半透明，不擋太多畫面） */
+#joy{position:absolute;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));width:96px;height:96px;
+  border-radius:50%;border:2px solid rgba(232,182,76,.55);background:rgba(10,6,18,.38);
+  pointer-events:auto;touch-action:none;}
+#joyKnob{position:absolute;left:50%;top:50%;width:42px;height:42px;border-radius:50%;
+  border:2px solid rgba(232,182,76,.9);background:radial-gradient(circle at 35% 30%,#5b4378,#241735);
+  transform:translate(-50%,-50%);pointer-events:none;}
 /* 面板 */
 .panelWrap{position:absolute;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(3,2,8,.62);}
 .panelWrap.open{display:flex;}
@@ -193,7 +200,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v59</div>
+    <div id="verTag">v60</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -216,6 +223,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 
   <div id="nightCtl">
     <button class="sideBtn" id="btnPause">⏸ 暫停</button>
+    <div id="joy"><div id="joyKnob"></div></div>
     <div id="skillArea"></div>
   </div>
 
@@ -228,21 +236,23 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">每一輪都從第 1 晚開始：開始前在營火大廳幫角色1・角色2・角色3 自由選職業（戰士／弓箭手／法師，可重複），入夜後連續守夜：守成功只短暫黎明回復，直接接著來下一晚，不跳回大廳，直到三人全陣亡或營火熄滅才結束。整輪職業鎖定，失敗或投降回大廳才能再換。怪物越來越強，每過一晚新增一種新怪物，每 5 晚有首領；失敗、投降或重開遊戲才回到第 1 晚，屬性與成長進度永久保留。怪物全部衝營火，可以直接穿越角色、不會被角色身體卡住；怪走到角色附近會與該角色自動相互鎖定（一對一），沒被鎖的怪照樣穿越過去打營火；沒鎖定目標的角色會主動回防正在打營火的怪，弓箭手／法師普攻射擊時要站定出手，拉打走走停停會被怪追上。人物不能跑出營火圈外。第一輪大概率守不住第 1 晚，累積成長後再來。最高到過的夜晚之前，夜晚左下會出現「⏩ 快速過夜」，按一下直接跳到下一晚出怪，場上剩下的怪不會消失、會跟下一晚的怪累積在一起，最多跳到最高紀錄那晚。</div>
+    <div class="sub">每一輪都從第 1 晚開始：開始前在營火大廳自由選職業（戰士／弓箭手／法師），入夜後連續守夜：守成功只短暫黎明回復，直接接著來下一晚，不跳回大廳，直到角色陣亡或營火熄滅才結束。整輪職業鎖定，失敗或投降回大廳才能再換。怪物越來越強，每過一晚新增一種新怪物，每 5 晚有首領；失敗、投降或重開遊戲才回到第 1 晚，屬性與成長進度永久保留。怪物全部衝營火，可以直接穿越角色、不會被角色身體卡住；怪走到角色附近會與該角色自動相互鎖定（一對一），沒被鎖的怪照樣穿越過去打營火；沒鎖定目標的角色會主動回防正在打營火的怪，弓箭手／法師普攻射擊時要站定出手，拉打走走停停會被怪追上。人物不能跑出營火圈外。第一輪大概率守不住第 1 晚，累積成長後再來。最高到過的夜晚之前，夜晚左下會出現「⏩ 快速過夜」，按一下直接跳到下一晚出怪，場上剩下的怪不會消失、會跟下一晚的怪累積在一起，最多跳到最高紀錄那晚。</div>
+    <div class="shopRow"><div class="shopIc">🧍</div>
+      <div class="shopMain"><b>一人守營火・手動走位</b><div>只出一隻角色守營火，左下搖桿（電腦 WASD）手動走位，普攻自動、技能手放或開自動施法；沒搖桿輸入時角色會自己回防打營火的怪。舊存檔三隻的屬性已合併成一隻，每項取最高，不吃虧。</div></div></div>
     <div class="shopRow"><div class="shopIc">🎭</div>
-      <div class="shopMain"><b>自由選職業・任意栽培</b><div>屬性與進度跟著角色槽位走，不跟職業走：角色1 先當戰士練力量，下一輪回大廳換弓箭手練敏捷、再換法師練智力，可以培養全能型，也可以三人同職業。開始前按「📈 角色栽培」換，入夜連續守夜整輪鎖定。</div></div></div>
+      <div class="shopMain"><b>自由選職業・任意栽培</b><div>屬性與進度跟著你的角色走，不跟職業走：先當戰士練力量，下一輪回大廳換弓箭手練敏捷、再換法師練智力，可以培養全能型。開始前按「📈 角色栽培」換，入夜連續守夜整輪鎖定。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
       <div class="shopMain"><b>屬性靠累積成長</b><div>普攻傷害一開始是 1。力量只對戰士、敏捷只對弓箭手、智力只對法師有用：該屬性每升 1 級，普攻與技能傷害 ×1.1（1→1.1→1.21→1.331）。攻擊命中只累積當前職業的主屬性，要長哪個屬性就切那個職業打；等級越高，需要打越多下才升級。防禦每升 1 級防禦值 ×1.1（受傷＝怪物攻擊÷防禦值）、血量上限 +10，被怪物打中累積防禦。</div></div></div>
     <div class="shopRow"><div class="shopIc">🌅</div>
-      <div class="shopMain"><b>黎明自動回復・直接接下一晚</b><div>守過一晚不回大廳：短暫黎明過場中陣亡消失者以 10% 生命復活，存活者回復 10%，火焰回復 15%，然後自動開始下一晚，並新增一種新怪物。營火強度固定，不能升級。</div></div></div>
+      <div class="shopMain"><b>黎明自動回復・直接接下一晚</b><div>守過一晚不回大廳：短暫黎明過場中角色回復 10% 生命，火焰回復 15%，然後自動開始下一晚，並新增一種新怪物。營火強度固定，不能升級。</div></div></div>
     <div class="shopRow"><div class="shopIc">🛡️</div>
-      <div class="shopMain"><b>自動相互鎖定</b><div>怪物全部衝營火。怪進到角色附近會自動相互鎖定：一對一專心互打；沒被鎖的怪繼續打營火，角色陣亡後怪會恢復衝營火。沒鎖定目標的角色會主動回防正在打營火的怪；弓箭手／法師射擊時站定硬直，拉打也會被怪追上。人物不出營火圈。</div></div></div>
+      <div class="shopMain"><b>自動相互鎖定</b><div>怪物全部衝營火。怪進到角色附近會自動相互鎖定：一對一專心互打；沒被鎖的怪繼續打營火，角色陣亡後怪會恢復衝營火。沒操作時角色會主動回防正在打營火的怪；弓箭手／法師射擊時站定硬直，拉打也會被怪追上。人物不出營火圈。</div></div></div>
     <div class="shopRow"><div class="shopIc">☁️</div>
       <div class="shopMain"><b>雲端存檔（自動）</b><div id="cloudState">設定名字＋密碼後，進度自動存到雲端，換手機、瀏覽器清掉都不怕。第一次設定會用目前進度建立帳號；之後在別的手機輸入同一組名字密碼就會接回進度。</div>
       <div style="display:flex;gap:6px;margin-top:6px;"><input id="cloudName" placeholder="名字" maxlength="20" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"><input id="cloudPass" type="password" placeholder="密碼" maxlength="30" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"></div></div>
       <button class="buyBtn" id="btnCloudLink">連結雲端</button></div>
     <div class="shopRow deleteRow"><div class="shopIc">🆕</div>
-      <div class="shopMain"><b>刪除存檔・重新創角</b><div>刪除存檔：屬性、成長進度、職業選擇、最高紀錄全部清空，三人屬性與進度歸零、職業回預設戰士／弓箭手／法師重新開始。點一次後按鈕會變紅（不限時），再點一次才真的刪除；關閉此面板會取消確認。</div></div>
+      <div class="shopMain"><b>刪除存檔・重新創角</b><div>刪除存檔：屬性、成長進度、職業選擇、最高紀錄全部清空，屬性與進度歸零、職業回預設戰士重新開始。點一次後按鈕會變紅（不限時），再點一次才真的刪除；關閉此面板會取消確認。</div></div>
       <button class="buyBtn" id="btnNewGame" style="border-color:#ff8a7a;">刪除存檔</button></div>
     <div class="sub" id="saveState" style="margin-top:10px;"></div>
   </div></div>
@@ -263,23 +273,23 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div class="big">營火熄滅了</div>
     <div class="sub" id="overReason">怪物撲滅了最後的火光。</div>
     <div id="overStats"></div>
-    <button id="btnRelight">🔥 重新點燃營火<small>從第 1 晚重來・屬性與成長進度全保留・火焰與三人全滿</small></button>
+    <button id="btnRelight">🔥 重新點燃營火<small>從第 1 晚重來・屬性與成長進度全保留・火焰與角色全滿</small></button>
   </div></div>
 
   <div id="createOverlay"><div class="createCard">
     <h1>🔥 火焰營地</h1>
     <div style="font-size:15px;font-weight:900;color:#fff;letter-spacing:3px;margin-top:2px;">命 運 栽 培</div>
-    <div class="tag">角色1・角色2・角色3 同時出場，守護中央營火。<br>開始前在大廳自由選職業（預設戰士／弓箭手／法師），入夜後整輪鎖定。<br>入夜連續守夜：守成功直接接下一晚，不跳回大廳，直到失敗。每輪從第 1 晚開始，怪物衝營火且可直接穿越角色，進到角色附近自動相互鎖定一對一，沒被鎖的怪照樣穿越過去打營火，沒鎖定目標的角色會回防打營火的怪，弓／法射擊站定硬直，人物不出營火圈；攻擊命中與被打都會累積屬性成長。</div>
-    <div id="deletedNote">✅ 已刪檔：三人屬性全 1、成長進度全 0、職業回預設戰/弓/法</div>
-    <input id="nameInput" maxlength="10" placeholder="輸入隊伍名字" autocomplete="off">
+    <div class="tag">一人守護中央營火。<br>開始前在大廳自由選職業（戰士／弓箭手／法師），入夜後整輪鎖定。<br>入夜連續守夜：守成功直接接下一晚，不跳回大廳，直到失敗。每輪從第 1 晚開始，怪物衝營火且可直接穿越角色，進到角色附近自動相互鎖定一對一，沒被鎖的怪照樣穿越過去打營火，沒操作時角色會自動回防打營火的怪，弓／法射擊站定硬直，人物不出營火圈；攻擊命中與被打都會累積屬性成長。</div>
+    <div id="deletedNote">✅ 已刪檔：屬性全 1、成長進度全 0、職業回預設戰士</div>
+    <input id="nameInput" maxlength="10" placeholder="輸入角色名字" autocomplete="off">
     <div class="startAttrs">
-      <span>角色1 ⚔️ 戰士</span><span>角色2 🏹 弓箭手</span><span>角色3 🔮 法師</span>
+      <span>⚔️ 戰士</span><span>🏹 弓箭手</span><span>🔮 法師</span>
     </div>
     <div class="startAttrs">
       <span>💪 力量</span><span>🌀 敏捷</span><span>🔮 智力</span><span>🛡️ 防禦</span>
     </div>
     <button id="btnStart">點燃營火，開始守夜</button>
-    <div class="tag" style="margin:12px 0 0;font-size:12px;">操作：開始前按「📈 角色栽培」幫角色1/2/3 換職業，入夜連續守夜整輪鎖定；三人自動迎戰與普攻（電腦可用 WASD 微調隊伍中心）；右下技能鈕（或鍵盤 1–6）施放三人技能，技能區左邊「🤖 自動施法」圓鈕可開關自動放技能。普攻傷害起點 1，力量（戰士）／敏捷（弓箭手）／智力（法師）每升 1 級傷害 ×1.1，攻擊命中只累積當前職業主屬性，被怪物打中累積防禦（防禦值每級 ×1.1、血量 +10）。角色陣亡立刻消失，黎明以 10% 生命復活、存活者回復 10%，直接接下一晚，每晚新增一種新怪物。保護營火火焰值，三人全陣亡或火焰歸零才結束回大廳，下一輪從第 1 晚重來。</div>
+    <div class="tag" style="margin:12px 0 0;font-size:12px;">操作：開始前按「📈 角色栽培」換職業，入夜連續守夜整輪鎖定；左下搖桿（電腦 WASD）手動走位、普攻自動，沒操作時自動回防營火；右下技能鈕（或鍵盤 1–2）施放技能，技能區左邊「🤖 自動施法」圓鈕可開關自動放技能。普攻傷害起點 1，力量（戰士）／敏捷（弓箭手）／智力（法師）每升 1 級傷害 ×1.1，攻擊命中只累積當前職業主屬性，被怪物打中累積防禦（防禦值每級 ×1.1、血量 +10）。守過一晚回復 10% 生命，直接接下一晚，每晚新增一種新怪物。保護營火火焰值，角色陣亡或火焰歸零就結束回大廳，下一輪從第 1 晚重來。</div>
   </div></div>
 
   <div id="banner"><div class="bT"></div><div class="bS"></div></div>
@@ -298,7 +308,7 @@ const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
 const CAMP_R=275; /* v30 營火圈半徑：人物不能跑出圈外 */
-const LOCK_R=165; /* v30 鎖定範圍：怪進到角色此距離內自動相互鎖定 */
+const LOCK_R=185; /* v60 單人攔截範圍加大 */ /* v30 鎖定範圍：怪進到角色此距離內自動相互鎖定 */
 
 const ATTRS=[
  {key:"str",name:"力量",ic:"💪",color:"#e0653a",bg:"linear-gradient(180deg,#7c2d12,#451a03)",
@@ -314,7 +324,7 @@ const ATTR_NAME={str:"力量",agi:"敏捷",int:"智力",def:"防禦"};
 const MAIN_ATTR={warrior:"str",archer:"agi",mage:"int"};
 /* v16 三角色槽位：屬性與成長進度跟著槽位走，職業白天在大廳自由選、入夜鎖定 */
 const SLOT_IDS=["c1","c2","c3"];
-const SLOT_NAMES=["角色1","角色2","角色3"];
+const SLOT_NAMES=["角色","角色2","角色3"]; /* v60 單人：只出場角色（c1），c2/c3 僅供舊存檔合併相容 */
 const DEFAULT_CLASSES={c1:"warrior",c2:"archer",c3:"mage"};
 const SLOT_GUARD=[
  {guardA:-Math.PI/2,guardR:108,formOff:[0,-62]},
@@ -400,7 +410,7 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:59,v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:60,v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -421,6 +431,25 @@ const heroes=SLOT_IDS.map((key,i)=>({
  downed:false,target:null,r:15,
 }));
 function heroByKey(key){return heroes.find(h=>h.key===key)||heroes[0];}
+/* v60 起永遠單人：一隻角色守營火（內部保留三槽位存檔格式供舊檔/雲端相容） */
+function isSolo(){return true;}
+function activeHeroes(){return [heroes[0]];}
+/* 舊三人存檔合併：每項屬性取三隻最高、進度取該最高者（同級取進度最高），再鏡像回 c2/c3
+   讓雲端進度分數不倒退、舊版讀到也不吃虧 */
+function mergeSoloAttrs(){
+ if(!G.attrsBy) return;
+ const keys=["str","agi","int","def"], mergedA=freshAttrs(), mergedP=freshProgress();
+ for(const k of keys){
+  let bestLv=1,bestProg=0;
+  for(const slot of SLOT_IDS){
+   const a=(G.attrsBy[slot]||{})[k]||1, pr=((G.progBy||{})[slot]||{})[k]||0;
+   if(a>bestLv||(a===bestLv&&pr>bestProg)){bestLv=a;bestProg=pr;}
+  }
+  mergedA[k]=bestLv; mergedP[k]=bestProg;
+ }
+ if(!G.progBy) G.progBy={};
+ for(const slot of SLOT_IDS){G.attrsBy[slot]=Object.assign({},mergedA);G.progBy[slot]=Object.assign({},mergedP);}
+}
 function heroLabel(h){return h.slotName+" "+h.def.ic;}
 function syncHeroClasses(){
  if(!G.classesBy) G.classesBy=Object.assign({},DEFAULT_CLASSES);
@@ -431,7 +460,7 @@ function syncHeroClasses(){
 }
 /* 白天在大廳換職業：屬性/進度跟著槽位走，血魔等比例換算；入夜後鎖定 */
 function setHeroClass(idx,clsId){
- const h=heroes[idx];
+ const h=heroes[0]; /* v60 單人只換這一隻的職業 */
  if(!h||!CLASS_BY_ID[clsId]) return false;
  if(!G.created||phase!=="day"){
   toast("🔒 連續守夜整輪鎖定，失敗或投降回大廳才能換職業",2400); return false;
@@ -446,7 +475,7 @@ function setHeroClass(idx,clsId){
  h.mp=Math.round(newD.maxMp*mpP);
  h.cds=[0,0]; h.target=null; h.shield=0; h.downed=false;
  buildHUD(); refreshCultivatePanel(); refreshCultivatePanel(); refreshHUD(); refreshPhaseUI();
- toast("🎭 "+h.slotName+" 改為 "+h.def.ic+" "+h.def.name+"（屬性與進度保留）",2000);
+ toast("🎭 改為 "+h.def.ic+" "+h.def.name+"（屬性與進度保留）",2000);
  SFX.click(); save();
  return true;
 }
@@ -523,13 +552,12 @@ function clampHeroStats(h){
  return d;
 }
 function placeHeroesAtGuard(){
- for(const h of heroes){
-  h.x=fire.x+Math.cos(h.guardA)*h.guardR;
-  h.y=fire.y+Math.sin(h.guardA)*h.guardR;
+ for(const h of activeHeroes()){
+  h.x=fire.x; h.y=fire.y+95; /* v60 單人站在營火下方守衛 */
   h.vx=h.vy=0; h.target=null;
   h.face=h.x>=fire.x?1:-1;
  }
- teamCenter.x=CX; teamCenter.y=CY+70;
+ teamCenter.x=heroes[0].x; teamCenter.y=heroes[0].y;
 }
 
 /* ---------- 存檔（沿用同一 key；屬性/成長進度/最高紀錄永久保留，每輪夜數不保存） ---------- */
@@ -537,9 +565,10 @@ function save(){
  if(!G.created) return; /* 未創角（含刪檔後）不寫存檔，避免舊資料被自動存檔寫回 */
  try{
   if(!G.classesBy) G.classesBy=Object.assign({},DEFAULT_CLASSES);
+  mergeSoloAttrs(); /* v60 單人成長鏡像回三槽位，雲端分數不倒退 */
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
-  G.version=59; G.v15Migrated=true; G.v16Migrated=true;
+  G.version=60; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
@@ -655,15 +684,18 @@ function load(){
     "開始前可在營火大廳自由選職業（可重複），入夜連續守夜整輪鎖定，失敗或投降回大廳才能換";
    migratedNow=true;
   }
+  mergeSoloAttrs(); /* v60 舊三人存檔合併成一隻，每項取最高 */
+  if(sv.created&&(Math.round(+sv.version)||0)<60&&!G._migrateNote)
+   G._migrateNote="已改為單人守營火：舊三隻屬性合併成一隻（每項取最高），白天可在角色栽培換職業，左下搖桿手動走位";
   delete G.attrs; delete G.points; delete G.pointsBy; delete G.cls; delete G.gold;
   delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
   delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
   delete G.skillsOwned; delete G.skillsEquipped;
-  G.version=59; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
-  /* 每次載入都是新的一輪：第 1 晚白天、三人與火焰全滿 */
+  G.version=60; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  /* 每次載入都是新的一輪：第 1 晚白天、角色與火焰全滿 */
   G.night=1; phase="day"; dawnTimer=0;
   fire.hp=fireMax();
-  for(const h of heroes){
+  for(const h of activeHeroes()){
    const dv=derivedFor(h.cls,null,h.key);
    h.hp=dv.maxHp; h.mp=dv.maxMp; h.shield=0; h.cds=[0,0]; h.downed=false; h.target=null;
   }
@@ -749,7 +781,7 @@ function spawnArc(x,y,angle,color){
 const cultivateCardEls={};
 function buildCultivatePanel(){
  const wrap=$("cultivateCards"); wrap.innerHTML="";
- for(const h of heroes){
+ for(const h of activeHeroes()){ /* v60 栽培面板只剩一張卡 */
   const card=document.createElement("div"); card.className="cultCard";
   card.innerHTML='<div class="cultHead"><span class="cultName">'+h.slotName+
    '</span><span class="cultCls"></span></div><div class="cultClsBtns"></div>'+
@@ -775,7 +807,7 @@ function buildCultivatePanel(){
  }
 }
 function refreshCultivatePanel(){
- for(const h of heroes){
+ for(const h of activeHeroes()){
   const el=cultivateCardEls[h.key]; if(!el) continue;
   el.clsEl.textContent=h.def.ic+h.def.name;
   if(el.dmgEl){const dv=derivedFor(h.cls,null,h.key);
@@ -838,7 +870,7 @@ function applyCloudData(data){
  if(!load())return false;
  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
  spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
- for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];}
+ for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];h.downed=false;}
  placeHeroesAtGuard();buildHUD();
  $("createOverlay").classList.remove("open");
  closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
@@ -913,19 +945,19 @@ function buildHUD(){
  autoCol.innerHTML='<div class="skHead">自動施法</div>';
  const autoBtn=document.createElement("button");
  autoBtn.id="btnAutoCast";
- autoBtn.title="開啟後三人技能冷卻完成且有目標時自動施放";
+ autoBtn.title="開啟後技能冷卻完成且有目標時自動施放";
  autoBtn.addEventListener("pointerdown",e=>{e.preventDefault();audio();toggleAutoCast();});
  autoCol.appendChild(autoBtn); area.appendChild(autoCol);
  let keyNum=1;
- for(const h of heroes){
+ for(const h of activeHeroes()){ /* v60 技能列只有單人兩招 */
   const col=document.createElement("div"); col.className="skCol";
-  col.innerHTML='<div class="skHead">'+h.slotName+" "+h.def.ic+'</div>';
+  col.innerHTML='<div class="skHead">'+h.def.ic+h.def.name+'</div>';
   h.def.skills.forEach((sid,slot)=>{
    const sk=skillDef(sid);
    const b=document.createElement("button"); b.className="skBtn";
    b.innerHTML='<span class="key">'+(keyNum++)+'</span><span class="ic">'+sk.ic+
     '</span>'+sk.name+'<span class="cdMask"></span><span class="cdNum"></span>';
-   b.title=h.slotName+" "+h.def.name+"「"+sk.name+"」："+sk.desc;
+   b.title=h.def.name+"「"+sk.name+"」："+sk.desc;
    b.addEventListener("pointerdown",e=>{e.preventDefault();audio();castSkill(h.idx,slot);});
    col.appendChild(b);
    skillBtnEls.push({btn:b,mask:b.querySelector(".cdMask"),num:b.querySelector(".cdNum"),hero:h,slot,sk});
@@ -934,7 +966,7 @@ function buildHUD(){
  }
  refreshAutoCastBtn();
 }
-function nightEnemyTotal(n){return n%5===0?12+n*2:16+n*5;}
+function nightEnemyTotal(n){const base=n%5===0?12+n*2:16+n*5;return Math.max(6,Math.round(base*0.45));} /* v60 單人怪物數量約減半 */
 function canFastNight(){return phase==="night"&&dawnTimer<=0&&!paused&&G.night<G.bestNight;}
 function refreshFastBtn(){const b=$("btnFastNight"); if(b) b.style.display=canFastNight()?"block":"none";}
 function refreshPhaseUI(){
@@ -977,12 +1009,12 @@ function armDeleteConfirm(){
  const btn=$("btnNewGame");
  if(btn){btn.textContent="⚠️ 再點一次確認刪除";btn.classList.add("confirmDelete");}
 }
-/* 新的一輪：一律第 1 晚白天、三人與火焰全滿；屬性與成長進度不動 */
+/* 新的一輪：一律第 1 晚白天、角色與火焰全滿；屬性與成長進度不動 */
 function resetRunToNight1(){
  G.night=1; phase="day"; dawnTimer=0; lastClearedNight=0; runNightFloor=1;
  enemies=[];projectiles=[];drops=[];spawnQueue=[];
  fire.hp=fireMax();
- for(const h of heroes){
+ for(const h of activeHeroes()){
   const d=derivedFor(h.cls,null,h.key);
   h.hp=d.maxHp; h.mp=d.maxMp; h.shield=0; h.downed=false; h.cds=[0,0]; h.target=null; h.lock=null;
  }
@@ -994,8 +1026,8 @@ function resetRunToNight1(){
 function makeEnemy(def,x,y,night,elite,boss){
  /* v33 小數字尺度：怪物血量每晚×1.10、攻擊每晚×1.07（配合傷害每級×1.1）；
     精英血×2.6攻×1.5、Boss血×4攻×1.4 */
- const hpMul=Math.pow(1.10,night-1)*(elite?2.6:1)*(boss?4:1);
- const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.4:1);
+ const hpMul=Math.pow(1.10,night-1)*(elite?2.6:1)*(boss?4:1)*0.5; /* v60 單人怪血×0.5 */
+ const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.4:1)*0.75; /* v60 單人怪攻×0.75 */
  const e={type:def.type,name:def.name||def.type,tint:def.tint||null,variant:def.variant||0,x,y,vx:0,vy:0,r:def.r*(elite?1.25:1)*(boss?1.75:1),
   maxHp:+(def.hp*hpMul).toFixed(2),atk:+(def.atk*atkMul).toFixed(3),spd:def.spd*1.12*0.6375*rnd(0.88,1.1), /* v35 怪物移速再慢約15%（v28的0.75×0.85） */
   range:def.range,ranged:!!def.ranged,magic:!!def.magic,
@@ -1055,8 +1087,8 @@ function beginNight(){
  enemies=[];projectiles=[];drops=[];spawnQueue=buildNightQueue(G.night);
  nightTotal=spawnQueue.length; nightKills=0; spawnTimer=0;
  G.bestNight=Math.max(G.bestNight,G.night);
- for(const h of heroes){h.target=null;h.lock=null;h.cds=[0,0];h.rootT=0;h.defendTarget=null;}
- const burst=Math.min(4,spawnQueue.length);
+ for(const h of activeHeroes()){h.target=null;h.lock=null;h.cds=[0,0];h.rootT=0;h.defendTarget=null;}
+ const burst=Math.min(2,spawnQueue.length); /* v60 單人開場先出2隻 */
  for(let i=0;i<burst;i++) spawnNextEnemy();
  refreshPhaseUI(); refreshHUD();
  banner("🌙 第 "+G.night+" 晚",
@@ -1079,7 +1111,7 @@ function fastSkipNight(){
  const cleared=G.night;
  lastClearedNight=cleared;
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
- for(const h of heroes){
+ for(const h of activeHeroes()){
   const d=derivedFor(h.cls,null,h.key);
   if(h.downed){h.hp=Math.round(d.maxHp*0.10);h.downed=false;
    addFloat(h.x,h.y-42,"🌅 復活","#ffdf8e",16);}
@@ -1107,7 +1139,7 @@ function dawn(){
  /* 連續守夜：不回大廳，停留在 night 階段短暫黎明過場，倒數完自動接下一晚 */
  phase="night"; dawnTimer=2.6;
  enemies=[];projectiles=[];spawnQueue=[];drops=[];
- for(const h of heroes){
+ for(const h of activeHeroes()){
   const d=derivedFor(h.cls,null,h.key);
   if(h.downed){h.hp=Math.round(d.maxHp*0.10);h.downed=false; /* v31 陣亡黎明只以10%血復活 */
    addFloat(h.x,h.y-42,"🌅 復活","#ffdf8e",16);}
@@ -1127,7 +1159,7 @@ function gameOver(reason){
  G.bestNight=Math.max(G.bestNight,G.night);
  spawnQueue=[];
  $("overReason").textContent=reason==="fire"
-  ?"怪物撲滅了營火的最後火光。":"三位英雄全部陣亡，營火隨之熄滅。";
+  ?"怪物撲滅了營火的最後火光。":"你陣亡了，營火隨之熄滅。";
  $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
 " 晚<br>本次擊殺："+runKills+" 隻";
  $("overWrap").classList.add("open");
@@ -1234,10 +1266,11 @@ function killEnemy(e){
  e.dead=true; G.kills++; nightKills++; runKills++;
  spawnParticles(e.x,e.y-12,e.boss?"#ffd23e":"#e0653a",e.boss?46:20,210,0.8,4.5);
  SFX.die();
- for(const h of heroes){if(h.target===e)h.target=null;if(h.lock===e)h.lock=null;} if(e.lockHero)e.lockHero=null; /* v30 怪死解除鎖定 */
+ for(const h of activeHeroes()){if(h.target===e)h.target=null;if(h.lock===e)h.lock=null;} if(e.lockHero)e.lockHero=null; /* v30 怪死解除鎖定 */
  refreshHUD();
 }
 function damageHero(h,raw,magic){
+ if(h&&h.idx!==0) return; /* v60 未出場槽位不受傷 */
  if(!h||h.downed||phase!=="night"||h.invuln>0) return;
  const d=derivedFor(h.cls,null,h.key);
  recordDefenseHit(h); /* 被打中累積防禦（護盾擋下也算） */
@@ -1258,14 +1291,14 @@ function damageHero(h,raw,magic){
   spawnParticles(h.x,h.y-16,"#e5484d",26,190,0.8,4.5);
   addFloat(h.x,h.y-46,"✖","#ff8a7a",20);
   SFX.die();
-  if(heroes.every(x=>x.downed)){refreshHUD();gameOver("heroes");return;}
-  toast("⚠️ "+heroLabel(h)+" "+h.def.name+"陣亡消失！守住營火到黎明會復活",2600);
+  if(activeHeroes().every(x=>x.downed)){refreshHUD();gameOver("heroes");return;}
+  toast("⚠️ 你陣亡了！",2600);
  }
  refreshHUD();
 }
 function damageFire(raw,src){
  if(phase!=="night") return;
- const dmg=raw; /* v33 怪物打火傷害＝其攻擊值 */
+ const dmg=raw*0.7; /* v60 單人只能鎖一隻，營火受傷×0.7，避免沒鎖的怪瞬間滅火 */
  fire.hp-=dmg; fire.hurtFlash=0.4;
  if(src) src.lastFireHitAt=timeNow;
  addFloat(fire.x,fire.y-56,"🔥 -"+dmg.toFixed(1),"#fb923c",16);
@@ -1297,15 +1330,15 @@ function clampHeroToCamp(h){
    已被鎖的怪不被搶、未鎖角色不打別人鎖的怪；怪死或角色死就解除。
    以距離最近的配對優先，避免兩角色搶同一隻。 */
 function updateLocks(){
- if(phase!=="night"){for(const h of heroes){h.lock=null;h.target=null;}return;}
- for(const h of heroes){
+ if(phase!=="night"){for(const h of activeHeroes()){h.lock=null;h.target=null;}return;}
+ for(const h of activeHeroes()){
   if(h.lock&&(h.lock.dead||h.downed)){if(h.lock.lockHero===h)h.lock.lockHero=null;h.lock=null;}
  }
  for(const e of enemies){
   if(e.lockHero&&(e.dead||e.lockHero.downed||e.lockHero.lock!==e)) e.lockHero=null;
  }
  const pairs=[];
- for(const h of heroes){
+ for(const h of activeHeroes()){
   if(h.downed||h.lock) continue;
   /* v37 回防優先：已指派回防打營火怪的角色只鎖那隻，不被路過的怪帶走 */
   const dt=(h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero&&isHittingFire(h.defendTarget))?h.defendTarget:null;
@@ -1313,7 +1346,7 @@ function updateLocks(){
    if(e.dead||e.lockHero) continue;
    if(dt&&e!==dt) continue;
    /* v37 不搶別人正在回防的那隻（一隻怪只被一人鎖） */
-   if(heroes.some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
+   if(activeHeroes().some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
    const d=Math.hypot(e.x-h.x,e.y-h.y);
    if(d<=LOCK_R) pairs.push({h,e,d});
   }
@@ -1324,7 +1357,7 @@ function updateLocks(){
   pr.h.lock=pr.e; pr.e.lockHero=pr.h;
   spawnParticles(pr.e.x,pr.e.y-30,"#ffd23e",6,90,0.4,3);
  }
- for(const h of heroes) h.target=h.lock||null;
+ for(const h of activeHeroes()) h.target=h.lock||null;
 }
 function heroPickTarget(h){
  updateLocks();
@@ -1381,7 +1414,7 @@ function explode(p){
  spawnParticles(p.x,p.y,"#fb923c",30,270,0.6,5);
  spawnParticles(p.x,p.y,"#fde68a",16,180,0.5,4);
  noiseHit(0.25,0.16); tone(120,0.3,"sine",0.12,-60);
- const hero=p.src||heroes[2];
+ const hero=p.src||heroes[0];
  if(!p.growthBudget) p.growthBudget={left:5};
  for(const e of enemies.slice()){
   if(e.dead) continue;
@@ -1393,13 +1426,14 @@ function explode(p){
  }
 }
 function castSkill(heroIdx,slot,opts){
- const h=heroes[heroIdx]; if(!h) return false;
+ if(heroIdx!==0) return false; /* v60 單人只有角色自己的技能 */
+ const h=heroes[0]; if(!h) return false;
  const sk=skillDef(h.def.skills[slot]);
  if(phase!=="night"||dawnTimer>0){if(!(opts&&opts.auto))toast("🌙 夜晚迎戰時才能施放「"+sk.name+"」",1500);return false;}
  if(paused) return false;
- if(h.downed){if(!(opts&&opts.auto))toast(heroLabel(h)+" "+h.def.name+"已陣亡，無法施放「"+sk.name+"」",1500);return false;}
+ if(h.downed){if(!(opts&&opts.auto))toast(h.def.name+"已陣亡，無法施放「"+sk.name+"」",1500);return false;}
  if(h.cds[slot]>0) return false;
- if(h.mp<sk.mp){if(!(opts&&opts.auto))toast(heroLabel(h)+" "+h.def.name+"魔力不足（「"+sk.name+"」需要 "+sk.mp+"）",1700);return false;}
+ if(h.mp<sk.mp){if(!(opts&&opts.auto))toast(h.def.name+"魔力不足（「"+sk.name+"」需要 "+sk.mp+"）",1700);return false;}
  const needTarget=(sk.kind==="dot");
  const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420); /* v30 技能以自己鎖定的怪為主目標 */
  if(needTarget&&(!t||Math.hypot(t.x-h.x,t.y-h.y)>380)){
@@ -1505,7 +1539,7 @@ function autoCastTargetOk(h,sk){
 function autoCastCheck(){
  if(!G.autoCast||!G.created||paused||phase!=="night"||dawnTimer>0) return 0;
  let casted=0;
- for(const h of heroes){
+ for(const h of activeHeroes()){
   if(h.downed) continue;
   h.def.skills.forEach((sid,slot)=>{
    const sk=skillDef(sid);
@@ -1535,8 +1569,8 @@ window.addEventListener("keydown",e=>{
  }
  if(lk==="p"&&!e.repeat){togglePause();return;}
  if(paused||phase!=="night") return;
- if(["1","2","3","4","5","6"].includes(e.key)&&!e.repeat){
-  const n=+e.key-1; castSkill(Math.floor(n/2),n%2); return;
+ if(["1","2"].includes(e.key)&&!e.repeat){
+  castSkill(0,+e.key-1); return;
  }
 });
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
@@ -1548,7 +1582,24 @@ function readKeys(){
  if(keys["s"]||keys["arrowdown"]) y+=1;
  return {x,y};
 }
-function setupJoystick(){ /* v39 左下移動搖桿取消：三人自動迎戰，手機畫面不擋 */ }
+function setupJoystick(){ /* v60 單人左下小搖桿：手動走位，普攻自動 */
+ const joy=$("joy"),knob=$("joyKnob"); if(!joy||!knob) return;
+ let pid=null;
+ const setKnob=(dx,dy)=>{knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";};
+ const upd=e=>{
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy; const d=Math.hypot(dx,dy),max=r.width/2-6;
+  if(d>max){dx=dx/d*max;dy=dy/d*max;}
+  input.x=dx/max; input.y=dy/max;
+  if(Math.hypot(input.x,input.y)<0.12){input.x=0;input.y=0;}
+  setKnob(dx,dy);
+ };
+ joy.addEventListener("pointerdown",e=>{e.preventDefault();pid=e.pointerId;
+  try{joy.setPointerCapture(pid);}catch(err){} upd(e);});
+ joy.addEventListener("pointermove",e=>{if(pid===e.pointerId)upd(e);});
+ const end=e=>{if(pid!==e.pointerId)return; pid=null; input.x=0; input.y=0; setKnob(0,0);};
+ joy.addEventListener("pointerup",end); joy.addEventListener("pointercancel",end);
+}
 
 /* ---------- 更新 ---------- */
 let saveTimer=0,emberT=0,hudTimer=0;
@@ -1580,7 +1631,7 @@ function update(dt){
  for(const a of arcs) a.t+=dt;
  arcs=arcs.filter(a=>a.t<a.life);
  fire.hurtFlash=Math.max(0,fire.hurtFlash-dt);
- for(const h of heroes){
+ for(const h of activeHeroes()){
   h.hurtFlash=Math.max(0,h.hurtFlash-dt);
   h.atkAnim=Math.max(0,h.atkAnim-dt);
  }
@@ -1595,16 +1646,8 @@ function update(dt){
  let mx=input.x,my=input.y;
  if(k.x||k.y){mx=k.x;my=k.y;}
  const mm=Math.hypot(mx,my);
- const manual=mm>0.15&&phase==="night";
- if(manual){
-  const sp=47.04*Math.min(1,mm); /* v36 搖桿帶隊同步降（58.8×0.80），不快於角色移速 */
-  teamCenter.x+=mx/mm*sp*dt; teamCenter.y+=my/mm*sp*dt;
-  const dc=Math.hypot(teamCenter.x-fire.x,teamCenter.y-fire.y);
-  if(dc>CAMP_R-60){ /* v30 搖桿帶隊也不能把人帶出營火圈 */
-   teamCenter.x=fire.x+(teamCenter.x-fire.x)/dc*(CAMP_R-60);
-   teamCenter.y=fire.y+(teamCenter.y-fire.y)/dc*(CAMP_R-60);
-  }
- }
+ const manual=mm>0.15&&phase==="night"; /* v60 搖桿/WASD 直接控制單人角色 */
+ teamCenter.x=heroes[0].x; teamCenter.y=heroes[0].y; /* 相機跟著角色 */
 
  /* 火星 */
  emberT-=dt;
@@ -1620,9 +1663,9 @@ function update(dt){
  if(phase==="night"&&spawnQueue.length){
   spawnTimer-=dt;
   const alive=enemies.filter(e=>!e.dead).length;
-  const cap=12+Math.min(10,G.night);
+  const cap=6+Math.min(4,G.night); /* v60 單人同場怪上限降低 */
   if(spawnTimer<=0&&alive<cap){
-   spawnTimer=Math.max(0.6,1.4-G.night*0.05);
+   spawnTimer=Math.max(1.0,2.0-G.night*0.06); /* v60 單人出怪放慢 */
    spawnNextEnemy();
   }
  }
@@ -1634,13 +1677,13 @@ function update(dt){
  if(phase==="night"){
   const hitting=enemies.filter(e=>!e.dead&&!e.lockHero&&isHittingFire(e));
   const taken=new Set();
-  for(const h of heroes){
+  for(const h of activeHeroes()){
    const e=h.defendTarget;
    if(!h.downed&&!h.lock&&e&&hitting.includes(e)&&!taken.has(e)) taken.add(e);
    else h.defendTarget=null;
   }
   const dpairs=[];
-  for(const h of heroes){
+  for(const h of activeHeroes()){
    if(h.downed||h.lock||h.defendTarget) continue;
    for(const e of hitting){
     if(taken.has(e)) continue;
@@ -1652,9 +1695,9 @@ function update(dt){
    if(pr.h.defendTarget||taken.has(pr.e)) continue;
    pr.h.defendTarget=pr.e; taken.add(pr.e);
   }
- }else for(const h of heroes) h.defendTarget=null;
- /* 英雄 */
- for(const h of heroes){
+ }else for(const h of activeHeroes()) h.defendTarget=null;
+ /* 英雄（單人） */
+ for(const h of activeHeroes()){
   const d=derivedFor(h.cls,null,h.key);
   h.invuln=Math.max(0,h.invuln-dt);
   h.atkTimer-=dt;
@@ -1683,13 +1726,10 @@ function update(dt){
    /* v37 回防：移動到正在打營火的怪身邊，進 LOCK_R 後由 updateLocks 鎖定攻擊 */
    goalX=h.defendTarget.x; goalY=h.defendTarget.y;
   }else if(manual){
-   /* 未鎖定：搖桿帶隊移動站位，準備攔截進圈的怪 */
-   goalX=teamCenter.x+h.formOff[0];
-   goalY=teamCenter.y+h.formOff[1];
+   goalX=h.x; goalY=h.y; /* 手動移動在下方直接套用 */
   }else{
-   /* 未鎖定：回守衛站位待命，不主動追出圈外 */
-   goalX=fire.x+Math.cos(h.guardA)*h.guardR;
-   goalY=fire.y+Math.sin(h.guardA)*h.guardR;
+   /* 未鎖定且沒操作：回營火下方守衛站位待命 */
+   goalX=fire.x; goalY=fire.y+95;
   }
   /* 目標點不超出營火圈 */
   {const dc=Math.hypot(goalX-fire.x,goalY-fire.y);
@@ -1701,7 +1741,7 @@ function update(dt){
    desX=gdx/gd*sp; desY=gdy/gd*sp;
   }
   /* 英雄彼此分離，不疊點 */
-  for(const o of heroes){
+  for(const o of activeHeroes()){
    if(o===h||o.downed) continue;
    const sx=h.x-o.x,sy=h.y-o.y,sd=Math.hypot(sx,sy);
    if(sd>0.01&&sd<52){desX+=sx/sd*52.5;desY+=sy/sd*52.5;}
@@ -1709,7 +1749,10 @@ function update(dt){
   /* v29 期望速度封頂在移速內，分離推力不能把人推快過快怪 */
   const dmH=Math.hypot(desX,desY);
   if(dmH>d.moveSpeed){desX=desX/dmH*d.moveSpeed;desY=desY/dmH*d.moveSpeed;}
-  if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 出手硬直站定：搖桿帶隊也推不動該角色 */
+  if(manual&&phase==="night"){ /* v60 玩家搖桿/WASD 優先：直接以移速移動，普攻仍自動打鎖定目標 */
+   const sp=d.moveSpeed*Math.min(1,mm); desX=mx/mm*sp; desY=my/mm*sp;
+  }
+  if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 弓/法出手硬直站定，搖桿也推不動 */
   moveUnit(h,desX,desY,dt,7.5);
   /* 不站進火堆 */
   const fd=Math.hypot(h.x-fire.x,h.y-fire.y);
@@ -1737,7 +1780,7 @@ function update(dt){
     e.dotT-=dt; e.dotTick-=dt;
     if(e.dotTick<=0){e.dotTick=0.5;
      spawnParticles(e.x,e.y-22,"#57c96b",5,90,0.4,3);
-     damageEnemy(e,e.dotDps*0.5,true,false,0,e.dotSrc||heroes[1],true); /* 中毒持續傷害不累積成長 */
+     damageEnemy(e,e.dotDps*0.5,true,false,0,e.dotSrc||heroes[0],true); /* 中毒持續傷害不累積成長 */
      if(e.dead) continue;
     }
    }
@@ -2652,12 +2695,12 @@ function drawWorld(g,w,h){
    g.globalAlpha=1;
   }});
  }
- for(const h of heroes) drawList.push({y:h.y,fn:()=>drawHeroUnit(g,h)});
+ for(const h of activeHeroes()) drawList.push({y:h.y,fn:()=>drawHeroUnit(g,h)}); /* v60 只畫單人 */
  drawList.push({y:fire.y-130,fn:()=>drawFlame(g)});
  /* v30 鎖定提示：角色與鎖定怪之間淡色虛線＋怪腳下金圈 */
  if(phase==="night"){
-  const lockColors=["#ffd23e","#7dd3fc","#f0abfc"];
-  heroes.forEach((hh,hi)=>{
+  const lockColors=["#ffd23e"];
+  activeHeroes().forEach((hh,hi)=>{
    const e=hh.lock;
    if(!e||e.dead||hh.downed) return;
    g.save();
@@ -2712,7 +2755,7 @@ function drawWorld(g,w,h){
   glow.addColorStop(0.5,"rgba(255,124,32,"+(0.16*hpP+0.10)+")");
   glow.addColorStop(1,"rgba(255,110,20,0)");
   g.fillStyle=glow;g.beginPath();g.arc(fx,fy,lightR,0,7);g.fill();
-  for(const hh of heroes){
+  for(const hh of activeHeroes()){
    if(hh.downed) continue;
    const hx=hh.x*cam.zoom+ox,hy=(hh.y-16)*cam.zoom+oy;
    const hg=g.createRadialGradient(hx,hy,4,hx,hy,48);
@@ -2863,7 +2906,7 @@ function bindUI(){
   spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
   phase="day"; dawnTimer=0; paused=false; input.x=0; input.y=0;
   fire.hp=fireMax(); fire.hurtFlash=0;
-  for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;
+  for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;
    h.shield=0;h.downed=false;h.cds=[0,0];h.target=null;h.vx=h.vy=0;
    h.atkTimer=0;h.atkAnim=0;h.hurtFlash=0;h.invuln=0;}
   placeHeroesAtGuard();
@@ -2872,8 +2915,8 @@ function bindUI(){
   $("deletedNote").classList.add("show");
   $("createOverlay").classList.add("open");
   toast(storageCleared
-   ?"✅ 已刪檔：三人屬性全 1、成長進度歸零、職業回預設戰/弓/法，重新開始"
-   :"✅ 已重置為新角色：三人屬性全 1、成長進度歸零、職業回預設（瀏覽器存檔清除驗證未通過，創角時會覆寫）",5200);
+   ?"✅ 已刪檔：屬性全 1、成長進度歸零、職業回預設戰士，重新開始"
+   :"✅ 已重置為新角色：屬性全 1、成長進度歸零、職業回預設（瀏覽器存檔清除驗證未通過，創角時會覆寫）",5200);
  });
  document.querySelectorAll("[data-close]").forEach(b=>{
   b.addEventListener("click",()=>{
@@ -2888,7 +2931,7 @@ function bindUI(){
  $("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
 }
 function startGame(){
- const name=($("nameInput").value||"").trim()||"火焰小隊";
+ const name=($("nameInput").value||"").trim()||"勇者";
  if(!G.created){
   /* 防禦：未創角一律從全新狀態開始，只保留輸入名字與靜音設定，舊屬性/進度不得帶入 */
   const muted=!!G.muted;
@@ -2903,13 +2946,13 @@ function startGame(){
  $("deletedNote").classList.remove("show");
  G.night=1;
  fire.hp=fireMax();
- for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.downed=false;}
+ for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.downed=false;}
  placeHeroesAtGuard();
  phase="day"; dawnTimer=0;
  $("createOverlay").classList.remove("open");
  refreshPhaseUI(); refreshHUD(); refreshCultivatePanel(); refreshCultivatePanel(); save();
  banner("🔥 營火點燃","先在「📈 角色栽培」選職業，入夜後連續守夜直到失敗",3200);
- if(wasDeleted) toast("✅ 新角色：三人屬性全 1、成長進度全 0、職業戰/弓/法",5200);
+ if(wasDeleted) toast("✅ 新角色：屬性全 1、成長進度全 0",5200);
  SFX.dawn();
 }
 function init(){
@@ -2924,7 +2967,7 @@ function init(){
   G=defaultState(); syncHeroClasses(); buildHUD();
   $("deletedNote").classList.remove("show");
   fire.hp=fireMax();
-  for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;}
+  for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;}
   placeHeroesAtGuard();
   phase="day"; dawnTimer=0;
   $("createOverlay").classList.add("open");
@@ -2956,14 +2999,14 @@ window.__game={
  castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,damageHero,damageFire,damageEnemy,killEnemy,
  heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
- setInput:(x,y)=>{input.x=x;input.y=y;},
+ setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
 };
 </script>
 <script>
 /* v57 自動更新檢查：抓最新版比對，有新版自動重新整理一次，避免手機快取卡舊版 */
 (function(){try{
  if(location.protocol.indexOf("http")!==0)return;
- var cur=59,guard="fcUpd"+cur;
+ var cur=60,guard="fcUpd"+cur;
  if(sessionStorage.getItem(guard))return;
  fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
   var m=t.match(/id="verTag">v(\d+)/);
