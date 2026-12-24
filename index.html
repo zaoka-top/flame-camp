@@ -200,7 +200,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v60</div>
+    <div id="verTag">v61</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -410,7 +410,7 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:60,v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:61,v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -495,7 +495,7 @@ function derivedFor(clsId,attrsOverride,key){
   def:defVal,defVal,
   critRate:0,critDmg:1,
   atkSpeed:1/1.27, /* 普攻間隔固定約1.27秒 */
-  moveSpeed:49.28, /* v36 角色移速再慢約兩成（61.6×0.80） */
+  moveSpeed:73.92, /* v61 單人移速加快1.5倍（49.28×1.5），搖桿與自動回防同步 */
   dodge:0,hpRegen:0,mpRegen:2,cdr:0,resist:0,
  };
 }
@@ -568,7 +568,7 @@ function save(){
   mergeSoloAttrs(); /* v60 單人成長鏡像回三槽位，雲端分數不倒退 */
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
-  G.version=60; G.v15Migrated=true; G.v16Migrated=true;
+  G.version=61; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
@@ -691,7 +691,7 @@ function load(){
   delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
   delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
   delete G.skillsOwned; delete G.skillsEquipped;
-  G.version=60; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  G.version=61; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
   /* 每次載入都是新的一輪：第 1 晚白天、角色與火焰全滿 */
   G.night=1; phase="day"; dawnTimer=0;
   fire.hp=fireMax();
@@ -3006,7 +3006,7 @@ window.__game={
 /* v57 自動更新檢查：抓最新版比對，有新版自動重新整理一次，避免手機快取卡舊版 */
 (function(){try{
  if(location.protocol.indexOf("http")!==0)return;
- var cur=60,guard="fcUpd"+cur;
+ var cur=61,guard="fcUpd"+cur;
  if(sessionStorage.getItem(guard))return;
  fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
   var m=t.match(/id="verTag">v(\d+)/);
