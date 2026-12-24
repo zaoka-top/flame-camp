@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>火焰營地：命運栽培 v54</title>
+<style>
+:root{
+  --gold:#e8b64c; --gold2:#ffdf8e; --panel:rgba(24,17,34,.95);
+  --panel2:rgba(38,27,52,.96); --txt:#f5ead2; --mut:#c9b48a; --red:#e5484d;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;}
+html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;overflow:hidden;}
+#app{position:relative;width:100vw;height:100dvh;max-width:1180px;margin:0 auto;background:#0d0a14;overflow:hidden;}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+#topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:8px;
+  padding:calc(6px + env(safe-area-inset-top)) 10px 4px;pointer-events:none;z-index:20;
+  background:linear-gradient(180deg,rgba(5,3,10,.82),rgba(5,3,10,0));}
+#verTag{flex:0 0 auto;background:linear-gradient(180deg,#3a2a12,#241a08);border:1.5px solid var(--gold);
+  color:var(--gold2);font-weight:800;font-size:13px;border-radius:8px;padding:3px 8px;}
+#whoBox{flex:1 1 auto;min-width:0;}
+#whoLine{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden;}
+#charName{font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;}
+#charBest{font-size:13px;color:var(--gold2);font-weight:700;}
+#resBox{flex:0 0 auto;display:flex;gap:6px;align-items:center;pointer-events:auto;}
+.resChip{background:rgba(10,6,18,.8);border:1.5px solid rgba(232,182,76,.7);border-radius:9px;
+  padding:4px 9px;font-size:13px;font-weight:800;color:var(--gold2);}
+.iconBtn{pointer-events:auto;background:rgba(10,6,18,.85);border:1.5px solid rgba(232,182,76,.7);
+  color:var(--txt);border-radius:9px;width:36px;height:32px;font-size:16px;cursor:pointer;}
+.iconBtn:active{transform:scale(.94);}
+@media(max-width:560px){#charName{font-size:15px}#charBest{font-size:11.5px}
+ .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:31px;height:30px;font-size:14px}
+ #resBox{gap:4px}}
+/* 狀態列：戰鬥中只顯示第幾晚 */
+#statusBar{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:10px;z-index:19; /* v41 第幾晚移左下 */
+  display:flex;align-items:center;gap:8px;pointer-events:none;}
+#phasePill{flex:0 0 auto;background:rgba(10,6,18,.85);border:1.5px solid rgba(232,182,76,.8);
+  border-radius:10px;padding:4px 11px;font-size:13.5px;font-weight:900;color:var(--gold2);white-space:nowrap;}
+/* 白天準備列 */
+#dayBar{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(5,3,10,.92),rgba(5,3,10,0));}
+#dayBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px;margin:0 auto;align-items:stretch;}
+.bigBtn{border-radius:14px;border:2px solid var(--gold);cursor:pointer;color:#fff;font-weight:900;
+  padding:13px 4px;font-size:17px;text-align:center;white-space:nowrap;height:100%;min-width:0;
+  background:linear-gradient(180deg,#4a3566,#2a1d40);
+  box-shadow:0 4px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);font-family:inherit;}
+.bigBtn small{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:2px;white-space:nowrap;}
+.bigBtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.55);}
+.bigBtn:disabled{opacity:.42;cursor:default;}
+#btnNight{background:linear-gradient(180deg,#7c2d12,#451a03);border-color:#ffb84d;}
+#btnNight small{color:#ffd9a0;}
+@media(max-width:560px){.bigBtn{font-size:15px;padding:11px 2px}.bigBtn small{font-size:10.5px}}
+/* 夜晚操作 */
+#nightCtl{position:absolute;inset:0;z-index:18;pointer-events:none;display:none;}
+.sideBtn{position:absolute;left:10px;bottom:calc(12px + env(safe-area-inset-bottom));pointer-events:auto; /* v41 暫停移左下 */
+  background:rgba(10,6,18,.87);border:1.5px solid rgba(232,182,76,.85);color:var(--gold2);
+  border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;}
+#btnPause{bottom:calc(12px + env(safe-area-inset-bottom));}
+#btnFastNight{position:static;pointer-events:auto;display:none;} /* v46 快速過夜：夜數右邊 */
+#pauseCard{text-align:center;}
+.pauseBtns{display:grid;gap:9px;margin-top:12px;}
+#btnSurrender.confirmSurrender{background:linear-gradient(180deg,#dc2626,#7f1d1d);border-color:#fecaca;
+  box-shadow:0 0 0 2px rgba(220,38,38,.45),0 0 18px rgba(220,38,38,.65);}
+#skillArea{position:absolute;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));
+  display:flex;align-items:flex-end;gap:4px;pointer-events:auto;}
+.skCol{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.skHead{font-size:9px;font-weight:900;color:#fff;background:rgba(10,6,18,.85);
+  border:1.5px solid rgba(232,182,76,.8);border-radius:7px;padding:0 5px;line-height:1.35;}
+.skBtn{position:relative;width:42px;height:42px;border-radius:12px;border:2px solid var(--gold);
+  background:radial-gradient(circle at 35% 30%,#5b4378,#241735);color:#fff;cursor:pointer;
+  font-family:inherit;font-weight:900;font-size:8.5px;line-height:1.1;overflow:hidden;padding:0;}
+.skBtn .ic{display:block;font-size:15px;line-height:1.1;}
+.skBtn .key{position:absolute;top:1px;right:4px;font-size:8px;color:var(--gold2);font-weight:900;}
+.skBtn:active{transform:scale(.93);}
+.skBtn .cdMask{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.68);height:0%;pointer-events:none;}
+.skBtn .cdNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none;}
+.skBtn.noMp{filter:grayscale(.7) brightness(.65);}
+.skBtn.heroDown{filter:grayscale(1) brightness(.55);}
+/* 自動施法開關：技能區左邊圓鈕位置，同尺寸圓形 */
+#btnAutoCast{width:42px;height:42px;border-radius:50%;cursor:pointer;
+  border:2px solid rgba(232,182,76,.75);color:#c9b48a;
+  background:radial-gradient(circle at 35% 30%,#4a3a5e,#1c1229);
+  font-family:inherit;font-weight:900;font-size:9px;line-height:1.1;padding:0;
+  box-shadow:0 3px 10px rgba(0,0,0,.55);}
+#btnAutoCast .ic{display:block;font-size:15px;line-height:1.1;}
+#btnAutoCast .acState{display:block;font-size:9px;font-weight:900;}
+#btnAutoCast.on{border-color:#7dff8a;color:#eaffea;
+  background:radial-gradient(circle at 35% 30%,#2f9e57,#14532d);
+  box-shadow:0 0 14px rgba(87,201,107,.75),0 3px 10px rgba(0,0,0,.55);}
+#btnAutoCast:active{transform:scale(.93);}
+/* 面板 */
+.panelWrap{position:absolute;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(3,2,8,.62);}
+.panelWrap.open{display:flex;}
+.panel{width:min(640px,100%);max-height:92dvh;overflow-y:auto;background:var(--panel);
+  border:2px solid var(--gold);border-bottom:none;border-radius:20px 20px 0 0;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.7);}
+@media(min-width:760px){.panelWrap{align-items:center}.panel{border-radius:20px;border-bottom:2px solid var(--gold);max-height:88dvh;}}
+.panel h2{margin:0 0 4px;font-size:21px;color:var(--gold2);}
+.panel .sub{color:var(--mut);font-size:13px;margin-bottom:12px;line-height:1.55;}
+.closeX{float:right;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--gold);
+  background:rgba(0,0,0,.4);color:#fff;font-size:17px;cursor:pointer;}
+/* 角色栽培：三卡同屏、屬性等級數字＋進度條 */
+#cultivatePanel{padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-height:96dvh;}
+#cultivatePanel h2{font-size:19px;margin-bottom:8px;}
+#cultivateLock{font-size:13px;color:#ffd9a0;margin-left:8px;}
+.cultCard{background:var(--panel2);border:1.5px solid rgba(232,182,76,.55);border-radius:12px;
+  padding:8px 10px;margin-bottom:8px;}
+.cultCard:last-child{margin-bottom:0;}
+.cultHead{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;}
+.cultName{font-size:16px;font-weight:900;color:#fff;}
+.cultCls{font-size:14px;font-weight:900;color:var(--gold2);}
+.cultClsBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:7px;}
+.cultClsBtn{border-radius:10px;border:2px solid rgba(232,182,76,.55);cursor:pointer;color:#fff;
+  padding:7px 2px;font-family:inherit;font-weight:900;font-size:14px;line-height:1.2;
+  background:linear-gradient(180deg,rgba(52,38,76,.94),rgba(28,19,44,.94));}
+.cultClsBtn.sel{border-color:#7dff8a;background:linear-gradient(180deg,rgba(47,120,70,.95),rgba(20,60,35,.95));
+  box-shadow:0 0 12px rgba(87,201,107,.7);}
+.cultClsBtn:active{transform:scale(.96);}
+.cultClsBtn:disabled{opacity:.42;cursor:default;box-shadow:none;}
+.cultAttr{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:7px;
+  padding:2.5px 0;font-size:14px;font-weight:800;color:var(--txt);}
+.cultAttr .attrLab{white-space:nowrap;}
+.cultAttr .attrLv{color:var(--gold2);font-weight:900;margin-left:5px;}
+.cultAttr .attrBar{height:7px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden;}
+.cultAttr .attrBar>i{display:block;width:0;height:100%;border-radius:4px;}
+.lockNote{font-size:13px;font-weight:900;color:#ffd9a0;text-align:center;margin-top:4px;}
+.panelBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;}
+.pBtn{border-radius:13px;border:2px solid var(--gold);background:linear-gradient(180deg,#4a3566,#2a1d40);
+  color:#fff;font-weight:900;font-size:15px;padding:12px 6px;cursor:pointer;font-family:inherit;}
+.pBtn small{display:block;font-size:11px;color:var(--mut);font-weight:700;margin-top:2px;}
+.pBtn:active{transform:scale(.97);}
+.pBtn.warn{border-color:#ff8a7a;background:linear-gradient(180deg,#6e2430,#3d1220);}
+.pBtn:disabled{opacity:.4;}
+.shopRow{display:flex;align-items:center;gap:11px;background:var(--panel2);border:1.5px solid rgba(232,182,76,.45);
+  border-radius:14px;padding:11px 12px;margin-bottom:9px;}
+.shopIc{font-size:30px;width:48px;height:48px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.35);border-radius:12px;border:1px solid rgba(255,255,255,.25);}
+.shopMain{flex:1;min-width:0;}
+.shopMain b{font-size:15px;}
+.shopMain div{font-size:12px;color:var(--mut);line-height:1.5;}
+.buyBtn{flex:0 0 auto;border-radius:11px;border:2px solid var(--gold);background:linear-gradient(180deg,#b45309,#7c2d12);
+  color:#fff;font-weight:900;padding:10px 13px;cursor:pointer;font-family:inherit;font-size:14px;}
+.buyBtn:disabled{opacity:.4;}
+.deleteRow{flex-wrap:wrap;}
+#btnNewGame{flex:1 1 100%;margin-top:2px;padding:12px 13px;}
+#btnNewGame.confirmDelete{background:linear-gradient(180deg,#dc2626,#7f1d1d);border-color:#fecaca;
+  box-shadow:0 0 0 2px rgba(220,38,38,.45),0 0 18px rgba(220,38,38,.65);white-space:normal;line-height:1.35;}
+#deletedNote{display:none;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1.5px solid #57c96b;
+  background:rgba(20,83,45,.45);color:#d9f99d;font-size:13px;font-weight:900;line-height:1.55;}
+#deletedNote.show{display:block;}
+#createOverlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 80%,rgba(180,83,9,.32),rgba(3,2,8,.86) 66%);padding:16px;}
+#createOverlay.open{display:flex;}
+.createCard{width:min(440px,100%);background:var(--panel);border:2px solid var(--gold);border-radius:20px;
+  padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.8);}
+.createCard h1{margin:0;font-size:27px;color:var(--gold2);letter-spacing:1px;}
+.createCard .tag{color:var(--mut);font-size:13px;margin:7px 0 16px;line-height:1.65;}
+#nameInput{width:100%;padding:13px;border-radius:12px;border:2px solid var(--gold);background:rgba(0,0,0,.5);
+  color:#fff;font-size:18px;font-weight:800;text-align:center;font-family:inherit;outline:none;user-select:text;-webkit-user-select:text;}
+.startAttrs{display:flex;justify-content:center;gap:7px;margin:15px 0 5px;flex-wrap:wrap;}
+.startAttrs span{background:rgba(0,0,0,.4);border:1px solid rgba(232,182,76,.6);border-radius:9px;
+  padding:6px 10px;font-size:13px;font-weight:800;}
+#btnStart{width:100%;margin-top:15px;padding:15px;border-radius:14px;border:2px solid #ffb84d;cursor:pointer;
+  background:linear-gradient(180deg,#d97706,#7c2d12);color:#fff;font-size:19px;font-weight:900;font-family:inherit;}
+#overWrap{z-index:55;}
+#overCard{text-align:center;}
+#overCard .big{font-size:30px;font-weight:900;color:#ff8a7a;margin:4px 0;}
+#overStats{font-size:15px;line-height:1.8;font-weight:800;color:#fff;margin:10px 0;}
+#btnRelight{width:100%;margin-top:12px;padding:15px;border-radius:14px;border:2px solid #ffb84d;cursor:pointer;
+  background:linear-gradient(180deg,#d97706,#7c2d12);color:#fff;font-size:19px;font-weight:900;font-family:inherit;}
+#btnRelight small{display:block;font-size:12px;color:#ffd9a0;margin-top:3px;}
+#toast{position:absolute;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);
+  z-index:70;background:rgba(12,8,20,.95);border:1.5px solid var(--gold);color:var(--txt);border-radius:12px;
+  padding:10px 18px;font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#banner{position:absolute;left:50%;top:25%;transform:translate(-50%,-50%) scale(.85);z-index:65;text-align:center;
+  opacity:0;pointer-events:none;transition:.3s;width:94vw;}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+#banner .bT{font-size:38px;font-weight:900;color:var(--gold2);text-shadow:0 0 24px rgba(232,150,30,.9),0 4px 6px #000;letter-spacing:2px;}
+#banner .bS{font-size:16px;font-weight:800;color:#fff;text-shadow:0 2px 5px #000;margin-top:5px;}
+#errBox{position:absolute;left:10px;right:10px;top:calc(150px + env(safe-area-inset-top));z-index:99;display:none;
+  background:rgba(120,10,10,.96);border:2px solid #ff6b6b;border-radius:12px;padding:12px;font-size:13px;
+  font-weight:700;line-height:1.5;word-break:break-all;}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="topbar">
+    <div id="verTag">v54</div>
+    <div id="whoBox">
+      <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
+    </div>
+    <div id="resBox">
+      <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
+      <button class="iconBtn" id="btnMute" title="音效開關">🔊</button>
+    </div>
+  </div>
+  <div id="statusBar">
+    <div id="phasePill">☀️ 白天準備</div>
+    <button class="sideBtn" id="btnFastNight">⏩ 快速過夜</button>
+  </div>
+
+  <div id="dayBar">
+    <div id="dayBtns">
+      <button class="bigBtn" id="btnNight">🌙 入夜迎戰<small id="nightSub">連續守夜・第 1 晚</small></button>
+      <button class="bigBtn" id="btnCultivate">📈 角色栽培<small>選職業・看屬性</small></button>
+    </div>
+  </div>
+
+  <div id="nightCtl">
+    <button class="sideBtn" id="btnPause">⏸ 暫停</button>
+    <div id="skillArea"></div>
+  </div>
+
+  <div class="panelWrap" id="cultivateWrap"><div class="panel" id="cultivatePanel">
+    <button class="closeX" data-close="cultivateWrap">✕</button>
+    <h2>角色栽培<span id="cultivateLock"></span></h2>
+    <div id="cultivateCards"></div>
+  </div></div>
+
+  <div class="panelWrap" id="infoWrap"><div class="panel">
+    <button class="closeX" data-close="infoWrap">✕</button>
+    <h2>❓ 玩法說明</h2>
+    <div class="sub">每一輪都從第 1 晚開始：開始前在營火大廳幫角色1・角色2・角色3 自由選職業（戰士／弓箭手／法師，可重複），入夜後連續守夜：守成功只短暫黎明回復，直接接著來下一晚，不跳回大廳，直到三人全陣亡或營火熄滅才結束。整輪職業鎖定，失敗或投降回大廳才能再換。怪物越來越強，每過一晚新增一種新怪物，每 5 晚有首領；失敗、投降或重開遊戲才回到第 1 晚，屬性與成長進度永久保留。怪物全部衝營火，可以直接穿越角色、不會被角色身體卡住；怪走到角色附近會與該角色自動相互鎖定（一對一），沒被鎖的怪照樣穿越過去打營火；沒鎖定目標的角色會主動回防正在打營火的怪，弓箭手／法師普攻射擊時要站定出手，拉打走走停停會被怪追上。人物不能跑出營火圈外。第一輪大概率守不住第 1 晚，累積成長後再來。最高到過的夜晚之前，夜晚左下會出現「⏩ 快速過夜」，按一下直接跳到下一晚出怪，場上剩下的怪不會消失、會跟下一晚的怪累積在一起，最多跳到最高紀錄那晚。</div>
+    <div class="shopRow"><div class="shopIc">🎭</div>
+      <div class="shopMain"><b>自由選職業・任意栽培</b><div>屬性與進度跟著角色槽位走，不跟職業走：角色1 先當戰士練力量，下一輪回大廳換弓箭手練敏捷、再換法師練智力，可以培養全能型，也可以三人同職業。開始前按「📈 角色栽培」換，入夜連續守夜整輪鎖定。</div></div></div>
+    <div class="shopRow"><div class="shopIc">📈</div>
+      <div class="shopMain"><b>屬性靠累積成長</b><div>普攻傷害一開始是 1。力量只對戰士、敏捷只對弓箭手、智力只對法師有用：該屬性每升 1 級，普攻與技能傷害 ×1.1（1→1.1→1.21→1.331）。攻擊命中只累積當前職業的主屬性，要長哪個屬性就切那個職業打；等級越高，需要打越多下才升級。防禦每升 1 級防禦值 ×1.1（受傷＝怪物攻擊÷防禦值）、血量上限 +10，被怪物打中累積防禦。</div></div></div>
+    <div class="shopRow"><div class="shopIc">🌅</div>
+      <div class="shopMain"><b>黎明自動回復・直接接下一晚</b><div>守過一晚不回大廳：短暫黎明過場中陣亡消失者以 10% 生命復活，存活者回復 10%，火焰回復 15%，然後自動開始下一晚，並新增一種新怪物。營火強度固定，不能升級。</div></div></div>
+    <div class="shopRow"><div class="shopIc">🛡️</div>
+      <div class="shopMain"><b>自動相互鎖定</b><div>怪物全部衝營火。怪進到角色附近會自動相互鎖定：一對一專心互打；沒被鎖的怪繼續打營火，角色陣亡後怪會恢復衝營火。沒鎖定目標的角色會主動回防正在打營火的怪；弓箭手／法師射擊時站定硬直，拉打也會被怪追上。人物不出營火圈。</div></div></div>
+    <div class="shopRow"><div class="shopIc">☁️</div>
+      <div class="shopMain"><b>雲端存檔（自動）</b><div id="cloudState">設定名字＋密碼後，進度自動存到雲端，換手機、瀏覽器清掉都不怕。第一次設定會用目前進度建立帳號；之後在別的手機輸入同一組名字密碼就會接回進度。</div>
+      <div style="display:flex;gap:6px;margin-top:6px;"><input id="cloudName" placeholder="名字" maxlength="20" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"><input id="cloudPass" type="password" placeholder="密碼" maxlength="30" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"></div></div>
+      <button class="buyBtn" id="btnCloudLink">連結雲端</button></div>
+    <div class="shopRow"><div class="shopIc">💾</div>
+      <div class="shopMain"><b>存檔碼備份・還原</b><div>按「匯出」把進度變成一串碼，複製貼到 LINE 記事本保存；進度不見時，把碼貼回下面按「匯入」就還原。換手機也能搬。</div>
+      <textarea id="saveCodeBox" rows="3" style="width:100%;margin-top:6px;border-radius:8px;padding:6px;font-size:12px;" placeholder="存檔碼貼這裡"></textarea></div>
+      <div style="display:flex;flex-direction:column;gap:6px;"><button class="buyBtn" id="btnExportSave">匯出</button><button class="buyBtn" id="btnImportSave">匯入</button></div></div>
+    <div class="shopRow deleteRow"><div class="shopIc">🆕</div>
+      <div class="shopMain"><b>刪除存檔・重新創角</b><div>刪除存檔：屬性、成長進度、職業選擇、最高紀錄全部清空，三人屬性與進度歸零、職業回預設戰士／弓箭手／法師重新開始。點一次後按鈕會變紅（不限時），再點一次才真的刪除；關閉此面板會取消確認。</div></div>
+      <button class="buyBtn" id="btnNewGame" style="border-color:#ff8a7a;">刪除存檔</button></div>
+    <div class="sub" id="saveState" style="margin-top:10px;"></div>
+  </div></div>
+
+  <div class="panelWrap" id="pauseWrap"><div class="panel" id="pauseCard">
+    <h2>⏸ 戰鬥暫停</h2>
+    <div class="sub" id="pauseInfo">本輪第 1 晚</div>
+    <div class="pauseBtns">
+      <button class="pBtn" id="btnResume">▶️ 繼續戰鬥</button>
+      <button class="pBtn" id="btnPauseCultivate">📈 角色栽培<small>關閉後回到暫停</small></button>
+      <button class="pBtn warn" id="btnSurrender">🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small></button>
+    </div>
+    <div class="lockNote">🔒 戰鬥中鎖定</div>
+  </div></div>
+
+  <div class="panelWrap" id="overWrap"><div class="panel" id="overCard">
+    <div style="font-size:44px;">🌑</div>
+    <div class="big">營火熄滅了</div>
+    <div class="sub" id="overReason">怪物撲滅了最後的火光。</div>
+    <div id="overStats"></div>
+    <button id="btnRelight">🔥 重新點燃營火<small>從第 1 晚重來・屬性與成長進度全保留・火焰與三人全滿</small></button>
+  </div></div>
+
+  <div id="createOverlay"><div class="createCard">
+    <h1>🔥 火焰營地</h1>
+    <div style="font-size:15px;font-weight:900;color:#fff;letter-spacing:3px;margin-top:2px;">命 運 栽 培</div>
+    <div class="tag">角色1・角色2・角色3 同時出場，守護中央營火。<br>開始前在大廳自由選職業（預設戰士／弓箭手／法師），入夜後整輪鎖定。<br>入夜連續守夜：守成功直接接下一晚，不跳回大廳，直到失敗。每輪從第 1 晚開始，怪物衝營火且可直接穿越角色，進到角色附近自動相互鎖定一對一，沒被鎖的怪照樣穿越過去打營火，沒鎖定目標的角色會回防打營火的怪，弓／法射擊站定硬直，人物不出營火圈；攻擊命中與被打都會累積屬性成長。</div>
+    <div id="deletedNote">✅ 已刪檔：三人屬性全 1、成長進度全 0、職業回預設戰/弓/法</div>
+    <input id="nameInput" maxlength="10" placeholder="輸入隊伍名字" autocomplete="off">
+    <div class="startAttrs">
+      <span>角色1 ⚔️ 戰士</span><span>角色2 🏹 弓箭手</span><span>角色3 🔮 法師</span>
+    </div>
+    <div class="startAttrs">
+      <span>💪 力量</span><span>🌀 敏捷</span><span>🔮 智力</span><span>🛡️ 防禦</span>
+    </div>
+    <button id="btnStart">點燃營火，開始守夜</button>
+    <div class="tag" style="margin:12px 0 0;font-size:12px;">操作：開始前按「📈 角色栽培」幫角色1/2/3 換職業，入夜連續守夜整輪鎖定；三人自動迎戰與普攻（電腦可用 WASD 微調隊伍中心）；右下技能鈕（或鍵盤 1–6）施放三人技能，技能區左邊「🤖 自動施法」圓鈕可開關自動放技能。普攻傷害起點 1，力量（戰士）／敏捷（弓箭手）／智力（法師）每升 1 級傷害 ×1.1，攻擊命中只累積當前職業主屬性，被怪物打中累積防禦（防禦值每級 ×1.1、血量 +10）。角色陣亡立刻消失，黎明以 10% 生命復活、存活者回復 10%，直接接下一晚，每晚新增一種新怪物。保護營火火焰值，三人全陣亡或火焰歸零才結束回大廳，下一輪從第 1 晚重來。</div>
+  </div></div>
+
+  <div id="banner"><div class="bT"></div><div class="bS"></div></div>
+  <div id="toast"></div>
+  <div id="errBox"></div>
+</div>
+<script>
+"use strict";
+/* ================= 火焰營地：命運栽培 v53（大廳選職業・入夜連續守夜直到失敗・屬性靠攻擊與被打累積成長） ================= */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const irnd=(a,b)=>Math.floor(rnd(a,b+1));
+const SAVE_KEY="flameCampFateV1";
+const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
+const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
+const CAMP_R=275; /* v30 營火圈半徑：人物不能跑出圈外 */
+const LOCK_R=165; /* v30 鎖定範圍：怪進到角色此距離內自動相互鎖定 */
+
+const ATTRS=[
+ {key:"str",name:"力量",ic:"💪",color:"#e0653a",bg:"linear-gradient(180deg,#7c2d12,#451a03)",
+  desc:"只對戰士有用：力量每升 1 級，戰士普攻與技能傷害 ×1.1（力量1=傷害1、2=1.1、3=1.21）。成長：以戰士攻擊命中累積。"},
+ {key:"agi",name:"敏捷",ic:"🌀",color:"#57c96b",bg:"linear-gradient(180deg,#14532d,#052e16)",
+  desc:"只對弓箭手有用：敏捷每升 1 級，弓箭手普攻與技能傷害 ×1.1（敏捷1=傷害1、2=1.1、3=1.21）。成長：以弓箭手攻擊命中累積。"},
+ {key:"int",name:"智力",ic:"🔮",color:"#b07fe8",bg:"linear-gradient(180deg,#4c1d95,#2a0a52)",
+  desc:"只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.1（智力1=傷害1、2=1.1、3=1.21）。成長：以法師攻擊命中累積。"},
+ {key:"def",name:"防禦",ic:"🛡️",color:"#e8b64c",bg:"linear-gradient(180deg,#713f12,#422006)",
+  desc:"防禦每升 1 級，防禦值 ×1.1（防禦1=1、2=1.1、3=1.21），受傷＝怪物攻擊÷防禦值；血量上限固定 +10（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。"},
+];
+const ATTR_NAME={str:"力量",agi:"敏捷",int:"智力",def:"防禦"};
+const MAIN_ATTR={warrior:"str",archer:"agi",mage:"int"};
+/* v16 三角色槽位：屬性與成長進度跟著槽位走，職業白天在大廳自由選、入夜鎖定 */
+const SLOT_IDS=["c1","c2","c3"];
+const SLOT_NAMES=["角色1","角色2","角色3"];
+const DEFAULT_CLASSES={c1:"warrior",c2:"archer",c3:"mage"};
+const SLOT_GUARD=[
+ {guardA:-Math.PI/2,guardR:108,formOff:[0,-62]},
+ {guardA:Math.PI*0.82,guardR:90,formOff:[-56,36]},
+ {guardA:Math.PI*0.18,guardR:90,formOff:[56,36]},
+];
+
+const SKILLS=[ /* v36 技能冷卻×1.5；技能傷害＝普攻傷害×mult（普攻傷害由職業主屬性決定，每級×1.1） */
+ {id:"whirl",name:"旋風斬",ic:"🌀",attr:"str",mp:10,cd:9,kind:"aoe",magic:false,mult:1.08,radius:118,
+  desc:"橫掃周圍一圈敵人並擊退。傷害＝普攻傷害×1.08。"},
+ {id:"quake",name:"大地重擊",ic:"🌋",attr:"def",mp:14,cd:13.5,kind:"quake",magic:false,mult:0.75,radius:112,
+  desc:"重擊地面震暈周圍敵人並獲得護盾（護盾＝普攻傷害×2）。傷害＝普攻傷害×0.75。"},
+ {id:"arrows",name:"多重箭雨",ic:"🏹",attr:"agi",mp:16,cd:13.5,kind:"arrows",magic:false,mult:0.48,
+  desc:"朝目標區域射出 7 支箭，落地小範圍傷害。每箭＝普攻傷害×0.48。"},
+ {id:"poison",name:"毒箭",ic:"☠️",attr:"agi",mp:10,cd:10.5,kind:"dot",magic:false,mult:0.66,
+  desc:"射出毒箭命中目標，之後中毒持續掉血 4 秒。直擊＝普攻傷害×0.66，毒傷＝普攻傷害×0.35/秒。"},
+ {id:"fireball",name:"火球爆裂",ic:"🔥",attr:"int",mp:12,cd:7.5,kind:"projectile",magic:true,mult:1.26,
+  desc:"射出爆裂火球，命中時範圍爆炸。傷害＝普攻傷害×1.26。"},
+ {id:"frost",name:"冰霜新星",ic:"❄️",attr:"int",mp:14,cd:12,kind:"frost",magic:true,mult:0.9,radius:128,
+  desc:"寒氣以自身為中心爆發，傷害並緩速周圍敵人、短暫凍結。傷害＝普攻傷害×0.9。"},
+];
+const SKILL_BY_ID={}; for(const sk of SKILLS) SKILL_BY_ID[sk.id]=sk;
+const CLASSES=[
+ {id:"warrior",name:"戰士",ic:"⚔️",short:"戰",role:"近戰坦克・守在營火圈前排",basic:"近戰大劍揮砍",
+  attrText:"力量",bonus:"傷害由力量決定（每級×1.1）",weapon:"greatsword",ranged:false,range:92,
+  skills:["whirl","quake"],guardA:-Math.PI/2,guardR:108,formOff:[0,-62]},
+ {id:"archer",name:"弓箭手",ic:"🏹",short:"弓",role:"遠程射手",basic:"遠程射箭（射程最遠）",
+  attrText:"敏捷",bonus:"傷害由敏捷決定（每級×1.1）",weapon:"bow",ranged:true,range:285,
+  skills:["arrows","poison"],guardA:Math.PI*0.82,guardR:90,formOff:[-56,36]},
+ {id:"mage",name:"法師",ic:"🔮",short:"法",role:"遠程法術",basic:"遠程法術彈",
+  attrText:"智力",bonus:"傷害由智力決定（每級×1.1）",weapon:"staff",ranged:true,range:250,
+  skills:["fireball","frost"],guardA:Math.PI*0.18,guardR:90,formOff:[56,36]},
+];
+const CLASS_BY_ID={}; for(const c of CLASSES) CLASS_BY_ID[c.id]=c;
+function classDef(id){return CLASS_BY_ID[id]||CLASSES[0];}
+function skillDef(id){return SKILL_BY_ID[id]||SKILLS[0];}
+
+/* v31 每過一晚新增一種新怪物：陣列順序＝解鎖順序（由弱到強），第 N 晚出怪池有 N 種。
+   第1晚只有史萊姆；第7~12晚為新增種類；第13晚起以強化變體無限延續（見 enemyPoolForNight） */
+const ENEMY_TYPES=[ /* v34 怪物血量加厚（v33 的 ×2.24，模擬微調）：第一輪不期待守過第 1 晚，靠累積成長再來 */
+ {type:"slime",name:"史萊姆",hp:6.72,atk:1,spd:62,r:16,range:34},
+ {type:"bat",name:"蝙蝠",hp:4.48,atk:1,spd:112,r:13,range:32},
+ {type:"skeleton",name:"骷髏",hp:8.96,atk:1.2,spd:74,r:15,range:36},
+ {type:"spider",name:"蜘蛛",hp:6.72,atk:1.3,spd:98,r:15,range:34},
+ {type:"orc",name:"獸人",hp:13.44,atk:1.6,spd:60,r:18,range:40},
+ {type:"mage",name:"法師怪",hp:6.72,atk:1.7,spd:66,r:15,range:230,ranged:true,magic:true},
+ {type:"wolf",name:"野狼",hp:6.72,atk:1.3,spd:128,r:14,range:34},
+ {type:"goblin",name:"哥布林",hp:8.96,atk:1.4,spd:90,r:14,range:34},
+ {type:"ghost",name:"幽靈",hp:8.96,atk:1.7,spd:84,r:15,range:36,magic:true},
+ {type:"gargoyle",name:"石像鬼",hp:20.16,atk:1.7,spd:52,r:19,range:42},
+ {type:"vampire",name:"吸血鬼",hp:13.44,atk:2,spd:98,r:15,range:36},
+ {type:"darkknight",name:"暗黑騎士",hp:17.92,atk:2.1,spd:68,r:17,range:40},
+];
+/* 第13晚起的強化變體：每晚輪流以一種已解鎖怪物為底，換色＋前綴＋數值小幅提升，
+   確保任何夜數都有一種「新」怪物加入池子，無上限 */
+const VARIANT_PREFIX=[
+ {pre:"狂暴",tint:"#e5484d"},{pre:"劇毒",tint:"#57c96b"},{pre:"寒霜",tint:"#6ec6e8"},
+ {pre:"烈焰",tint:"#fb923c"},{pre:"暗影",tint:"#8b5cf6"},{pre:"黃金",tint:"#ffd23e"},
+ {pre:"血月",tint:"#ff4d6d"},{pre:"虛空",tint:"#4dd0e1"},
+];
+function variantDefForNight(night){
+ const base=ENEMY_TYPES[(night-13)%ENEMY_TYPES.length];
+ const tier=1+Math.floor((night-13)/ENEMY_TYPES.length); /* 每繞完一輪再強一階 */
+ const v=VARIANT_PREFIX[(night-13)%VARIANT_PREFIX.length];
+ const mul=1+0.10*tier; /* 變體本身只小幅提升，主要強度來自夜數成長曲線 */
+ return Object.assign({},base,{name:v.pre+base.name,tint:v.tint,variant:tier,
+  hp:+(base.hp*mul).toFixed(2),atk:+(base.atk*mul).toFixed(2),spd:Math.round(base.spd*(1+0.03*tier))});
+}
+/* 第 N 晚的出怪池：恰好 N 種（第1晚只有史萊姆，之後每晚多一種，舊怪繼續混合出現） */
+function enemyPoolForNight(night){
+ const n=Math.max(1,Math.floor(night)||1),pool=[];
+ for(let i=0;i<n;i++) pool.push(i<ENEMY_TYPES.length?ENEMY_TYPES[i]:variantDefForNight(i+1));
+ return pool;
+}
+function newMonsterForNight(night){const pool=enemyPoolForNight(night);return pool[pool.length-1];}
+
+/* ---------- 狀態 ---------- */
+function freshAttrs(){return {str:1,agi:1,int:1,def:1};}
+function freshProgress(){return {str:0,agi:0,int:0,def:0};}
+function defaultState(){
+ return {created:false,name:"勇者",muted:false,autoCast:false,
+  classesBy:{c1:"warrior",c2:"archer",c3:"mage"},
+  attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
+  progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
+  heroHp:{},heroMp:{},night:1,bestNight:0,
+  kills:0,deaths:0,version:54,v15Migrated:true,v16Migrated:true};
+}
+let G=defaultState();
+let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
+let dawnTimer=0;           /* >0：黎明過場，倒數完自動開始下一晚，不回大廳 */
+let lastClearedNight=0;
+let runNightFloor=1; /* v50 本輪夜數下限：夜數只准往上，防任何路徑倒退 */
+let paused=false;
+let timeNow=0;
+const fire={x:CX,y:CY,hp:40,hurtFlash:0}; /* v33 火焰血量小數字尺度 */
+const teamCenter={x:CX,y:CY+70};
+let enemies=[],projectiles=[],particles=[],floats=[],drops=[],arcs=[];
+let spawnQueue=[],spawnTimer=0,nightTotal=0,nightKills=0,runKills=0; /* v38 runKills=本輪擊殺，入夜歸零、連續守夜累加到失敗 */
+const heroes=SLOT_IDS.map((key,i)=>({
+ idx:i,key,slotName:SLOT_NAMES[i],cls:DEFAULT_CLASSES[key],def:classDef(DEFAULT_CLASSES[key]),
+ guardA:SLOT_GUARD[i].guardA,guardR:SLOT_GUARD[i].guardR,formOff:SLOT_GUARD[i].formOff,
+ x:CX,y:CY,vx:0,vy:0,face:1,walkPhase:rnd(0,9),moving:false,
+ atkTimer:0,atkAnim:0,hurtFlash:0,invuln:0,cds:[0,0],hp:null,mp:null,shield:0,rootT:0,defendTarget:null,
+ downed:false,target:null,r:15,
+}));
+function heroByKey(key){return heroes.find(h=>h.key===key)||heroes[0];}
+function heroLabel(h){return h.slotName+" "+h.def.ic;}
+function syncHeroClasses(){
+ if(!G.classesBy) G.classesBy=Object.assign({},DEFAULT_CLASSES);
+ for(const h of heroes){
+  const cid=CLASS_BY_ID[G.classesBy[h.key]]?G.classesBy[h.key]:DEFAULT_CLASSES[h.key];
+  G.classesBy[h.key]=cid; h.cls=cid; h.def=classDef(cid);
+ }
+}
+/* 白天在大廳換職業：屬性/進度跟著槽位走，血魔等比例換算；入夜後鎖定 */
+function setHeroClass(idx,clsId){
+ const h=heroes[idx];
+ if(!h||!CLASS_BY_ID[clsId]) return false;
+ if(!G.created||phase!=="day"){
+  toast("🔒 連續守夜整輪鎖定，失敗或投降回大廳才能換職業",2400); return false;
+ }
+ if(h.cls===clsId) return true;
+ const oldD=derivedFor(h.cls,null,h.key);
+ const hpP=h.hp===null?1:clamp(h.hp/oldD.maxHp,0,1);
+ const mpP=h.mp===null?1:clamp(h.mp/oldD.maxMp,0,1);
+ G.classesBy[h.key]=clsId; h.cls=clsId; h.def=classDef(clsId);
+ const newD=derivedFor(h.cls,null,h.key);
+ h.hp=Math.max(1,Math.round(newD.maxHp*hpP));
+ h.mp=Math.round(newD.maxMp*mpP);
+ h.cds=[0,0]; h.target=null; h.shield=0; h.downed=false;
+ buildHUD(); refreshCultivatePanel(); refreshCultivatePanel(); refreshHUD(); refreshPhaseUI();
+ toast("🎭 "+h.slotName+" 改為 "+h.def.ic+" "+h.def.name+"（屬性與進度保留）",2000);
+ SFX.click(); save();
+ return true;
+}
+function derivedFor(clsId,attrsOverride,key){
+ const a=attrsOverride||(key&&G.attrsBy[key])||G.attrsBy[clsId]||freshAttrs();
+ /* v33 小數字×1.1成長：普攻傷害只由職業主屬性決定（戰士力量/弓箭手敏捷/法師智力），
+    等級1=1，每升1級×1.1；其他屬性對該職業完全無效。
+    防禦值=1.1^(防禦等級-1)，受傷=怪物攻擊÷防禦值；血量上限=20+防禦等級×10。
+    攻速/移速/魔力固定，無暴擊/閃避/抗性/冷卻縮減/血量自然回復。 */
+ const mainKey=MAIN_ATTR[clsId]||"str";
+ const dmg=Math.pow(1.1,Math.max(1,a[mainKey])-1);
+ const defVal=Math.pow(1.1,Math.max(1,a.def)-1);
+ return {
+  maxHp:20+Math.max(1,a.def)*10,
+  maxMp:50,
+  atk:dmg,patk:dmg,matk:dmg,
+  def:defVal,defVal,
+  critRate:0,critDmg:1,
+  atkSpeed:1/1.27, /* 普攻間隔固定約1.27秒 */
+  moveSpeed:49.28, /* v36 角色移速再慢約兩成（61.6×0.80） */
+  dodge:0,hpRegen:0,mpRegen:2,cdr:0,resist:0,
+ };
+}
+function fireMax(){return 40;} /* v33 火焰血量40（模擬微調：30時第二輪推不遠） */
+function fireRegen(){return 0.04;} /* v33 依火焰血量等比 */
+/* ---------- 累積成長：攻擊命中長攻擊屬性、被打長防禦，進度滿自動 +1 ---------- */
+/* 門檻：攻擊屬性第一級 48 進度（主屬性 +3/命中，約 16 次命中；原定 75 時戰士近戰
+   命中數較少（第一晚約 16-22 次）、多半升不了，實測後微調為 48，讓三人第一晚都能 +1）、防禦第一級 45 進度
+   （+3/被打，約被打 15 次）；該屬性每升一級門檻約 ×1.4 */
+function growthNeed(key,value){
+ const base=key==="def"?45:48;
+ return Math.round(base*Math.pow(1.4,Math.max(1,value)-1));
+}
+function addGrowth(hero,key,amount,opts){
+ if(!hero||!(amount>0)) return 0;
+ if(!G.progBy) G.progBy={c1:freshProgress(),c2:freshProgress(),c3:freshProgress()};
+ if(!G.progBy[hero.key]) G.progBy[hero.key]=freshProgress();
+ const prog=G.progBy[hero.key], attrs=G.attrsBy[hero.key];
+ prog[key]=(prog[key]||0)+amount;
+ let ups=0;
+ while(prog[key]>=growthNeed(key,attrs[key])){
+  prog[key]-=growthNeed(key,attrs[key]);
+  attrs[key]++; ups++;
+  const d=derivedFor(hero.cls,null,hero.key);
+  if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
+   hero.hp=clamp(hero.hp+10,0,d.maxHp); /* v33 防禦升級血量上限+10，升級當下回+10 */
+  if(!(opts&&opts.silent)){
+   addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+attrs[key],"#ffd23e",19);
+   spawnParticles(hero.x,hero.y-40,"#ffd23e",16,150,0.7,3.5);
+   SFX.fanfare();
+  }
+ }
+ return ups;
+}
+/* v33 攻擊命中：只累積當前職業主屬性 +3（要長敏捷就切弓箭手打，副屬性不長） */
+function recordAttackHit(hero){
+ if(!hero||hero.downed) return;
+ addGrowth(hero,MAIN_ATTR[hero.cls],3);
+}
+/* 被怪物打中（護盾擋下也算）：防禦進度 +3 */
+function recordDefenseHit(hero){ addGrowth(hero,"def",3); }
+function skillCdMax(hero,sk){return sk.cd;} /* v33 冷卻固定，無縮減 */
+function skillDamage(hero,sk){
+ /* v33 技能傷害＝該角色普攻傷害×技能倍率 */
+ return derivedFor(hero.cls,null,hero.key).atk*sk.mult;
+}
+function clampHeroStats(h){
+ const d=derivedFor(h.cls,null,h.key);
+ if(h.hp===null||!isFinite(h.hp)) h.hp=d.maxHp;
+ if(h.mp===null||!isFinite(h.mp)) h.mp=d.maxMp;
+ h.hp=clamp(h.hp,0,d.maxHp); h.mp=clamp(h.mp,0,d.maxMp);
+ h.shield=clamp(h.shield||0,0,d.maxHp*0.6);
+ h.downed=h.hp<=0;
+ return d;
+}
+function placeHeroesAtGuard(){
+ for(const h of heroes){
+  h.x=fire.x+Math.cos(h.guardA)*h.guardR;
+  h.y=fire.y+Math.sin(h.guardA)*h.guardR;
+  h.vx=h.vy=0; h.target=null;
+  h.face=h.x>=fire.x?1:-1;
+ }
+ teamCenter.x=CX; teamCenter.y=CY+70;
+}
+
+/* ---------- 存檔（沿用同一 key；屬性/成長進度/最高紀錄永久保留，每輪夜數不保存） ---------- */
+function save(){
+ if(!G.created) return; /* 未創角（含刪檔後）不寫存檔，避免舊資料被自動存檔寫回 */
+ try{
+  if(!G.classesBy) G.classesBy=Object.assign({},DEFAULT_CLASSES);
+  for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
+   G.classesBy[h.key]=h.cls;}
+  G.version=54; G.v15Migrated=true; G.v16Migrated=true;
+  const out=Object.assign({},G);
+  delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
+  delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
+  delete out.potions; /* v23 起舊欄位不寫回 */
+  G.savedAt=Date.now(); out.savedAt=G.savedAt;
+  const txt=JSON.stringify(out); lastSaveTxt=txt;
+  localStorage.setItem(SAVE_KEY,txt);
+  try{localStorage.setItem(SAVE_BAK_KEY,txt);}catch(e2){} /* v51 雙寫備份 */
+  try{ /* v52 Cookie 鏡像：某些 App 內建瀏覽器會清 localStorage，Cookie 再保一份 */
+   if(txt.length<3500) document.cookie="flameCampSave="+encodeURIComponent(txt)+";max-age=31536000;path=/;SameSite=Lax";
+  }catch(e3){}
+  scheduleCloudUpload();
+ }catch(e){}
+}
+function sanitizeAttrs(raw){
+ const a=freshAttrs();
+ if(raw){
+  for(const k of ["str","agi","int"]) a[k]=clamp(Math.round(+raw[k])||1,1,999);
+  /* 舊版體質轉為防禦 */
+  a.def=clamp(Math.round(+(raw.def!==undefined?raw.def:raw.vit))||1,1,999);
+ }
+ return a;
+}
+function sanitizeProgress(raw){
+ const pr=freshProgress();
+ if(raw) for(const k in pr) pr[k]=clamp(Math.round(+raw[k])||0,0,1000000);
+ return pr;
+}
+function load(){
+ try{
+  let raw=localStorage.getItem(SAVE_KEY);
+  if(!raw) raw=localStorage.getItem(SAVE_BAK_KEY); /* v51 主存檔不見時用備份 */
+  if(!raw){ /* v52 localStorage 被清時改讀 Cookie 鏡像 */
+   const m=document.cookie.match(/(?:^|; )flameCampSave=([^;]*)/);
+   if(m) raw=decodeURIComponent(m[1]);
+  }
+  if(!raw) return false;
+  let sv;
+  try{sv=JSON.parse(raw);}catch(e1){ /* v51 主存檔損壞時改讀備份 */
+   const bak=localStorage.getItem(SAVE_BAK_KEY);
+   if(!bak||bak===raw) return false;
+   sv=JSON.parse(bak);
+  }
+  const d=defaultState();
+  G=Object.assign(d,sv);
+  const oldGold=Math.max(0,Math.round(+sv.gold)||0);
+  delete G.potions; /* v23 起舊存檔欄位忽略 */
+  G.autoCast=!!sv.autoCast;
+  G.kills=Math.max(0,Math.round(+G.kills)||0);
+  G.deaths=Math.max(0,Math.round(+G.deaths)||0);
+  G.bestNight=clamp(Math.round(+G.bestNight)||0,0,9999);
+  let unspentPts=0;
+  const isSlotSave=!!(sv.attrsBy&&typeof sv.attrsBy==="object"&&sv.attrsBy.c1);
+  if(isSlotSave){
+   /* v16 存檔：屬性/進度/職業都綁角色槽位 */
+   G.attrsBy={c1:sanitizeAttrs(sv.attrsBy.c1),
+    c2:sanitizeAttrs(sv.attrsBy.c2),c3:sanitizeAttrs(sv.attrsBy.c3)};
+   const sp=sv.progBy||{};
+   G.progBy={c1:sanitizeProgress(sp.c1),
+    c2:sanitizeProgress(sp.c2),c3:sanitizeProgress(sp.c3)};
+   G.classesBy={};
+   for(const key of SLOT_IDS)
+    G.classesBy[key]=CLASS_BY_ID[(sv.classesBy||{})[key]]
+     ?sv.classesBy[key]:DEFAULT_CLASSES[key];
+  }else{
+   /* v15 以前：戰士/弓箭手/法師的屬性與進度分別對應角色1/2/3，職業預設戰/弓/法 */
+   let legacyAttrs,legacyProg={};
+   if(sv.attrsBy&&typeof sv.attrsBy==="object"){
+    legacyAttrs={warrior:sanitizeAttrs(sv.attrsBy.warrior),
+     archer:sanitizeAttrs(sv.attrsBy.archer),mage:sanitizeAttrs(sv.attrsBy.mage)};
+    const pb=sv.pointsBy||{};
+    unspentPts=["warrior","archer","mage"]
+     .reduce((sum,id)=>sum+Math.max(0,Math.round(+pb[id])||0),0);
+    legacyProg=sv.progBy||{};
+   }else{
+    /* v10（或更舊）：原屬性複製給三人，未分配點數三人各一份 */
+    const base=sanitizeAttrs(sv.attrs);
+    let pts=Math.max(0,Math.round(+sv.points)||0);
+    if(!sv.v8Migrated&&sv.attrs){
+     const oldVal=Math.round(+sv.attrs.spi)||1;
+     pts+=Math.max(0,oldVal-1);
+    }
+    legacyAttrs={warrior:Object.assign({},base),archer:Object.assign({},base),mage:Object.assign({},base)};
+    unspentPts=pts*3;
+    G.bestNight=0;
+   }
+   G.attrsBy={c1:legacyAttrs.warrior,c2:legacyAttrs.archer,c3:legacyAttrs.mage};
+   G.progBy={c1:sanitizeProgress(legacyProg.warrior),
+    c2:sanitizeProgress(legacyProg.archer),c3:sanitizeProgress(legacyProg.mage)};
+   G.classesBy=Object.assign({},DEFAULT_CLASSES);
+  }
+  syncHeroClasses();
+  let migratedNow=false;
+  if(!sv.v15Migrated&&sv.created){
+   /* v15 遷移（只給一次）：體質已轉為防禦；舊貨幣（及更舊存檔的未用點數/等級/
+      營火花費折算）平分給三人，1 單位=1 進度加進各自的主屬性，可能直接升級 */
+   let comp=oldGold;
+   if(!sv.v12Migrated){
+    comp+=unspentPts*25+Math.max(0,(Math.round(+sv.level)||1)-1)*25;
+    const oldFireLv=clamp(Math.round(+sv.fireLv)||1,1,99);
+    for(let lv=1;lv<oldFireLv;lv++) comp+=Math.round(150*Math.pow(lv,1.4));
+   }
+   const per=Math.floor(comp/3); let rem=comp-per*3;
+   for(const h of heroes){
+    const amt=per+(rem>0?1:0); if(rem>0) rem--;
+    if(amt>0) addGrowth(h,MAIN_ATTR[h.cls],amt,{silent:true});
+   }
+   G._migrateNote="舊存檔已遷移：體質轉為防禦，舊貨幣折算為三人主屬性成長進度（每人約 +"+
+    per+"）。角色1/2/3 白天可在大廳自由選職業，入夜後鎖定";
+   migratedNow=true;
+  }else if(!sv.v16Migrated&&sv.created){
+   G._migrateNote="舊存檔已遷移：原戰士/弓箭手/法師的屬性與進度對應角色1/2/3，"+
+    "開始前可在營火大廳自由選職業（可重複），入夜連續守夜整輪鎖定，失敗或投降回大廳才能換";
+   migratedNow=true;
+  }
+  delete G.attrs; delete G.points; delete G.pointsBy; delete G.cls; delete G.gold;
+  delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
+  delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
+  delete G.skillsOwned; delete G.skillsEquipped;
+  G.version=54; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  /* 每次載入都是新的一輪：第 1 晚白天、三人與火焰全滿 */
+  G.night=1; phase="day"; dawnTimer=0;
+  fire.hp=fireMax();
+  for(const h of heroes){
+   const dv=derivedFor(h.cls,null,h.key);
+   h.hp=dv.maxHp; h.mp=dv.maxMp; h.shield=0; h.cds=[0,0]; h.downed=false; h.target=null;
+  }
+  placeHeroesAtGuard();
+  if(migratedNow&&G.created) save();
+  return !!G.created;
+ }catch(e){return false;}
+}
+
+/* ---------- 音效（WebAudio 合成） ---------- */
+let AC=null;
+function audio(){
+ if(G.muted) return null;
+ try{
+  if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended") AC.resume();
+  return AC;
+ }catch(e){return null;}
+}
+function tone(f,dur,type,vol,slide){
+ const ac=audio(); if(!ac) return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
+ if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);
+ g.gain.setValueAtTime(vol||0.08,t);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noiseHit(dur,vol){
+ const ac=audio(); if(!ac) return;
+ const n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),ch=buf.getChannelData(0);
+ for(let i=0;i<n;i++) ch[i]=(Math.random()*2-1)*(1-i/n);
+ const src=ac.createBufferSource(); src.buffer=buf;
+ const g=ac.createGain(); g.gain.value=vol||0.1;
+ const f=ac.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900;
+ src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+const SFX={
+ swing(){noiseHit(0.09,0.04);},
+ hit(){noiseHit(0.12,0.1);tone(160,0.1,"square",0.04,-70);},
+ crit(){tone(880,0.16,"square",0.06,500);noiseHit(0.14,0.1);},
+ hurt(){tone(220,0.16,"sawtooth",0.06,-110);},
+ die(){tone(300,0.35,"triangle",0.08,-220);},
+ fanfare(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.22,"triangle",0.08),i*95));},
+ skill(){tone(440,0.25,"sawtooth",0.045,520);},
+ heal(){tone(660,0.3,"sine",0.06,330);},
+ dawn(){[392,523,659].forEach((f,i)=>setTimeout(()=>tone(f,0.3,"triangle",0.08),i*130));},
+ night(){tone(196,0.5,"triangle",0.09,-60);},
+ click(){tone(700,0.05,"sine",0.035);},
+};
+/* ---------- 提示 ---------- */
+let toastT=null;
+function toast(msg,ms){
+ const el=$("toast"); el.textContent=msg; el.classList.add("show");
+ clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),ms||2400);
+}
+let bannerT=null;
+function banner(t,s,ms){
+ const b=$("banner");
+ b.querySelector(".bT").textContent=t; b.querySelector(".bS").textContent=s||"";
+ b.classList.add("show"); clearTimeout(bannerT);
+ bannerT=setTimeout(()=>b.classList.remove("show"),ms||2100);
+}
+function spawnParticles(x,y,color,n,speed,life,size){
+ if(typeof IS_MOBILE!=="undefined"&&IS_MOBILE) n=Math.ceil(n/2); /* v49 手機粒子減半 */
+ for(let i=0;i<n;i++){
+  if(particles.length>=100) particles.shift(); /* v49 粒子上限再降 */
+  const a=rnd(0,Math.PI*2),s=rnd(speed*0.25,speed);
+  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:0,life:rnd(life*0.5,life),
+   color,size:rnd(size*0.5,size),grav:130});
+ }
+}
+function addFloat(x,y,text,color,size){
+ if(floats.length>=60) floats.shift();
+ floats.push({x:x+rnd(-8,8),y,text,color:color||"#fff",size:size||16,t:0,life:0.95});
+}
+function spawnArc(x,y,angle,color){
+ if(arcs.length>=24) arcs.shift();
+ arcs.push({x,y,angle,color,t:0,life:0.2});
+}
+
+/* ---------- 角色栽培面板（三卡同屏：選職業＋屬性等級數字＋進度條） ---------- */
+const cultivateCardEls={};
+function buildCultivatePanel(){
+ const wrap=$("cultivateCards"); wrap.innerHTML="";
+ for(const h of heroes){
+  const card=document.createElement("div"); card.className="cultCard";
+  card.innerHTML='<div class="cultHead"><span class="cultName">'+h.slotName+
+   '</span><span class="cultCls"></span></div><div class="cultClsBtns"></div>'+
+   '<div class="cultDmg" style="font-size:12px;font-weight:800;color:var(--gold2);margin:2px 0 4px;"></div>';
+  const btns=card.querySelector(".cultClsBtns"), btnEls={};
+  for(const c of CLASSES){
+   const b=document.createElement("button");
+   b.className="cultClsBtn"; b.dataset.cls=c.id;
+   b.textContent=c.ic+c.name;
+   b.addEventListener("click",()=>{audio();setHeroClass(h.idx,c.id);});
+   btns.appendChild(b); btnEls[c.id]=b;
+  }
+  const attrEls={};
+  for(const at of ATTRS){
+   const row=document.createElement("div"); row.className="cultAttr";
+   row.innerHTML='<span class="attrLab">'+at.name+'<span class="attrLv">1</span></span>'+
+    '<span class="attrBar"><i style="width:0;background:'+at.color+'"></i></span>';
+   card.appendChild(row);
+   attrEls[at.key]={bar:row.querySelector(".attrBar>i"),lv:row.querySelector(".attrLv")};
+  }
+  wrap.appendChild(card);
+  cultivateCardEls[h.key]={clsEl:card.querySelector(".cultCls"),dmgEl:card.querySelector(".cultDmg"),btnEls,attrEls};
+ }
+}
+function refreshCultivatePanel(){
+ for(const h of heroes){
+  const el=cultivateCardEls[h.key]; if(!el) continue;
+  el.clsEl.textContent=h.def.ic+h.def.name;
+  if(el.dmgEl){const dv=derivedFor(h.cls,null,h.key);
+   el.dmgEl.textContent="普攻傷害 "+dv.atk.toFixed(2)+"・血量 "+dv.maxHp+"・防禦值 "+dv.defVal.toFixed(2);}
+  for(const c of CLASSES){
+   el.btnEls[c.id].classList.toggle("sel",h.cls===c.id);
+   el.btnEls[c.id].disabled=phase!=="day";
+  }
+  const attrs=G.attrsBy[h.key]||freshAttrs();
+  const prog=(G.progBy&&G.progBy[h.key])||freshProgress();
+  for(const at of ATTRS){
+   const ae=el.attrEls[at.key]; if(!ae) continue;
+   const need=growthNeed(at.key,attrs[at.key]);
+   const cur=clamp(prog[at.key]||0,0,need);
+   ae.bar.style.width=clamp(cur/need*100,0,100)+"%";
+   if(ae.lv) ae.lv.textContent=String(attrs[at.key]);
+  }
+ }
+ const lock=$("cultivateLock");
+ if(lock) lock.textContent=phase==="day"?"":"🔒 戰鬥中鎖定";
+ refreshInfo();
+}
+
+/* v54 雲端存檔（Supabase）：名字+密碼，自動上傳/下載，本機存檔當離線快取 */
+const CLOUD_URL="https://uqnzosjcpfvsbahrwzvp.supabase.co";
+const CLOUD_KEY="sb_publishable_854pv37OelxpmLiw_2unFw_72-VNvfW";
+const CLOUD_ACCT_KEY="flameCampCloudAcct";
+let lastSaveTxt=null,lastCloudUp=0,cloudTimer=null,cloudAcct=null;
+try{cloudAcct=JSON.parse(localStorage.getItem(CLOUD_ACCT_KEY)||"null");}catch(e){}
+if(!cloudAcct){try{const m=document.cookie.match(/(?:^|; )flameCampCloud=([^;]*)/);
+ if(m)cloudAcct=JSON.parse(decodeURIComponent(m[1]));}catch(e){}}
+function setCloudAcct(a){cloudAcct=a;
+ try{if(a)localStorage.setItem(CLOUD_ACCT_KEY,JSON.stringify(a));
+  else localStorage.removeItem(CLOUD_ACCT_KEY);}catch(e){}
+ try{document.cookie=a?"flameCampCloud="+encodeURIComponent(JSON.stringify(a))+
+  ";max-age=31536000;path=/;SameSite=Lax":"flameCampCloud=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
+function cloudRpc(fn,body){
+ return fetch(CLOUD_URL+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:true,
+  headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY,
+   "Content-Type":"application/json"},body:JSON.stringify(body)})
+  .then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.message||("HTTP "+r.status));}));
+}
+function cloudUploadNow(){
+ if(!cloudAcct||!lastSaveTxt)return;
+ lastCloudUp=Date.now();
+ let data; try{data=JSON.parse(lastSaveTxt);}catch(e){return;}
+ cloudRpc("save_game",{p_name:cloudAcct.name,p_pass:cloudAcct.pass,p_data:data})
+  .then(res=>{if(res==="bad_password")toast("⚠️ 雲端密碼不對，進度只存在本機",3500);})
+  .catch(()=>{}); /* 離線就先存本機，下次再傳 */
+}
+function scheduleCloudUpload(){
+ if(!cloudAcct)return;
+ const wait=8000-(Date.now()-lastCloudUp);
+ if(wait<=0){cloudUploadNow();return;}
+ if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;cloudUploadNow();},wait);
+}
+function applyCloudData(data){
+ const raw=JSON.stringify(data);
+ try{localStorage.setItem(SAVE_KEY,raw);localStorage.setItem(SAVE_BAK_KEY,raw);}catch(e){}
+ if(!load())return false;
+ enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
+ spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
+ for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];}
+ placeHeroesAtGuard();buildHUD();
+ $("createOverlay").classList.remove("open");
+ closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
+ return true;
+}
+function linkCloud(){
+ const name=($("cloudName").value||"").trim(),pass=$("cloudPass").value||"";
+ if(name.length<2){toast("⚠️ 名字至少 2 個字",3000);return;}
+ if(pass.length<4){toast("⚠️ 密碼至少 4 個字",3000);return;}
+ toast("☁️ 連結雲端中…",2500);
+ cloudRpc("load_game",{p_name:name,p_pass:pass}).then(res=>{
+  if(res&&res.status==="bad_password"){toast("⚠️ 這個名字已有人用，密碼不對，換個名字或確認密碼",4500);return;}
+  setCloudAcct({name:name,pass:pass});
+  if(res&&res.status==="ok"&&res.data){
+   const cloudAt=+res.data.savedAt||0,localAt=+G.savedAt||0;
+   if(!G.created||cloudAt>=localAt){
+    if(applyCloudData(res.data))toast("☁️ 已接回雲端進度："+name,4000);
+   }else{save();cloudUploadNow();toast("☁️ 已連結雲端，本機進度較新已上傳："+name,4000);}
+  }else{
+   if(G.created){save();cloudUploadNow();}
+   toast("☁️ 雲端帳號建立完成，之後自動存檔："+name,4000);refreshInfo();
+  }
+ }).catch(()=>toast("⚠️ 連不上雲端，檢查網路後再試",4000));
+}
+function cloudSyncOnStart(){
+ if(!cloudAcct)return;
+ cloudRpc("load_game",{p_name:cloudAcct.name,p_pass:cloudAcct.pass}).then(res=>{
+  if(res&&res.status==="ok"&&res.data){
+   const cloudAt=+res.data.savedAt||0,localAt=+G.savedAt||0;
+   if(!G.created||cloudAt>localAt){
+    if(applyCloudData(res.data))toast("☁️ 已同步雲端進度："+cloudAcct.name,3500);
+   }else if(localAt>cloudAt){save();cloudUploadNow();}
+  }else if(res&&res.status==="not_found"&&G.created){save();cloudUploadNow();}
+ }).catch(()=>{});
+}
+
+/* v53 存檔碼匯出/匯入：進度變一串碼手動備份，瀏覽器清掉也能還原 */
+function exportSaveCode(){
+ save();
+ const raw=localStorage.getItem(SAVE_KEY);
+ if(!raw){toast("還沒有存檔可以匯出",2500);return;}
+ const code="FC53."+btoa(unescape(encodeURIComponent(raw)));
+ const box=$("saveCodeBox"); if(box){box.value=code;box.select();}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(code).then(()=>toast("✅ 存檔碼已複製，貼到 LINE 記事本保存",3500),
+   ()=>toast("存檔碼在框框裡，長按全選複製保存",3500));
+ else toast("存檔碼在框框裡，長按全選複製保存",3500);
+}
+function importSaveCode(){
+ const box=$("saveCodeBox");
+ const code=box?box.value.trim():"";
+ if(!code.startsWith("FC53.")&&!code.startsWith("FC54.")){toast("⚠️ 這不是存檔碼，請貼上匯出的那串碼",3500);return;}
+ let raw;
+ try{raw=decodeURIComponent(escape(atob(code.slice(5))));JSON.parse(raw);}
+ catch(e){toast("⚠️ 存檔碼不完整，請重新複製完整那串",3500);return;}
+ try{
+  localStorage.setItem(SAVE_KEY,raw);
+  localStorage.setItem(SAVE_BAK_KEY,raw);
+ }catch(e){}
+ if(load()){
+  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
+  spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
+  for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];}
+  placeHeroesAtGuard();buildHUD();save();
+  closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
+  toast("✅ 存檔已還原：屬性與最高紀錄回來了",4000);
+ }else toast("⚠️ 還原失敗，存檔碼可能損壞",3500);
+}
+function refreshInfo(){
+ const el=$("saveState"); if(!el) return;
+ let storageOk=true; /* v52 偵測瀏覽器是否允許保存 */
+ try{localStorage.setItem("__fc_test","1");localStorage.removeItem("__fc_test");}
+ catch(e){storageOk=false;}
+ const cs=$("cloudState");
+ if(cs&&cloudAcct)cs.textContent="✅ 已連結雲端帳號「"+cloudAcct.name+"」，進度自動上傳；換手機輸入同一組名字密碼即可接回。";
+ el.textContent="存檔狀態："+G.name+
+  "・最高紀錄第 "+G.bestNight+" 晚"+
+  (storageOk?"（存檔正常，自動存於本機；每輪從第 1 晚開始）"
+   :"（⚠️ 此瀏覽器無法保存進度，請改用 Chrome／Safari 開連結玩）");
+}
+
+/* ---------- HUD ---------- */
+const hudCache={};
+function setText(id,v){if(hudCache[id]!==v){hudCache[id]=v;const el=$(id);if(el)el.textContent=v;}}
+const skillBtnEls=[];
+function buildHUD(){
+ const area=$("skillArea"); area.innerHTML=""; skillBtnEls.length=0;
+ /* 自動施法開關放在技能區左邊圓鈕位置 */
+ const autoCol=document.createElement("div"); autoCol.className="skCol";
+ autoCol.innerHTML='<div class="skHead">自動施法</div>';
+ const autoBtn=document.createElement("button");
+ autoBtn.id="btnAutoCast";
+ autoBtn.title="開啟後三人技能冷卻完成且有目標時自動施放";
+ autoBtn.addEventListener("pointerdown",e=>{e.preventDefault();audio();toggleAutoCast();});
+ autoCol.appendChild(autoBtn); area.appendChild(autoCol);
+ let keyNum=1;
+ for(const h of heroes){
+  const col=document.createElement("div"); col.className="skCol";
+  col.innerHTML='<div class="skHead">'+h.slotName+" "+h.def.ic+'</div>';
+  h.def.skills.forEach((sid,slot)=>{
+   const sk=skillDef(sid);
+   const b=document.createElement("button"); b.className="skBtn";
+   b.innerHTML='<span class="key">'+(keyNum++)+'</span><span class="ic">'+sk.ic+
+    '</span>'+sk.name+'<span class="cdMask"></span><span class="cdNum"></span>';
+   b.title=h.slotName+" "+h.def.name+"「"+sk.name+"」："+sk.desc;
+   b.addEventListener("pointerdown",e=>{e.preventDefault();audio();castSkill(h.idx,slot);});
+   col.appendChild(b);
+   skillBtnEls.push({btn:b,mask:b.querySelector(".cdMask"),num:b.querySelector(".cdNum"),hero:h,slot,sk});
+  });
+  area.appendChild(col);
+ }
+ refreshAutoCastBtn();
+}
+function nightEnemyTotal(n){return n%5===0?12+n*2:16+n*5;}
+function canFastNight(){return phase==="night"&&dawnTimer<=0&&!paused&&G.night<G.bestNight;}
+function refreshFastBtn(){const b=$("btnFastNight"); if(b) b.style.display=canFastNight()?"block":"none";}
+function refreshPhaseUI(){
+ refreshAutoCastBtn();
+ $("dayBar").style.display=phase==="day"?"block":"none";
+ $("nightCtl").style.display=phase==="night"?"block":"none";
+ /* 戰鬥上方只顯示第幾晚（白天/結束不顯示） */
+ $("statusBar").style.display=phase==="night"?"flex":"none";
+ const boss=G.night%5===0;
+ setText("nightSub","連續守夜・第 "+G.night+" 晚");
+ refreshCultivatePanel(); refreshFastBtn();
+}
+function refreshHUD(){
+ setText("charName",G.name);
+ setText("charBest","最高 第 "+G.bestNight+" 晚");
+ $("btnMute").textContent=G.muted?"🔇":"🔊";
+ setText("phasePill",phase==="night"&&dawnTimer>0?("🌅 第 "+G.night+" 晚")
+  :phase==="night"?("🌙 第 "+G.night+" 晚"):"");
+ for(const s of skillBtnEls){
+  const cd=s.hero.cds[s.slot], cdMax=skillCdMax(s.hero,s.sk);
+  s.mask.style.height=cd>0?clamp(cd/cdMax*100,0,100)+"%":"0%";
+  const num=cd>0?String(Math.ceil(cd)):"";
+  if(s._num!==num){s._num=num;s.num.textContent=num;}
+  s.btn.classList.toggle("heroDown",s.hero.downed);
+  s.btn.classList.toggle("noMp",!s.hero.downed&&s.hero.mp<s.sk.mp);
+ }
+}
+
+/* 刪除確認不限時：變紅後保持，直到真的刪除或關閉面板（closeAllPanels）才重置，
+   避免使用者第二下點慢了以為已刪、其實只是重新進入確認 */
+let deleteArmed=false;
+let justDeleted=false;
+function resetDeleteConfirm(){
+ deleteArmed=false;
+ const btn=$("btnNewGame");
+ if(btn){btn.textContent="刪除存檔";btn.classList.remove("confirmDelete");}
+}
+function armDeleteConfirm(){
+ deleteArmed=true;
+ const btn=$("btnNewGame");
+ if(btn){btn.textContent="⚠️ 再點一次確認刪除";btn.classList.add("confirmDelete");}
+}
+/* 新的一輪：一律第 1 晚白天、三人與火焰全滿；屬性與成長進度不動 */
+function resetRunToNight1(){
+ G.night=1; phase="day"; dawnTimer=0; lastClearedNight=0; runNightFloor=1;
+ enemies=[];projectiles=[];drops=[];spawnQueue=[];
+ fire.hp=fireMax();
+ for(const h of heroes){
+  const d=derivedFor(h.cls,null,h.key);
+  h.hp=d.maxHp; h.mp=d.maxMp; h.shield=0; h.downed=false; h.cds=[0,0]; h.target=null; h.lock=null;
+ }
+ placeHeroesAtGuard();
+ $("overWrap").classList.remove("open");
+ refreshPhaseUI(); refreshHUD();
+}
+/* ---------- 夜晚進攻流程 ---------- */
+function makeEnemy(def,x,y,night,elite,boss){
+ /* v33 小數字尺度：怪物血量每晚×1.10、攻擊每晚×1.07（配合傷害每級×1.1）；
+    精英血×2.6攻×1.5、Boss血×4攻×1.4 */
+ const hpMul=Math.pow(1.10,night-1)*(elite?2.6:1)*(boss?4:1);
+ const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.4:1);
+ const e={type:def.type,name:def.name||def.type,tint:def.tint||null,variant:def.variant||0,x,y,vx:0,vy:0,r:def.r*(elite?1.25:1)*(boss?1.75:1),
+  maxHp:+(def.hp*hpMul).toFixed(2),atk:+(def.atk*atkMul).toFixed(3),spd:def.spd*1.12*0.6375*rnd(0.88,1.1), /* v35 怪物移速再慢約15%（v28的0.75×0.85） */
+  range:def.range,ranged:!!def.ranged,magic:!!def.magic,
+  elite:!!elite,boss:!!boss,face:x<CX?1:-1,walkPhase:rnd(0,9),atkCd:rnd(0.4,1),
+  atkAnim:0,hurtFlash:0,stun:0,slow:0,dead:false,dotT:0,dotDps:0,dotTick:0,
+  spawnT:0.7,targetKind:"fire", /* v30 怪物預設全部衝營火，進角色範圍才相互鎖定 */
+  targetHero:null,lockHero:null,slotAngle:rnd(0,Math.PI*2),lastFireHitAt:-99};
+ e.hp=e.maxHp;
+ return e;
+}
+function buildNightQueue(night){
+ const q=[];
+ const pool=enemyPoolForNight(night); /* v31 第N晚恰好N種，新解鎖的在池尾 */
+ /* 權重隨解鎖順序遞增：新怪當晚明顯出現（約佔1~3成），舊怪逐漸變配角 */
+ const weights=pool.map((t,i)=>1+i*0.35);
+ const wSum=weights.reduce((a,b)=>a+b,0);
+ const pickDef=()=>{let r=Math.random()*wSum;
+  for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i];}
+  return pool[pool.length-1];};
+ const total=nightEnemyTotal(night);
+ let eliteCount=0; const eliteCap=night>=3?1+Math.floor(night/3):0;
+ for(let i=0;i<total;i++){
+  const def=pickDef();
+  const elite=eliteCount<eliteCap&&Math.random()<0.1;
+  if(elite) eliteCount++;
+  q.push({def,elite,boss:false,night});
+ }
+ /* 保證新怪當晚看得到：至少約1/6的出怪名額直接給當晚新解鎖種類 */
+ const newest=pool[pool.length-1];
+ const forceNew=Math.max(2,Math.round(total/6));
+ for(let i=0;i<Math.min(forceNew,q.length);i++) q[i].def=newest;
+ if(night%5===0){
+  /* Boss 從當晚已解鎖種類中較強的一半挑（含當晚新怪） */
+  const bossPool=pool.slice(Math.floor(pool.length/2));
+  const bossDef=bossPool[(night/5-1)%bossPool.length];
+  q.push({def:bossDef,elite:false,boss:true,night});
+ }
+ return q;
+}
+function spawnNextEnemy(){
+ const item=spawnQueue.shift(); if(!item) return null;
+ return spawnEnemyItem(item);
+}
+function spawnEnemyItem(item){
+ const a=rnd(0,Math.PI*2);
+ const x=clamp(CX+Math.cos(a)*515,36,WORLD-36);
+ const y=clamp(CY+Math.sin(a)*515,36,WORLD-36);
+ const e=makeEnemy(item.def,x,y,item.night||G.night,item.elite,item.boss); /* v47 每批怪用自己那晚的強度 */
+ enemies.push(e);
+ spawnParticles(x,y-16,item.boss?"#ffd23e":"#b07fe8",item.boss?36:14,170,0.6,4);
+ if(item.boss) banner("👑 首領來襲！","擊敗它，守住營火",2400);
+ return e;
+}
+function beginNight(){
+ /* 開始某一晚的出怪（第 1 晚由 startNight 呼叫，之後每晚黎明過場結束自動呼叫） */
+ dawnTimer=0;
+ enemies=[];projectiles=[];drops=[];spawnQueue=buildNightQueue(G.night);
+ nightTotal=spawnQueue.length; nightKills=0; spawnTimer=0;
+ G.bestNight=Math.max(G.bestNight,G.night);
+ for(const h of heroes){h.target=null;h.lock=null;h.cds=[0,0];h.rootT=0;h.defendTarget=null;}
+ const burst=Math.min(4,spawnQueue.length);
+ for(let i=0;i<burst;i++) spawnNextEnemy();
+ refreshPhaseUI(); refreshHUD();
+ banner("🌙 第 "+G.night+" 晚",
+  "🆕 新怪物："+newMonsterForNight(G.night).name+"！"+
+  (G.night>1?"連續守夜——守住營火！":"怪物衝營火——進到角色附近會相互鎖定，守住營火到黎明！"),2600);
+ SFX.night(); save();
+ return true;
+}
+function startNight(){
+ if(phase!=="day"||!G.created) return false;
+ closeAllPanels();
+ phase="night"; runKills=0; /* v38 每輪從入夜開始計擊殺 */
+ return beginNight();
+}
+function fastSkipNight(){
+ /* v47 快速過夜：不清除場上怪物——上一晚剩下的怪留著，下一晚的怪同時進場累積。
+    只能跳到最高紀錄那晚為止；比照黎明回復（存活+10%、陣亡10%復活、火焰+15%），
+    角色不傳送、鎖定不中斷，擊殺與成長照常累積 */
+ if(!canFastNight()) return false;
+ const cleared=G.night;
+ lastClearedNight=cleared;
+ G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
+ for(const h of heroes){
+  const d=derivedFor(h.cls,null,h.key);
+  if(h.downed){h.hp=Math.round(d.maxHp*0.10);h.downed=false;
+   addFloat(h.x,h.y-42,"🌅 復活","#ffdf8e",16);}
+  else h.hp=clamp(h.hp+d.maxHp*0.10,0,d.maxHp);
+  h.mp=d.maxMp; h.shield=0; h.cds=[0,0];
+ }
+ fire.hp=clamp(fire.hp+fireMax()*0.15,0,fireMax());
+ /* 下一晚整批怪加入出怪佇列（與場上/佇列中的舊怪累積），先立刻進場 4 隻 */
+ const q=buildNightQueue(G.night);
+ nightTotal+=q.length;
+ const burst=q.slice(0,4);
+ spawnQueue.push(...q.slice(4));
+ for(const item of burst) spawnEnemyItem(item);
+ refreshPhaseUI(); refreshHUD(); refreshFastBtn();
+ banner("⏩ 快速過夜・第 "+G.night+" 晚","新怪物："+newMonsterForNight(G.night).name+"！場上怪物累積中，守住營火！",2600);
+ SFX.night(); save();
+ return true;
+}
+function dawn(){
+ if(phase!=="night"||dawnTimer>0) return false;
+ const cleared=G.night;
+ lastClearedNight=cleared;
+ G.bestNight=Math.max(G.bestNight,cleared);
+ G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
+ /* 連續守夜：不回大廳，停留在 night 階段短暫黎明過場，倒數完自動接下一晚 */
+ phase="night"; dawnTimer=2.6;
+ enemies=[];projectiles=[];spawnQueue=[];drops=[];
+ for(const h of heroes){
+  const d=derivedFor(h.cls,null,h.key);
+  if(h.downed){h.hp=Math.round(d.maxHp*0.10);h.downed=false; /* v31 陣亡黎明只以10%血復活 */
+   addFloat(h.x,h.y-42,"🌅 復活","#ffdf8e",16);}
+  else h.hp=clamp(h.hp+d.maxHp*0.10,0,d.maxHp); /* v31 黎明只回復10%（原35%） */
+  h.mp=d.maxMp; h.shield=0; h.target=null; h.cds=[0,0];
+ }
+ fire.hp=clamp(fire.hp+fireMax()*0.15,0,fireMax());
+ placeHeroesAtGuard();
+ refreshPhaseUI(); refreshHUD(); refreshInfo();
+ banner("🌅 黎明・守住第 "+cleared+" 晚","血量回復10%後直接接第 "+G.night+" 晚，新怪物："+newMonsterForNight(G.night).name,2600);
+ SFX.dawn(); save();
+ return true;
+}
+function gameOver(reason){
+ if(phase==="over") return;
+ phase="over"; dawnTimer=0; G.deaths++;
+ G.bestNight=Math.max(G.bestNight,G.night);
+ spawnQueue=[];
+ $("overReason").textContent=reason==="fire"
+  ?"怪物撲滅了營火的最後火光。":"三位英雄全部陣亡，營火隨之熄滅。";
+ $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
+" 晚<br>本次擊殺："+runKills+" 隻";
+ $("overWrap").classList.add("open");
+ refreshPhaseUI(); refreshHUD();
+ SFX.die(); save();
+}
+function relight(){
+ resetRunToNight1();
+ banner("🔥 營火重新點燃","屬性與成長進度全保留。從第 1 晚重新守夜",2800);
+ SFX.dawn(); save();
+}
+
+/* ---------- 戰鬥暫停／投降 ---------- */
+let cultivateReturnToPause=false,confirmSurrenderUntil=0,confirmSurrenderTimer=null;
+function resetSurrenderConfirm(){
+ confirmSurrenderUntil=0;
+ if(confirmSurrenderTimer){clearTimeout(confirmSurrenderTimer);confirmSurrenderTimer=null;}
+ const btn=$("btnSurrender");
+ if(btn){btn.innerHTML="🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>";
+  btn.classList.remove("confirmSurrender");}
+}
+function refreshPausePanel(){
+ const remain=spawnQueue.length+enemies.filter(e=>!e.dead).length;
+ $("pauseInfo").textContent="本輪第 "+G.night+" 晚・剩餘怪物 "+remain+
+  " 隻・火焰值 "+Math.max(0,fire.hp).toFixed(1)+"/"+fireMax();
+}
+function openPause(){
+ if(phase!=="night"||!G.created) return false;
+ resetSurrenderConfirm();
+ input.x=0; input.y=0;
+ openPanel("pauseWrap");
+ refreshPausePanel();
+ return true;
+}
+function resumeBattle(){
+ if(phase!=="night") return false;
+ resetSurrenderConfirm();
+ cultivateReturnToPause=false;
+ closeAllPanels();
+ refreshHUD(); refreshPhaseUI();
+ return true;
+}
+function togglePause(){
+ if(phase!=="night"||!G.created) return false;
+ if($("pauseWrap").classList.contains("open")) return resumeBattle();
+ if(paused){ /* 屬性/說明面板開啟中：關閉面板回到戰鬥 */
+  cultivateReturnToPause=false;
+  closeAllPanels(); refreshHUD(); refreshPhaseUI();
+  return true;
+ }
+ return openPause();
+}
+function surrender(){
+ if(phase!=="night") return false;
+ if(Date.now()>confirmSurrenderUntil){
+  confirmSurrenderUntil=Date.now()+5000;
+  const btn=$("btnSurrender");
+  if(btn){btn.innerHTML="⚠️ 再點一次確認投降<small>回到第 1 晚・屬性與進度保留</small>";
+   btn.classList.add("confirmSurrender");}
+  if(confirmSurrenderTimer) clearTimeout(confirmSurrenderTimer);
+  confirmSurrenderTimer=setTimeout(resetSurrenderConfirm,5000);
+  toast("⚠️ 還沒投降：再點一次「確認投降」才會結束本輪",3600);
+  return false;
+ }
+ resetSurrenderConfirm();
+ cultivateReturnToPause=false;
+ particles=[];floats=[];arcs=[];
+ input.x=0; input.y=0;
+ closeAllPanels();
+ resetRunToNight1();
+ paused=false;
+ banner("🏳️ 已投降","回到第 1 晚，屬性與進度保留",2800);
+ SFX.dawn(); save();
+ return true;
+}
+
+/* ---------- 戰鬥 ---------- */
+function nearestEnemyFrom(x,y,maxD){
+ let best=null,bd=maxD*maxD;
+ for(const e of enemies){
+  if(e.dead) continue;
+  const dd=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y);
+  if(dd<bd){bd=dd;best=e;}
+ }
+ return best;
+}
+function damageEnemy(e,raw,magic,crit,knock,srcHero,noGrowth){
+ if(srcHero&&!noGrowth&&e&&!e.dead) recordAttackHit(srcHero);
+ if(!e||e.dead) return;
+ const dmg=raw; /* v33 無暴擊、無隨機浮動：傷害數字就是公式值 */
+ e.hp-=dmg; e.hurtFlash=0.14;
+ addFloat(e.x,e.y-e.r-16,dmg.toFixed(1),magic?"#d8b4ff":"#ffffff",16);
+ spawnParticles(e.x,e.y-10,magic?"#b07fe8":"#ffb84d",6,150,0.45,3.5);
+ if(knock&&srcHero){
+  const a=Math.atan2(e.y-srcHero.y,e.x-srcHero.x);
+  e.x=clamp(e.x+Math.cos(a)*knock,30,WORLD-30);
+  e.y=clamp(e.y+Math.sin(a)*knock,30,WORLD-30);
+ }
+ SFX.hit();
+ if(e.hp<=0) killEnemy(e);
+}
+function killEnemy(e){
+ if(e.dead) return;
+ e.dead=true; G.kills++; nightKills++; runKills++;
+ spawnParticles(e.x,e.y-12,e.boss?"#ffd23e":"#e0653a",e.boss?46:20,210,0.8,4.5);
+ SFX.die();
+ for(const h of heroes){if(h.target===e)h.target=null;if(h.lock===e)h.lock=null;} if(e.lockHero)e.lockHero=null; /* v30 怪死解除鎖定 */
+ refreshHUD();
+}
+function damageHero(h,raw,magic){
+ if(!h||h.downed||phase!=="night"||h.invuln>0) return;
+ const d=derivedFor(h.cls,null,h.key);
+ recordDefenseHit(h); /* 被打中累積防禦（護盾擋下也算） */
+ let dmg=raw/d.defVal; /* v33 受傷＝怪物攻擊÷防禦值（物理魔法相同，無隨機浮動） */
+ if(h.shield>0){
+  const absorbed=Math.min(h.shield,dmg);
+  h.shield-=absorbed; dmg-=absorbed;
+  if(absorbed>0) addFloat(h.x,h.y-42,"🛡-"+absorbed.toFixed(1),"#9fd8ff",13);
+ }
+ if(dmg>0){
+  h.hp-=dmg; h.hurtFlash=0.2; h.invuln=0.32;
+  addFloat(h.x,h.y-42,"-"+dmg.toFixed(1),"#ff8a7a",16);
+  spawnParticles(h.x,h.y-24,"#e5484d",8,140,0.45,3.5);
+  SFX.hurt();
+ }
+ if(h.hp<=0){
+  h.hp=0; h.downed=true; h.target=null; if(h.lock){h.lock.lockHero=null;h.lock=null;} h.vx=h.vy=0; /* v30 角色死解除鎖定，怪恢復衝營火 */
+  spawnParticles(h.x,h.y-16,"#e5484d",26,190,0.8,4.5);
+  addFloat(h.x,h.y-46,"✖","#ff8a7a",20);
+  SFX.die();
+  if(heroes.every(x=>x.downed)){refreshHUD();gameOver("heroes");return;}
+  toast("⚠️ "+heroLabel(h)+" "+h.def.name+"陣亡消失！守住營火到黎明會復活",2600);
+ }
+ refreshHUD();
+}
+function damageFire(raw,src){
+ if(phase!=="night") return;
+ const dmg=raw; /* v33 怪物打火傷害＝其攻擊值 */
+ fire.hp-=dmg; fire.hurtFlash=0.4;
+ if(src) src.lastFireHitAt=timeNow;
+ addFloat(fire.x,fire.y-56,"🔥 -"+dmg.toFixed(1),"#fb923c",16);
+ spawnParticles(fire.x,fire.y-30,"#fb923c",10,170,0.55,4);
+ SFX.hurt();
+ if(fire.hp<=0){fire.hp=0;refreshHUD();gameOver("fire");return;}
+ refreshHUD();
+}
+function enemyFireDist(e){return Math.hypot(e.x-fire.x,e.y-fire.y);}
+/* 正在打營火：未被鎖定、已進入攻擊範圍（或剛造成火焰傷害） */
+function isHittingFire(e){
+ if(!e||e.dead||e.lockHero) return false;
+ if(timeNow-(e.lastFireHitAt==null?-99:e.lastFireHitAt)<1.6) return true;
+ const d=enemyFireDist(e);
+ return e.ranged?d<=e.range+12:d<=84;
+}
+/* 威脅分級：0=正在打營火 1=衝向營火 2=已被角色鎖定 */
+function fireThreatTier(e){
+ if(isHittingFire(e)) return 0;
+ if(!e.lockHero) return 1;
+ return 2;
+}
+/* v30 人物不出營火圈：位置硬性 clamp 在 CAMP_R 內 */
+function clampHeroToCamp(h){
+ const dx=h.x-fire.x,dy=h.y-fire.y,d=Math.hypot(dx,dy);
+ if(d>CAMP_R&&d>0.01){h.x=fire.x+dx/d*CAMP_R;h.y=fire.y+dy/d*CAMP_R;}
+}
+/* v30 自動相互鎖定：一對一。怪進到未鎖定角色 LOCK_R 內就鎖定；
+   已被鎖的怪不被搶、未鎖角色不打別人鎖的怪；怪死或角色死就解除。
+   以距離最近的配對優先，避免兩角色搶同一隻。 */
+function updateLocks(){
+ if(phase!=="night"){for(const h of heroes){h.lock=null;h.target=null;}return;}
+ for(const h of heroes){
+  if(h.lock&&(h.lock.dead||h.downed)){if(h.lock.lockHero===h)h.lock.lockHero=null;h.lock=null;}
+ }
+ for(const e of enemies){
+  if(e.lockHero&&(e.dead||e.lockHero.downed||e.lockHero.lock!==e)) e.lockHero=null;
+ }
+ const pairs=[];
+ for(const h of heroes){
+  if(h.downed||h.lock) continue;
+  /* v37 回防優先：已指派回防打營火怪的角色只鎖那隻，不被路過的怪帶走 */
+  const dt=(h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero&&isHittingFire(h.defendTarget))?h.defendTarget:null;
+  for(const e of enemies){
+   if(e.dead||e.lockHero) continue;
+   if(dt&&e!==dt) continue;
+   /* v37 不搶別人正在回防的那隻（一隻怪只被一人鎖） */
+   if(heroes.some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
+   const d=Math.hypot(e.x-h.x,e.y-h.y);
+   if(d<=LOCK_R) pairs.push({h,e,d});
+  }
+ }
+ pairs.sort((a,b)=>a.d-b.d);
+ for(const pr of pairs){
+  if(pr.h.lock||pr.e.lockHero||pr.h.downed||pr.e.dead) continue;
+  pr.h.lock=pr.e; pr.e.lockHero=pr.h;
+  spawnParticles(pr.e.x,pr.e.y-30,"#ffd23e",6,90,0.4,3);
+ }
+ for(const h of heroes) h.target=h.lock||null;
+}
+function heroPickTarget(h){
+ updateLocks();
+ return h.lock||null;
+}
+function heroAttack(h,target){
+ const d=derivedFor(h.cls,null,h.key), c=h.def;
+ h.face=target.x>=h.x?1:-1;
+ h.atkAnim=0.36; /* v29 攻擊動畫同步放慢 */
+ h.atkTimer=1/d.atkSpeed;
+ SFX.swing();
+ const crit=false;
+ const dist=Math.hypot(target.x-h.x,target.y-h.y);
+ const raw=d.atk; /* v33 三職業普攻傷害皆=1.1^(主屬性-1)，起點1 */
+ if(c.ranged){
+  /* v37 弓/法普攻出手硬直：站定 0.6 秒不能移動（含搖桿帶隊），拉打走走停停平均速度低於史萊姆 */
+  h.rootT=0.6; h.vx=0; h.vy=0;
+  if(dist<=72){ /* 貼身必中，不讓投射物越過怪 */
+   spawnParticles(target.x,target.y-12,c.id==="archer"?"#b7e4a8":"#d8b4ff",10,160,0.4,3.5);
+   damageEnemy(target,raw,c.id==="mage",crit,4,h);
+  }else{
+   const a=Math.atan2((target.y-10)-(h.y-16),target.x-h.x);
+   const sp=c.id==="archer"?640:460;
+   projectiles.push({x:h.x+Math.cos(a)*9,y:(h.y-16)+Math.sin(a)*9,
+    px:h.x,py:h.y-16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+    r:c.id==="archer"?5:8,dmg:raw,magic:c.id==="mage",from:"hero",src:h,
+    color:c.id==="archer"?"#b7e4a8":"#c084fc",life:0.95,aoe:0,target,homing:6});
+  }
+ }else{
+  const a=Math.atan2(target.y-h.y,target.x-h.x);
+  spawnArc(h.x+Math.cos(a)*22,h.y-12,a,"#ffe9a3");
+  damageEnemy(target,raw,false,crit,10,h);
+ }
+ return true;
+}
+function aoeAround(hero,radius,raw,magic,stun,knock,slowT,cx,cy){
+ const ox=cx===undefined?hero.x:cx, oy=cy===undefined?hero.y:cy;
+ const d=derivedFor(hero.cls,null,hero.key); let hits=0;
+ for(const e of enemies.slice()){
+  if(e.dead) continue;
+  if(Math.hypot(e.x-ox,e.y-oy)<radius+e.r){
+   if(stun) e.stun=Math.max(e.stun,e.boss?stun*0.35:stun);
+   if(slowT) e.slow=Math.max(e.slow,slowT);
+   /* 單次施放成長進度最多計 5 隻，防 AoE 刷爆 */
+   damageEnemy(e,raw,magic,false,knock||0,hero,hits>=5);
+   hits++;
+  }
+ }
+ return hits;
+}
+function explode(p){
+ if(p.exploded) return; p.exploded=true;
+ if(p.aoe<=0) return;
+ spawnParticles(p.x,p.y,"#fb923c",30,270,0.6,5);
+ spawnParticles(p.x,p.y,"#fde68a",16,180,0.5,4);
+ noiseHit(0.25,0.16); tone(120,0.3,"sine",0.12,-60);
+ const hero=p.src||heroes[2];
+ if(!p.growthBudget) p.growthBudget={left:5};
+ for(const e of enemies.slice()){
+  if(e.dead) continue;
+  if(Math.hypot(e.x-p.x,(e.y-16)-p.y)<p.aoe+e.r){
+   const grow=p.growthBudget.left>0;
+   if(grow) p.growthBudget.left--;
+   damageEnemy(e,p.dmg,p.magic!==false,false,16,hero,!grow);
+  }
+ }
+}
+function castSkill(heroIdx,slot,opts){
+ const h=heroes[heroIdx]; if(!h) return false;
+ const sk=skillDef(h.def.skills[slot]);
+ if(phase!=="night"||dawnTimer>0){if(!(opts&&opts.auto))toast("🌙 夜晚迎戰時才能施放「"+sk.name+"」",1500);return false;}
+ if(paused) return false;
+ if(h.downed){if(!(opts&&opts.auto))toast(heroLabel(h)+" "+h.def.name+"已陣亡，無法施放「"+sk.name+"」",1500);return false;}
+ if(h.cds[slot]>0) return false;
+ if(h.mp<sk.mp){if(!(opts&&opts.auto))toast(heroLabel(h)+" "+h.def.name+"魔力不足（「"+sk.name+"」需要 "+sk.mp+"）",1700);return false;}
+ const needTarget=(sk.kind==="dot");
+ const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420); /* v30 技能以自己鎖定的怪為主目標 */
+ if(needTarget&&(!t||Math.hypot(t.x-h.x,t.y-h.y)>380)){
+  if(!(opts&&opts.auto))toast("附近沒有目標，「"+sk.name+"」未施放",1300);return false;
+ }
+ h.mp-=sk.mp;
+ h.cds[slot]=skillCdMax(h,sk);
+ h.atkAnim=0.4;
+ if(h.def.ranged){h.rootT=Math.max(h.rootT||0,0.5);h.vx=0;h.vy=0;} /* v37 弓/法技能施放同樣短硬直站定 */
+ const d=derivedFor(h.cls,null,h.key), raw=skillDamage(h,sk);
+ const crit=()=>false;
+ SFX.skill();
+ if(t) h.face=t.x>=h.x?1:-1;
+ switch(sk.kind){
+  case "aoe": /* 旋風斬 */
+   spawnParticles(h.x,h.y-24,"#ffb84d",30,260,0.55,4);
+   for(let i=0;i<6;i++) spawnArc(h.x,h.y-13,i*Math.PI/3,"#ffb84d");
+   aoeAround(h,sk.radius,raw,false,0,26);
+   break;
+  case "quake": /* 大地重擊 */
+   spawnParticles(h.x,h.y,"#e8b64c",36,240,0.65,5);
+   aoeAround(h,sk.radius,raw,false,1.5,20);
+   const shieldGain=d.atk*2; /* v33 護盾＝普攻傷害×2 */
+   h.shield=clamp(h.shield+shieldGain,0,d.maxHp*0.5);
+   addFloat(h.x,h.y-66,"🛡 護盾 +"+shieldGain.toFixed(1),"#9fd8ff",15);
+   break;
+  case "arrows": { /* 多重箭雨 */
+   const zx=t?t.x:h.x+h.face*200, zy=t?t.y:h.y;
+   const arrowBudget={left:5}; /* 整次箭雨成長進度最多計 5 隻 */
+   for(let i=0;i<7;i++){
+    const tx=zx+rnd(-62,62),ty=zy+rnd(-30,30);
+    const sx=tx+rnd(-26,26),sy=ty-230;
+    const a=Math.atan2(ty-sy,tx-sx),sp=560;
+    projectiles.push({x:sx,y:sy,px:sx,py:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+     r:7,dmg:raw,magic:false,from:"hero",src:h,color:"#9fe8a8",life:0.75,aoe:44,delay:i*0.07,growthBudget:arrowBudget});
+   }
+   break;}
+  case "dot": { /* 毒箭 */
+   const dotDps=d.atk*0.35; /* v33 毒傷＝普攻傷害×0.35/秒 */
+   if(Math.hypot(t.x-h.x,t.y-h.y)<=76){
+    spawnParticles(t.x,t.y-20,"#7dff8a",14,150,0.45,3.5);
+    damageEnemy(t,raw,false,crit(),6,h);
+    if(!t.dead){t.dotT=4;t.dotDps=dotDps;t.dotTick=0.5;t.dotSrc=h;}
+   }else{
+    const a=Math.atan2((t.y-18)-(h.y-30),t.x-h.x);
+    projectiles.push({x:h.x+Math.cos(a)*9,y:(h.y-16)+Math.sin(a)*9,px:h.x,py:h.y-16,
+     vx:Math.cos(a)*620,vy:Math.sin(a)*620,r:6,dmg:raw,magic:false,from:"hero",src:h,
+     color:"#7dff8a",life:0.95,aoe:0,dotT:4,dotDps,target:t,homing:5});
+   }
+   break;}
+  case "projectile": { /* 火球爆裂 */
+   if(t&&Math.hypot(t.x-h.x,t.y-h.y)<=76){
+    explode({x:t.x,y:t.y-16,aoe:96,dmg:raw,magic:true,from:"hero",src:h,exploded:false,growthBudget:{left:5}});
+   }else{
+    const tx=t?t.x:h.x+h.face*240, ty=t?t.y-16:h.y-26;
+    const a=Math.atan2(ty-(h.y-30),tx-h.x);
+    projectiles.push({x:h.x+Math.cos(a)*9,y:(h.y-16)+Math.sin(a)*9,px:h.x,py:h.y-16,
+     vx:Math.cos(a)*400,vy:Math.sin(a)*400,r:13,dmg:raw,magic:true,from:"hero",src:h,
+     color:"#fb923c",life:1.15,aoe:96,target:t||null,homing:3.2,growthBudget:{left:5}});
+   }
+   break;}
+  case "frost": /* 冰霜新星 */
+   spawnParticles(h.x,h.y-20,"#9fd8ff",36,250,0.65,4);
+   aoeAround(h,sk.radius,raw,true,0.6,10,2.6);
+   break;
+ }
+ refreshHUD();
+ return true;
+}
+
+/* ---------- 自動施法（右下技能區左邊圓鈕開關，狀態存檔保留，預設關閉） ---------- */
+let autoCastT=0,autoCastCount=0;
+function refreshAutoCastBtn(){
+ const b=$("btnAutoCast"); if(!b) return;
+ const on=!!G.autoCast;
+ b.classList.toggle("on",on);
+ b.setAttribute("aria-pressed",on?"true":"false");
+ b.innerHTML='<span class="ic">🤖</span><span class="acState">'+(on?"開":"關")+"</span>";
+}
+function toggleAutoCast(){
+ G.autoCast=!G.autoCast;
+ refreshAutoCastBtn();
+ toast(G.autoCast?"🤖 自動施法：開（技能冷卻完成且有目標時自動施放）":"🤖 自動施法：關（改回手動按技能）",1800);
+ SFX.click(); save();
+ return G.autoCast;
+}
+/* 有效目標判斷：範圍技能附近要有怪、遠程技能目標要在射程內，避免空放浪費魔力與冷卻 */
+function autoCastTargetOk(h,sk){
+ /* v30 範圍技能可打附近多隻；單體/指向技能只對自己鎖定的怪自動施放 */
+ if(sk.kind==="dot"||sk.kind==="arrows"||sk.kind==="projectile"){
+  const lt=h.lock;
+  if(!lt||lt.dead) return false;
+  return Math.hypot(lt.x-h.x,lt.y-h.y)<=(sk.kind==="dot"?380:360);
+ }
+ const t=nearestEnemyFrom(h.x,h.y,420);
+ if(!t) return false;
+ const dist=Math.hypot(t.x-h.x,t.y-h.y);
+ if(sk.kind==="aoe"||sk.kind==="quake"||sk.kind==="frost")
+  return dist<=(sk.radius||110)+24;
+ if(sk.kind==="dot") return dist<=380;
+ return dist<=360; /* arrows / projectile */
+}
+function autoCastCheck(){
+ if(!G.autoCast||!G.created||paused||phase!=="night"||dawnTimer>0) return 0;
+ let casted=0;
+ for(const h of heroes){
+  if(h.downed) continue;
+  h.def.skills.forEach((sid,slot)=>{
+   const sk=skillDef(sid);
+   if(h.cds[slot]>0||h.mp<sk.mp) return;
+   if(!autoCastTargetOk(h,sk)) return;
+   if(castSkill(h.idx,slot,{auto:true})){casted++;autoCastCount++;}
+  });
+ }
+ return casted;
+}
+
+/* ---------- 輸入 ---------- */
+const keys={}; const input={x:0,y:0};
+window.addEventListener("keydown",e=>{
+ if(e.target&&e.target.tagName==="INPUT") return;
+ const lk=e.key.toLowerCase();
+ keys[lk]=true;
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(lk)) e.preventDefault();
+ if(e.key==="Escape"){
+  if(phase==="night"&&$("pauseWrap").classList.contains("open")){resumeBattle();return;}
+  if(phase==="night"&&cultivateReturnToPause&&$("cultivateWrap").classList.contains("open")){
+   cultivateReturnToPause=false; openPause(); return;
+  }
+  if(paused){closeAllPanels();refreshHUD();refreshPhaseUI();return;}
+  if(phase==="night"){openPause();return;}
+  return;
+ }
+ if(lk==="p"&&!e.repeat){togglePause();return;}
+ if(paused||phase!=="night") return;
+ if(["1","2","3","4","5","6"].includes(e.key)&&!e.repeat){
+  const n=+e.key-1; castSkill(Math.floor(n/2),n%2); return;
+ }
+});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+function readKeys(){
+ let x=0,y=0;
+ if(keys["a"]||keys["arrowleft"]) x-=1;
+ if(keys["d"]||keys["arrowright"]) x+=1;
+ if(keys["w"]||keys["arrowup"]) y-=1;
+ if(keys["s"]||keys["arrowdown"]) y+=1;
+ return {x,y};
+}
+function setupJoystick(){ /* v39 左下移動搖桿取消：三人自動迎戰，手機畫面不擋 */ }
+
+/* ---------- 更新 ---------- */
+let saveTimer=0,emberT=0,hudTimer=0;
+function moveUnit(u,desiredX,desiredY,dt,blendRate){
+ const blend=1-Math.exp(-dt*(blendRate||7));
+ u.vx=lerp(u.vx||0,desiredX,blend);
+ u.vy=lerp(u.vy||0,desiredY,blend);
+ if(!isFinite(u.vx))u.vx=0;
+ if(!isFinite(u.vy))u.vy=0;
+ u.x=clamp(u.x+u.vx*dt,30,WORLD-30);
+ u.y=clamp(u.y+u.vy*dt,30,WORLD-30);
+ if(!isFinite(u.x))u.x=CX;
+ if(!isFinite(u.y))u.y=CY;
+ const speed=Math.hypot(u.vx,u.vy);
+ u.moving=speed>14; /* v36 角色移速再放慢，走路動畫觸發門檻同步降 */
+ if(u.moving){
+  u.walkPhase+=dt*(2.6+speed/30); /* v29 走路擺動頻率隨移速同步放慢 */
+  if(Math.abs(u.vx)>20) u.face=u.vx>0?1:-1;
+ }
+ return speed;
+}
+function update(dt){
+ if(phase==="night"&&G.night<runNightFloor) G.night=runNightFloor; /* v50 夜數防倒退 */
+ timeNow+=dt;
+ for(const p of particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.grav*dt;}
+ particles=particles.filter(p=>p.t<p.life);
+ for(const f of floats){f.t+=dt;f.y-=42*dt;}
+ floats=floats.filter(f=>f.t<f.life);
+ for(const a of arcs) a.t+=dt;
+ arcs=arcs.filter(a=>a.t<a.life);
+ fire.hurtFlash=Math.max(0,fire.hurtFlash-dt);
+ for(const h of heroes){
+  h.hurtFlash=Math.max(0,h.hurtFlash-dt);
+  h.atkAnim=Math.max(0,h.atkAnim-dt);
+ }
+ if(!G.created||paused||phase==="over") return;
+ if(phase==="night"&&dawnTimer>0){
+  dawnTimer-=dt;
+  if(dawnTimer<=0){beginNight();return;}
+ }
+
+ /* 隊伍中心（搖桿/WASD），不離開營地太遠 */
+ const k=readKeys();
+ let mx=input.x,my=input.y;
+ if(k.x||k.y){mx=k.x;my=k.y;}
+ const mm=Math.hypot(mx,my);
+ const manual=mm>0.15&&phase==="night";
+ if(manual){
+  const sp=47.04*Math.min(1,mm); /* v36 搖桿帶隊同步降（58.8×0.80），不快於角色移速 */
+  teamCenter.x+=mx/mm*sp*dt; teamCenter.y+=my/mm*sp*dt;
+  const dc=Math.hypot(teamCenter.x-fire.x,teamCenter.y-fire.y);
+  if(dc>CAMP_R-60){ /* v30 搖桿帶隊也不能把人帶出營火圈 */
+   teamCenter.x=fire.x+(teamCenter.x-fire.x)/dc*(CAMP_R-60);
+   teamCenter.y=fire.y+(teamCenter.y-fire.y)/dc*(CAMP_R-60);
+  }
+ }
+
+ /* 火星 */
+ emberT-=dt;
+ if(emberT<=0&&fire.hp>0){
+  emberT=0.12;
+  particles.push({x:fire.x+rnd(-16,16),y:fire.y-18,vx:rnd(-14,14),vy:rnd(-85,-45),
+   t:0,life:rnd(0.7,1.3),color:Math.random()<0.5?"#ffd23e":"#fb923c",size:rnd(1.6,3),grav:-30});
+ }
+ if(phase==="night"&&fire.hp>0)
+  fire.hp=clamp(fire.hp+fireRegen()*dt,0,fireMax());
+
+ /* 刷怪 */
+ if(phase==="night"&&spawnQueue.length){
+  spawnTimer-=dt;
+  const alive=enemies.filter(e=>!e.dead).length;
+  const cap=12+Math.min(10,G.night);
+  if(spawnTimer<=0&&alive<cap){
+   spawnTimer=Math.max(0.6,1.4-G.night*0.05);
+   spawnNextEnemy();
+  }
+ }
+
+ /* v30 先更新相互鎖定再跑英雄邏輯 */
+ updateLocks();
+ /* v37 回防指派：未鎖定的角色主動去鎖正在打營火的未鎖怪，不回守衛站位乾等。
+    一隻怪只指派一人（最近優先、保留既有指派防抖動），其他人找下一隻或待命。 */
+ if(phase==="night"){
+  const hitting=enemies.filter(e=>!e.dead&&!e.lockHero&&isHittingFire(e));
+  const taken=new Set();
+  for(const h of heroes){
+   const e=h.defendTarget;
+   if(!h.downed&&!h.lock&&e&&hitting.includes(e)&&!taken.has(e)) taken.add(e);
+   else h.defendTarget=null;
+  }
+  const dpairs=[];
+  for(const h of heroes){
+   if(h.downed||h.lock||h.defendTarget) continue;
+   for(const e of hitting){
+    if(taken.has(e)) continue;
+    dpairs.push({h,e,d:Math.hypot(e.x-h.x,e.y-h.y)});
+   }
+  }
+  dpairs.sort((a,b)=>a.d-b.d);
+  for(const pr of dpairs){
+   if(pr.h.defendTarget||taken.has(pr.e)) continue;
+   pr.h.defendTarget=pr.e; taken.add(pr.e);
+  }
+ }else for(const h of heroes) h.defendTarget=null;
+ /* 英雄 */
+ for(const h of heroes){
+  const d=derivedFor(h.cls,null,h.key);
+  h.invuln=Math.max(0,h.invuln-dt);
+  h.atkTimer-=dt;
+  h.rootT=Math.max(0,(h.rootT||0)-dt);
+  h.cds[0]=Math.max(0,h.cds[0]-dt);
+  h.cds[1]=Math.max(0,h.cds[1]-dt);
+  if(h.downed){h.moving=false;continue;}
+  h.hp=clamp(h.hp+d.hpRegen*dt,0,d.maxHp);
+  h.mp=clamp(h.mp+d.mpRegen*dt,0,d.maxMp);
+  const target=phase==="night"?(h.lock&&!h.lock.dead?h.lock:null):null;
+  let goalX,goalY;
+  if(target){
+   /* v30 已鎖定：專心打自己鎖的怪，移動到攻擊距離（仍受營火圈限制） */
+   const td=Math.hypot(target.x-h.x,target.y-h.y)||1;
+   if(h.def.ranged){
+    const want=200;
+    if(td>want+24){goalX=target.x-(target.x-h.x)/td*want;goalY=target.y-(target.y-h.y)/td*want;}
+    else if(td<118){goalX=h.x-(target.x-h.x)/td*90;goalY=h.y-(target.y-h.y)/td*90;}
+    else{goalX=h.x;goalY=h.y;}
+   }else{
+    /* 戰士站在怪與營火之間 */
+    const a=Math.atan2(fire.y-target.y,fire.x-target.x);
+    goalX=target.x+Math.cos(a)*56; goalY=target.y+Math.sin(a)*56;
+   }
+  }else if(h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero){
+   /* v37 回防：移動到正在打營火的怪身邊，進 LOCK_R 後由 updateLocks 鎖定攻擊 */
+   goalX=h.defendTarget.x; goalY=h.defendTarget.y;
+  }else if(manual){
+   /* 未鎖定：搖桿帶隊移動站位，準備攔截進圈的怪 */
+   goalX=teamCenter.x+h.formOff[0];
+   goalY=teamCenter.y+h.formOff[1];
+  }else{
+   /* 未鎖定：回守衛站位待命，不主動追出圈外 */
+   goalX=fire.x+Math.cos(h.guardA)*h.guardR;
+   goalY=fire.y+Math.sin(h.guardA)*h.guardR;
+  }
+  /* 目標點不超出營火圈 */
+  {const dc=Math.hypot(goalX-fire.x,goalY-fire.y);
+   if(dc>CAMP_R){goalX=fire.x+(goalX-fire.x)/dc*CAMP_R;goalY=fire.y+(goalY-fire.y)/dc*CAMP_R;}}
+  const gdx=goalX-h.x,gdy=goalY-h.y,gd=Math.hypot(gdx,gdy);
+  let desX=0,desY=0;
+  if(gd>10){
+   const sp=d.moveSpeed*clamp(gd/70,0.32,1);
+   desX=gdx/gd*sp; desY=gdy/gd*sp;
+  }
+  /* 英雄彼此分離，不疊點 */
+  for(const o of heroes){
+   if(o===h||o.downed) continue;
+   const sx=h.x-o.x,sy=h.y-o.y,sd=Math.hypot(sx,sy);
+   if(sd>0.01&&sd<52){desX+=sx/sd*52.5;desY+=sy/sd*52.5;}
+  }
+  /* v29 期望速度封頂在移速內，分離推力不能把人推快過快怪 */
+  const dmH=Math.hypot(desX,desY);
+  if(dmH>d.moveSpeed){desX=desX/dmH*d.moveSpeed;desY=desY/dmH*d.moveSpeed;}
+  if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 出手硬直站定：搖桿帶隊也推不動該角色 */
+  moveUnit(h,desX,desY,dt,7.5);
+  /* 不站進火堆 */
+  const fd=Math.hypot(h.x-fire.x,h.y-fire.y);
+  if(fd<46&&fd>0.01){
+   h.x=fire.x+(h.x-fire.x)/fd*46;
+   h.y=fire.y+(h.y-fire.y)/fd*46;
+  }
+  clampHeroToCamp(h); /* v30 人物不出營火圈 */
+  if(target&&!target.dead){
+   const td=Math.hypot(target.x-h.x,target.y-h.y);
+   if(td<h.def.range+target.r) h.face=target.x>=h.x?1:-1;
+   if(h.atkTimer<=0&&td<=h.def.range+target.r) heroAttack(h,target);
+  }
+ }
+
+ /* 自動施法：每 0.15 秒檢查一次（暫停/黎明過場/無目標時不空放） */
+ autoCastT-=dt;
+ if(autoCastT<=0){autoCastT=0.15;autoCastCheck();}
+
+ /* 怪物 */
+ if(phase==="night"){
+  for(const e of enemies){
+   if(e.dead) continue;
+   if(e.dotT>0){
+    e.dotT-=dt; e.dotTick-=dt;
+    if(e.dotTick<=0){e.dotTick=0.5;
+     spawnParticles(e.x,e.y-22,"#57c96b",5,90,0.4,3);
+     damageEnemy(e,e.dotDps*0.5,true,false,0,e.dotSrc||heroes[1],true); /* 中毒持續傷害不累積成長 */
+     if(e.dead) continue;
+    }
+   }
+   e.hurtFlash=Math.max(0,e.hurtFlash-dt);
+   e.atkAnim=Math.max(0,e.atkAnim-dt);
+   e.atkCd-=dt;
+   e.slow=Math.max(0,e.slow-dt);
+   e.spawnT=Math.max(0,e.spawnT-dt);
+   /* v30 預設衝營火；被角色鎖定才改打該角色，其他怪照樣打營火 */
+   const heroTarget=(e.lockHero&&!e.lockHero.downed)?e.lockHero:null;
+   e.targetHero=heroTarget;
+   e.targetKind=heroTarget?"hero":"fire";
+   const tx=heroTarget?heroTarget.x:fire.x, ty=heroTarget?heroTarget.y:fire.y;
+   const dx=tx-e.x,dy=ty-e.y;
+   const dist=Math.hypot(dx,dy)||1;
+   const sp=e.spd*(e.slow>0?0.55:1); /* v37 怪物速度不動（鎖定與未鎖定都一樣，不加速追擊） */
+   let desX=0,desY=0;
+   if(e.stun>0){e.stun-=dt;}
+   else if(e.spawnT>0.25){/* 出生淡入，短暫不動 */}
+   else if(heroTarget){
+    /* 打角色：追打目標英雄，遠程保持射程 */
+    if(e.ranged){
+     if(dist>213){desX=dx/dist*sp;desY=dy/dist*sp;}
+     else if(dist<125){desX=-dx/dist*sp*0.8;desY=-dy/dist*sp*0.8;}
+    }else if(dist>e.range*0.85){
+     const sx=tx+Math.cos(e.slotAngle)*e.range*0.85;
+     const sy=ty+Math.sin(e.slotAngle)*e.range*0.85;
+     const sdx=sx-e.x,sdy=sy-e.y,sd=Math.hypot(sdx,sdy)||1;
+     const spd2=sp*clamp(sd/66,0.4,1);
+     desX=sdx/sd*spd2; desY=sdy/sd*spd2;
+    }
+   }else if(e.ranged){
+    /* 未被鎖定的遠程怪朝營火走，進射程停下射營火 */
+    if(dist>213){desX=dx/dist*sp;desY=dy/dist*sp;}
+    /* 進入射程就停下射營火 */
+   }else if(dist>52){
+    /* 未被鎖定的近戰怪堅持衝營火 */
+    /* 前往營火周圍自己的圍攻站位，分散不擠同一點 */
+    const sx=fire.x+Math.cos(e.slotAngle)*52;
+    const sy=fire.y+Math.sin(e.slotAngle)*52;
+    const sdx=sx-e.x,sdy=sy-e.y,sd=Math.hypot(sdx,sdy)||1;
+    const spd2=sp*clamp(sd/66,0.4,1);
+    desX=sdx/sd*spd2; desY=sdy/sd*spd2;
+   }
+   /* 怪物彼此分離 */
+   if(e.stun<=0){
+    let sepX=0,sepY=0;
+    for(const o of enemies){
+     if(o===e||o.dead) continue;
+     const sx=e.x-o.x,sy=e.y-o.y;
+     if(Math.abs(sx)>76||Math.abs(sy)>76) continue;
+     const sd=Math.hypot(sx,sy),minD=e.r+o.r+7;
+     if(sd>0.01&&sd<minD){const w=(minD-sd)/minD;sepX+=sx/sd*w;sepY+=sy/sd*w;}
+    }
+    desX+=sepX*sp*0.85; desY+=sepY*sp*0.85;
+    const dm=Math.hypot(desX,desY),cap=sp*1.12;
+    if(dm>cap){desX=desX/dm*cap;desY=desY/dm*cap;}
+   }
+   moveUnit(e,desX,desY,dt,5.4);
+   if(!e.moving) e.face=tx>=e.x?1:-1;
+   /* 攻擊：被鎖定的打鎖定角色；未被鎖的打營火 */
+   if(e.stun<=0&&e.spawnT<=0.25&&e.atkCd<=0){
+    const victim=heroTarget;
+    if(victim){
+     const bd=Math.hypot(victim.x-e.x,victim.y-e.y);
+     if(bd<=(e.ranged?230:76)){
+      e.atkCd=e.ranged?1.9:1.05; e.atkAnim=0.3;
+      e.face=victim.x>=e.x?1:-1;
+      if(e.ranged){
+       const a=Math.atan2((victim.y-24)-(e.y-26),victim.x-e.x);
+       projectiles.push({x:e.x+Math.cos(a)*8,y:(e.y-14)+Math.sin(a)*8,px:e.x,py:e.y-14,
+        vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:8,dmg:e.atk,magic:true,from:"enemy",
+        color:"#c084fc",life:1.5,aoe:0,srcEnemy:e,
+        targetKind:"hero",targetHero:victim});
+       SFX.swing();
+      }else{
+       damageHero(victim,e.atk,false);
+       if(phase!=="night") return;
+      }
+     }
+    }else if(dist<(e.ranged?e.range:66)){
+     e.atkCd=e.ranged?1.9:1.05; e.atkAnim=0.3;
+     e.face=dx>=0?1:-1;
+     if(e.ranged){
+      const a=Math.atan2((fire.y-24)-(e.y-26),fire.x-e.x);
+      projectiles.push({x:e.x+Math.cos(a)*8,y:(e.y-14)+Math.sin(a)*8,px:e.x,py:e.y-14,
+       vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:8,dmg:e.atk,magic:true,from:"enemy",
+       color:"#c084fc",life:1.5,aoe:0,srcEnemy:e,
+       targetKind:"fire",targetHero:null});
+      SFX.swing();
+     }else{
+      damageFire(e.atk,e);
+      if(phase!=="night") return;
+     }
+    }
+   }
+  }
+  /* v34 怪物與角色無身體碰撞：未鎖定的怪直接穿越角色朝營火走，不被卡、不推開角色；
+     被鎖定的怪停下來打鎖定角色是鎖定行為，與碰撞無關。技能擊退保留。 */
+  enemies=enemies.filter(e=>!e.dead);
+ }
+
+ /* 投射物（輕微追蹤＋線段命中判定，無牆阻擋） */
+ for(const p of projectiles){
+  if(p.delay&&p.delay>0){p.delay-=dt;continue;}
+  let homingTarget=null,hy=0;
+  if(p.from==="hero"&&p.target&&!p.target.dead){homingTarget=p.target;hy=-18;}
+  if(p.homing&&homingTarget){
+   const sp=Math.hypot(p.vx,p.vy)||1;
+   const want=Math.atan2((homingTarget.y+hy)-p.y,homingTarget.x-p.x);
+   let cur=Math.atan2(p.vy,p.vx),diff=want-cur;
+   while(diff>Math.PI)diff-=Math.PI*2;
+   while(diff<-Math.PI)diff+=Math.PI*2;
+   cur+=clamp(diff,-p.homing*dt,p.homing*dt);
+   p.vx=Math.cos(cur)*sp; p.vy=Math.sin(cur)*sp;
+  }
+  p.px=p.x;p.py=p.y;
+  p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+  if(Math.random()<0.75) spawnParticles(p.x,p.y,p.color,1,26,0.32,3);
+  if(p.from==="hero"){
+   let hitE=null,hitD=1e9;
+   for(const e of enemies){
+    if(e.dead) continue;
+    const sc=segClosest(e.x,e.y-18,p.px,p.py,p.x,p.y);
+    if(sc.d<e.r+p.r+5&&sc.d<hitD){hitE=e;hitD=sc.d;}
+   }
+   if(hitE){
+    if(p.aoe>0){p.x=hitE.x;p.y=hitE.y-16;explode(p);}
+    else{
+     const src=p.src||heroes[0];
+     damageEnemy(hitE,p.dmg,p.magic!==false,false,4,src);
+     if(p.dotT&&!hitE.dead){hitE.dotT=p.dotT;hitE.dotDps=p.dotDps;hitE.dotTick=0.5;hitE.dotSrc=p.src;}
+    }
+    p.life=0;continue;
+   }
+   if(p.life<=0&&p.aoe>0&&!p.exploded) explode(p);
+  }else{
+   if(p.targetKind==="fire"){
+    const sc=segClosest(fire.x,fire.y-26,p.px,p.py,p.x,p.y);
+    if(sc.d<40+p.r){damageFire(p.dmg,p.srcEnemy);p.life=0;continue;}
+   }else{
+    const th=p.targetHero;
+    if(th&&!th.downed){
+     const sc=segClosest(th.x,th.y-24,p.px,p.py,p.x,p.y);
+     if(sc.d<th.r+p.r+4){damageHero(th,p.dmg,true);p.life=0;continue;}
+    }
+   }
+  }
+  if(phase!=="night") return;
+ }
+ projectiles=projectiles.filter(p=>p.life>0);
+
+ /* 黎明判定 */
+ if(phase==="night"&&dawnTimer<=0&&spawnQueue.length===0&&enemies.length===0){
+  dawn();
+  return;
+ }
+ hudTimer+=dt; if(hudTimer>0.15){hudTimer=0;refreshHUD();} /* v48 HUD 降頻，少碰 DOM */
+ saveTimer+=dt;
+ if(saveTimer>5){saveTimer=0;save();}
+}
+function segClosest(px,py,x1,y1,x2,y2){
+ const dx=x2-x1,dy=y2-y1,m2=dx*dx+dy*dy||1;
+ const t=clamp(((px-x1)*dx+(py-y1)*dy)/m2,0,1);
+ return {t:t,d:Math.hypot(px-(x1+dx*t),py-(y1+dy*t))};
+}
+
+/* ---------- 繪圖：Q 版分件角色與怪物（沿用 v10 畫法） ---------- */
+const ROUTE_LOOK={
+ warrior:{armor:"#8a4b2a",armor2:"#5d2f16",trim:"#e8b64c",hair:"#3b2412",weapon:"greatsword"},
+ archer:{armor:"#2f6b3a",armor2:"#1c4423",trim:"#b7e4a8",hair:"#17351d",weapon:"bow"},
+ mage:{armor:"#4c2a7a",armor2:"#2e1750",trim:"#c084fc",hair:"#241038",weapon:"staff"},
+ none:{armor:"#8a4b2a",armor2:"#5d2f16",trim:"#e8b64c",hair:"#3b2412",weapon:"greatsword"},
+};
+function rr(g,x,y,w,h,r){
+ g.beginPath();
+ g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+ g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+}
+function drawHero(g,x,y,scale,face,walkPhase,moving,atkAnim,hurt,route,secondRoute,weaponKind){
+ /* 大頭約佔全高四成、短寬身、粗短手臂、短腿、武器放大；各零件獨立支點、呼吸相位差 */
+ const t=timeNow;
+ const look=ROUTE_LOOK[route]||ROUTE_LOOK.none;
+ const s=scale;
+ const breathe=Math.sin(t*2.4)*1.6*s;
+ const legSwing=moving?Math.sin(walkPhase)*9*s:Math.sin(t*2.4+0.6)*1.2*s;
+ const armSwing=moving?Math.sin(walkPhase+Math.PI)*7*s:Math.sin(t*2.4+1.2)*1.6*s;
+ const bounce=moving?Math.abs(Math.sin(walkPhase))*2.4*s:Math.sin(t*2.4)*0.8*s;
+ g.save();
+ g.translate(x,y);
+ /* 影子（隨彈跳縮放） */
+ g.fillStyle="rgba(0,0,0,0.42)";
+ g.beginPath();g.ellipse(0,2*s,(24-bounce*0.7)*s,7*s,0,0,7);g.fill();
+ g.scale(face*s,s);
+ g.translate(0,-bounce);
+ const flash=hurt>0;
+ const C=c=>flash?"#ffffff":c;
+ /* 後腿（支點在髖部） */
+ g.save();g.translate(-7,-26);g.rotate(legSwing*0.028);
+ g.fillStyle=C("#3a2c20");rr(g,-6,0,12,20,5);g.fill();
+ g.fillStyle=C("#241708");rr(g,-7,17,15,8,3);g.fill();g.restore();
+ /* 前腿 */
+ g.save();g.translate(7,-26);g.rotate(-legSwing*0.028);
+ g.fillStyle=C("#4a3826");rr(g,-6,0,12,20,5);g.fill();
+ g.fillStyle=C("#2e1d0c");rr(g,-7,17,15,8,3);g.fill();g.restore();
+ /* 後臂（支點在肩） */
+ g.save();g.translate(-17,-52+breathe*0.4);g.rotate(0.35+armSwing*0.03);
+ g.fillStyle=C(look.armor2);rr(g,-6,0,12,24,6);g.fill();
+ g.fillStyle=C("#f2c79b");g.beginPath();g.arc(0,26,6.5,0,7);g.fill();g.restore();
+ /* 身體（短寬） */
+ const bodyGrad=g.createLinearGradient(0,-60,0,-22);
+ bodyGrad.addColorStop(0,C(look.armor));bodyGrad.addColorStop(1,C(look.armor2));
+ g.fillStyle=bodyGrad;rr(g,-19,-60+breathe*0.5,38,38,11);g.fill();
+ g.strokeStyle=C(look.trim);g.lineWidth=2.4;rr(g,-19,-60+breathe*0.5,38,38,11);g.stroke();
+ /* 腰帶與胸章 */
+ g.fillStyle=C("#2b1c0e");g.fillRect(-19,-33+breathe*0.5,38,7);
+ g.fillStyle=C("#e8b64c");rr(g,-5,-33+breathe*0.5,10,7,2);g.fill();
+ g.fillStyle=C(look.trim);g.beginPath();g.arc(0,-48+breathe*0.5,5,0,7);g.fill();
+ g.fillStyle="rgba(255,255,255,0.75)";g.beginPath();g.arc(-1.6,-49.6+breathe*0.5,1.7,0,7);g.fill();
+ /* 頭（大頭，支點在頸部，呼吸相位與身體錯開） */
+ g.save();g.translate(0,-60+breathe*0.8);g.rotate(Math.sin(t*2.4+0.9)*0.035);
+ const skin=g.createRadialGradient(-7,-26,4,0,-18,26);
+ skin.addColorStop(0,C("#ffd9ae"));skin.addColorStop(1,C("#eda96e"));
+ g.fillStyle=skin;g.beginPath();g.arc(0,-18,21,0,7);g.fill();
+ g.strokeStyle="rgba(90,50,20,0.55)";g.lineWidth=1.6;g.stroke();
+ /* 頭飾依職業：法師尖帽／戰士頭盔／弓箭手兜帽 */
+ if(route==="mage"){
+  g.fillStyle=C(look.armor);
+  g.beginPath();g.ellipse(0,-30,25,7,0,0,7);g.fill();
+  g.beginPath();g.moveTo(-15,-31);g.quadraticCurveTo(-6,-62,12,-68);
+  g.quadraticCurveTo(7,-50,15,-31);g.closePath();g.fill();
+  g.strokeStyle=C(look.trim);g.lineWidth=2.4;
+  g.beginPath();g.moveTo(-15,-33);g.lineTo(15,-33);g.stroke();
+  g.fillStyle=C(look.trim);g.beginPath();g.arc(11,-66,4,0,7);g.fill();
+ }else if(route==="warrior"){
+  g.fillStyle=C("#9aa3ad");
+  g.beginPath();g.arc(0,-21,22,Math.PI,Math.PI*2);g.lineTo(22,-14);g.lineTo(-22,-14);g.closePath();g.fill();
+  g.fillStyle=C("#e8b64c");g.fillRect(-22,-16,44,4);
+  g.fillStyle=C("#c0392b");rr(g,-3,-48,6,12,3);g.fill();
+ }else if(route==="archer"){
+  g.fillStyle=C(look.armor);
+  g.beginPath();g.arc(0,-20,23,Math.PI*0.92,Math.PI*2.08);g.lineTo(16,-4);g.lineTo(-16,-4);g.closePath();g.fill();
+  g.strokeStyle=C(look.trim);g.lineWidth=2.4;
+  g.beginPath();g.arc(0,-20,23,Math.PI*1.0,Math.PI*2.0);g.stroke();
+  g.fillStyle=C("#e8b64c");g.beginPath();g.arc(14,-38,3.4,0,7);g.fill();
+ }else{
+  g.fillStyle=C(look.hair);
+  g.beginPath();g.arc(0,-23,21.5,Math.PI*0.92,Math.PI*2.08);g.closePath();g.fill();
+ }
+ /* 眼睛（眨眼）與腮紅、嘴 */
+ const blink=(t%3.4)<0.12;
+ g.fillStyle="#241708";
+ if(blink){g.fillRect(3,-19,7,2);g.fillRect(-13,-19,7,2);}
+ else{
+  g.beginPath();g.ellipse(6.5,-18,3,4.2,0,0,7);g.fill();
+  g.beginPath();g.ellipse(-9.5,-18,3,4.2,0,0,7);g.fill();
+  g.fillStyle="#fff";
+  g.beginPath();g.arc(7.6,-19.6,1.2,0,7);g.fill();
+  g.beginPath();g.arc(-8.4,-19.6,1.2,0,7);g.fill();
+ }
+ g.fillStyle="rgba(244,130,110,0.55)";
+ g.beginPath();g.ellipse(13,-11,4.4,2.6,0,0,7);g.fill();
+ g.beginPath();g.ellipse(-16,-11,4.4,2.6,0,0,7);g.fill();
+ g.strokeStyle="#8a4b2a";g.lineWidth=1.8;g.lineCap="round";
+ g.beginPath();g.arc(-1,-9,4,0.25,Math.PI-0.6);g.stroke();
+ g.restore();
+ /* 前臂＋武器（支點在肩，攻擊時揮砍） */
+ const swing=atkAnim>0?Math.sin((0.36-atkAnim)/0.36*Math.PI)*-1.9:0;
+ g.save();g.translate(17,-52+breathe*0.4);
+ g.rotate(-0.3-armSwing*0.03+swing);
+ g.fillStyle=C(look.armor);rr(g,-6,0,13,25,6);g.fill();
+ g.fillStyle=C("#f2c79b");g.beginPath();g.arc(1,27,6.5,0,7);g.fill();
+ g.translate(1,27);
+ drawWeapon(g,weaponKind||look.weapon,flash,null);
+ g.restore();
+ g.restore();
+}
+function drawWeapon(g,kind,flash,secondRoute){
+ const C=c=>flash?"#ffffff":c;
+ g.lineCap="round";
+ if(kind==="sword"||kind==="greatsword"){
+  g.rotate(0.5);
+  g.fillStyle=C("#5d3a16");rr(g,-3,-2,6,15,3);g.fill();
+  g.fillStyle=C("#e8b64c");rr(g,-10,-6,20,5,2);g.fill();
+  const bg=g.createLinearGradient(0,-52,0,-6);
+  bg.addColorStop(0,C("#f4f7fa"));bg.addColorStop(1,C("#9fb2c4"));
+  g.fillStyle=bg;
+  const bw=kind==="greatsword"?7:5,bl=kind==="greatsword"?62:54;
+  g.beginPath();g.moveTo(-bw,-6);g.lineTo(bw,-6);g.lineTo(bw*0.68,-bl+10);g.lineTo(0,-bl);g.lineTo(-bw*0.68,-bl+10);g.closePath();g.fill();
+  g.strokeStyle="rgba(60,80,100,0.7)";g.lineWidth=1.2;g.stroke();
+  g.strokeStyle=C("#c8d6e2");g.beginPath();g.moveTo(0,-8);g.lineTo(0,-46);g.stroke();
+ }else if(kind==="bow"){
+  g.rotate(0.25);
+  g.strokeStyle=C("#6e4525");g.lineWidth=5;g.lineCap="round";
+  g.beginPath();g.arc(6,-16,34,-1.25,1.25);g.stroke();
+  g.strokeStyle=C("#e8e2d0");g.lineWidth=1.8;
+  const bx2=6+Math.cos(1.25)*34,by2=-16+Math.sin(1.25)*34;
+  const bx3=6+Math.cos(-1.25)*34,by3=-16+Math.sin(-1.25)*34;
+  g.beginPath();g.moveTo(bx3,by3);g.lineTo(2,-16);g.lineTo(bx2,by2);g.stroke();
+  g.strokeStyle=C("#d8c8a8");g.lineWidth=2.6;
+  g.beginPath();g.moveTo(0,-16);g.lineTo(38,-16);g.stroke();
+  g.fillStyle=C("#f4f7fa");
+  g.beginPath();g.moveTo(38,-20);g.lineTo(47,-16);g.lineTo(38,-12);g.closePath();g.fill();
+  g.fillStyle=C("#57c96b");
+  g.beginPath();g.moveTo(0,-16);g.lineTo(-8,-21);g.lineTo(-5,-16);g.lineTo(-8,-11);g.closePath();g.fill();
+ }else if(kind==="shield"){
+  g.rotate(0.15);
+  g.fillStyle=C("#5d3a16");rr(g,-3,-4,6,14,3);g.fill();
+  const sg=g.createLinearGradient(-16,-38,16,8);
+  sg.addColorStop(0,C("#c3ccd6"));sg.addColorStop(0.5,C("#7d8896"));sg.addColorStop(1,C("#525c68"));
+  g.fillStyle=sg;
+  g.beginPath();g.moveTo(-16,-36);g.lineTo(16,-36);g.lineTo(16,-6);
+  g.quadraticCurveTo(16,8,0,14);g.quadraticCurveTo(-16,8,-16,-6);g.closePath();g.fill();
+  g.strokeStyle=C("#e8b64c");g.lineWidth=3;g.stroke();
+  g.fillStyle=C("#e8b64c");g.beginPath();g.arc(0,-14,6.5,0,7);g.fill();
+  g.fillStyle=C("#fff2c4");g.beginPath();g.arc(-2,-16,2.2,0,7);g.fill();
+ }else{ /* staff / holystaff */
+  g.rotate(0.28);
+  g.strokeStyle=C("#5d3a16");g.lineWidth=5.5;
+  g.beginPath();g.moveTo(0,14);g.lineTo(0,-40);g.stroke();
+  const orb=kind==="holystaff"?"#fde68a":"#c084fc";
+  const og=g.createRadialGradient(-3,-50,2,0,-47,13);
+  og.addColorStop(0,C("#ffffff"));og.addColorStop(0.45,C(orb));og.addColorStop(1,C(kind==="holystaff"?"#d97706":"#6d28d9"));
+  g.fillStyle=og;g.beginPath();g.arc(0,-47,11,0,7);g.fill();
+  g.strokeStyle=C("#e8b64c");g.lineWidth=2.4;
+  g.beginPath();g.arc(0,-47,13.5,0.4,Math.PI-0.4);g.stroke();
+  g.beginPath();g.moveTo(-9,-40);g.quadraticCurveTo(0,-32,9,-40);g.stroke();
+ }
+ if(secondRoute&&secondRoute!=="none"){
+  /* 武器寶石光點（保留繪圖能力，目前不使用） */
+  const gem={str:"#fb923c",agi:"#7dff8a",def:"#ffdf8e",int:"#d8b4ff"}[secondRoute];
+  if(gem){g.fillStyle=C(gem);g.beginPath();g.arc(0,-16,3.4,0,7);g.fill();
+   g.fillStyle="rgba(255,255,255,0.85)";g.beginPath();g.arc(-1,-17,1.2,0,7);g.fill();}
+ }
+}
+/* ---------- 繪圖：怪物（造型差異＋連貫動畫，不顯示名字） ---------- */
+function drawMonster(g,e){
+ const t=timeNow+e.walkPhase;
+ const s=(e.boss?1.55:(e.elite?1.22:1))*0.5; /* v27 繪製縮小一半 */
+ const flash=e.hurtFlash>0;
+ const C=c=>flash?"#ffffff":c;
+ g.save();g.translate(e.x,e.y);
+ g.fillStyle="rgba(0,0,0,0.42)";
+ g.beginPath();g.ellipse(0,2,e.r*0.58,3.5,0,0,7);g.fill();
+ g.scale(e.face*s,s);
+ const bob=Math.sin(t*7)*2;
+ if(e.type==="slime"){
+  const sq=1+Math.sin(t*8)*0.13;
+  g.scale(2-sq,sq);
+  const bg=g.createRadialGradient(-6,-26,4,0,-16,30);
+  bg.addColorStop(0,C("#a7f3b8"));bg.addColorStop(1,C("#2f9e57"));
+  g.fillStyle=bg;
+  g.beginPath();g.moveTo(-20,0);g.quadraticCurveTo(-22,-30,0,-33);
+  g.quadraticCurveTo(22,-30,20,0);g.quadraticCurveTo(0,5,-20,0);g.fill();
+  g.strokeStyle=C("#1c6b39");g.lineWidth=2;g.stroke();
+  g.fillStyle="rgba(255,255,255,0.65)";
+  g.beginPath();g.ellipse(-8,-25,6,3.6,-0.5,0,7);g.fill();
+  g.fillStyle="#12351f";
+  g.beginPath();g.arc(6,-17,3,0,7);g.fill();g.beginPath();g.arc(-7,-17,3,0,7);g.fill();
+  g.strokeStyle="#12351f";g.lineWidth=2;
+  g.beginPath();g.arc(0,-10,4.5,0.2,Math.PI-0.2);g.stroke();
+ }else if(e.type==="bat"){
+  const flap=Math.sin(t*16)*0.75, hover=-34+Math.sin(t*5)*4;
+  g.translate(0,hover);
+  for(const dir of[-1,1]){
+   g.save();g.scale(dir,1);g.rotate(-flap*0.7);
+   g.fillStyle=C("#5b4378");
+   g.beginPath();g.moveTo(6,-6);g.quadraticCurveTo(30,-22,38,-4);
+   g.quadraticCurveTo(30,0,32,8);g.quadraticCurveTo(22,4,20,12);
+   g.quadraticCurveTo(12,5,6,8);g.closePath();g.fill();
+   g.strokeStyle=C("#37254d");g.lineWidth=1.8;g.stroke();g.restore();
+  }
+  const bg=g.createRadialGradient(-4,-10,3,0,0,19);
+  bg.addColorStop(0,C("#8b6fb8"));bg.addColorStop(1,C("#4c3570"));
+  g.fillStyle=bg;g.beginPath();g.arc(0,0,16,0,7);g.fill();
+  g.fillStyle=C("#4c3570");
+  g.beginPath();g.moveTo(-11,-12);g.lineTo(-15,-26);g.lineTo(-3,-16);g.closePath();g.fill();
+  g.beginPath();g.moveTo(11,-12);g.lineTo(15,-26);g.lineTo(3,-16);g.closePath();g.fill();
+  g.fillStyle="#ffd23e";
+  g.beginPath();g.arc(5.5,-2,2.8,0,7);g.fill();g.beginPath();g.arc(-5.5,-2,2.8,0,7);g.fill();
+  g.fillStyle="#fff";
+  g.beginPath();g.moveTo(-4,6);g.lineTo(-1.4,6);g.lineTo(-2.7,11);g.closePath();g.fill();
+  g.beginPath();g.moveTo(2,6);g.lineTo(4.6,6);g.lineTo(3.3,11);g.closePath();g.fill();
+ }else if(e.type==="spider"){
+  g.strokeStyle=C("#33241a");g.lineWidth=4;g.lineCap="round";
+  for(let i=0;i<4;i++){
+   for(const dir of[-1,1]){
+    const ph=Math.sin(t*11+i*1.4+(dir>0?0:Math.PI))*5;
+    g.beginPath();g.moveTo(dir*10,-18+i*3);
+    g.quadraticCurveTo(dir*26,-30+i*5+ph,dir*34,-4+i*2+ph*0.5);g.stroke();
+   }
+  }
+  const bg=g.createRadialGradient(-5,-30,4,0,-18,26);
+  bg.addColorStop(0,C("#6e4a2f"));bg.addColorStop(1,C("#33200f"));
+  g.fillStyle=bg;g.beginPath();g.ellipse(-4,-17,19,16,0,0,7);g.fill();
+  g.fillStyle=C("#4a2f1a");g.beginPath();g.arc(13,-15,10.5,0,7);g.fill();
+  g.fillStyle=C("#c0392b");g.beginPath();g.ellipse(-7,-19,6,4.5,0.4,0,7);g.fill();
+  g.fillStyle="#ffd23e";
+  for(const [ex,ey] of [[16,-18],[20,-14],[13,-12]]){g.beginPath();g.arc(ex,ey,2.1,0,7);g.fill();}
+  g.strokeStyle=C("#e8dcc4");g.lineWidth=2.6;
+  g.beginPath();g.moveTo(19,-7);g.quadraticCurveTo(23,-2,20,2);g.stroke();
+  g.beginPath();g.moveTo(12,-6);g.quadraticCurveTo(14,-1,11,3);g.stroke();
+ }else if(e.type==="wolf"){
+  /* 野狼：四足快攻，身體前傾、尾巴上揚，奔跑時腿交替 */
+  const run=Math.sin(t*13)*7;
+  g.strokeStyle=C("#4a3b2c");g.lineWidth=5;g.lineCap="round";
+  for(const [lx,ph] of [[-14,0],[-8,Math.PI],[10,Math.PI],[16,0]]){
+   g.beginPath();g.moveTo(lx,-16);
+   g.quadraticCurveTo(lx+Math.sin(t*13+ph)*6,-8,lx+Math.sin(t*13+ph)*9,0);g.stroke();
+  }
+  g.strokeStyle=C("#6e5a44");g.lineWidth=6;
+  g.beginPath();g.moveTo(-24,-26+bob*0.4);
+  g.quadraticCurveTo(-38,-34+bob,-40,-20+Math.sin(t*9)*4);g.stroke();
+  const bg=g.createLinearGradient(0,-40,0,-12);
+  bg.addColorStop(0,C("#8a755c"));bg.addColorStop(1,C("#54432f"));
+  g.fillStyle=bg;g.beginPath();g.ellipse(-2,-25+bob*0.4,27,14,-0.08,0,7);g.fill();
+  g.fillStyle=C("#6e5a44");
+  g.beginPath();g.moveTo(16,-36+bob*0.4);g.lineTo(34,-30+bob*0.4);
+  g.lineTo(38,-20+bob*0.4);g.lineTo(20,-16+bob*0.4);g.closePath();g.fill();
+  g.beginPath();g.moveTo(18,-36+bob*0.4);g.lineTo(20,-48+bob*0.4);g.lineTo(27,-37+bob*0.4);g.closePath();g.fill();
+  g.beginPath();g.moveTo(26,-35+bob*0.4);g.lineTo(31,-45+bob*0.4);g.lineTo(34,-33+bob*0.4);g.closePath();g.fill();
+  g.fillStyle="#ffd23e";g.beginPath();g.arc(27,-29+bob*0.4,2.6,0,7);g.fill();
+  g.fillStyle="#1a1208";g.beginPath();g.arc(37,-22+bob*0.4,2.6,0,7);g.fill();
+  g.fillStyle="#fff";
+  g.beginPath();g.moveTo(30,-19+bob*0.4);g.lineTo(33,-19+bob*0.4);g.lineTo(31.5,-13+bob*0.4);g.closePath();g.fill();
+ }else if(e.type==="ghost"){
+  /* 幽靈：半透明漂浮，波浪下擺，魔法攻擊 */
+  const hover=-30+Math.sin(t*4)*5;
+  g.translate(0,hover);g.globalAlpha=0.82;
+  const bg=g.createRadialGradient(-5,-34,4,0,-18,34);
+  bg.addColorStop(0,C("#e8f6ff"));bg.addColorStop(1,C("#7fb8d8"));
+  g.fillStyle=bg;
+  g.beginPath();g.moveTo(-19,14);
+  g.quadraticCurveTo(-22,-34,0,-40);g.quadraticCurveTo(22,-34,19,14);
+  for(let i=0;i<4;i++) g.quadraticCurveTo(14-i*9,6+Math.sin(t*7+i*1.6)*4,9.5-i*9.5,14);
+  g.closePath();g.fill();
+  g.strokeStyle=C("#4a7fa5");g.lineWidth=2;g.stroke();
+  g.fillStyle="#12304a";
+  g.beginPath();g.ellipse(6,-22,3.4,5,0,0,7);g.fill();
+  g.beginPath();g.ellipse(-8,-22,3.4,5,0,0,7);g.fill();
+  g.beginPath();g.ellipse(0,-10,3.6,4.6,0,0,7);g.fill();
+  g.strokeStyle=C("#a8d4ec");g.lineWidth=6;g.lineCap="round";
+  g.beginPath();g.moveTo(-17,-16);g.quadraticCurveTo(-27,-12+Math.sin(t*6)*4,-25,-2);g.stroke();
+  g.beginPath();g.moveTo(17,-16);g.quadraticCurveTo(27,-12-Math.sin(t*6)*4,25,-2);g.stroke();
+  g.globalAlpha=1;
+ }else if(e.type==="gargoyle"){
+  /* 石像鬼：石質坦克，大翅膀、粗壯身軀、頭上雙角 */
+  const flap=Math.sin(t*6)*0.35;
+  for(const dir of[-1,1]){
+   g.save();g.scale(dir,1);g.rotate(-flap);
+   g.fillStyle=C("#5a5f6e");
+   g.beginPath();g.moveTo(8,-44+bob*0.4);g.quadraticCurveTo(38,-66+bob*0.4,46,-40+bob*0.4);
+   g.quadraticCurveTo(36,-38+bob*0.4,38,-26+bob*0.4);
+   g.quadraticCurveTo(26,-32+bob*0.4,22,-20+bob*0.4);
+   g.quadraticCurveTo(14,-28+bob*0.4,8,-24+bob*0.4);g.closePath();g.fill();
+   g.strokeStyle=C("#33373f");g.lineWidth=2;g.stroke();g.restore();
+  }
+  const legSwing=Math.sin(t*7)*5;
+  for(const dir of[-1,1]){
+   g.save();g.translate(dir*10,-26);g.rotate(dir*legSwing*0.03);
+   g.fillStyle=C("#4a4f5c");rr(g,-7,0,14,20,6);g.fill();
+   g.fillStyle=C("#2c2f38");rr(g,-8,17,17,8,3);g.fill();g.restore();
+  }
+  const bg=g.createLinearGradient(0,-62,0,-20);
+  bg.addColorStop(0,C("#7a8090"));bg.addColorStop(1,C("#3f434f"));
+  g.fillStyle=bg;rr(g,-23,-62+bob*0.4,46,42,13);g.fill();
+  g.strokeStyle=C("#2c2f38");g.lineWidth=2.4;g.stroke();
+  g.strokeStyle=C("#565c6a");g.lineWidth=2;
+  g.beginPath();g.moveTo(-14,-48+bob*0.4);g.lineTo(-4,-38+bob*0.4);g.lineTo(-10,-28+bob*0.4);g.stroke();
+  for(const dir of[-1,1]){
+   g.save();g.translate(dir*22,-54+bob*0.4);
+   g.rotate(dir*(0.25+Math.sin(t*7+(dir>0?0:Math.PI))*0.15));
+   g.fillStyle=C("#656b7a");rr(g,-7,0,14,30,7);g.fill();
+   g.fillStyle=C("#d8d2c4");
+   for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(i*5-2,30);g.lineTo(i*5+2,30);g.lineTo(i*5,38);g.closePath();g.fill();}
+   g.restore();
+  }
+  g.save();g.translate(0,-62+bob*0.6);
+  const hg=g.createRadialGradient(-6,-26,4,0,-16,26);
+  hg.addColorStop(0,C("#8a90a0"));hg.addColorStop(1,C("#4a4f5c"));
+  g.fillStyle=hg;g.beginPath();g.arc(0,-16,21,0,7);g.fill();
+  g.fillStyle=C("#d8d2c4");
+  g.beginPath();g.moveTo(-16,-30);g.quadraticCurveTo(-26,-44,-18,-48);g.quadraticCurveTo(-12,-40,-10,-31);g.closePath();g.fill();
+  g.beginPath();g.moveTo(16,-30);g.quadraticCurveTo(26,-44,18,-48);g.quadraticCurveTo(12,-40,10,-31);g.closePath();g.fill();
+  g.fillStyle="#ffd23e";
+  g.beginPath();g.ellipse(7,-18,3.4,4.4,0,0,7);g.fill();
+  g.beginPath();g.ellipse(-9,-18,3.4,4.4,0,0,7);g.fill();
+  g.strokeStyle=C("#2c2f38");g.lineWidth=3.6;g.lineCap="round";
+  g.beginPath();g.moveTo(2,-26);g.lineTo(12,-22);g.stroke();
+  g.beginPath();g.moveTo(-14,-22);g.lineTo(-4,-26);g.stroke();
+  g.fillStyle="#fff";
+  g.beginPath();g.moveTo(-9,-4);g.lineTo(-5,-4);g.lineTo(-7,-13);g.closePath();g.fill();
+  g.beginPath();g.moveTo(3,-4);g.lineTo(7,-4);g.lineTo(5,-13);g.closePath();g.fill();
+  g.restore();
+ }else if(e.type==="skeleton"||e.type==="orc"||e.type==="mage"||e.type==="goblin"||e.type==="vampire"||e.type==="darkknight"){
+  const isSk=e.type==="skeleton",isMage=e.type==="mage";
+  const isGob=e.type==="goblin",isVamp=e.type==="vampire",isDK=e.type==="darkknight";
+  const skin=isSk?"#e8e2d0":isMage?"#d8c8f0":isGob?"#8fce62":isVamp?"#f0e2dc":isDK?"#3a3f4a":"#6fae4e";
+  const skin2=isSk?"#b8ab8a":isMage?"#9a7fc4":isGob?"#5d9c3a":isVamp?"#c4a8a0":isDK?"#22262f":"#497a30";
+  const cloth=isSk?"#4a4038":isMage?"#3b1d63":isGob?"#6b4a1e":isVamp?"#4a0f1c":isDK?"#1d212b":"#5d3a16";
+  const legSwing=Math.sin(t*8)*7;
+  for(const dir of[-1,1]){
+   g.save();g.translate(dir*7,-24);g.rotate(dir*legSwing*0.03);
+   g.fillStyle=C(isMage?cloth:skin2);rr(g,-5.5,0,11,18,5);g.fill();
+   g.fillStyle=C("#241708");rr(g,-6.5,15,14,7.5,3);g.fill();g.restore();
+  }
+  const bg=g.createLinearGradient(0,-56,0,-20);
+  bg.addColorStop(0,C(cloth));bg.addColorStop(1,C("#1d1428"));
+  g.fillStyle=bg;
+  if(isMage){g.beginPath();g.moveTo(-15,-56+bob*0.4);g.lineTo(15,-56+bob*0.4);
+   g.lineTo(21,-18);g.lineTo(-21,-18);g.closePath();g.fill();}
+  else{rr(g,-18,-56+bob*0.4,36,36,10);g.fill();}
+  if(isSk){
+   g.strokeStyle=C("#e8e2d0");g.lineWidth=3;
+   for(let i=0;i<3;i++){g.beginPath();g.arc(0,-46+i*8+bob*0.4,11,0.35,Math.PI-0.35);g.stroke();}
+  }
+  if(!isMage&&!isSk){g.fillStyle=C(isVamp?"#8a1428":isDK?"#565c6a":"#3a2410");g.fillRect(-18,-30+bob*0.4,36,6);}
+  /* 後臂 */
+  g.save();g.translate(-16,-50+bob*0.4);g.rotate(0.4+Math.sin(t*8)*0.18);
+  g.fillStyle=C(skin2);rr(g,-5.5,0,11,23,5.5);g.fill();g.restore();
+  /* 頭 */
+  g.save();g.translate(0,-56+bob*0.6);
+  const hg=g.createRadialGradient(-6,-24,4,0,-16,24);
+  hg.addColorStop(0,C(skin));hg.addColorStop(1,C(skin2));
+  g.fillStyle=hg;g.beginPath();g.arc(0,-16,19,0,7);g.fill();
+  if(isSk){
+   g.fillStyle="#1a1208";
+   g.beginPath();g.ellipse(6,-17,4.6,5.6,0,0,7);g.fill();
+   g.beginPath();g.ellipse(-8,-17,4.6,5.6,0,0,7);g.fill();
+   g.fillStyle="#7dff8a";
+   g.beginPath();g.arc(6,-17,1.9,0,7);g.fill();g.beginPath();g.arc(-8,-17,1.9,0,7);g.fill();
+   g.strokeStyle=C("#8a7a5c");g.lineWidth=1.8;
+   for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*4.4,-4);g.lineTo(i*4.4,1);g.stroke();}
+   g.beginPath();g.moveTo(-11,-4);g.lineTo(11,-4);g.stroke();
+  }else if(isMage){
+   g.fillStyle="#2a1245";
+   g.beginPath();g.ellipse(0,-28,23,6.5,0,0,7);g.fill();
+   g.beginPath();g.moveTo(-14,-29);g.quadraticCurveTo(-4,-58,10,-62);
+   g.quadraticCurveTo(6,-46,14,-29);g.closePath();g.fill();
+   g.fillStyle=C("#c084fc");g.fillRect(-14,-33,28,5);
+   g.fillStyle="#241038";
+   g.beginPath();g.ellipse(6,-16,2.8,4,0,0,7);g.fill();
+   g.beginPath();g.ellipse(-8,-16,2.8,4,0,0,7);g.fill();
+   g.fillStyle=C("#e8e2d0");
+   g.beginPath();g.moveTo(-9,-6);g.quadraticCurveTo(0,16,9,-6);
+   g.quadraticCurveTo(0,-1,-9,-6);g.fill();
+  }else if(isGob){
+   g.fillStyle=C(skin2);
+   g.beginPath();g.moveTo(-17,-20);g.lineTo(-34,-28);g.lineTo(-18,-10);g.closePath();g.fill();
+   g.beginPath();g.moveTo(17,-20);g.lineTo(34,-28);g.lineTo(18,-10);g.closePath();g.fill();
+   g.fillStyle="#ffd23e";
+   g.beginPath();g.arc(6.5,-17,3,0,7);g.fill();g.beginPath();g.arc(-8.5,-17,3,0,7);g.fill();
+   g.fillStyle="#1a1208";
+   g.beginPath();g.arc(6.5,-17,1.4,0,7);g.fill();g.beginPath();g.arc(-8.5,-17,1.4,0,7);g.fill();
+   g.strokeStyle=C("#2e4d1c");g.lineWidth=2.6;g.lineCap="round";
+   g.beginPath();g.arc(0,-6,7,0.3,Math.PI-0.3);g.stroke();
+   g.fillStyle="#fff";
+   g.beginPath();g.moveTo(-5,-2);g.lineTo(-2,-2);g.lineTo(-3.5,-8);g.closePath();g.fill();
+  }else if(isVamp){
+   g.fillStyle=C("#14100e");
+   g.beginPath();g.ellipse(0,-29,18,9,0,Math.PI,7);g.fill();
+   g.beginPath();g.moveTo(-6,-34);g.lineTo(0,-24);g.lineTo(6,-34);g.closePath();g.fill();
+   g.fillStyle="#e5484d";
+   g.beginPath();g.ellipse(6.5,-17,3,4,0,0,7);g.fill();
+   g.beginPath();g.ellipse(-8.5,-17,3,4,0,0,7);g.fill();
+   g.strokeStyle=C("#8a5a52");g.lineWidth=2.4;g.lineCap="round";
+   g.beginPath();g.arc(0,-8,6,0.3,Math.PI-0.3);g.stroke();
+   g.fillStyle="#fff";
+   g.beginPath();g.moveTo(-6,-5);g.lineTo(-3,-5);g.lineTo(-4.5,3);g.closePath();g.fill();
+   g.beginPath();g.moveTo(2,-5);g.lineTo(5,-5);g.lineTo(3.5,3);g.closePath();g.fill();
+  }else if(isDK){
+   /* 暗黑騎士：全罩頭盔＋雙角＋紅色眼縫 */
+   g.fillStyle=C("#22262f");
+   g.beginPath();g.moveTo(-15,-28);g.quadraticCurveTo(-28,-42,-20,-50);g.quadraticCurveTo(-13,-40,-9,-30);g.closePath();g.fill();
+   g.beginPath();g.moveTo(15,-28);g.quadraticCurveTo(28,-42,20,-50);g.quadraticCurveTo(13,-40,9,-30);g.closePath();g.fill();
+   g.strokeStyle=C("#565c6a");g.lineWidth=3;
+   g.beginPath();g.moveTo(0,-36);g.lineTo(0,-2);g.stroke();
+   g.fillStyle="#ff3b30";
+   g.fillRect(-13,-20,9,3.4);g.fillRect(3,-20,9,3.4);
+   g.strokeStyle=C("#14171e");g.lineWidth=2.2;
+   for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*4.6,-8);g.lineTo(i*4.6,-1);g.stroke();}
+  }else{ /* orc */
+   g.fillStyle=C("#2e4d1c");
+   g.beginPath();g.ellipse(0,-31,17,8,0,Math.PI,7);g.fill();
+   g.fillStyle=C(skin2);
+   g.beginPath();g.moveTo(-17,-16);g.lineTo(-26,-22);g.lineTo(-17,-8);g.closePath();g.fill();
+   g.beginPath();g.moveTo(17,-16);g.lineTo(26,-22);g.lineTo(17,-8);g.closePath();g.fill();
+   g.fillStyle="#c0392b";
+   g.beginPath();g.ellipse(6.5,-17,3.2,4,0,0,7);g.fill();
+   g.beginPath();g.ellipse(-8.5,-17,3.2,4,0,0,7);g.fill();
+   g.strokeStyle=C("#2e4d1c");g.lineWidth=3.4;g.lineCap="round";
+   g.beginPath();g.moveTo(2,-24);g.lineTo(11,-21);g.stroke();
+   g.beginPath();g.moveTo(-13,-21);g.lineTo(-4,-24);g.stroke();
+   g.fillStyle="#fff";
+   g.beginPath();g.moveTo(-8,-3);g.lineTo(-4,-3);g.lineTo(-6,-11);g.closePath();g.fill();
+   g.beginPath();g.moveTo(4,-3);g.lineTo(8,-3);g.lineTo(6,-11);g.closePath();g.fill();
+  }
+  g.restore();
+  /* 前臂＋武器 */
+  const swing=e.atkAnim>0?Math.sin((0.3-e.atkAnim)/0.3*Math.PI)*-1.7:0;
+  g.save();g.translate(16,-50+bob*0.4);g.rotate(-0.35-Math.sin(t*8)*0.16+swing);
+  g.fillStyle=C(skin);rr(g,-5.5,0,11.5,24,5.5);g.fill();
+  g.translate(0,25);
+  if(isMage){
+   g.strokeStyle=C("#3a2410");g.lineWidth=5;g.lineCap="round";
+   g.beginPath();g.moveTo(0,12);g.lineTo(0,-34);g.stroke();
+   const og=g.createRadialGradient(-2,-42,2,0,-40,11);
+   og.addColorStop(0,"#fff");og.addColorStop(0.5,C("#c084fc"));og.addColorStop(1,C("#6d28d9"));
+   g.fillStyle=og;g.beginPath();g.arc(0,-40,9.5,0,7);g.fill();
+  }else if(isVamp){
+   g.strokeStyle=C("#f0e2dc");g.lineWidth=2.6;g.lineCap="round";
+   for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(i*4,24);g.lineTo(i*6,36);g.stroke();}
+  }else if(isSk||isGob||isDK){
+   g.rotate(0.55);
+   g.fillStyle=C("#8a7a5c");rr(g,-2.6,-2,5.2,12,2.6);g.fill();
+   g.fillStyle=C("#c8ccd2");
+   g.beginPath();g.moveTo(-4.4,-4);g.lineTo(4.4,-4);g.lineTo(3,-36);g.lineTo(0,-44);g.lineTo(-3,-36);g.closePath();g.fill();
+  }else{
+   g.rotate(0.45);
+   g.strokeStyle=C("#4a2f1a");g.lineWidth=6;g.lineCap="round";
+   g.beginPath();g.moveTo(0,10);g.lineTo(0,-30);g.stroke();
+   g.fillStyle=C("#9aa3ad");
+   g.beginPath();g.moveTo(0,-38);g.quadraticCurveTo(20,-34,18,-16);
+   g.quadraticCurveTo(9,-22,0,-20);g.closePath();g.fill();
+   g.strokeStyle=C("#e8b64c");g.lineWidth=2;g.stroke();
+  }
+  g.restore();
+ }
+ if(e.tint){ /* v31 強化變體：彩色光圈與一般怪區別 */
+  g.strokeStyle=e.tint;g.globalAlpha=0.75;g.lineWidth=2.4;
+  g.beginPath();g.ellipse(0,1,e.r*1.5,9,0,0,7);g.stroke();g.globalAlpha=1;
+ }
+ if(e.elite||e.boss){
+  /* 精英／首領：金色光環與王冠 */
+  g.strokeStyle=e.boss?"rgba(255,210,62,0.9)":"rgba(255,150,60,0.75)";
+  g.lineWidth=2.6;
+  g.beginPath();g.ellipse(0,1,e.r*1.35,8,0,0,7);g.stroke();
+  if(e.boss){
+   g.fillStyle=C("#e8b64c");
+   const cy=e.type==="bat"?-58:-86;
+   g.beginPath();g.moveTo(-13,cy+12);g.lineTo(-13,cy);g.lineTo(-6,cy+7);
+   g.lineTo(0,cy-3);g.lineTo(6,cy+7);g.lineTo(13,cy);g.lineTo(13,cy+12);g.closePath();g.fill();
+   g.fillStyle=C("#c0392b");g.beginPath();g.arc(0,cy+7,3,0,7);g.fill();
+  }
+ }
+ g.restore();
+ /* 血條（不顯示名字） */
+ const w=Math.max(30,e.r*1.5),hpP=clamp(e.hp/e.maxHp,0,1);
+ const by=e.y-((e.type==="bat"||e.type==="ghost")?86:(e.boss?118:84))*s;
+ g.fillStyle="rgba(0,0,0,0.68)";rr(g,e.x-w/2-1,by-1,w+2,8,4);g.fill();
+ g.fillStyle=e.boss?"#ffd23e":(e.elite?"#fb923c":"#e5484d");
+ if(hpP>0){rr(g,e.x-w/2,by,w*hpP,6,3);g.fill();}
+ if(e.lockHero&&!e.dead){
+  /* v35 被角色鎖定（互相對打）：血條上方驚嘆號，輕微跳動提示玩家 */
+  const bounce=Math.sin(timeNow*6+e.x*0.05)*2.5, ey=by-17+bounce;
+  g.fillStyle="rgba(255,210,62,0.96)";g.beginPath();g.arc(e.x,ey,10,0,7);g.fill();
+  g.strokeStyle="#e5484d";g.lineWidth=2.2;g.beginPath();g.arc(e.x,ey,10,0,7);g.stroke();
+  g.fillStyle="#c0392b";g.font="bold 16px sans-serif";g.textAlign="center";g.textBaseline="middle";
+  g.fillText("!",e.x,ey+0.5);g.textBaseline="alphabetic";
+ }
+ if(e.stun>0){
+  g.font="13px sans-serif";g.textAlign="center";
+  g.fillText("💫",e.x+(e.lockHero?17:0),by-6);
+ }
+}
+
+/* ---------- 繪圖：火焰營地 ---------- */
+function hash2(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h);}
+
+/* ---------- 繪圖：營地戰場（白天明亮／夜晚暗色＋營火光圈） ---------- */
+const cam={x:CX,y:CY,zoom:0.72};
+let viewW=0,viewH=0;
+const PERIM_TREES=[];
+for(let i=0;i<64;i++){
+ const a=i/64*Math.PI*2;
+ const r=505+hash2(i,31)*42;
+ PERIM_TREES.push({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,s:0.85+hash2(i,37)*0.75});
+}
+function drawPine(g,tx,ty,s,night){
+ s=s*0.5; /* v27 裝飾縮小一半 */
+ g.fillStyle=night?"#1c1108":"#3a2410";
+ g.fillRect(tx-4*s,ty-24*s,8*s,26*s);
+ for(let i=0;i<3;i++){
+  const tw=(48-i*11)*s,th=46*s,topY=ty-24*s-(i*30+40)*s;
+  const tg=g.createLinearGradient(tx,topY,tx,topY+th);
+  if(night){tg.addColorStop(0,"#14301f");tg.addColorStop(1,"#081a10");}
+  else{tg.addColorStop(0,"#2e6b40");tg.addColorStop(1,"#17402a");}
+  g.fillStyle=tg;
+  g.beginPath();g.moveTo(tx,topY);g.lineTo(tx+tw/2,topY+th);g.lineTo(tx-tw/2,topY+th);g.closePath();g.fill();
+ }
+}
+function drawTent(g,tx,ty,ts,night){
+ g.save();g.translate(tx,ty);g.scale(ts*0.5,ts*0.5); /* v27 裝飾縮小一半 */
+ g.fillStyle="rgba(0,0,0,0.4)";g.beginPath();g.ellipse(0,4,86,13,0,0,7);g.fill();
+ const tentG=g.createLinearGradient(-80,-110,80,0);
+ tentG.addColorStop(0,night?"#5d3d20":"#9a6a3c");
+ tentG.addColorStop(0.55,night?"#4a2f16":"#7d5228");
+ tentG.addColorStop(1,night?"#33200e":"#5d3a1a");
+ g.fillStyle=tentG;
+ g.beginPath();g.moveTo(0,-118);g.lineTo(84,0);g.lineTo(-84,0);g.closePath();g.fill();
+ g.strokeStyle="#2a1808";g.lineWidth=3;g.stroke();
+ g.fillStyle="#1d1005";
+ g.beginPath();g.moveTo(0,-72);g.lineTo(30,0);g.lineTo(-30,0);g.closePath();g.fill();
+ g.fillStyle=night?"rgba(255,170,60,0.8)":"rgba(255,190,90,0.45)";
+ g.beginPath();g.moveTo(0,-60);g.lineTo(18,0);g.lineTo(-18,0);g.closePath();g.fill();
+ g.strokeStyle="#c9a35c";g.lineWidth=2.4;
+ g.beginPath();g.moveTo(0,-118);g.lineTo(-84,0);g.moveTo(0,-118);g.lineTo(84,0);g.stroke();
+ g.fillStyle="#c0392b";
+ const t=timeNow;
+ g.beginPath();g.moveTo(0,-118);g.lineTo(30,-108+Math.sin(t*4)*3);g.lineTo(0,-98);g.closePath();g.fill();
+ g.restore();
+}
+function drawFireBase(g){
+ const fx=fire.x,fy=fire.y;
+ /* 石圈 */
+ for(let i=0;i<10;i++){
+  const a=i/10*Math.PI*2,sx=fx+Math.cos(a)*23,sy=fy+Math.sin(a)*8;
+  g.fillStyle=i%2?"#5a5468":"#453f54";
+  g.beginPath();g.ellipse(sx,sy,6,4.5,a,0,7);g.fill();
+  g.fillStyle="rgba(255,200,120,0.28)";
+  g.beginPath();g.ellipse(sx-1.5,sy-1.5,3,2,a,0,7);g.fill();
+ }
+ /* 木柴 */
+ g.save();g.translate(fx,fy);g.lineCap="round";
+ for(const rot of[-0.5,-0.15,0.25,0.6]){
+  g.save();g.rotate(rot);
+  g.strokeStyle="#4a2c12";g.lineWidth=5;
+  g.beginPath();g.moveTo(-16,1);g.lineTo(16,-2);g.stroke();
+  g.strokeStyle="#6e4525";g.lineWidth=2.5;
+  g.beginPath();g.moveTo(-16,0);g.lineTo(16,-3);g.stroke();g.restore();
+ }
+ g.restore();
+}
+function drawFlame(g){
+ const fx=fire.x,fy=fire.y,t=timeNow;
+ const hpP=clamp(fire.hp/fireMax(),0,1);
+ if(fire.hp<=0){
+  /* 熄滅：灰燼與煙 */
+  g.fillStyle="rgba(90,90,100,0.8)";
+  g.beginPath();g.ellipse(fx,fy-2,13,4.5,0,0,7);g.fill();
+  for(let i=0;i<5;i++){
+   const life=((t*0.22+hash2(i,41))%1);
+   g.globalAlpha=(1-life)*0.4;
+   g.fillStyle="#9aa3ad";
+   g.beginPath();g.arc(fx+Math.sin(i*5+t)*5,fy-8-life*36,4+life*7,0,7);g.fill();
+  }
+  g.globalAlpha=1;
+  return;
+ }
+ const fs=(0.5+hpP*0.62)*0.5; /* v27 火焰縮小一半 */
+ const flick=0.9+Math.sin(t*11)*0.06+Math.sin(t*23)*0.04;
+ const flame=(scale,color,ph)=>{
+  const fh=92*fs*scale*flick,fw=36*fs*scale;
+  const sway=Math.sin(t*7+ph)*7*fs;
+  g.fillStyle=color;
+  g.beginPath();
+  g.moveTo(fx-fw,fy-4);
+  g.quadraticCurveTo(fx-fw*0.9,fy-fh*0.55,fx+sway,fy-fh);
+  g.quadraticCurveTo(fx+fw*0.9,fy-fh*0.55,fx+fw,fy-4);
+  g.quadraticCurveTo(fx,fy+7,fx-fw,fy-4);
+  g.fill();
+ };
+ if(fire.hurtFlash>0){
+  g.fillStyle="rgba(255,60,60,0.4)";
+  g.beginPath();g.arc(fx,fy-34*fs,48*fs,0,7);g.fill();
+  g.strokeStyle="rgba(255,80,80,0.9)";g.lineWidth=3;
+  g.beginPath();g.arc(fx,fy-34*fs,48*fs,0,7);g.stroke();
+ }
+ flame(1,"rgba(217,84,20,0.92)",0);
+ flame(0.72,"rgba(245,150,30,0.95)",1.7);
+ flame(0.44,"rgba(255,222,120,0.98)",3.1);
+ /* 火焰值小條（營火上方） */
+ const w=40,by=fy-108*fs-10;
+ g.fillStyle="rgba(0,0,0,0.68)";rr(g,fx-w/2-1,by-1,w+2,9,4);g.fill();
+ g.fillStyle=hpP<0.3?"#e5484d":"#fb923c";
+ if(hpP>0){rr(g,fx-w/2,by,w*hpP,7,3);g.fill();}
+ g.font="13px sans-serif";g.textAlign="center";
+ g.fillText(fire.hurtFlash>0?"⚠️":"🔥",fx,by-4);
+}
+function drawHeroUnit(g,h){
+ if(h.downed) return; /* 死亡立刻消失：不畫身體、不留標籤 */
+ const d=derivedFor(h.cls,null,h.key);
+ /* 守護站位光圈（夜晚無怪時回守營火） */
+ drawHero(g,h.x,h.y,0.46, /* v27 場景繪製縮小一半 */h.face,h.walkPhase,h.moving,h.atkAnim,h.hurtFlash,
+  h.cls,null,h.def.weapon);
+ /* 血條＋魔力條＋職業圖示 */
+ const w=34,by=h.y-58;
+ g.fillStyle="rgba(0,0,0,0.68)";rr(g,h.x-w/2-1,by-1,w+2,9,4);g.fill();
+ const hpP=clamp(h.hp/d.maxHp,0,1);
+ g.fillStyle=hpP<0.3?"#e5484d":"#57c96b";
+ if(hpP>0){rr(g,h.x-w/2,by,w*hpP,7,3);g.fill();}
+ if(h.shield>0.5){
+  g.fillStyle="rgba(160,210,255,0.9)";
+  rr(g,h.x-w/2,by,w*clamp(h.shield/d.maxHp,0,1),3,2);g.fill();
+ }
+ g.fillStyle="rgba(0,0,0,0.6)";rr(g,h.x-w/2-1,by+9,w+2,6,3);g.fill();
+ g.fillStyle="#4a90e2";
+ const mpP=clamp(h.mp/d.maxMp,0,1);
+ if(mpP>0){rr(g,h.x-w/2,by+10,w*mpP,4,2);g.fill();}
+ g.font="13px sans-serif";g.textAlign="center";
+ g.font="bold 11px sans-serif";g.fillText((h.idx+1)+h.def.ic,h.x-w/2-11,by+8);
+}
+/* v49 靜態背景快取：地面/泥土/草叢/石子/樹林/帳篷/木箱/營火石圈只畫一次，
+   之後每幀貼圖即可（草與旗幟不再搖曳，換取手機不發燙） */
+let bgCache=null,bgCacheNight=null;
+function drawStaticBG(g,night){
+ const t=0,vx0=0,vy0=0,vx1=WORLD,vy1=WORLD;
+ /* 地面 */
+ const ground=g.createRadialGradient(CX,CY,80,CX,CY,620);
+ if(night){
+  ground.addColorStop(0,"#3d4f36");ground.addColorStop(0.45,"#2c4030"); /* v37 夜晚地面提亮 */
+  ground.addColorStop(0.8,"#1e3024");ground.addColorStop(1,"#14241a");
+ }else{
+  ground.addColorStop(0,"#5d8a4a");ground.addColorStop(0.45,"#4a7a3e");
+  ground.addColorStop(0.8,"#356030");ground.addColorStop(1,"#264a28");
+ }
+ g.fillStyle=ground;
+ g.fillRect(0,0,WORLD,WORLD);
+ /* 中央空地（泥土）：v32 正圓形，外圈半徑=CAMP_R，泥土邊緣就是人物活動範圍，不畫虛線 */
+ g.fillStyle=night?"rgba(104,80,52,0.85)":"rgba(150,116,72,0.88)"; /* v37 夜晚泥土提亮 */
+ g.beginPath();g.arc(CX,CY,CAMP_R,0,7);g.fill();
+ g.fillStyle=night?"rgba(128,100,62,0.6)":"rgba(172,138,90,0.6)";
+ g.beginPath();g.arc(CX,CY,185,0,7);g.fill();
+ /* 草叢與石子（確定性散布） */
+ for(let i=0;i<90;i++){ /* v48 草叢減量 */
+  const gx=hash2(i,11)*WORLD,gy=hash2(i,13)*WORLD;
+  if(gx<vx0-20||gx>vx1+20||gy<vy0-20||gy>vy1+20) continue;
+  if(Math.hypot(gx-CX,gy-CY)<CAMP_R+8) continue; /* v32 草叢避開正圓泥土地 */
+  g.strokeStyle=night?"rgba(70,110,70,0.55)":"rgba(90,150,80,0.8)";
+  g.lineWidth=1.8;
+  const sway=Math.sin(t*1.6+i)*2;
+  g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx+sway,gy-4,gx+sway*1.6,gy-8);g.stroke();
+ }
+ for(let i=0;i<24;i++){
+  const gx=hash2(i,17)*WORLD,gy=hash2(i,19)*WORLD;
+  if(gx<vx0-20||gx>vx1+20||gy<vy0-20||gy>vy1+20) continue;
+  g.fillStyle=night?"rgba(90,96,110,0.7)":"rgba(130,136,150,0.85)";
+  g.beginPath();g.ellipse(gx,gy,3+hash2(i,23)*4,2.5+hash2(i,29)*3,hash2(i,3)*3,0,7);g.fill();
+ }
+ /* 樹林邊緣（怪物從這裡進攻） */
+ for(const tr of PERIM_TREES){
+  if(tr.x<vx0-90||tr.x>vx1+90||tr.y<vy0-160||tr.y>vy1+40) continue;
+  drawPine(g,tr.x,tr.y,tr.s,night);
+ }
+ /* 帳篷、旗幟、木箱、木桶 */
+ drawTent(g,CX+252,CY-238,0.88,night);
+ const bx=CX-262,by=CY-165;
+ g.strokeStyle="#4a2f1a";g.lineWidth=3.5;g.lineCap="round";
+ g.beginPath();g.moveTo(bx,by);g.lineTo(bx,by-75);g.stroke();
+ g.fillStyle="#7c2d12";
+ g.beginPath();g.moveTo(bx,by-75);
+ g.quadraticCurveTo(bx+22,by-71+Math.sin(t*3.4)*2,bx+41,by-67+Math.sin(t*3.4+1)*2.5);
+ g.quadraticCurveTo(bx+21,by-60,bx,by-54);g.closePath();g.fill();
+ g.strokeStyle="#e8b64c";g.lineWidth=2;g.stroke();
+ g.font="bold 12px sans-serif";g.fillStyle="#ffdf8e";g.textAlign="center";
+ g.fillText("🔥",bx+17,by-61);
+ const crate=(cx,cy,s)=>{
+  g.save();g.translate(cx,cy);g.scale(s,s);
+  g.fillStyle=night?"#54381c":"#7d552c";rr(g,-24,-44,48,44,4);g.fill();
+  g.strokeStyle="#2a1808";g.lineWidth=3;rr(g,-24,-44,48,44,4);g.stroke();
+  g.beginPath();g.moveTo(-24,-44);g.lineTo(24,0);g.moveTo(24,-44);g.lineTo(-24,0);g.stroke();
+  g.restore();
+ };
+ crate(CX+262,CY+148,0.44);crate(CX+226,CY+166,0.33);
+ g.save();g.translate(CX-262,CY+162);g.scale(0.425,0.425);
+ g.fillStyle=night?"#5d3f20":"#8a6036";
+ g.beginPath();g.ellipse(0,-22,21,25,0,0,7);g.fill();
+ g.strokeStyle="#2a1808";g.lineWidth=3;
+ g.beginPath();g.ellipse(0,-38,19,6,0,0,7);g.stroke();
+ g.beginPath();g.moveTo(-21,-26);g.lineTo(21,-26);g.moveTo(-20,-12);g.lineTo(20,-12);g.stroke();
+ g.restore();
+ drawFireBase(g);
+}
+function bgCanvas(night){
+ if(bgCache&&bgCacheNight===night) return bgCache;
+ const c=document.createElement("canvas"); c.width=WORLD; c.height=WORLD;
+ const g=c.getContext("2d");
+ g.fillStyle=night?"#12201a":"#23402a"; g.fillRect(0,0,WORLD,WORLD);
+ drawStaticBG(g,night);
+ bgCache=c; bgCacheNight=night;
+ return c;
+}
+function drawWorld(g,w,h){
+ const night=phase==="night"||phase==="over";
+ const t=timeNow;
+ /* 相機：營火與隊伍中心之間 */
+ const focusX=fire.x*0.42+teamCenter.x*0.58;
+ const focusY=fire.y*0.42+teamCenter.y*0.58;
+ cam.zoom=clamp(Math.min(w/505,h/780),0.6,1.02);
+ const vw=w/cam.zoom,vh=h/cam.zoom;
+ cam.x=clamp(focusX,vw/2-160,WORLD-vw/2+160);
+ cam.y=clamp(focusY,vh/2-160,WORLD-vh/2+160);
+ if(vw>=WORLD+320) cam.x=CX;
+ if(vh>=WORLD+320) cam.y=CY;
+ const ox=w/2-cam.x*cam.zoom, oy=h/2-cam.y*cam.zoom;
+ /* 背景（世界外） */
+ g.fillStyle=night?"#12201a":"#23402a";
+ g.fillRect(0,0,w,h);
+ g.save();
+ g.translate(ox,oy);g.scale(cam.zoom,cam.zoom);
+ const vx0=cam.x-vw/2,vy0=cam.y-vh/2,vx1=cam.x+vw/2,vy1=cam.y+vh/2;
+ g.drawImage(bgCanvas(night),0,0); /* v49 背景快取貼圖 */
+ /* 單位依 y 排序（火焰一起排） */
+ const drawList=[];
+ for(const e of enemies){
+  if(e.dead) continue;
+  drawList.push({y:e.y,fn:()=>{
+   if(e.spawnT>0) g.globalAlpha=clamp(1-e.spawnT/0.7,0.12,1);
+   try{drawMonster(g,e);}catch(err){
+    g.fillStyle="#e5484d";g.beginPath();g.arc(e.x,e.y-12,8,0,7);g.fill();
+   }
+   g.globalAlpha=1;
+  }});
+ }
+ for(const h of heroes) drawList.push({y:h.y,fn:()=>drawHeroUnit(g,h)});
+ drawList.push({y:fire.y-130,fn:()=>drawFlame(g)});
+ /* v30 鎖定提示：角色與鎖定怪之間淡色虛線＋怪腳下金圈 */
+ if(phase==="night"){
+  const lockColors=["#ffd23e","#7dd3fc","#f0abfc"];
+  heroes.forEach((hh,hi)=>{
+   const e=hh.lock;
+   if(!e||e.dead||hh.downed) return;
+   g.save();
+   g.strokeStyle=lockColors[hi%3];g.globalAlpha=0.4;g.lineWidth=2;g.setLineDash([6,7]);
+   g.beginPath();g.moveTo(hh.x,hh.y-16);g.lineTo(e.x,e.y-14);g.stroke();
+   g.setLineDash([]);g.globalAlpha=0.9;g.lineWidth=2.5;
+   g.beginPath();g.ellipse(e.x,e.y+3,e.r+9,(e.r+9)*0.42,0,0,7);g.stroke();
+   g.beginPath();g.ellipse(hh.x,hh.y+3,20,8.5,0,0,7);g.stroke();
+   g.restore();
+  });
+ }
+ drawList.sort((a,b)=>a.y-b.y);
+ for(const d of drawList){g.save();try{d.fn();}catch(err){}g.restore();}
+ /* 斬擊弧 */
+ for(const a of arcs){
+  const p=a.t/a.life;
+  g.save();g.translate(a.x,a.y);g.rotate(a.angle);
+  g.globalAlpha=(1-p)*0.85;
+  g.strokeStyle=a.color;g.lineWidth=4*(1-p)+1.5;g.lineCap="round";
+  g.beginPath();g.arc(0,0,20,-0.9+p*1.4,-0.1+p*1.4);g.stroke();
+  g.restore();
+ }
+ /* 投射物 */
+ for(const p of projectiles){
+  if(p.delay&&p.delay>0) continue;
+  g.fillStyle=p.color;
+  g.beginPath();g.arc(p.x,p.y,p.r*0.6,0,7);g.fill();
+  g.fillStyle="rgba(255,255,255,0.85)";
+  g.beginPath();g.arc(p.x-p.r*0.18,p.y-p.r*0.18,p.r*0.24,0,7);g.fill();
+ }
+ /* 粒子 */
+ for(const p of particles){
+  g.globalAlpha=clamp(1-p.t/p.life,0,1);
+  g.fillStyle=p.color;
+  g.beginPath();g.arc(p.x,p.y,p.size*0.6,0,7);g.fill();
+ }
+ g.globalAlpha=1;
+ g.restore();
+
+ /* 夜晚氛圍：暗色罩＋營火光圈（隨火焰值變化） */
+ if(night){
+  g.fillStyle=dawnTimer>0?"rgba(255,190,110,0.16)":"rgba(3,5,22,0.28)"; /* v37 夜晚暗罩 0.46→0.28，一開始不要太暗 */
+  g.fillRect(0,0,w,h);
+  const hpP=clamp(fire.hp/fireMax(),0,1);
+  const fx=fire.x*cam.zoom+ox, fy=(fire.y-16)*cam.zoom+oy;
+  const flick=0.94+Math.sin(t*9)*0.04+Math.sin(t*17)*0.02;
+  const lightR=200*(0.78+hpP*0.3)*flick; /* v37 光暈加大、對火焰血量依賴減輕：滿血216/殘血156（舊168/75） */
+  g.save();
+  g.globalCompositeOperation="lighter";
+  const glow=g.createRadialGradient(fx,fy,8,fx,fy,lightR);
+  glow.addColorStop(0,"rgba(255,176,72,"+(0.34*hpP+0.22)+")"); /* v37 光暈底值提高，火焰殘血也不至於全黑 */
+  glow.addColorStop(0.5,"rgba(255,124,32,"+(0.16*hpP+0.10)+")");
+  glow.addColorStop(1,"rgba(255,110,20,0)");
+  g.fillStyle=glow;g.beginPath();g.arc(fx,fy,lightR,0,7);g.fill();
+  for(const hh of heroes){
+   if(hh.downed) continue;
+   const hx=hh.x*cam.zoom+ox,hy=(hh.y-16)*cam.zoom+oy;
+   const hg=g.createRadialGradient(hx,hy,4,hx,hy,48);
+   hg.addColorStop(0,"rgba(255,210,130,0.16)");
+   hg.addColorStop(1,"rgba(255,210,130,0)");
+   g.fillStyle=hg;g.beginPath();g.arc(hx,hy,48,0,7);g.fill();
+  }
+  g.restore();
+  /* 火焰危急紅色脈動 */
+  if(phase==="night"&&hpP<0.3&&fire.hp>0){
+   const a=0.1+0.08*Math.sin(t*5);
+   const vg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*0.36,w/2,h/2,Math.max(w,h)*0.72);
+   vg.addColorStop(0,"rgba(229,72,77,0)");
+   vg.addColorStop(1,"rgba(229,72,77,"+a+")");
+   g.fillStyle=vg;g.fillRect(0,0,w,h);
+  }
+  /* 畫面外怪物方向預警 */
+  for(const e of enemies){
+   if(e.dead) continue;
+   const sx=e.x*cam.zoom+ox, sy=(e.y-14)*cam.zoom+oy;
+   if(sx>=-10&&sx<=w+10&&sy>=-10&&sy<=h+10) continue;
+   const cxp=clamp(sx,22,w-22), cyp=clamp(sy,140,h-150);
+   const ang=Math.atan2(sy-cyp,sx-cxp);
+   g.save();g.translate(cxp,cyp);g.rotate(ang);
+   g.globalAlpha=0.65+0.35*Math.sin(t*6);
+   g.fillStyle=e.boss?"#ffd23e":"#ff6b6b";
+   g.beginPath();g.moveTo(13,0);g.lineTo(-7,-8);g.lineTo(-7,8);g.closePath();g.fill();
+   g.restore();g.globalAlpha=1;
+  }
+ }else{
+  /* 白天陽光 */
+  const sun=g.createLinearGradient(0,0,0,h*0.6);
+  sun.addColorStop(0,"rgba(255,240,190,0.14)");
+  sun.addColorStop(1,"rgba(255,240,190,0)");
+  g.fillStyle=sun;g.fillRect(0,0,w,h);
+ }
+ /* 飄字（最上層） */
+ g.save();
+ g.translate(ox,oy);g.scale(cam.zoom,cam.zoom);
+ g.textAlign="center";
+ for(const f of floats){
+  g.globalAlpha=clamp(1-f.t/f.life,0,1);
+  g.font="900 "+f.size+"px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  g.fillStyle="rgba(0,0,0,0.65)";
+  g.fillText(f.text,f.x+1.5,f.y+1.5);
+  g.fillStyle=f.color;
+  g.fillText(f.text,f.x,f.y);
+ }
+ g.globalAlpha=1;
+ g.restore();
+}
+
+/* ---------- 面板開關 ---------- */
+function closeAllPanels(){
+ resetDeleteConfirm();
+ resetSurrenderConfirm();
+ document.querySelectorAll(".panelWrap").forEach(p=>{
+  if(p.id!=="overWrap") p.classList.remove("open");
+ });
+ paused=false;
+}
+function openPanel(id){
+ closeAllPanels();
+ $(id).classList.add("open");
+ paused=true;
+ if(id==="cultivateWrap") refreshCultivatePanel();
+ if(id==="infoWrap") refreshInfo();
+ if(id==="pauseWrap") refreshPausePanel();
+}
+
+/* ---------- 主迴圈（單一 rAF＋看門狗備援＋錯誤浮層） ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d",{alpha:false}); /* v49 不透明畫布，合成更省電 */
+let renderScale=1,lastFrameAt=performance.now(),lastT=performance.now(),frameEMA=16;
+const IS_MOBILE=(typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches)||window.innerWidth<900; /* v48 手機省電模式 */
+function resize(){
+ const dpr=Math.min(window.devicePixelRatio||1,IS_MOBILE?1:1.75)*renderScale; /* v48 手機解析度上限降，防發燙 */
+ viewW=cv.clientWidth||window.innerWidth;
+ viewH=cv.clientHeight||window.innerHeight;
+ cv.width=Math.round(viewW*dpr);
+ cv.height=Math.round(viewH*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize",resize);
+ /* v51 跳出/關閉/切背景時立刻存檔，避免進度沒寫入就被清掉 */
+ window.addEventListener("pagehide",()=>save());
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden") save();});
+let loopStarted=false;
+function frame(now){
+ requestAnimationFrame(frame);
+ stepFrame(now);
+}
+let lastRenderAt=0;
+function stepFrame(now){
+ /* v49 手機鎖 24fps、暫停/面板開啟時 4fps，避免全速重畫發燙 */
+ const minMs=paused?250:(IS_MOBILE?1000/24:0);
+ if(minMs&&now-lastRenderAt<minMs-1){lastFrameAt=now;return;}
+ lastRenderAt=now;
+ const dtMs=now-lastT; lastT=now; lastFrameAt=now;
+ frameEMA=frameEMA*0.92+Math.min(dtMs,100)*0.08;
+ if(frameEMA>30&&renderScale>0.7){renderScale=Math.max(0.7,renderScale-0.15);resize();frameEMA=16;}
+ const dt=clamp(dtMs/1000,0,0.05);
+ try{
+  update(dt);
+  drawWorld(ctx,viewW,viewH);
+ }catch(err){
+  const eb=$("errBox");
+  eb.style.display="block";
+  eb.textContent="⚠️ 畫面發生錯誤（遊戲仍在嘗試繼續）："+(err&&err.message?err.message:err);
+ }
+}
+setInterval(()=>{ /* 看門狗：rAF 停擺時備援推進，不靜默凍結 */
+ if(loopStarted&&performance.now()-lastFrameAt>600) stepFrame(performance.now());
+},400);
+
+/* ---------- UI 綁定與初始化 ---------- */
+function bindUI(){
+ $("btnNight").addEventListener("click",()=>{audio();startNight();});
+ $("btnCultivate").addEventListener("click",()=>{audio();openPanel("cultivateWrap");});
+ $("btnPause").addEventListener("click",()=>{audio();openPause();});
+ $("btnFastNight").addEventListener("click",()=>{audio();fastSkipNight();});
+ $("btnResume").addEventListener("click",()=>{audio();resumeBattle();});
+ $("btnPauseCultivate").addEventListener("click",()=>{audio();cultivateReturnToPause=true;openPanel("cultivateWrap");});
+ $("btnSurrender").addEventListener("click",()=>{audio();surrender();});
+ $("btnInfo").addEventListener("click",()=>{audio();openPanel("infoWrap");});
+ $("btnRelight").addEventListener("click",()=>{audio();relight();});
+ $("btnMute").addEventListener("click",()=>{
+  G.muted=!G.muted; refreshHUD(); save();
+  toast(G.muted?"🔇 音效已關閉":"🔊 音效已開啟",1200);
+ });
+ $("btnCloudLink").addEventListener("click",()=>{audio();linkCloud();});
+ $("btnExportSave").addEventListener("click",()=>{audio();exportSaveCode();});
+ $("btnImportSave").addEventListener("click",()=>{audio();importSaveCode();});
+ $("btnNewGame").addEventListener("click",()=>{
+  if(!deleteArmed){
+   armDeleteConfirm();
+   toast("⚠️ 還沒刪除：按鈕已變紅，再點一次才會刪檔（不限時）",4200); return;
+  }
+  deleteArmed=false; justDeleted=true; setCloudAcct(null); /* v54 刪檔同時解除雲端連結，避免雲端進度自動還原 */
+  const muted=!!G.muted;
+  let storageCleared=false;
+  try{
+   localStorage.removeItem(SAVE_KEY);
+   localStorage.removeItem(SAVE_BAK_KEY); /* v51 刪檔連備份一起刪 */
+   document.cookie="flameCampSave=;max-age=0;path=/;SameSite=Lax"; /* v52 Cookie 一起刪 */
+   storageCleared=localStorage.getItem(SAVE_KEY)===null&&localStorage.getItem(SAVE_BAK_KEY)===null;
+  }catch(e){storageCleared=false;}
+  G=defaultState(); G.muted=muted;
+  syncHeroClasses(); buildHUD();
+  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
+  spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
+  phase="day"; dawnTimer=0; paused=false; input.x=0; input.y=0;
+  fire.hp=fireMax(); fire.hurtFlash=0;
+  for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;
+   h.shield=0;h.downed=false;h.cds=[0,0];h.target=null;h.vx=h.vy=0;
+   h.atkTimer=0;h.atkAnim=0;h.hurtFlash=0;h.invuln=0;}
+  placeHeroesAtGuard();
+  closeAllPanels(); refreshPhaseUI(); refreshHUD(); refreshCultivatePanel(); refreshCultivatePanel(); refreshInfo();
+  $("nameInput").value="";
+  $("deletedNote").classList.add("show");
+  $("createOverlay").classList.add("open");
+  toast(storageCleared
+   ?"✅ 已刪檔：三人屬性全 1、成長進度歸零、職業回預設戰/弓/法，重新開始"
+   :"✅ 已重置為新角色：三人屬性全 1、成長進度歸零、職業回預設（瀏覽器存檔清除驗證未通過，創角時會覆寫）",5200);
+ });
+ document.querySelectorAll("[data-close]").forEach(b=>{
+  b.addEventListener("click",()=>{
+   audio();
+   if(b.dataset.close==="cultivateWrap"&&cultivateReturnToPause&&phase==="night"){
+    cultivateReturnToPause=false; openPause(); refreshHUD(); return;
+   }
+   closeAllPanels();refreshHUD();refreshPhaseUI();
+  });
+ });
+ $("btnStart").addEventListener("click",()=>{audio();startGame();});
+ $("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
+}
+function startGame(){
+ const name=($("nameInput").value||"").trim()||"火焰小隊";
+ if(!G.created){
+  /* 防禦：未創角一律從全新狀態開始，只保留輸入名字與靜音設定，舊屬性/進度不得帶入 */
+  const muted=!!G.muted;
+  G=defaultState(); G.muted=muted;
+  syncHeroClasses(); buildHUD();
+  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
+  spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
+ }
+ G.name=name.slice(0,10);
+ G.created=true;
+ const wasDeleted=justDeleted; justDeleted=false;
+ $("deletedNote").classList.remove("show");
+ G.night=1;
+ fire.hp=fireMax();
+ for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.downed=false;}
+ placeHeroesAtGuard();
+ phase="day"; dawnTimer=0;
+ $("createOverlay").classList.remove("open");
+ refreshPhaseUI(); refreshHUD(); refreshCultivatePanel(); refreshCultivatePanel(); save();
+ banner("🔥 營火點燃","先在「📈 角色栽培」選職業，入夜後連續守夜直到失敗",3200);
+ if(wasDeleted) toast("✅ 新角色：三人屬性全 1、成長進度全 0、職業戰/弓/法",5200);
+ SFX.dawn();
+}
+function init(){
+ buildCultivatePanel();
+ buildHUD();
+ bindUI();
+ setupJoystick();
+ resize();
+ const hasSave=load();
+ syncHeroClasses(); buildHUD();
+ if(!hasSave){
+  G=defaultState(); syncHeroClasses(); buildHUD();
+  $("deletedNote").classList.remove("show");
+  fire.hp=fireMax();
+  for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;}
+  placeHeroesAtGuard();
+  phase="day"; dawnTimer=0;
+  $("createOverlay").classList.add("open");
+ }else{
+  toast("💾 已載入存檔："+G.name+"・從第 1 晚開始（最高紀錄第 "+
+   G.bestNight+" 晚）"+(G._migrateNote?"・"+G._migrateNote:""),
+   G._migrateNote?6500:3200);
+  delete G._migrateNote;
+ }
+ refreshPhaseUI(); refreshHUD(); refreshCultivatePanel(); refreshCultivatePanel();
+ cloudSyncOnStart();
+ if(!loopStarted){loopStarted=true;requestAnimationFrame(frame);}
+}
+init();
+/* 供自動化測試驅動核心路徑 */
+window.__game={
+ get G(){return G;},set G(v){G=v;},
+ get phase(){return phase;},get heroes(){return heroes;},
+ get enemies(){return enemies;},get fire(){return fire;},
+ get queue(){return spawnQueue;},get paused(){return paused;},get dawnTimer(){return dawnTimer;},get lastClearedNight(){return lastClearedNight;},
+ get projectiles(){return projectiles;},get drops(){return drops;},get autoCastCount(){return autoCastCount;},
+ CLASSES,SKILLS,ENEMY_TYPES,derivedFor,fireMax,fireRegen,
+ SLOT_IDS,SLOT_NAMES,DEFAULT_CLASSES,setHeroClass,syncHeroClasses,heroByKey,heroLabel,
+ buildHUD,buildCultivatePanel,refreshCultivatePanel,enemyPoolForNight,newMonsterForNight,variantDefForNight,buildNightQueue,
+ growthNeed,addGrowth,recordAttackHit,recordDefenseHit,MAIN_ATTR,skillDamage,skillDef,
+ get floats(){return floats;},
+ startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,
+ openPause,resumeBattle,togglePause,surrender,refreshPausePanel,
+ castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,damageHero,damageFire,damageEnemy,killEnemy,
+ heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
+ closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
+ setInput:(x,y)=>{input.x=x;input.y=y;},
+};
+</script>
+</body>
+</html>
