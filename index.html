@@ -155,6 +155,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   color:#fff;font-weight:900;padding:10px 13px;cursor:pointer;font-family:inherit;font-size:14px;}
 .buyBtn:disabled{opacity:.4;}
 .deleteRow{flex-wrap:wrap;}
+.cloudBtns{display:flex;gap:8px;margin-top:8px;}
+.cloudBtns .buyBtn{flex:1;padding:11px 6px;}
+#btnCloudSwitch{flex:0 0 auto;padding:8px 12px;font-size:13px;}
 #btnNewGame{flex:1 1 100%;margin-top:2px;padding:12px 13px;}
 #btnNewGame.confirmDelete{background:linear-gradient(180deg,#dc2626,#7f1d1d);border-color:#fecaca;
   box-shadow:0 0 0 2px rgba(220,38,38,.45),0 0 18px rgba(220,38,38,.65);white-space:normal;line-height:1.35;}
@@ -164,7 +167,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #createOverlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
   background:radial-gradient(ellipse at 50% 80%,rgba(180,83,9,.32),rgba(3,2,8,.86) 66%);padding:16px;}
 #createOverlay.open{display:flex;}
-.createCard{width:min(440px,100%);background:var(--panel);border:2px solid var(--gold);border-radius:20px;
+.createCard{width:min(440px,100%);max-height:94dvh;overflow-y:auto;background:var(--panel);border:2px solid var(--gold);border-radius:20px;
   padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.8);}
 .createCard h1{margin:0;font-size:27px;color:var(--gold2);letter-spacing:1px;}
 .createCard .tag{color:var(--mut);font-size:13px;margin:7px 0 16px;line-height:1.65;}
@@ -200,7 +203,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v61</div>
+    <div id="verTag">v62</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -236,23 +239,21 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">每一輪都從第 1 晚開始：開始前在營火大廳自由選職業（戰士／弓箭手／法師），入夜後連續守夜：守成功只短暫黎明回復，直接接著來下一晚，不跳回大廳，直到角色陣亡或營火熄滅才結束。整輪職業鎖定，失敗或投降回大廳才能再換。怪物越來越強，每過一晚新增一種新怪物，每 5 晚有首領；失敗、投降或重開遊戲才回到第 1 晚，屬性與成長進度永久保留。怪物全部衝營火，可以直接穿越角色、不會被角色身體卡住；怪走到角色附近會與該角色自動相互鎖定（一對一），沒被鎖的怪照樣穿越過去打營火；沒鎖定目標的角色會主動回防正在打營火的怪，弓箭手／法師普攻射擊時要站定出手，拉打走走停停會被怪追上。人物不能跑出營火圈外。第一輪大概率守不住第 1 晚，累積成長後再來。最高到過的夜晚之前，夜晚左下會出現「⏩ 快速過夜」，按一下直接跳到下一晚出怪，場上剩下的怪不會消失、會跟下一晚的怪累積在一起，最多跳到最高紀錄那晚。</div>
-    <div class="shopRow"><div class="shopIc">🧍</div>
-      <div class="shopMain"><b>一人守營火・手動走位</b><div>只出一隻角色守營火，左下搖桿（電腦 WASD）手動走位，普攻自動、技能手放或開自動施法；沒搖桿輸入時角色會自己回防打營火的怪。舊存檔三隻的屬性已合併成一隻，每項取最高，不吃虧。</div></div></div>
+    <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
-      <div class="shopMain"><b>自由選職業・任意栽培</b><div>屬性與進度跟著你的角色走，不跟職業走：先當戰士練力量，下一輪回大廳換弓箭手練敏捷、再換法師練智力，可以培養全能型。開始前按「📈 角色栽培」換，入夜連續守夜整輪鎖定。</div></div></div>
+      <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
-      <div class="shopMain"><b>屬性靠累積成長</b><div>普攻傷害一開始是 1。力量只對戰士、敏捷只對弓箭手、智力只對法師有用：該屬性每升 1 級，普攻與技能傷害 ×1.1（1→1.1→1.21→1.331）。攻擊命中只累積當前職業的主屬性，要長哪個屬性就切那個職業打；等級越高，需要打越多下才升級。防禦每升 1 級防禦值 ×1.1（受傷＝怪物攻擊÷防禦值）、血量上限 +10，被怪物打中累積防禦。</div></div></div>
-    <div class="shopRow"><div class="shopIc">🌅</div>
-      <div class="shopMain"><b>黎明自動回復・直接接下一晚</b><div>守過一晚不回大廳：短暫黎明過場中角色回復 10% 生命，火焰回復 15%，然後自動開始下一晚，並新增一種新怪物。營火強度固定，不能升級。</div></div></div>
-    <div class="shopRow"><div class="shopIc">🛡️</div>
-      <div class="shopMain"><b>自動相互鎖定</b><div>怪物全部衝營火。怪進到角色附近會自動相互鎖定：一對一專心互打；沒被鎖的怪繼續打營火，角色陣亡後怪會恢復衝營火。沒操作時角色會主動回防正在打營火的怪；弓箭手／法師射擊時站定硬直，拉打也會被怪追上。人物不出營火圈。</div></div></div>
+      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.1、血量 +10。</div></div></div>
     <div class="shopRow"><div class="shopIc">☁️</div>
-      <div class="shopMain"><b>雲端存檔（自動）</b><div id="cloudState">設定名字＋密碼後，進度自動存到雲端，換手機、瀏覽器清掉都不怕。第一次設定會用目前進度建立帳號；之後在別的手機輸入同一組名字密碼就會接回進度。</div>
-      <div style="display:flex;gap:6px;margin-top:6px;"><input id="cloudName" placeholder="名字" maxlength="20" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"><input id="cloudPass" type="password" placeholder="密碼" maxlength="30" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"></div></div>
-      <button class="buyBtn" id="btnCloudLink">連結雲端</button></div>
+      <div class="shopMain"><b>雲端存檔</b><div id="cloudState">創新帳號或讀取雲端後，進度自動儲存。</div>
+      <div id="cloudForm">
+      <div style="display:flex;gap:6px;margin-top:6px;"><input id="cloudName" placeholder="帳號" maxlength="20" autocomplete="username" style="flex:1;min-width:0;border-radius:8px;padding:8px;font-size:14px;user-select:text;-webkit-user-select:text;"><input id="cloudPass" type="password" placeholder="密碼" maxlength="30" autocomplete="current-password" style="flex:1;min-width:0;border-radius:8px;padding:8px;font-size:14px;user-select:text;-webkit-user-select:text;"></div>
+      <div class="cloudBtns"><button class="buyBtn" id="btnCloudCreate">創新帳號</button><button class="buyBtn" id="btnCloudLoad">讀取雲端</button></div>
+      </div>
+      <div class="cloudBtns" id="cloudLoggedRow" style="display:none;"><button class="buyBtn" id="btnCloudSwitch">切換帳號</button></div>
+      </div></div>
     <div class="shopRow deleteRow"><div class="shopIc">🆕</div>
-      <div class="shopMain"><b>刪除存檔・重新創角</b><div>刪除存檔：屬性、成長進度、職業選擇、最高紀錄全部清空，屬性與進度歸零、職業回預設戰士重新開始。點一次後按鈕會變紅（不限時），再點一次才真的刪除；關閉此面板會取消確認。</div></div>
+      <div class="shopMain"><b>刪除存檔・重新創角</b><div>只刪這台裝置並解除登入，雲端進度保留。點兩次確認。</div></div>
       <button class="buyBtn" id="btnNewGame" style="border-color:#ff8a7a;">刪除存檔</button></div>
     <div class="sub" id="saveState" style="margin-top:10px;"></div>
   </div></div>
@@ -279,7 +280,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div id="createOverlay"><div class="createCard">
     <h1>🔥 火焰營地</h1>
     <div style="font-size:15px;font-weight:900;color:#fff;letter-spacing:3px;margin-top:2px;">命 運 栽 培</div>
-    <div class="tag">一人守護中央營火。<br>開始前在大廳自由選職業（戰士／弓箭手／法師），入夜後整輪鎖定。<br>入夜連續守夜：守成功直接接下一晚，不跳回大廳，直到失敗。每輪從第 1 晚開始，怪物衝營火且可直接穿越角色，進到角色附近自動相互鎖定一對一，沒被鎖的怪照樣穿越過去打營火，沒操作時角色會自動回防打營火的怪，弓／法射擊站定硬直，人物不出營火圈；攻擊命中與被打都會累積屬性成長。</div>
+    <div class="tag">選職業，守住營火。<br>連續守夜直到失敗，屬性靠戰鬥成長。</div>
     <div id="deletedNote">✅ 已刪檔：屬性全 1、成長進度全 0、職業回預設戰士</div>
     <input id="nameInput" maxlength="10" placeholder="輸入角色名字" autocomplete="off">
     <div class="startAttrs">
@@ -289,7 +290,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <span>💪 力量</span><span>🌀 敏捷</span><span>🔮 智力</span><span>🛡️ 防禦</span>
     </div>
     <button id="btnStart">點燃營火，開始守夜</button>
-    <div class="tag" style="margin:12px 0 0;font-size:12px;">操作：開始前按「📈 角色栽培」換職業，入夜連續守夜整輪鎖定；左下搖桿（電腦 WASD）手動走位、普攻自動，沒操作時自動回防營火；右下技能鈕（或鍵盤 1–2）施放技能，技能區左邊「🤖 自動施法」圓鈕可開關自動放技能。普攻傷害起點 1，力量（戰士）／敏捷（弓箭手）／智力（法師）每升 1 級傷害 ×1.1，攻擊命中只累積當前職業主屬性，被怪物打中累積防禦（防禦值每級 ×1.1、血量 +10）。守過一晚回復 10% 生命，直接接下一晚，每晚新增一種新怪物。保護營火火焰值，角色陣亡或火焰歸零就結束回大廳，下一輪從第 1 晚重來。</div>
+    <div class="tag" style="margin:10px 0 0;font-size:12px;">左下搖桿走位・普攻自動・右下放技能</div></div>
   </div></div>
 
   <div id="banner"><div class="bT"></div><div class="bS"></div></div>
@@ -410,7 +411,7 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:61,v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:62,v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -568,7 +569,7 @@ function save(){
   mergeSoloAttrs(); /* v60 單人成長鏡像回三槽位，雲端分數不倒退 */
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
-  G.version=61; G.v15Migrated=true; G.v16Migrated=true;
+  G.version=62; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
@@ -687,11 +688,12 @@ function load(){
   mergeSoloAttrs(); /* v60 舊三人存檔合併成一隻，每項取最高 */
   if(sv.created&&(Math.round(+sv.version)||0)<60&&!G._migrateNote)
    G._migrateNote="已改為單人守營火：舊三隻屬性合併成一隻（每項取最高），白天可在角色栽培換職業，左下搖桿手動走位";
+  delete G._session;
   delete G.attrs; delete G.points; delete G.pointsBy; delete G.cls; delete G.gold;
   delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
   delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
   delete G.skillsOwned; delete G.skillsEquipped;
-  G.version=61; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  G.version=62; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
   /* 每次載入都是新的一輪：第 1 晚白天、角色與火焰全滿 */
   G.night=1; phase="day"; dawnTimer=0;
   fire.hp=fireMax();
@@ -831,11 +833,15 @@ function refreshCultivatePanel(){
  refreshInfo();
 }
 
-/* v54 雲端存檔（Supabase）：名字+密碼，自動上傳/下載，本機存檔當離線快取 */
+/* v62 雲端存檔（Supabase）：帳號+密碼，創新帳號/讀取雲端兩顆按鈕，登入後自動儲存。
+   踢舊裝置：每次創新帳號/讀取雲端成功產生新 session 寫入雲端存檔 _session；
+   舊裝置上傳前/回前景/定期檢查發現 session 不是自己的，停止上傳並解除登入。
+   限制：session 存在存檔資料內、靠客戶端上傳前檢查，非伺服器端 RPC 驗證；
+   兩台在同一瞬間上傳仍有極小競態，但上傳內容逐項取最高合併，進度不倒退。 */
 const CLOUD_URL="https://uqnzosjcpfvsbahrwzvp.supabase.co";
 const CLOUD_KEY="sb_publishable_854pv37OelxpmLiw_2unFw_72-VNvfW";
 const CLOUD_ACCT_KEY="flameCampCloudAcct";
-let lastSaveTxt=null,lastCloudUp=0,cloudTimer=null,cloudAcct=null;
+let lastSaveTxt=null,lastCloudUp=0,cloudTimer=null,cloudAcct=null,cloudBusy=false;
 try{cloudAcct=JSON.parse(localStorage.getItem(CLOUD_ACCT_KEY)||"null");}catch(e){}
 if(!cloudAcct){try{const m=document.cookie.match(/(?:^|; )flameCampCloud=([^;]*)/);
  if(m)cloudAcct=JSON.parse(decodeURIComponent(m[1]));}catch(e){}}
@@ -843,39 +849,19 @@ function setCloudAcct(a){cloudAcct=a;
  try{if(a)localStorage.setItem(CLOUD_ACCT_KEY,JSON.stringify(a));
   else localStorage.removeItem(CLOUD_ACCT_KEY);}catch(e){}
  try{document.cookie=a?"flameCampCloud="+encodeURIComponent(JSON.stringify(a))+
-  ";max-age=31536000;path=/;SameSite=Lax":"flameCampCloud=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
+  ";max-age=31536000;path=/;SameSite=Lax":"flameCampCloud=;max-age=0;path=/;SameSite=Lax";}catch(e){}
+ refreshCloudUI();}
+function newCloudSession(){
+ try{const b=new Uint8Array(12);crypto.getRandomValues(b);
+  return Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");}catch(e){}
+ return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,12);}
+let cloudRpcImpl=null; /* 測試注入 mock 用，正式走 fetch */
 function cloudRpc(fn,body){
+ if(cloudRpcImpl)return cloudRpcImpl(fn,body);
  return fetch(CLOUD_URL+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:true,
   headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY,
    "Content-Type":"application/json"},body:JSON.stringify(body)})
-  .then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.message||("HTTP "+r.status));}));
-}
-function cloudUploadNow(){
- if(!cloudAcct||!lastSaveTxt)return;
- lastCloudUp=Date.now();
- let data; try{data=JSON.parse(lastSaveTxt);}catch(e){return;}
- cloudRpc("save_game",{p_name:cloudAcct.name,p_pass:cloudAcct.pass,p_data:data})
-  .then(res=>{if(res==="bad_password")toast("⚠️ 雲端密碼不對，進度只存在本機",3500);})
-  .catch(()=>{}); /* 離線就先存本機，下次再傳 */
-}
-function scheduleCloudUpload(){
- if(!cloudAcct)return;
- const wait=8000-(Date.now()-lastCloudUp);
- if(wait<=0){cloudUploadNow();return;}
- if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;cloudUploadNow();},wait);
-}
-function applyCloudData(data){
- const raw=JSON.stringify(data);
- try{localStorage.setItem(SAVE_KEY,raw);localStorage.setItem(SAVE_BAK_KEY,raw);}catch(e){}
- if(!load())return false;
- enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
- spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
- for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];h.downed=false;}
- placeHeroesAtGuard();buildHUD();
- $("createOverlay").classList.remove("open");
- closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
- return true;
-}
+  .then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.message||("HTTP "+r.status));}));}
 function progressScore(d){
  if(!d||!d.created)return -1;
  let sc=(+d.bestNight||0)*100000+(+d.kills||0)*10;
@@ -885,49 +871,182 @@ function progressScore(d){
  const pb=d.progBy||{};
  for(const k of ["c1","c2","c3"]){const a=pb[k]||{};
   sc+=((+a.str||0)+(+a.agi||0)+(+a.int||0)+(+a.def||0))/100;}
- return sc;
-}
-function cloudShouldWin(cloud,local){
- const cs=progressScore(cloud),ls=progressScore(local);
- if(cs!==ls)return cs>ls;
- return (+cloud.savedAt||0)>=(+local.savedAt||0);
-}
-function linkCloud(){
- const name=($("cloudName").value||"").trim(),pass=$("cloudPass").value||"";
- if(name.length<2){toast("⚠️ 名字至少 2 個字",3000);return;}
- if(pass.length<4){toast("⚠️ 密碼至少 4 個字",3000);return;}
- toast("☁️ 連結雲端中…",2500);
- cloudRpc("load_game",{p_name:name,p_pass:pass}).then(res=>{
-  if(res&&res.status==="bad_password"){toast("⚠️ 這個名字已有人用，密碼不對，換個名字或確認密碼",4500);return;}
-  setCloudAcct({name:name,pass:pass});
-  if(res&&res.status==="ok"&&res.data){
-   if(cloudShouldWin(res.data,G)){
-    if(applyCloudData(res.data))toast("☁️ 已接回雲端進度："+name,4000);
-   }else{save();cloudUploadNow();toast("☁️ 已連結雲端，本機進度較新已上傳："+name,4000);}
-  }else{
-   if(G.created){save();cloudUploadNow();}
-   toast("☁️ 雲端帳號建立完成，之後自動存檔："+name,4000);refreshInfo();
+ return sc;}
+/* 逐項取最高合併：空白/未創角永遠贏不了有進度的，任何一邊都不倒退 */
+function mergeProgressData(local,cloud){
+ if(!cloud||!cloud.created)return local?JSON.parse(JSON.stringify(local)):cloud;
+ if(!local||!local.created)return JSON.parse(JSON.stringify(cloud));
+ const out=JSON.parse(JSON.stringify(local));
+ const ca=cloud.attrsBy||{},cp=cloud.progBy||{};
+ if(!out.attrsBy)out.attrsBy={}; if(!out.progBy)out.progBy={};
+ for(const slot of ["c1","c2","c3"]){
+  if(!out.attrsBy[slot])out.attrsBy[slot]=freshAttrs();
+  if(!out.progBy[slot])out.progBy[slot]=freshProgress();
+  const la=out.attrsBy[slot],lp=out.progBy[slot];
+  const xa=ca[slot]||{},xp=cp[slot]||{};
+  for(const k of ["str","agi","int","def"]){
+   const ll=Math.max(1,Math.round(+la[k])||1),xl=Math.max(1,Math.round(+xa[k])||1);
+   if(xl>ll){la[k]=xl;lp[k]=Math.max(0,Math.round(+xp[k])||0);}
+   else{la[k]=ll;lp[k]=Math.max(Math.max(0,Math.round(+lp[k])||0),
+     xl===ll?Math.max(0,Math.round(+xp[k])||0):0);}
   }
- }).catch(()=>toast("⚠️ 連不上雲端，檢查網路後再試",4000));
-}
+ }
+ out.bestNight=Math.max(Math.round(+out.bestNight)||0,Math.round(+cloud.bestNight)||0);
+ out.kills=Math.max(Math.round(+out.kills)||0,Math.round(+cloud.kills)||0);
+ out.deaths=Math.max(Math.round(+out.deaths)||0,Math.round(+cloud.deaths)||0);
+ out.created=true;
+ if(progressScore(cloud)>progressScore(local)){
+  if(cloud.name)out.name=cloud.name;
+  if(cloud.classesBy)out.classesBy=JSON.parse(JSON.stringify(cloud.classesBy));
+ }
+ delete out._session;
+ return out;}
+function localSaveData(){
+ if(lastSaveTxt){try{return JSON.parse(lastSaveTxt);}catch(e){}}
+ return JSON.parse(JSON.stringify(G));}
+function cloudKicked(){
+ if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
+ setCloudAcct(null);
+ toast("⚠️ 帳號已在其他裝置登入，這台已解除登入，本機進度保留",5000);
+ refreshInfo();}
+function cloudUploadNow(){
+ if(!cloudAcct||!lastSaveTxt||cloudBusy)return Promise.resolve(false);
+ const acct=cloudAcct;
+ if(!acct.session){acct.session=newCloudSession();setCloudAcct(acct);} /* 舊版連結升級：首次同步認領 */
+ cloudBusy=true; lastCloudUp=Date.now();
+ const local=localSaveData();
+ return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
+  if(cloudAcct!==acct)return false; /* 期間已切換/被踢，舊回應忽略 */
+  if(res&&res.status==="bad_password"){
+   toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return false;}
+  let payload=local;
+  if(res&&res.status==="ok"&&res.data){
+   const cs=res.data._session;
+   if(cs&&cs!==acct.session){cloudKicked();return false;}
+   payload=mergeProgressData(local,res.data);
+  }
+  payload._session=acct.session;
+  return cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload})
+   .then(r2=>{if(r2==="bad_password"&&cloudAcct===acct)
+     toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return true;});
+ }).catch(()=>false) /* 離線就先存本機，下次再傳 */
+  .then(r=>{cloudBusy=false;return r;});}
+function scheduleCloudUpload(){
+ if(!cloudAcct)return;
+ const wait=8000-(Date.now()-lastCloudUp);
+ if(wait<=0){cloudUploadNow();return;}
+ if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;cloudUploadNow();},wait);}
+/* 定期/回前景檢查是否已被新裝置踢掉 */
+function checkCloudSession(){
+ if(!cloudAcct||cloudBusy)return Promise.resolve(false);
+ const acct=cloudAcct;
+ if(!acct.session)return cloudUploadNow(); /* 舊版連結：認領 session */
+ return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
+  if(cloudAcct!==acct)return false;
+  if(res&&res.status==="ok"&&res.data&&res.data._session&&
+     res.data._session!==acct.session){cloudKicked();return true;}
+  return false;
+ }).catch(()=>false);}
+function applyCloudData(data){
+ const clean=Object.assign({},data); delete clean._session;
+ const raw=JSON.stringify(clean);
+ try{localStorage.setItem(SAVE_KEY,raw);localStorage.setItem(SAVE_BAK_KEY,raw);}catch(e){}
+ if(!load())return false;
+ enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
+ spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
+ for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];h.downed=false;}
+ placeHeroesAtGuard();buildHUD();
+ $("createOverlay").classList.remove("open");
+ closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
+ return true;}
+function cloudFormValues(){
+ const name=($("cloudName").value||"").trim(),pass=$("cloudPass").value||"";
+ if(!name||!pass){toast("⚠️ 請輸入帳號和密碼",3000);return null;}
+ if(name.length<2){toast("⚠️ 帳號至少 2 個字",3000);return null;}
+ if(pass.length<4){toast("⚠️ 密碼至少 4 個字",3000);return null;}
+ return {name:name,pass:pass};}
+function createCloudAccount(){
+ const v=cloudFormValues(); if(!v)return Promise.resolve(false);
+ toast("☁️ 創新帳號中…",2500);
+ return cloudRpc("load_game",{p_name:v.name,p_pass:v.pass}).then(res=>{
+  if(res&&(res.status==="ok"||res.status==="bad_password")){
+   toast("⚠️ 帳號已存在，請按讀取雲端",4500);return false;}
+  const session=newCloudSession();
+  const payload=localSaveData(); payload._session=session;
+  return cloudRpc("save_game",{p_name:v.name,p_pass:v.pass,p_data:payload}).then(r2=>{
+   if(r2==="bad_password"){toast("⚠️ 帳號已存在，請按讀取雲端",4500);return false;}
+   setCloudAcct({name:v.name,pass:v.pass,session:session});
+   if(G.created)save();
+   toast("☁️ 創新帳號完成，進度自動儲存："+v.name,4000);refreshInfo();
+   return true;});
+ }).catch(()=>{toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;});}
+function loadCloudAccount(){
+ const v=cloudFormValues(); if(!v)return Promise.resolve(false);
+ toast("☁️ 讀取雲端中…",2500);
+ return cloudRpc("load_game",{p_name:v.name,p_pass:v.pass}).then(res=>{
+  if(res&&res.status==="not_found"){
+   toast("⚠️ 帳號不存在，請按創新帳號",4500);return false;}
+  if(res&&res.status==="bad_password"){
+   toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
+  if(!res||res.status!=="ok"){toast("⚠️ 讀取失敗，進度未更動",4500);return false;}
+  const session=newCloudSession(); /* 新裝置登入：換 session，踢掉舊裝置 */
+  const merged=mergeProgressData(localSaveData(),res.data);
+  const payload=Object.assign({},merged); payload._session=session;
+  /* 先把新 session 寫上雲端再套用，避免自己排程上傳時誤判被踢 */
+  return cloudRpc("save_game",{p_name:v.name,p_pass:v.pass,p_data:payload}).then(r2=>{
+   if(r2==="bad_password"){toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
+   setCloudAcct({name:v.name,pass:v.pass,session:session});
+   if(merged&&merged.created)applyCloudData(merged);
+   if(G.created)save();
+   toast("☁️ 已讀取雲端進度，之後自動儲存："+v.name,4000);refreshInfo();
+   return true;});
+ }).catch(()=>{toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;});}
+function switchCloudAccount(){
+ if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
+ setCloudAcct(null);
+ toast("已解除這台的登入，雲端進度保留",3500);refreshInfo();}
 function cloudSyncOnStart(){
  if(!cloudAcct)return;
- cloudRpc("load_game",{p_name:cloudAcct.name,p_pass:cloudAcct.pass}).then(res=>{
+ const acct=cloudAcct;
+ cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
+  if(cloudAcct!==acct)return;
   if(res&&res.status==="ok"&&res.data){
-   if(cloudShouldWin(res.data,G)){
-    if(applyCloudData(res.data))toast("☁️ 已同步雲端進度："+cloudAcct.name,3500);
-   }else{save();cloudUploadNow();}
+   const cs=res.data._session;
+   if(cs&&acct.session&&cs!==acct.session){cloudKicked();return;}
+   if(cs&&!acct.session){cloudKicked();return;} /* 舊版裝置已被 v62 新裝置登入取代 */
+   const merged=mergeProgressData(localSaveData(),res.data);
+   if(!acct.session){ /* 舊版已連結裝置升級 v62：認領 session，維持登入 */
+    acct.session=newCloudSession();setCloudAcct(acct);
+    const payload=Object.assign({},merged);payload._session=acct.session;
+    cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload}).catch(()=>{});
+   }
+   if(merged&&merged.created&&phase==="day"&&
+      progressScore(merged)>progressScore(G)){
+    if(applyCloudData(merged))toast("☁️ 已同步雲端進度："+acct.name,3500);
+   }else if(G.created){save();cloudUploadNow();}
   }else if(res&&res.status==="not_found"&&G.created){save();cloudUploadNow();}
- }).catch(()=>{});
-}
+ }).catch(()=>{});}
+function refreshCloudUI(){
+ const cs=$("cloudState"),form=$("cloudForm"),row=$("cloudLoggedRow");
+ if(!cs)return;
+ if(cloudAcct){
+  cs.textContent="✅ 已登入："+cloudAcct.name+"・進度自動儲存";
+  if(form)form.style.display="none";
+  if(row)row.style.display="flex";
+ }else{
+  cs.textContent="創新帳號或讀取雲端後，進度自動儲存。";
+  if(form)form.style.display="block";
+  if(row)row.style.display="none";
+ }}
+setInterval(()=>{checkCloudSession();},20000);
+
 
 function refreshInfo(){
  const el=$("saveState"); if(!el) return;
  let storageOk=true; /* v52 偵測瀏覽器是否允許保存 */
  try{localStorage.setItem("__fc_test","1");localStorage.removeItem("__fc_test");}
  catch(e){storageOk=false;}
- const cs=$("cloudState");
- if(cs&&cloudAcct)cs.textContent="✅ 已連結雲端帳號「"+cloudAcct.name+"」，進度自動上傳；換手機輸入同一組名字密碼即可接回。";
+ refreshCloudUI();
  el.textContent="存檔狀態："+G.name+
   "・最高紀錄第 "+G.bestNight+" 晚"+
   (storageOk?"（存檔正常，自動存於本機；每輪從第 1 晚開始）"
@@ -2841,7 +2960,7 @@ function resize(){
 window.addEventListener("resize",resize);
  /* v51 跳出/關閉/切背景時立刻存檔，避免進度沒寫入就被清掉 */
  window.addEventListener("pagehide",()=>save());
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden") save();});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden") save(); else checkCloudSession();});
 let loopStarted=false;
 function frame(now){
  requestAnimationFrame(frame);
@@ -2885,7 +3004,9 @@ function bindUI(){
   G.muted=!G.muted; refreshHUD(); save();
   toast(G.muted?"🔇 音效已關閉":"🔊 音效已開啟",1200);
  });
- $("btnCloudLink").addEventListener("click",()=>{audio();linkCloud();});
+ $("btnCloudCreate").addEventListener("click",()=>{audio();createCloudAccount();});
+ $("btnCloudLoad").addEventListener("click",()=>{audio();loadCloudAccount();});
+ $("btnCloudSwitch").addEventListener("click",()=>{audio();switchCloudAccount();});
  $("btnNewGame").addEventListener("click",()=>{
   if(!deleteArmed){
    armDeleteConfirm();
@@ -3000,13 +3121,17 @@ window.__game={
  heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
+ createCloudAccount,loadCloudAccount,switchCloudAccount,cloudUploadNow,checkCloudSession,
+ cloudSyncOnStart,mergeProgressData,refreshCloudUI,
+ get cloudAcct(){return cloudAcct;},setCloudAcct,
+ setCloudRpc:fn=>{cloudRpcImpl=fn;},
 };
 </script>
 <script>
 /* v57 自動更新檢查：抓最新版比對，有新版自動重新整理一次，避免手機快取卡舊版 */
 (function(){try{
  if(location.protocol.indexOf("http")!==0)return;
- var cur=61,guard="fcUpd"+cur;
+ var cur=62,guard="fcUpd"+cur;
  if(sessionStorage.getItem(guard))return;
  fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
   var m=t.match(/id="verTag">v(\d+)/);
