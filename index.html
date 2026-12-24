@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>火焰營地：命運栽培 v54</title>
+<title>火焰營地：命運栽培 v55</title>
 <style>
 :root{
   --gold:#e8b64c; --gold2:#ffdf8e; --panel:rgba(24,17,34,.95);
@@ -189,7 +189,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v54</div>
+    <div id="verTag">v55</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -237,10 +237,6 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <div class="shopMain"><b>雲端存檔（自動）</b><div id="cloudState">設定名字＋密碼後，進度自動存到雲端，換手機、瀏覽器清掉都不怕。第一次設定會用目前進度建立帳號；之後在別的手機輸入同一組名字密碼就會接回進度。</div>
       <div style="display:flex;gap:6px;margin-top:6px;"><input id="cloudName" placeholder="名字" maxlength="20" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"><input id="cloudPass" type="password" placeholder="密碼" maxlength="30" style="flex:1;min-width:0;border-radius:8px;padding:7px;font-size:13px;"></div></div>
       <button class="buyBtn" id="btnCloudLink">連結雲端</button></div>
-    <div class="shopRow"><div class="shopIc">💾</div>
-      <div class="shopMain"><b>存檔碼備份・還原</b><div>按「匯出」把進度變成一串碼，複製貼到 LINE 記事本保存；進度不見時，把碼貼回下面按「匯入」就還原。換手機也能搬。</div>
-      <textarea id="saveCodeBox" rows="3" style="width:100%;margin-top:6px;border-radius:8px;padding:6px;font-size:12px;" placeholder="存檔碼貼這裡"></textarea></div>
-      <div style="display:flex;flex-direction:column;gap:6px;"><button class="buyBtn" id="btnExportSave">匯出</button><button class="buyBtn" id="btnImportSave">匯入</button></div></div>
     <div class="shopRow deleteRow"><div class="shopIc">🆕</div>
       <div class="shopMain"><b>刪除存檔・重新創角</b><div>刪除存檔：屬性、成長進度、職業選擇、最高紀錄全部清空，三人屬性與進度歸零、職業回預設戰士／弓箭手／法師重新開始。點一次後按鈕會變紅（不限時），再點一次才真的刪除；關閉此面板會取消確認。</div></div>
       <button class="buyBtn" id="btnNewGame" style="border-color:#ff8a7a;">刪除存檔</button></div>
@@ -875,38 +871,6 @@ function cloudSyncOnStart(){
  }).catch(()=>{});
 }
 
-/* v53 存檔碼匯出/匯入：進度變一串碼手動備份，瀏覽器清掉也能還原 */
-function exportSaveCode(){
- save();
- const raw=localStorage.getItem(SAVE_KEY);
- if(!raw){toast("還沒有存檔可以匯出",2500);return;}
- const code="FC53."+btoa(unescape(encodeURIComponent(raw)));
- const box=$("saveCodeBox"); if(box){box.value=code;box.select();}
- if(navigator.clipboard&&navigator.clipboard.writeText)
-  navigator.clipboard.writeText(code).then(()=>toast("✅ 存檔碼已複製，貼到 LINE 記事本保存",3500),
-   ()=>toast("存檔碼在框框裡，長按全選複製保存",3500));
- else toast("存檔碼在框框裡，長按全選複製保存",3500);
-}
-function importSaveCode(){
- const box=$("saveCodeBox");
- const code=box?box.value.trim():"";
- if(!code.startsWith("FC53.")&&!code.startsWith("FC54.")){toast("⚠️ 這不是存檔碼，請貼上匯出的那串碼",3500);return;}
- let raw;
- try{raw=decodeURIComponent(escape(atob(code.slice(5))));JSON.parse(raw);}
- catch(e){toast("⚠️ 存檔碼不完整，請重新複製完整那串",3500);return;}
- try{
-  localStorage.setItem(SAVE_KEY,raw);
-  localStorage.setItem(SAVE_BAK_KEY,raw);
- }catch(e){}
- if(load()){
-  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
-  spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
-  for(const h of heroes){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];}
-  placeHeroesAtGuard();buildHUD();save();
-  closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
-  toast("✅ 存檔已還原：屬性與最高紀錄回來了",4000);
- }else toast("⚠️ 還原失敗，存檔碼可能損壞",3500);
-}
 function refreshInfo(){
  const el=$("saveState"); if(!el) return;
  let storageOk=true; /* v52 偵測瀏覽器是否允許保存 */
@@ -2861,8 +2825,6 @@ function bindUI(){
   toast(G.muted?"🔇 音效已關閉":"🔊 音效已開啟",1200);
  });
  $("btnCloudLink").addEventListener("click",()=>{audio();linkCloud();});
- $("btnExportSave").addEventListener("click",()=>{audio();exportSaveCode();});
- $("btnImportSave").addEventListener("click",()=>{audio();importSaveCode();});
  $("btnNewGame").addEventListener("click",()=>{
   if(!deleteArmed){
    armDeleteConfirm();
