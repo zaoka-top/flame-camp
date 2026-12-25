@@ -26,8 +26,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   color:var(--gold2);font-weight:800;font-size:13px;border-radius:8px;padding:2px 8px;}
 #whoBox{flex:1 1 auto;min-width:0;}
 #whoLine{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;height:38px;}
-#charName{font-weight:900;font-size:21px;line-height:1;color:#fff;text-shadow:0 2px 4px #000;}
-#charBest{font-size:16px;line-height:1;color:var(--gold2);font-weight:700;}
+#whoLine{cursor:pointer;}#charName{font-weight:900;font-size:21px;line-height:1;color:#fff;text-shadow:0 2px 4px #000;}
+#charBest{font-size:13.5px;white-space:nowrap;line-height:1;color:var(--gold2);font-weight:700;}
 #resBox{flex:0 0 auto;display:flex;gap:6px;align-items:center;pointer-events:auto;}
 .resChip{background:rgba(10,6,18,.8);border:1.5px solid rgba(232,182,76,.7);border-radius:9px;
   padding:4px 9px;font-size:13px;font-weight:800;color:var(--gold2);}
@@ -371,6 +371,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .petSlot.on{border-style:solid;border-color:#7dff8a;color:#7dff8a;}
 .petSlot.locked{opacity:.75;}
 .petSlot b{display:block;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;}
+.profSec{font-size:15px;font-weight:900;color:var(--gold2);margin:14px 0 6px;text-align:left;}
+.profRow{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;background:rgba(255,255,255,.05);border-radius:9px;margin:4px 0;font-size:14px;font-weight:700;}
+.profRow b{color:#ffe9a3;}
 #petDmgNote{font-size:12px;font-weight:800;color:var(--gold2);margin:-2px 0 8px;text-align:center;}
 #errBox{position:absolute;left:10px;right:10px;top:calc(150px + env(safe-area-inset-top));z-index:99;display:none;
   background:rgba(120,10,10,.96);border:2px solid #ff6b6b;border-radius:12px;padding:12px;font-size:13px;
@@ -541,7 +544,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <canvas id="cv"></canvas>
   <div id="topbar">
     <div id="whoBox">
-      <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
+      <div id="whoLine" title="點我看紀錄"><span id="charName">勇者</span><span id="charBest" style="display:none"></span></div>
     </div>
     <div id="resBox">
       <button class="iconBtn" id="btnCamp" title="營地佈置">🏕️</button>
@@ -604,7 +607,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.17</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.18</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -700,6 +703,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
         </div>
       </div>
     </div>
+  </div></div>
+
+  <div class="panelWrap" id="profileWrap"><div class="panel" id="profilePanel">
+    <button class="closeX" data-close="profileWrap">✕</button>
+    <h2>🏆 我的紀錄</h2>
+    <div id="profileBody"></div>
   </div></div>
 
   <div class="panelWrap" id="codexWrap"><div class="panel" id="codexPanel">
@@ -837,7 +846,12 @@ const I18N_ID={
 "一鍵分解白綠":"Bongkar putih+hijau","點一件裝備看數值":"Ketuk perlengkapan untuk detail",
 "100殺解鎖寵物+傷害0.5%・500殺稱號金框+0.5%・1000殺異色+1%・5000殺剋星金光+1%・10000殺傳說皇冠+1.5%":"100 kill: hewan+damage 0,5%・500: gelar+bingkai emas+0,5%・1000: warna langka+1%・5000: cahaya emas+1%・10000: legenda+mahkota+1,5%",
 "打怪掉裝備（普通 3%・精英 15%・首領 30%）・3 件同部位同品質可合成升階":"Monster menjatuhkan perlengkapan (biasa 3%・elit 15%・bos 30%)・3 item sejenis bisa digabung",
-"依部位排序":"Urut bagian","依品質排序":"Urut kualitas","史萊姆殺手":"Pemburu Slime","史萊姆剋星":"Musuh Slime","史萊姆傳說":"Legenda Slime","蝙蝠殺手":"Pemburu Kelelawar","蝙蝠剋星":"Musuh Kelelawar","蝙蝠傳說":"Legenda Kelelawar","骷髏殺手":"Pemburu Tengkorak","骷髏剋星":"Musuh Tengkorak","骷髏傳說":"Legenda Tengkorak","蜘蛛殺手":"Pemburu Laba-laba","蜘蛛剋星":"Musuh Laba-laba","蜘蛛傳說":"Legenda Laba-laba","獸人殺手":"Pemburu Orc","獸人剋星":"Musuh Orc","獸人傳說":"Legenda Orc","法師怪殺手":"Pemburu Penyihir","法師怪剋星":"Musuh Penyihir","法師怪傳說":"Legenda Penyihir","野狼殺手":"Pemburu Serigala","野狼剋星":"Musuh Serigala","野狼傳說":"Legenda Serigala","哥布林殺手":"Pemburu Goblin","哥布林剋星":"Musuh Goblin","哥布林傳說":"Legenda Goblin","幽靈殺手":"Pemburu Hantu","幽靈剋星":"Musuh Hantu","幽靈傳說":"Legenda Hantu","石像鬼殺手":"Pemburu Gargoyle","石像鬼剋星":"Musuh Gargoyle","石像鬼傳說":"Legenda Gargoyle","吸血鬼殺手":"Pemburu Vampir","吸血鬼剋星":"Musuh Vampir","吸血鬼傳說":"Legenda Vampir","暗黑騎士殺手":"Pemburu Ksatria gelap","暗黑騎士剋星":"Musuh Ksatria gelap","暗黑騎士傳說":"Legenda Ksatria gelap","毒菇怪殺手":"Pemburu Jamur racun","毒菇怪剋星":"Musuh Jamur racun","毒菇怪傳說":"Legenda Jamur racun","烈鬃野豬殺手":"Pemburu Babi hutan api","烈鬃野豬剋星":"Musuh Babi hutan api","烈鬃野豬傳說":"Legenda Babi hutan api","沙漠毒蠍殺手":"Pemburu Kalajengking gurun","沙漠毒蠍剋星":"Musuh Kalajengking gurun","沙漠毒蠍傳說":"Legenda Kalajengking gurun","冰霜元素殺手":"Pemburu Elemen es","冰霜元素剋星":"Musuh Elemen es","冰霜元素傳說":"Legenda Elemen es","熔岩魔像殺手":"Pemburu Golem lava","熔岩魔像剋星":"Musuh Golem lava","熔岩魔像傳說":"Legenda Golem lava","暗影刺客殺手":"Pemburu Pembunuh bayangan","暗影刺客剋星":"Musuh Pembunuh bayangan","暗影刺客傳說":"Legenda Pembunuh bayangan","雷霆巨鳥殺手":"Pemburu Burung petir","雷霆巨鳥剋星":"Musuh Burung petir","雷霆巨鳥傳說":"Legenda Burung petir","遠古樹人殺手":"Pemburu Pohon kuno","遠古樹人剋星":"Musuh Pohon kuno","遠古樹人傳說":"Legenda Pohon kuno","獸人":"Orc","法師怪":"Penyihir","暗黑騎士":"Ksatria gelap","怪物衝營火——⚔️獵人怪會衝角色打，守住營火到黎明！":"Monster menyerang api——⚔️pemburu menyerangmu, jaga api sampai fajar!","穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
+"依部位排序":"Urut bagian","依品質排序":"Urut kualitas","史萊姆殺手":"Pemburu Slime","史萊姆剋星":"Musuh Slime","史萊姆傳說":"Legenda Slime","蝙蝠殺手":"Pemburu Kelelawar","蝙蝠剋星":"Musuh Kelelawar","蝙蝠傳說":"Legenda Kelelawar","骷髏殺手":"Pemburu Tengkorak","骷髏剋星":"Musuh Tengkorak","骷髏傳說":"Legenda Tengkorak","蜘蛛殺手":"Pemburu Laba-laba","蜘蛛剋星":"Musuh Laba-laba","蜘蛛傳說":"Legenda Laba-laba","獸人殺手":"Pemburu Orc","獸人剋星":"Musuh Orc","獸人傳說":"Legenda Orc","法師怪殺手":"Pemburu Penyihir","法師怪剋星":"Musuh Penyihir","法師怪傳說":"Legenda Penyihir","野狼殺手":"Pemburu Serigala","野狼剋星":"Musuh Serigala","野狼傳說":"Legenda Serigala","哥布林殺手":"Pemburu Goblin","哥布林剋星":"Musuh Goblin","哥布林傳說":"Legenda Goblin","幽靈殺手":"Pemburu Hantu","幽靈剋星":"Musuh Hantu","幽靈傳說":"Legenda Hantu","石像鬼殺手":"Pemburu Gargoyle","石像鬼剋星":"Musuh Gargoyle","石像鬼傳說":"Legenda Gargoyle","吸血鬼殺手":"Pemburu Vampir","吸血鬼剋星":"Musuh Vampir","吸血鬼傳說":"Legenda Vampir","暗黑騎士殺手":"Pemburu Ksatria gelap","暗黑騎士剋星":"Musuh Ksatria gelap","暗黑騎士傳說":"Legenda Ksatria gelap","毒菇怪殺手":"Pemburu Jamur racun","毒菇怪剋星":"Musuh Jamur racun","毒菇怪傳說":"Legenda Jamur racun","烈鬃野豬殺手":"Pemburu Babi hutan api","烈鬃野豬剋星":"Musuh Babi hutan api","烈鬃野豬傳說":"Legenda Babi hutan api","沙漠毒蠍殺手":"Pemburu Kalajengking gurun","沙漠毒蠍剋星":"Musuh Kalajengking gurun","沙漠毒蠍傳說":"Legenda Kalajengking gurun","冰霜元素殺手":"Pemburu Elemen es","冰霜元素剋星":"Musuh Elemen es","冰霜元素傳說":"Legenda Elemen es","熔岩魔像殺手":"Pemburu Golem lava","熔岩魔像剋星":"Musuh Golem lava","熔岩魔像傳說":"Legenda Golem lava","暗影刺客殺手":"Pemburu Pembunuh bayangan","暗影刺客剋星":"Musuh Pembunuh bayangan","暗影刺客傳說":"Legenda Pembunuh bayangan","雷霆巨鳥殺手":"Pemburu Burung petir","雷霆巨鳥剋星":"Musuh Burung petir","雷霆巨鳥傳說":"Legenda Burung petir","遠古樹人殺手":"Pemburu Pohon kuno","遠古樹人剋星":"Musuh Pohon kuno","遠古樹人傳說":"Legenda Pohon kuno","獸人":"Orc","法師怪":"Penyihir","暗黑騎士":"Ksatria gelap","怪物衝營火——⚔️獵人怪會衝角色打，守住營火到黎明！":"Monster menyerang api——⚔️pemburu menyerangmu, jaga api sampai fajar!","我的紀錄":"Rekor saya","紀錄":"Rekor","實力":"Kekuatan","營地":"Kemah","總擊殺":"Total kill","陣亡":"Kalah",
+"力量／敏捷／智力／防禦":"Kekuatan／Kelincahan／Kecerdasan／Pertahanan","裝備圖鑑收集":"Koleksi perlengkapan",
+"寵物解鎖":"Hewan terbuka","解鎖寵物（100殺）":"Hewan terbuka (100 kill)","稱號金框（500殺）":"Gelar+bingkai emas (500 kill)",
+"異色（1000殺）":"Warna langka (1000 kill)","金光剋星（5000殺）":"Cahaya emas (5000 kill)","皇冠傳說（10000殺）":"Mahkota legenda (10000 kill)",
+"圖鑑收藏加成":"Bonus koleksi","已擁有佈置":"Dekorasi dimiliki","好友":"Teman","稱號":"Gelar","尚無":"Belum ada","點我看紀錄":"Ketuk untuk rekor",
+"穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
 "分解":"Bongkar","已滿 +15":"Maks +15","確認合成（消耗3件）":"Konfirmasi gabung (pakai 3)",
 "武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas","紅色":"Merah",
 "參觀":"Kunjungi","參觀營地":"Kunjungi kemah","私密訊息":"Pesan pribadi","刪除好友":"Hapus teman","我的好友":"Temanku","好友名單":"Daftar teman","在線":"Online","刪除":"Hapus","確認刪除？":"Hapus?","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
@@ -873,6 +887,10 @@ const I18N_PATTERNS_ID=[
  [/目前帶 (\d+) 隻/g,"Membawa $1 hewan"],
  [/收集滿 (\d+) 種/g,"Kumpulkan $1 jenis"],
  [/最高第 (\d+) 晚/g,"Malam terbaik $1"],
+ [/👤個人最高 第 (\d+) 晚・👥團體最高 第 (\d+) 晚/g,"👤Solo terbaik Malam $1・👥Tim terbaik Malam $2"],
+ [/個人最高/g,"Solo terbaik"],[/團體最高/g,"Tim terbaik"],
+ [/第 (\d+) 晚/g,"Malam $1"],[/(\d+) 隻/g,"$1"],[/(\d+) 次/g,"$1x"],[/(\d+) 件/g,"$1 item"],[/(\d+) 人/g,"$1 orang"],
+ [/傷害 \+([0-9.]+)%/g,"damage +$1%"],
  [/圖鑑收藏加成：傷害 \+([0-9.]+)%/g,"Bonus koleksi: damage +$1%"],
  [/圖鑑成就：/g,"Prestasi koleksi: "],
  [/打滿 (\d+) 隻，解鎖寵物！傷害\+0\.5%/g,"$1 kill, hewan terbuka! Damage +0,5%"],
@@ -975,7 +993,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=217; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=218; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -4263,7 +4281,7 @@ function defaultState(){
   classesBy:{c1:"warrior",c2:"archer",c3:"mage"},
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
-  heroHp:{},heroMp:{},night:1,bestNight:0,
+  heroHp:{},heroMp:{},night:1,bestNight:0,bestNightTeam:0,
   kills:0,deaths:0,version:GAME_VER,codex:freshCodex(),equip:freshEquip(),
   equipCodex:freshEquipCodex(),camp:freshCamp(),friends:[],v15Migrated:true,v16Migrated:true};
 }
@@ -4517,6 +4535,7 @@ function load(){
   G.kills=Math.max(0,Math.round(+G.kills)||0);
   G.deaths=Math.max(0,Math.round(+G.deaths)||0);
   G.bestNight=clamp(Math.round(+G.bestNight)||0,0,9999);
+  G.bestNightTeam=clamp(Math.round(+G.bestNightTeam)||0,0,9999); /* 2.18 團體最高 */
   let unspentPts=0;
   const isSlotSave=!!(sv.attrsBy&&typeof sv.attrsBy==="object"&&sv.attrsBy.c1);
   if(isSlotSave){
@@ -4992,6 +5011,7 @@ function mergeProgressData(local,cloud){
   }
  }
  out.bestNight=Math.max(Math.round(+out.bestNight)||0,Math.round(+cloud.bestNight)||0);
+ out.bestNightTeam=Math.max(Math.round(+out.bestNightTeam)||0,Math.round(+cloud.bestNightTeam)||0);
  out.kills=Math.max(Math.round(+out.kills)||0,Math.round(+cloud.kills)||0);
  out.deaths=Math.max(Math.round(+out.deaths)||0,Math.round(+cloud.deaths)||0);
  /* v65 圖鑑合併：擊殺取最高、已遇過 OR、寵物等級取高（同級經驗取高）、出戰取進度較高邊 */
@@ -5434,7 +5454,11 @@ function mpHostHandleFastRequest(data){
   ()=>mpSendFastReject(pid,"隊長沒有回應快速過夜請求"),
   ()=>mpSendFastReject(pid,"隊長拒絕快速過夜"));
 }
-function canFastNight(){const best=MP.active?Math.max(G.bestNight,MP.hostBestNight||0):G.bestNight;
+function recordBest(night){ /* 2.18 個人/團體最高分開記 */
+ if(MP.active)G.bestNightTeam=Math.max(G.bestNightTeam||0,night);
+ else G.bestNight=Math.max(G.bestNight,night);
+}
+function canFastNight(){const best=MP.active?Math.max(G.bestNightTeam||0,MP.hostBestNight||0):G.bestNight;
  return phase==="night"&&dawnTimer<=0&&!paused&&!(MP.active&&MP.teamPaused)&&G.night<best;}
 function refreshFastBtn(){const b=$("btnFastNight"); if(b) b.style.display=canFastNight()?"block":"none";}
 function refreshPhaseUI(){
@@ -5449,9 +5473,44 @@ function refreshPhaseUI(){
  setText("nightSub","連續守夜・第 "+G.night+" 晚");
  refreshCultivatePanel(); refreshFastBtn();
 }
+function refreshProfilePanel(){
+ const body=$("profileBody"); if(!body)return;
+ ensureCodex(); ensureEquip(); ensureCamp();
+ const a=G.attrsBy.c1||freshAttrs();
+ const kills=G.codex.kills;
+ const cnt=g=>ENEMY_TYPES.filter(t=>(kills[t.type]||0)>=g).length;
+ const cb=myEquipCodexBonus();
+ const titles=[];
+ if(cb.collector)titles.push("🏅收藏家");
+ ENEMY_TYPES.forEach(t=>{const k=kills[t.type]||0;
+  if(k>=10000)titles.push("👑"+t.name+"傳說");else if(k>=5000)titles.push("🌟"+t.name+"剋星");});
+ const row=(label,val)=>'<div class="profRow"><span>'+label+'</span><b>'+val+'</b></div>';
+ body.innerHTML=
+  '<div class="profSec">🏆 紀錄</div>'
+  +row("👤 個人最高","第 "+G.bestNight+" 晚")
+  +row("👥 團體最高","第 "+(G.bestNightTeam||0)+" 晚")
+  +row("⚔️ 總擊殺",(G.kills||0)+" 隻")
+  +'<div class="profSec">📈 實力</div>'
+  +row("⚡ 戰力",equipPower())
+  +row("力量／敏捷／智力／防禦","Lv"+a.str+"／Lv"+a.agi+"／Lv"+a.int+"／Lv"+a.def)
+  +row("🎒 裝備圖鑑收集",cb.lit+" / 25")
+  +'<div class="profSec">🐾 寵物解鎖</div>'
+  +row("🐾 解鎖寵物（100殺）",cnt(100)+" / 20")
+  +row("🏆 稱號金框（500殺）",cnt(500)+" / 20")
+  +row("✨ 異色（1000殺）",cnt(1000)+" / 20")
+  +row("🌟 金光剋星（5000殺）",cnt(5000)+" / 20")
+  +row("👑 皇冠傳說（10000殺）",cnt(10000)+" / 20")
+  +row("🐾 圖鑑收藏加成","傷害 +"+(myCodexDmgBonus()*100).toFixed(1)+"%")
+  +'<div class="profSec">🏕️ 營地</div>'
+  +row("🪙 營火幣",G.camp.coins)
+  +row("🔩 鐵片",G.equip.iron)
+  +row("🏠 已擁有佈置",G.camp.owned.length+" 件")
+  +row("👥 好友",(G.friends||[]).length+" 人")
+  +row("🎖️ 稱號",titles.length?titles.join("・"):"尚無");
+}
 function refreshHUD(){
  setText("charName",G.name);
- setText("charBest","最高 第 "+G.bestNight+" 晚");
+ setText("charBest","👤個人最高 第 "+G.bestNight+" 晚・👥團體最高 第 "+(G.bestNightTeam||0)+" 晚");
  refreshSettingBtns();
  setText("phasePill",phase==="night"&&dawnTimer>0?("🌅 第 "+G.night+" 晚")
   :phase==="night"?("🌙 第 "+G.night+" 晚"):"");
@@ -5558,7 +5617,7 @@ function beginNight(){
  MP.fastPendingUntil=0; hideActionPrompt();
  enemies=[];projectiles=[];drops=[];spawnQueue=buildNightQueue(G.night);
  nightTotal=spawnQueue.length; nightKills=0; spawnTimer=0;
- G.bestNight=Math.max(G.bestNight,G.night);
+ recordBest(G.night);
  for(const h of activeHeroes()){h.target=null;h.lock=null;h.cds=[0,0];h.rootT=0;h.defendTarget=null;}
  const burst=Math.min(MP.active?2*mpCount():2,spawnQueue.length);
  for(let i=0;i<burst;i++) spawnNextEnemy();
@@ -5619,7 +5678,7 @@ function dawn(){
  if(phase!=="night"||dawnTimer>0) return false;
  const cleared=G.night;
  lastClearedNight=cleared;
- G.bestNight=Math.max(G.bestNight,cleared);
+ recordBest(cleared);
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
  /* 連續守夜：不回大廳，停留在 night 階段短暫黎明過場，倒數完自動接下一晚 */
  phase="night"; dawnTimer=2.6;
@@ -5645,12 +5704,12 @@ function gameOver(reason){
  phase="over"; dawnTimer=0; G.deaths++;
  hideActionPrompt(); if(MP.active)clearMpPauseState(); paused=false;
  equipNightSettlement(G.night); /* v70 失敗結算保底裝備 */
- G.bestNight=Math.max(G.bestNight,G.night);
+ recordBest(G.night);
  spawnQueue=[];
  if(MP.active&&MP.isHost){mpFlushGrowth();mpBroadcastEvent("over",{reason:reason,night:G.night,teamKills:MP.teamKills});mpSendSnapshot();}
  $("overReason").textContent=reason==="fire"
   ?"怪物撲滅了營火的最後火光。":(MP.active?"全隊陣亡，營火隨之熄滅。":"你陣亡了，營火隨之熄滅。");
- $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
+ $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>"+(MP.active?"團體最高":"個人最高")+"：第 <b>"+(MP.active?(G.bestNightTeam||0):G.bestNight)+
 " 晚<br>"+(MP.active?("全隊本次擊殺："+MP.teamKills+" 隻・自己擊殺："+MP.myKills+" 隻"):("本次擊殺："+runKills+" 隻"))
  +(lastSettlementItem?("<br>🎁 結算裝備："+equipItemName(lastSettlementItem)):"")+(lastSettlementCoins?("<br>🪙 營火幣 +"+lastSettlementCoins):"");
  $("overWrap").classList.add("open");
@@ -8761,6 +8820,7 @@ function bindUI(){
   toast(vibrateOn?"📳 震動已開啟":"📴 震動已關閉",1200);
  });
  $("btnCloudCreate").addEventListener("click",()=>{audio();createCloudAccount();});
+ if($("whoLine"))$("whoLine").addEventListener("click",()=>{audio();refreshProfilePanel();openPanel("profileWrap");});
  $("btnCloudLoad").addEventListener("click",()=>{audio();loadCloudAccount();});
  $("btnCloudSwitch").addEventListener("click",()=>{audio();switchCloudAccount();});
  $("btnNewGame").addEventListener("click",()=>{
@@ -9800,7 +9860,7 @@ function mpHostLaunch(session){
  MP.pendingStart=null;
  if(players.length<2){toast("隊友離開了，人數不足",3500);return;}
  const payload={pid:CHAT_PID,s:session,players:players,
-  rs:sanitizeRoomSettings(CHAT.settings),hb:G.bestNight,
+  rs:sanitizeRoomSettings(CHAT.settings),hb:G.bestNightTeam||0,
   co:CHAT.campOwner||CHAT_PID,
   camp:sanitizeCampLayout(CHAT.campLayout||ensureCamp().placed)};
  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);
@@ -9808,7 +9868,7 @@ function mpHostLaunch(session){
   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);},700);
  setTimeout(()=>{if(MP.active&&MP.session===session)
   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);},1600);
- mpEnterBattle(players,true,session,CHAT.settings,G.bestNight);
+ mpEnterBattle(players,true,session,CHAT.settings,G.bestNightTeam||0);
 }
 function mpBroadcastEvent(kind,extra){
  if(!CHAT.room)return false;
@@ -9820,7 +9880,7 @@ function mpSendSnapshot(){
  const heroIdx={}; MP.heroes.forEach((h,i)=>heroIdx[h.mpOwner]=i);
  const snap={pid:CHAT_PID,s:MP.session,n:G.night,ph:phase,dw:dawnTimer>0?1:0,
   f:Math.round(fire.hp*10),tk:MP.teamKills,pz:MP.teamPaused?1:0,
-  rs:sanitizeRoomSettings(MP.settings),hb:G.bestNight,
+  rs:sanitizeRoomSettings(MP.settings),hb:G.bestNightTeam||0,
   co:CHAT.campOwner||CHAT_PID,
   camp:sanitizeCampLayout(CHAT.campLayout||ensureCamp().placed),
   pzi:MP.teamPaused?{by:MP.pausedBy,name:MP.pausedName,
@@ -10039,6 +10099,7 @@ function mpGuestApplySnapshot(snap){
   h.lock=h.mpLockId?enemies.find(e=>e.id===h.mpLockId)||null:null;
  projectiles=(snap.p||[]).map(r=>({x:r[0],y:r[1],px:r[0],py:r[1],vx:0,vy:0,
   r:r[2]||6,color:r[3]||"#fff",life:0.2,delay:0,from:"mp"}));
+ if(snap.ph==="night")recordBest(G.night);
  if(snap.ph==="over"&&phase!=="over")mpGuestEnd("fire");
  refreshHUD(); refreshPhaseUI();
 }
@@ -10048,9 +10109,9 @@ function mpGuestEnd(reason){
  phase="over"; dawnTimer=0; G.deaths++;
  hideActionPrompt(); clearMpPauseState(); paused=false;
  equipNightSettlement(G.night); /* v70 客人失敗結算保底 */
- G.bestNight=Math.max(G.bestNight,G.night);
+ recordBest(G.night);
  $("overReason").textContent=reason==="heroes"?"全隊陣亡，營火隨之熄滅。":"怪物撲滅了營火的最後火光。";
- $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
+ $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>團體最高：第 <b>"+(G.bestNightTeam||0)+
   " 晚<br>全隊本次擊殺："+MP.teamKills+" 隻・自己擊殺："+MP.myKills+" 隻"
   +(lastSettlementItem?("<br>🎁 結算裝備："+equipItemName(lastSettlementItem)):"")+(lastSettlementCoins?("<br>🪙 營火幣 +"+lastSettlementCoins):"");
  $("overWrap").classList.add("open");
