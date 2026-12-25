@@ -117,6 +117,19 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #cultivatePanel{padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-height:96dvh;}
 #cultivatePanel h2{font-size:19px;margin-bottom:8px;}
 #cultivateLock{font-size:13px;color:#ffd9a0;margin-left:8px;}
+/* v78 改名列＋鏡頭重置鈕 */
+#renameRow{display:flex;gap:6px;align-items:center;margin:2px 0 2px;}
+#renameRow .rnIc{font-size:15px;}
+#renameInput{flex:1;min-width:0;border-radius:9px;padding:8px 10px;font-size:15px;font-weight:800;
+ border:1.5px solid rgba(232,182,76,.7);background:rgba(0,0,0,.45);color:#fff;
+ user-select:text;-webkit-user-select:text;font-family:inherit;}
+#btnRename{flex:0 0 auto;border-radius:9px;padding:8px 12px;font-size:13.5px;font-weight:900;cursor:pointer;
+ border:1.5px solid var(--gold);color:var(--gold2);background:linear-gradient(180deg,#4a3566,#2a1d40);font-family:inherit;}
+#btnRename.confirmRename{background:linear-gradient(180deg,#b45309,#7c2d12);color:#fff;border-color:#ffb84d;}
+#renameNote{font-size:11.5px;color:var(--mut);margin:0 0 8px;}
+#btnCamReset{position:absolute;right:10px;bottom:calc(170px + env(safe-area-inset-bottom));z-index:19;
+ display:none;pointer-events:auto;background:rgba(10,6,18,.87);border:1.5px solid rgba(232,182,76,.85);
+ color:var(--gold2);border-radius:10px;padding:7px 10px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;}
 .cultCard{background:var(--panel2);border:1.5px solid rgba(232,182,76,.55);border-radius:12px;
   padding:8px 10px;margin-bottom:8px;}
 .cultCard:last-child{margin-bottom:0;}
@@ -428,6 +441,15 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  border-radius:999px;padding:5px 11px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;}
 .campOwnerBtn.sel{background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;border-color:var(--gold);}
 .campOwnerBtn:disabled{opacity:.75;cursor:default;}
+#campArrangeBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));
+ z-index:35;display:none;align-items:center;gap:10px;background:rgba(20,12,34,.92);
+ border:1.5px solid var(--gold);border-radius:999px;padding:7px 8px 7px 16px;color:#fff;
+ font-size:13.5px;font-weight:900;box-shadow:0 6px 22px rgba(0,0,0,.5);white-space:nowrap;}
+#campArrangeBar.show{display:flex;}
+#campArrangeBar button{border:0;border-radius:999px;padding:7px 16px;font-weight:900;
+ background:linear-gradient(180deg,#7ac74f,#4a8a2e);color:#fff;font-size:13.5px;}
+.campArrangeBtn{width:100%;border:1.5px solid var(--gold);border-radius:12px;padding:11px;
+ background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;font-size:15px;font-weight:900;margin-bottom:9px;}
 @media(max-width:560px){.campGridInner{grid-template-columns:repeat(3,1fr);gap:6px;}
  .campSpots{grid-template-columns:repeat(3,1fr);gap:6px;}.campCell b{font-size:12px;}}
 </style>
@@ -436,7 +458,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v76</div>
+    <div id="verTag">v79</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -450,7 +472,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     </div>
   </div>
   <button id="updateBanner" type="button"></button>
+  <div id="campArrangeBar"><span>🏕️ 拖曳裝飾到喜歡的位置</span><button id="btnCampArrangeDone" type="button">完成</button></div>
   <div id="mpPauseBanner"></div>
+  <button id="btnCamReset" type="button" title="回到預設鏡頭">⌂ 鏡頭</button>
   <div id="actionPrompt"><div id="actionPromptText"></div>
     <div id="actionPromptBtns">
       <button class="roomBtn" id="btnActionCancel">取消</button>
@@ -478,6 +502,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="cultivateWrap"><div class="panel" id="cultivatePanel">
     <button class="closeX" data-close="cultivateWrap">✕</button>
     <h2>角色栽培<span id="cultivateLock"></span></h2>
+    <div id="renameRow"><span class="rnIc">✏️</span><input id="renameInput" maxlength="8" placeholder="角色名字" autocomplete="off"><button id="btnRename" type="button">改名 🪙100</button></div>
+    <div id="renameNote">角色顯示名（聊天／房間同步）・登入帳號不變</div>
     <div id="cultivateCards"></div>
   </div></div>
 
@@ -593,7 +619,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div id="campBonusLine"></div>
     <div class="campTabs">
       <button class="campTab sel" data-camp-tab="shop">🛒 商店</button>
-      <button class="campTab" data-camp-tab="place">📍 佈置（12 位置）</button>
+      <button class="campTab" data-camp-tab="place">📍 佈置（自由拖曳）</button>
     </div>
     <div id="campCats"></div>
     <div id="campGrid"></div>
@@ -646,7 +672,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=76; /* v75 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=79; /* v75 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -2008,8 +2034,15 @@ const CAMP_ITEMS=[
  ["catTower","貓抓柱","pet",190,"petExp",0.06],["petBed","寵物睡墊","pet",120,"petExp",0.05],
  ["xmas","聖誕樹","fest",888,"drop",0.04],["pumpkin","南瓜燈","fest",333,"crit",0.01],
  ["fireworks","煙火筒","fest",520,"dmg",0.01],["festLantern","節慶花燈","fest",260,"fireRegen",0.02],
- ["goldFire","金色營火","fest",2000,"fireRegen",0.06],["dragonBone","龍骨裝飾","fest",1800,"dmg",0.03]
-].map(a=>({id:a[0],name:a[1],cat:a[2],price:a[3],bk:a[4],bv:a[5]}));
+ ["goldFire","金色營火","fest",2000,"fireRegen",0.06],["dragonBone","龍骨裝飾","fest",1800,"dmg",0.03],
+ /* v79 便宜自然小件：石頭雜草都要買（10~60幣，第一晚就買得起；純裝飾無加成、不佔12件上限） */
+ ["stoneS","小石頭","nature",10,"none",0],["weed","雜草叢","nature",10,"none",0],
+ ["footprintPath","腳印小徑","nature",15,"none",0],["pebblePile","碎石堆","nature",15,"none",0],
+ ["stump","樹樁","nature",20,"none",0],["flowerPatch","草地花叢","nature",25,"none",0],
+ ["logPile","木柴堆","nature",30,"none",0],["stoneRing","石頭圈","nature",40,"none",0],
+ ["slabPath","石板路","nature",50,"none",0],["pineS","小松樹","nature",60,"none",0]
+].map(a=>({id:a[0],name:a[1],cat:a[2],price:a[3],bk:a[4],bv:a[5],small:a[4]==="none"}));
+function campIsSmall(id){const it=CAMP_BY_ID[id];return !!(it&&it.small);}
 const CAMP_BY_ID={}; for(const it of CAMP_ITEMS)CAMP_BY_ID[it.id]=it;
 /* 12個佈置點：營火圈外圍一圈（不擋戰鬥單位與搖桿技能鈕），角度避開正下方站位 */
 const CAMP_SPOTS=[];
@@ -2018,7 +2051,51 @@ for(let i=0;i<12;i++){
  const r=352+(i%2)*36;
  CAMP_SPOTS.push({x:Math.round(CX+Math.cos(a)*r),y:Math.round(CY+Math.sin(a)*r*0.92),a:a});
 }
-function freshCamp(){return {coins:0,owned:[],placed:Array(12).fill(null),seeded:false};}
+/* v77 自由拖曳：可放環帶（橢圓正規化半徑，y 軸 ×0.92 與場景透視一致）
+   內半徑 305（角色活動圈 CAMP_R=275 外留 30 緩衝，不擋戰鬥）～外半徑 480（場景邊緣內）；
+   裝飾中心間距至少 56，允許視覺輕微重疊但不能全疊在同一點。 */
+const CAMP_PLACE_R_MIN=305,CAMP_PLACE_R_MAX=480,CAMP_PLACE_GAP=56,CAMP_PLACE_MAX=12;
+function campNormR(x,y){return Math.hypot(x-CX,(y-CY)/0.92);}
+function campPosValid(x,y,ignoreId,placed){
+ if(!isFinite(x)||!isFinite(y))return false;
+ if(x<70||x>WORLD-70||y<90||y>WORLD-70)return false;
+ const r=campNormR(x,y);
+ if(r<CAMP_PLACE_R_MIN||r>CAMP_PLACE_R_MAX)return false;
+ for(const q of (placed||ensureCamp().placed)){
+  if(!q||q.id===ignoreId)continue;
+  /* v79 小件間距較小（石頭雜草可密一點），大件維持56 */
+  const gap=(campIsSmall(ignoreId)&&campIsSmall(q.id))?30:((campIsSmall(ignoreId)||campIsSmall(q.id))?40:CAMP_PLACE_GAP);
+  if(Math.hypot(x-q.x,(y-q.y)/0.92)<gap)return false;
+ }
+ return true;
+}
+function campBigPlacedCount(c){return (c||ensureCamp()).placed.filter(q=>!campIsSmall(q.id)).length;}
+function campCanPlaceMore(id){return campIsSmall(id)||campBigPlacedCount()<CAMP_PLACE_MAX;}
+function campClampPos(x,y){ /* 非法座標拉回環帶內（舊存檔/同步資料防呆） */
+ x=clamp(isFinite(+x)?+x:CX,70,WORLD-70); y=clamp(isFinite(+y)?+y:CY,90,WORLD-70);
+ let dx=x-CX,dy=(y-CY)/0.92,r=Math.hypot(dx,dy);
+ if(r<1){dx=0;dy=-1;r=1;}
+ const rr=clamp(r,CAMP_PLACE_R_MIN,CAMP_PLACE_R_MAX);
+ return {x:Math.round(CX+dx/r*rr),y:Math.round(CY+dy/r*rr*0.92)};
+}
+function sanitizeCampPlaced(raw,ownedSet){
+ const out=[],used=new Set(); let bigN=0;
+ if(!Array.isArray(raw))return out;
+ for(let i=0;i<raw.length;i++){
+  const e=raw[i]; if(!e)continue;
+  /* 舊版 v76：placed 是 12 格 id 陣列 → 轉固定點座標；新版 {id,x,y} 直接用 */
+  const id=typeof e==="string"?e:e.id;
+  if(!id||!CAMP_BY_ID[id]||used.has(id))continue;
+  if(!campIsSmall(id)&&bigN>=CAMP_PLACE_MAX)continue; /* v79 大件上限12，小件不佔格 */
+  if(ownedSet&&!ownedSet.has(id))continue;
+  const def=CAMP_SPOTS[Math.min(i,11)];
+  const pos=(typeof e==="object"&&isFinite(+e.x)&&isFinite(+e.y))
+   ?campClampPos(+e.x,+e.y):{x:def.x,y:def.y};
+  used.add(id); if(!campIsSmall(id))bigN++; out.push({id:id,x:pos.x,y:pos.y});
+ }
+ return out;
+}
+function freshCamp(){return {coins:0,owned:[],placed:[],seeded:false};}
 function sanitizeCamp(raw){
  const c=freshCamp(); if(!raw||typeof raw!=="object")return c;
  c.coins=clamp(Math.round(+raw.coins)||0,0,999999);
@@ -2026,38 +2103,33 @@ function sanitizeCamp(raw){
  const seen=new Set();
  if(Array.isArray(raw.owned))for(const id of raw.owned)
   if(CAMP_BY_ID[id]&&!seen.has(id)){seen.add(id);c.owned.push(id);}
- c.placed=Array(12).fill(null);
- if(Array.isArray(raw.placed)){
-  const used=new Set();
-  for(let i=0;i<12;i++){
-   const id=raw.placed[i];
-   if(id&&CAMP_BY_ID[id]&&c.owned.includes(id)&&!used.has(id)){c.placed[i]=id;used.add(id);}
-  }
- }
+ c.placed=sanitizeCampPlaced(raw.placed,seen);
  return c;
 }
 function ensureCamp(){
- if(!G.camp||typeof G.camp!=="object"||!Array.isArray(G.camp.owned)||!Array.isArray(G.camp.placed))
-  G.camp=sanitizeCamp(G.camp);
+ if(!G.camp||typeof G.camp!=="object"||!Array.isArray(G.camp.owned)||!Array.isArray(G.camp.placed)
+  ||G.camp.placed.some(e=>!e||typeof e!=="object"||!CAMP_BY_ID[e.id]||!isFinite(+e.x)||!isFinite(+e.y)))
+  G.camp=sanitizeCamp(G.camp); /* v77 舊固定點格式在此轉座標 */
  if(!G.camp.seeded&&G.created){ /* v76 全員從零：不補發，佈置靠守夜賺幣慢慢買 */
   G.camp.seeded=true;
   setTimeout(()=>toast("🏕️ 營地佈置開放！守夜結算賺營火幣，點 🏕️ 買裝飾佈置營地",6000),800);
  }
  return G.camp;
 }
-function campPlacedCount(c){return (c||ensureCamp()).placed.filter(Boolean).length;}
+function campPlacedCount(c){return (c||ensureCamp()).placed.length;}
 function campBonusOf(camp){
  const c=camp?sanitizeCamp(camp):ensureCamp();
  const b={dmg:0,hp:0,fireRegen:0,drop:0,petExp:0,cdr:0,spd:0,crit:0,cozy:0};
- for(const id of c.placed){if(!id)continue;const it=CAMP_BY_ID[id];if(it)b[it.bk]+=it.bv;}
+ for(const q of c.placed){const it=CAMP_BY_ID[q.id];if(it&&b[it.bk]!=null)b[it.bk]+=it.bv;}
  b.dmg=Math.min(b.dmg,0.08);b.hp=Math.min(b.hp,0.08);b.fireRegen=Math.min(b.fireRegen,0.15);
  b.drop=Math.min(b.drop,0.15);b.petExp=Math.min(b.petExp,0.35);
  b.cdr=Math.min(b.cdr,0.05);b.spd=Math.min(b.spd,0.03);b.crit=Math.min(b.crit,0.03);
- b.cozy=campPlacedCount(c)>=12?1:0; /* 溫馨營地稱號 */
+ b.cozy=campBigPlacedCount(c)>=12?1:0; /* 溫馨營地稱號（大件12件） */
  return b;
 }
 function myCampBonus(){return campBonusOf(null);}
 function campBonusText(it){
+ if(it.small||it.bk==="none")return "純裝飾・不佔佈置格";
  const v=it.bk==="fireRegen"?("+"+it.bv.toFixed(2)+"/秒"):("+"+Math.round(it.bv*100)+"%");
  return CAMP_BONUS_NAME[it.bk]+" "+v;
 }
@@ -2083,22 +2155,156 @@ function campBuy(id){
   toast("再點一次確認購買「"+it.name+"」🪙"+it.price,3000);return false;}
  campBuyArm=null;
  G.camp.coins-=it.price; G.camp.owned.push(id);
- /* 有空位自動放上第一個空位，立刻看得到 */
- const empty=G.camp.placed.indexOf(null);
- if(empty>=0)G.camp.placed[empty]=id;
- toast("🏕️ 買下「"+it.name+"」"+(empty>=0?"，已放到營地！":"，到佈置分頁放上去"),4200);
+ /* 未滿 12 件自動放預設環帶位置，立刻看得到，之後可自由拖曳 */
+ const autoPos=campCanPlaceMore(id)?campDefaultPos(id):null;
+ if(autoPos)G.camp.placed.push({id:id,x:autoPos.x,y:autoPos.y});
+ toast("🏕️ 買下「"+it.name+"」"+(autoPos?"，已放到營地！到佈置分頁可拖曳位置":"，到佈置分頁放上去"),4200);
  SFX.fanfare(); save(); refreshCampPanel(); refreshHUD();
  return true;
 }
-function campPlace(spot,id){ /* id=null 收起 */
+function campDefaultPos(id){ /* 預設環帶位置：找第一個不擠的固定點，再不行沿環帶掃角度 */
  ensureCamp();
- if(spot<0||spot>=12)return false;
- if(id&&!G.camp.owned.includes(id))return false;
- if(id){const old=G.camp.placed.indexOf(id);if(old>=0)G.camp.placed[old]=null;}
- G.camp.placed[spot]=id||null;
- campSelSpot=spot;
- save(); refreshCampPanel();
+ for(const sp of CAMP_SPOTS)if(campPosValid(sp.x,sp.y,id||null))return {x:sp.x,y:sp.y};
+ for(let i=0;i<144;i++){
+  const a=i/144*Math.PI*2,r=CAMP_PLACE_R_MIN+25+(i%4)*42;
+  const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
+  if(campPosValid(x,y,id||null))return {x:x,y:y};
+ }
+ return null;
+}
+function campPlacedEntry(id){return ensureCamp().placed.find(q=>q.id===id)||null;}
+function campRemove(id){
+ ensureCamp();
+ const n=G.camp.placed.length;
+ G.camp.placed=G.camp.placed.filter(q=>q.id!==id);
+ if(G.camp.placed.length===n)return false;
+ save(); refreshCampPanel(); syncCampPresence();
  return true;
+}
+function campTogglePlace(id){ /* 已佈置→收起；未佈置→放預設位置 */
+ ensureCamp();
+ if(!G.camp.owned.includes(id))return false;
+ if(campPlacedEntry(id))return campRemove(id);
+ if(!campCanPlaceMore(id)){
+  toast("🏕️ 大型佈置最多 12 件，先收起一件再放（石頭雜草小件不佔格）",3400);return false;}
+ const pos=campDefaultPos(id);
+ if(!pos){toast("🏕️ 營地太擠了，先拖開其他裝飾",3200);return false;}
+ G.camp.placed.push({id:id,x:pos.x,y:pos.y});
+ save(); refreshCampPanel(); syncCampPresence();
+ return true;
+}
+function campPlace(spot,id){ /* 相容舊呼叫：spot 為預設點序號，id=null 收起該點裝飾 */
+ ensureCamp();
+ if(id===null||id===undefined){
+  const def=CAMP_SPOTS[spot]; if(!def)return false;
+  const q=G.camp.placed.find(q=>Math.hypot(q.x-def.x,q.y-def.y)<4);
+  return q?campRemove(q.id):false;
+ }
+ if(!G.camp.owned.includes(id))return false;
+ const def=CAMP_SPOTS[clamp(Math.round(+spot)||0,0,11)];
+ return campMove(id,def.x,def.y,true)||campTogglePlace(id);
+}
+function campMove(id,x,y,force){
+ ensureCamp();
+ if(!G.camp.owned.includes(id))return false;
+ x=Math.round(+x); y=Math.round(+y);
+ if(!campPosValid(x,y,id)){
+  if(!force)return false;
+  const c=campClampPos(x,y); x=c.x; y=c.y;
+  if(!campPosValid(x,y,id))return false;
+ }
+ const q=campPlacedEntry(id);
+ if(q){q.x=x;q.y=y;}
+ else{
+  if(!campCanPlaceMore(id))return false;
+  G.camp.placed.push({id:id,x:x,y:y});
+ }
+ save(); syncCampPresence();
+ return true;
+}
+function syncCampPresence(){ /* 佈置變更同步房間（presence 節流靠 sig 比對） */
+ try{
+  if(typeof CHAT!=="undefined"&&CHAT.room){
+   if(CHAT.campOwner===CHAT_PID||!CHAT.campOwner)
+    CHAT.campLayout=ensureCamp().placed.map(q=>({id:q.id,x:q.x,y:q.y}));
+   chatTrack("room",true);
+  }
+ }catch(e){}
+}
+/* v77 自由拖曳佈置模式：只在大廳（白天）開，戰鬥中不可拖 */
+let campArrange=false,campDrag=null;
+function setCampArrange(on){
+ if(on){
+  if(phase!=="day"||MP.active){toast("🌙 戰鬥中不能佈置，回大廳再拖",3000);return false;}
+  if(typeof CHAT!=="undefined"&&CHAT.room&&CHAT.campOwner&&CHAT.campOwner!==CHAT_PID){
+   if(CHAT.isHost)setCampOwner(CHAT_PID);
+   else{toast("🏕️ 目前套用隊友的佈置，請隊長切回你的再拖",3600);return false;}
+  }
+  campArrange=true; campDrag=null;
+  closeAllPanels(); refreshHUD(); refreshPhaseUI();
+  const bar=$("campArrangeBar"); if(bar)bar.classList.add("show");
+  toast("🏕️ 按住裝飾拖到喜歡的位置，放開就固定",3600);
+  return true;
+ }
+ campArrange=false; campDrag=null;
+ const bar=$("campArrangeBar"); if(bar)bar.classList.remove("show");
+ return true;
+}
+function screenToWorld(clientX,clientY){
+ const r=cv.getBoundingClientRect();
+ const sx=(clientX-r.left)*(viewW/(r.width||viewW));
+ const sy=(clientY-r.top)*(viewH/(r.height||viewH));
+ const ox=viewW/2-cam.x*cam.zoom,oy=viewH/2-cam.y*cam.zoom;
+ return {x:(sx-ox)/cam.zoom,y:(sy-oy)/cam.zoom};
+}
+function campDragStart(clientX,clientY,pointerId){
+ if(!campArrange||phase!=="day"||MP.active)return false;
+ const w=screenToWorld(clientX,clientY);
+ let best=null,bd=1e9;
+ for(const q of ensureCamp().placed){
+  const d=Math.hypot(w.x-q.x,(w.y-(q.y-26))/0.92);
+  if(d<bd){bd=d;best=q;}
+ }
+ if(!best||bd>62)return false;
+ campDrag={id:best.id,pid:pointerId,dx:w.x-best.x,dy:w.y-best.y,
+  x:best.x,y:best.y,origX:best.x,origY:best.y,valid:true};
+ return true;
+}
+function campDragMove(clientX,clientY){
+ if(!campDrag)return false;
+ const w=screenToWorld(clientX,clientY);
+ campDrag.x=Math.round(w.x-campDrag.dx);
+ campDrag.y=Math.round(w.y-campDrag.dy);
+ campDrag.valid=campPosValid(campDrag.x,campDrag.y,campDrag.id);
+ return true;
+}
+function campDragEnd(commit){
+ if(!campDrag)return false;
+ const d=campDrag; campDrag=null;
+ if(commit&&d.valid){
+  if(campMove(d.id,d.x,d.y)){SFX.click();return true;}
+ }
+ if(commit&&!d.valid)toast("🏕️ 這裡不能放（太靠近營火／太擠／超出範圍），已彈回原位",3400);
+ return false;
+}
+function setupCampDrag(){
+ const el=$("cv"); if(!el||el._campDragBound)return; el._campDragBound=true;
+ el.addEventListener("pointerdown",e=>{
+  if(!campArrange)return;
+  if(campDragStart(e.clientX,e.clientY,e.pointerId)){
+   e.preventDefault();
+   try{el.setPointerCapture(e.pointerId);}catch(err){}
+  }
+ });
+ el.addEventListener("pointermove",e=>{
+  if(campDrag&&campDrag.pid===e.pointerId){e.preventDefault();campDragMove(e.clientX,e.clientY);}
+ });
+ const end=e=>{if(campDrag&&campDrag.pid===e.pointerId)campDragEnd(true);};
+ el.addEventListener("pointerup",end);
+ el.addEventListener("pointercancel",e=>{
+  if(campDrag&&campDrag.pid===e.pointerId)campDragEnd(false);});
+ const done=$("btnCampArrangeDone");
+ if(done)done.addEventListener("click",()=>{audio();setCampArrange(false);SFX.click();});
 }
 function mergeCampData(local,cloud,preferCloud){
  const L=sanitizeCamp(local),C=sanitizeCamp(cloud);
@@ -2107,14 +2313,14 @@ function mergeCampData(local,cloud,preferCloud){
  /* 防複製：以「已花+餘額」總財富較高側的餘額為準，已購聯集不遺失 */
  const rich=(spent(L)+L.coins)>=(spent(C)+C.coins)?L:C;
  const placedSrc=preferCloud?C:L;
- const out={coins:rich.coins,owned:owned,placed:placedSrc.placed.slice(),seeded:L.seeded||C.seeded};
+ const out={coins:rich.coins,owned:owned,placed:placedSrc.placed.map(q=>({id:q.id,x:q.x,y:q.y})),seeded:L.seeded||C.seeded};
  return sanitizeCamp(out);
 }
 function campLayoutForView(){ /* 房間套用選定成員佈置（預設隊長）；單機看自己 */
  if(typeof CHAT!=="undefined"&&CHAT.room&&Array.isArray(CHAT.campLayout))
-  return sanitizeCamp({owned:CHAT.campLayout.filter(Boolean),placed:CHAT.campLayout,coins:0,seeded:true}).placed;
+  return sanitizeCampPlaced(CHAT.campLayout,null);
  if(MP.active&&Array.isArray(MP.campLayout))
-  return sanitizeCamp({owned:MP.campLayout.filter(Boolean),placed:MP.campLayout,coins:0,seeded:true}).placed;
+  return sanitizeCampPlaced(MP.campLayout,null);
  return ensureCamp().placed;
 }
 function refreshCampPanel(){
@@ -2122,8 +2328,8 @@ function refreshCampPanel(){
  ensureCamp();
  const head=$("campHead"),grid=$("campGrid"),bonusEl=$("campBonusLine");
  if(!head||!grid)return;
- const b=myCampBonus(),placed=campPlacedCount();
- head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・已佈置 "+placed+"/12"+
+ const b=myCampBonus(),placed=campBigPlacedCount(),smallN=campPlacedCount()-placed;
+ head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・大型佈置 "+placed+"/12"+(smallN?"・小件 "+smallN:"")+
   (b.cozy?"・🏡 溫馨營地":"");
  const parts=[];
  for(const k of Object.keys(CAMP_BONUS_NAME))if(b[k]>0)
@@ -2134,20 +2340,13 @@ function refreshCampPanel(){
  grid.innerHTML="";
  if(campTab==="place"){
   const hint=document.createElement("div");hint.className="campHint";
-  hint.textContent="點一個位置，再點下方已購買裝飾放上去（點已佈置的可收起）";
+  hint.textContent="點下方裝飾放上／收起，再按拖曳調整把裝飾拖到任意位置（大型最多 12 件，石頭雜草小件不佔格）";
   grid.appendChild(hint);
-  const spots=document.createElement("div");spots.className="campSpots";
-  for(let i=0;i<12;i++){
-   const id=G.camp.placed[i];
-   const cell=document.createElement("button");
-   cell.className="campSpot"+(campSelSpot===i?" sel":"")+(id?" filled":"");
-   cell.innerHTML="<canvas width='72' height='60'></canvas><span>"+
-    (id?CAMP_BY_ID[id].name:("空位 "+(i+1)))+"</span>";
-   if(id)drawCampPreview(cell.querySelector("canvas"),id);
-   cell.addEventListener("click",()=>{audio();campSelSpot=i;refreshCampPanel();});
-   spots.appendChild(cell);
-  }
-  grid.appendChild(spots);
+  const dragBtn=document.createElement("button");
+  dragBtn.className="campArrangeBtn";dragBtn.id="btnCampArrange";
+  dragBtn.textContent="✋ 拖曳調整位置（自由佈置）";
+  dragBtn.addEventListener("click",()=>{audio();setCampArrange(true);});
+  grid.appendChild(dragBtn);
   const owned=G.camp.owned;
   if(!owned.length){
    const d=document.createElement("div");d.className="campHint";
@@ -2155,17 +2354,13 @@ function refreshCampPanel(){
   }
   const list=document.createElement("div");list.className="campGridInner";
   for(const id of owned){
-   const it=CAMP_BY_ID[id],at=G.camp.placed.indexOf(id);
+   const it=CAMP_BY_ID[id],at=!!campPlacedEntry(id);
    const cell=document.createElement("button");
-   cell.className="campCell"+(at>=0?" owned":"");
+   cell.className="campCell"+(at?" owned":"");
    cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+"</b><small>"+
-    (at>=0?("已佈置（位置 "+(at+1)+"）・點收起"):"點放到選取位置")+"</small>";
+    (at?"✅ 已佈置・點收起":"點放上營地")+"</small>";
    drawCampPreview(cell.querySelector("canvas"),id);
-   cell.addEventListener("click",()=>{audio();
-    if(campSelSpot<0){toast("先點上面一個位置",2600);return;}
-    if(at===campSelSpot)campPlace(campSelSpot,null);
-    else campPlace(campSelSpot,id);
-    SFX.click();});
+   cell.addEventListener("click",()=>{audio();campTogglePlace(id);SFX.click();});
    list.appendChild(cell);
   }
   grid.appendChild(list);
@@ -2174,7 +2369,7 @@ function refreshCampPanel(){
  const list=document.createElement("div");list.className="campGridInner";
  for(const it of CAMP_ITEMS){
   if(campCat!=="all"&&it.cat!==campCat)continue;
-  const owned=G.camp.owned.includes(it.id),at=G.camp.placed.indexOf(it.id);
+  const owned=G.camp.owned.includes(it.id),at=campPlacedEntry(it.id)?0:-1;
   const cell=document.createElement("button");
   cell.className="campCell"+(owned?" owned":"")+(campBuyArm===it.id?" arm":"");
   cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+"</b><small>"+
@@ -3031,6 +3226,116 @@ function drawCampItem(g,id,x,y,s,night,t){
   g.restore();
   if(night)campGlow(g,40,-18,30,"rgba(255,120,100,0.8)",0.4);
   break;}
+ /* v79 便宜自然小件（石頭雜草都要買）：同畫風逐件繪製 */
+ case "stoneS":{
+  const rock=(rx,ry,rw,rh,rot)=>{g.fillStyle=stone(rx-rw,ry-rh,rx+rw,ry);
+   g.beginPath();g.ellipse(rx,ry-rh*0.4,rw,rh,rot,0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();hi(rx-rw*0.35,ry-rh*0.75,rw*0.4,rh*0.28,0.4);};
+  rock(-4,0,24,17,-0.12);rock(19,1,14,10,0.2);rock(-25,2,10,7,0.3);
+  g.strokeStyle="rgba(50,56,66,0.55)";g.lineWidth=1.8;
+  g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-4,-10,4,-14);g.stroke();
+  break;}
+ case "weed":{
+  for(let i=0;i<11;i++){
+   const gx=-30+i*6,gh=20+((i*37)%14);
+   g.strokeStyle=night?"#2e6b45":(i%2?"#3d9e57":"#57b874");g.lineWidth=3;
+   g.beginPath();g.moveTo(gx,1);
+   g.quadraticCurveTo(gx+sway*0.5,-gh*0.6,gx+(i%3-1)*7+sway,-gh);g.stroke();
+  }
+  g.fillStyle=night?"rgba(46,107,69,0.5)":"rgba(87,184,116,0.45)";
+  g.beginPath();g.ellipse(0,-3,34,8,0,0,7);g.fill();
+  break;}
+ case "footprintPath":{
+  g.fillStyle=night?"rgba(52,38,22,0.75)":"rgba(96,70,40,0.65)";
+  for(let i=0;i<5;i++){
+   const fx=-34+i*17,fy=(i%2?-7:5),rot=0.5;
+   g.save();g.translate(fx,fy);g.rotate(rot);
+   g.beginPath();g.ellipse(0,0,7.5,4.2,0,0,7);g.fill();
+   g.beginPath();g.ellipse(6.5,-3.4,3,2,0,0,7);g.fill();
+   g.restore();
+  }
+  break;}
+ case "pebblePile":{
+  for(let i=0;i<14;i++){
+   const px=-30+(i*47)%62,py=-2-((i*29)%13),pr=4.5+(i*13)%5;
+   g.fillStyle=stone(px-pr,py-pr,px+pr,py+pr);
+   g.beginPath();g.ellipse(px,py,pr,pr*0.72,(i%5)*0.4,0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();
+   hi(px-pr*0.3,py-pr*0.35,pr*0.36,pr*0.2,0.45);
+  }
+  break;}
+ case "stump":{
+  g.fillStyle=wood(-24,-26,24,2);
+  g.beginPath();g.moveTo(-24,0);g.lineTo(-20,-24);g.lineTo(20,-24);g.lineTo(24,0);
+  g.quadraticCurveTo(0,6,-24,0);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.strokeStyle="rgba(60,38,18,0.6)";g.lineWidth=2;
+  for(const lx of[-14,-5,5,14]){g.beginPath();g.moveTo(lx,-22);g.lineTo(lx*1.15,-2);g.stroke();}
+  const topG=campGrad(g,-22,-34,22,-18,[[0,"#e8cfa0"],[1,"#c9a06a"]]);
+  g.fillStyle=topG;g.beginPath();g.ellipse(0,-24,22,8.5,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();
+  g.strokeStyle="rgba(140,100,55,0.75)";g.lineWidth=1.7;
+  for(const rr2 of[15,9,4]){g.beginPath();g.ellipse(0,-24,rr2,rr2*0.38,0,0,7);g.stroke();}
+  g.strokeStyle=night?"#2e6b45":"#3d9e57";g.lineWidth=2.6;
+  g.beginPath();g.moveTo(14,-26);g.quadraticCurveTo(20,-36,26,-38);g.stroke();
+  g.fillStyle=leaf(20,-44,34,-34);
+  g.beginPath();g.ellipse(28,-39,7,4,-0.5,0,7);g.fill();g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();
+  break;}
+ case "flowerPatch":{
+  for(let i=0;i<9;i++){
+   const gx=-32+i*8,gh=15+((i*31)%10);
+   g.strokeStyle=night?"#2e6b45":"#3d9e57";g.lineWidth=2.6;
+   g.beginPath();g.moveTo(gx,1);
+   g.quadraticCurveTo(gx+sway*0.4,-gh*0.6,gx+sway*0.6,-gh);g.stroke();
+  }
+  const cols=["#ff8ab5","#ffd23e","#ffffff","#c9b8ff","#ff8a7a"];
+  for(let i=0;i<7;i++){
+   const fx=-27+i*9,fy=-17-((i*23)%11);
+   g.fillStyle=cols[i%5];
+   for(let q=0;q<5;q++){const pa=q/5*Math.PI*2;
+    g.beginPath();g.arc(fx+sway*0.6+Math.cos(pa)*3.6,fy+Math.sin(pa)*3.6,3.1,0,7);g.fill();}
+   circ(fx+sway*0.6,fy,2.3,"#ffcf4d");
+  }
+  break;}
+ case "logPile":{
+  const log=(lx,ly,lw)=>{g.fillStyle=wood(lx-lw/2,ly-7,lx+lw/2,ly+7);
+   rr(g,lx-lw/2,ly-7,lw,14,7);g.fill();g.strokeStyle=OUT;g.lineWidth=2.2;
+   rr(g,lx-lw/2,ly-7,lw,14,7);g.stroke();
+   g.fillStyle="#e8cfa0";g.beginPath();g.ellipse(lx+lw/2-3,ly,5,6.4,0,0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=1.8;g.stroke();
+   g.strokeStyle="rgba(140,100,55,0.8)";g.lineWidth=1.4;
+   g.beginPath();g.ellipse(lx+lw/2-3,ly,2.6,3.6,0,0,7);g.stroke();};
+  log(-8,-6,62);log(10,-6,58);log(0,-19,64);
+  hi(-16,-24,14,3.4,0.3);
+  break;}
+ case "stoneRing":{
+  g.fillStyle=night?"rgba(52,38,22,0.55)":"rgba(96,70,40,0.4)";
+  g.beginPath();g.ellipse(0,-4,40,15,0,0,7);g.fill();
+  for(let i=0;i<12;i++){
+   const a=i/12*Math.PI*2,rx=Math.cos(a)*36,ry=-4+Math.sin(a)*13.5;
+   const rw=8.5+((i*17)%4),rh=6.5+((i*11)%3);
+   g.fillStyle=stone(rx-rw,ry-rh,rx+rw,ry+rh);
+   g.beginPath();g.ellipse(rx,ry,rw,rh,a,0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=2;g.stroke();
+   hi(rx-rw*0.3,ry-rh*0.4,rw*0.36,rh*0.3,0.45);
+  }
+  if(night)campGlow(g,0,-8,42,"rgba(255,176,72,0.7)",0.32);
+  break;}
+ case "slabPath":{
+  for(let i=0;i<4;i++){
+   const sx=-36+i*24,sy=(i%2?-5:3);
+   g.fillStyle=stone(sx-13,sy-9,sx+13,sy+9);
+   g.beginPath();g.ellipse(sx,sy,13.5,8.6,(i%2?0.16:-0.12),0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();
+   hi(sx-4,sy-3.6,6.5,2.8,0.4);
+   g.strokeStyle="rgba(50,56,66,0.5)";g.lineWidth=1.5;
+   g.beginPath();g.moveTo(sx-7,sy+2);g.quadraticCurveTo(sx,sy-1,sx+8,sy+2.6);g.stroke();
+  }
+  break;}
+ case "pineS":{
+  if(typeof drawPine==="function"){g.save();g.translate(0,3);g.scale(0.92,0.92);
+   drawPine(g,0,0,0.78,night);g.restore();}
+  break;}
  default:{
   box(-24,-40,48,40,6,cloth("#c9a35c","#8a6a34"));
   break;}
@@ -3038,23 +3343,35 @@ function drawCampItem(g,id,x,y,s,night,t){
  g.restore();
 }
 function drawCampDecor(g,night){
- const placed=campLayoutForView();
- for(let i=0;i<12;i++){
-  const spot=CAMP_SPOTS[i],id=placed[i];
-  if(id&&CAMP_BY_ID[id]){
-   try{drawCampItem(g,id,spot.x,spot.y,1.05,night,timeNow);}catch(e){}
-  }else if(phase==="day"){
-   /* 空位提示：虛線圈＋＋號（白天大廳，引導購買佈置） */
+ const placed=campLayoutForView().slice().sort((a,b)=>a.y-b.y);
+ if(campArrange&&phase==="day"){
+  /* 佈置模式才顯示可放範圍環帶，不佈置時大廳乾淨 */
+  g.save();
+  g.beginPath();
+  g.ellipse(CX,CY,CAMP_PLACE_R_MAX,CAMP_PLACE_R_MAX*0.92,0,0,7);
+  g.ellipse(CX,CY,CAMP_PLACE_R_MIN,CAMP_PLACE_R_MIN*0.92,0,0,7,true);
+  g.fillStyle="rgba(125,255,138,0.07)";g.fill();
+  g.strokeStyle="rgba(125,255,138,0.65)";g.lineWidth=2.4;g.setLineDash([10,8]);
+  g.beginPath();g.ellipse(CX,CY,CAMP_PLACE_R_MAX,CAMP_PLACE_R_MAX*0.92,0,0,7);g.stroke();
+  g.beginPath();g.ellipse(CX,CY,CAMP_PLACE_R_MIN,CAMP_PLACE_R_MIN*0.92,0,0,7);g.stroke();
+  g.setLineDash([]);
+  g.restore();
+ }
+ for(const q of placed){
+  if(!CAMP_BY_ID[q.id])continue;
+  const dragging=campDrag&&campDrag.id===q.id;
+  const dx=dragging?campDrag.x:q.x,dy=dragging?campDrag.y:q.y;
+  if(dragging){
    g.save();
-   g.strokeStyle="rgba(255,223,142,0.55)";g.lineWidth=2;g.setLineDash([6,6]);
-   g.beginPath();g.ellipse(spot.x,spot.y-4,30,12,0,0,7);g.stroke();
+   g.strokeStyle=campDrag.valid?"rgba(125,255,138,0.95)":"rgba(255,90,90,0.95)";
+   g.lineWidth=3;g.setLineDash([7,6]);
+   g.beginPath();g.ellipse(dx,dy-2,42,16,0,0,7);g.stroke();
    g.setLineDash([]);
-   g.strokeStyle="rgba(255,223,142,0.8)";g.lineWidth=3;g.lineCap="round";
-   const pu=1+Math.sin(timeNow*2.6+i)*0.12;
-   g.beginPath();
-   g.moveTo(spot.x-8*pu,spot.y-22);g.lineTo(spot.x+8*pu,spot.y-22);
-   g.moveTo(spot.x,spot.y-30*pu);g.lineTo(spot.x,spot.y-14);
-   g.stroke();g.restore();
+   g.globalAlpha=0.72;
+   try{drawCampItem(g,q.id,dx,dy-14,1.12,night,timeNow);}catch(e){}
+   g.restore();
+  }else{
+   try{drawCampItem(g,q.id,dx,dy,1.05,night,timeNow);}catch(e){}
   }
  }
 }
@@ -3638,6 +3955,50 @@ function buildCultivatePanel(){
   cultivateCardEls[h.key]={clsEl:card.querySelector(".cultCls"),dmgEl:card.querySelector(".cultDmg"),btnEls,attrEls};
  }
 }
+
+/* ---------- v78 改名字：消耗營火幣（角色顯示名，登入帳號不變） ---------- */
+const RENAME_COST=100;
+let renameArm=null; /* 二次確認：{name} */
+function validateCharName(raw){
+ const name=String(raw==null?"":raw).trim().replace(/\s+/g," ");
+ if(!name)return {ok:false,msg:"名字不能空白"};
+ const chars=[...name];
+ if(chars.length<2||chars.length>8)return {ok:false,msg:"名字要 2～8 個字"};
+ if(!/^[\p{L}\p{N} ]+$/u.test(name))return {ok:false,msg:"名字只能用文字、數字和空格"};
+ return {ok:true,name:name};
+}
+function renameCharacter(raw,confirmed){
+ if(!G.created)return false;
+ const v=validateCharName(raw);
+ if(!v.ok){toast("✏️ "+v.msg,3200);renameArm=null;refreshRenameUI();return false;}
+ if(v.name===G.name){toast("✏️ 和現在的名字相同，不扣幣",3000);renameArm=null;refreshRenameUI();return false;}
+ ensureCamp();
+ if(G.camp.coins<RENAME_COST){
+  toast("🪙 營火幣不足：改名需要 "+RENAME_COST+"，目前 "+G.camp.coins+"（守夜結算可獲得）",3800);
+  renameArm=null;refreshRenameUI();return false;}
+ if(!confirmed){
+  renameArm={name:v.name};
+  toast("✏️ 再按一次確認：改成「"+v.name+"」消耗 🪙"+RENAME_COST,3800);
+  refreshRenameUI();return false;}
+ G.camp.coins-=RENAME_COST;
+ G.name=v.name; G.nameChangedAt=Date.now(); renameArm=null;
+ for(const h of heroes)if(h.mpOwner===CHAT_PID||h===heroes[0])h.mpName=v.name;
+ save(); /* 本機＋排程雲端上傳 */
+ try{if(typeof cloudAcct!=="undefined"&&cloudAcct)cloudUploadNow();}catch(e){}
+ try{chatTrack("lobby",true);if(CHAT.room)chatTrack("room",true);}catch(e){}
+ try{if(CHAT.room)chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_rename",
+  {pid:CHAT_PID,name:v.name});}catch(e){}
+ refreshHUD();refreshCultivatePanel();refreshRenameUI();
+ try{refreshRoomUI();}catch(e){}
+ toast("✏️ 已改名為「"+v.name+"」",3200);SFX.fanfare();
+ return true;
+}
+function refreshRenameUI(){
+ const inp=$("renameInput"),btn=$("btnRename");if(!inp||!btn)return;
+ if(document.activeElement!==inp)inp.value=G.name||"";
+ btn.textContent=renameArm?("確認改名 🪙"+RENAME_COST):("改名 🪙"+RENAME_COST);
+ btn.classList.toggle("confirmRename",!!renameArm);
+}
 function refreshCultivatePanel(){
  for(const h of activeHeroes()){
   const el=cultivateCardEls[h.key]; if(!el) continue;
@@ -3658,6 +4019,7 @@ function refreshCultivatePanel(){
    if(ae.lv) ae.lv.textContent=String(attrs[at.key]);
   }
  }
+ refreshRenameUI();
  const lock=$("cultivateLock");
  if(lock) lock.textContent=phase==="day"?"":"🔒 戰鬥中鎖定";
  refreshInfo();
@@ -3712,7 +4074,7 @@ function progressScore(d){
  for(const id of Object.keys(EQ_UNIQUE))
   sc+=Math.min(ecx.uniq[id].n,50)*2+ecx.uniq[id].maxLv*5;
  const camp=sanitizeCamp(d.camp); /* v76 佈置計入進度 */
- sc+=camp.owned.length*60+camp.placed.filter(Boolean).length*30+Math.min(camp.coins,2000)/10;
+ sc+=camp.owned.length*60+camp.placed.length*30+Math.min(camp.coins,2000)/10;
  return sc;}
 /* 逐項取最高合併：空白/未創角永遠贏不了有進度的，任何一邊都不倒退 */
 function mergeProgressData(local,cloud){
@@ -3762,8 +4124,12 @@ function mergeProgressData(local,cloud){
  out.camp=mergeCampData(local.camp,cloud.camp,preferCloud); /* v76 已購聯集/佈置取高側/幣防複製 */
  seedEquipCodexFromEquip(out.equip,out.equipCodex);
  out.created=true;
+ /* v78 改名時間較新者勝，避免改名被舊雲端名字蓋回 */
+ const lNameAt=Math.round(+local.nameChangedAt)||0,cNameAt=Math.round(+cloud.nameChangedAt)||0;
+ if(cNameAt>lNameAt&&cloud.name){out.name=cloud.name;out.nameChangedAt=cNameAt;}
+ else if(lNameAt>0)out.nameChangedAt=lNameAt;
  if(progressScore(cloud)>progressScore(local)){
-  if(cloud.name)out.name=cloud.name;
+  if(cloud.name&&cNameAt>=lNameAt)out.name=cloud.name;
   if(cloud.classesBy)out.classesBy=JSON.parse(JSON.stringify(cloud.classesBy));
  }
  delete out._session;
@@ -4299,6 +4665,7 @@ function beginNight(){
  return true;
 }
 function startNight(){
+ setCampArrange(false); /* v77 入夜退出佈置模式，戰鬥中不可拖 */
  if(MP.active)return false;
  if(phase!=="day"||!G.created) return false;
  closeAllPanels();
@@ -6248,14 +6615,103 @@ function drawMonster(g,e){
 function hash2(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h);}
 
 /* ---------- 繪圖：營地戰場（白天明亮／夜晚暗色＋營火光圈） ---------- */
-const cam={x:CX,y:CY,zoom:0.72};
-let viewW=0,viewH=0;
-const PERIM_TREES=[];
-for(let i=0;i<64;i++){
- const a=i/64*Math.PI*2;
- const r=505+hash2(i,31)*42;
- PERIM_TREES.push({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,s:0.85+hash2(i,37)*0.75});
+const cam={x:CX,y:CY,zoom:0.72,baseZoom:0.72,focusX:CX,focusY:CY};
+/* v78 雙指縮放/平移鏡頭：scale 0.5~1.8（相對預設鏡頭），不入存檔、多人各人獨立 */
+const CAM_ZOOM_MIN=0.5,CAM_ZOOM_MAX=1.8;
+const camUser={scale:1,panX:0,panY:0};
+function clampCamPan(){
+ camUser.scale=clamp(isFinite(camUser.scale)?camUser.scale:1,CAM_ZOOM_MIN,CAM_ZOOM_MAX);
+ /* v79 縮小越接近全景，平移量越收斂；0.5x 全景營地強制置中，不偏右下 */
+ const maxPan=560*clamp((camUser.scale-CAM_ZOOM_MIN)/0.5,0,1);
+ camUser.panX=clamp(isFinite(camUser.panX)?camUser.panX:0,-maxPan,maxPan);
+ camUser.panY=clamp(isFinite(camUser.panY)?camUser.panY:0,-maxPan,maxPan);
+ const b=$("btnCamReset");
+ if(b)b.style.display=(Math.abs(camUser.scale-1)>0.01||Math.abs(camUser.panX)>4||Math.abs(camUser.panY)>4)?"block":"none";
+ return camUser;
 }
+function resetCamUser(){camUser.scale=1;camUser.panX=0;camUser.panY=0;clampCamPan();return true;}
+/* 以螢幕點 (sx,sy) 為中心縮放到 newScale，保持該點下世界座標不動 */
+function setCamZoomAt(newScale,sx,sy,anchorWorld){
+ const base=cam.baseZoom||clamp(Math.min((viewW||390)/600,(viewH||844)/880),0.5,1.15);
+ const w=anchorWorld||screenToWorldPoint(sx,sy);
+ camUser.scale=clamp(newScale,CAM_ZOOM_MIN,CAM_ZOOM_MAX);
+ const nz=base*camUser.scale;
+ const cx=w.x-(sx-(viewW||390)/2)/nz, cy=w.y-(sy-(viewH||844)/2)/nz;
+ camUser.panX=cx-(cam.focusX!=null?cam.focusX:CX);
+ camUser.panY=cy-(cam.focusY!=null?cam.focusY:CY);
+ clampCamPan();return camUser.scale;
+}
+function screenToWorldPoint(sx,sy){
+ const ox=(viewW||390)/2-cam.x*cam.zoom,oy=(viewH||844)/2-cam.y*cam.zoom;
+ return {x:(sx-ox)/cam.zoom,y:(sy-oy)/cam.zoom};
+}
+let camPinch=null,camMousePan=null,camLastTap=null;
+function setupCamZoom(){
+ const el=$("cv");if(!el||el._camZoomBound)return;el._camZoomBound=true;
+ const pts=new Map();
+ const toView=e=>{const r=el.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*((viewW||r.width)/(r.width||viewW||1)),
+          y:(e.clientY-r.top)*((viewH||r.height)/(r.height||viewH||1))};};
+ el.addEventListener("pointerdown",e=>{
+  pts.set(e.pointerId,toView(e));
+  if(pts.size===2){
+   if(campDrag)campDragEnd(false); /* 第二指落下：取消佈置拖曳，改縮放 */
+   const a=[...pts.values()];
+   camPinch={d0:Math.max(10,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),
+    scale0:camUser.scale,
+    mid0:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},
+    world0:screenToWorldPoint((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2)};
+   camMousePan=null;
+  }else if(pts.size===1&&e.pointerType==="mouse"&&e.button===0&&!campArrange){
+   camMousePan={pid:e.pointerId,x:e.clientX,y:e.clientY,panX:camUser.panX,panY:camUser.panY,moved:0};
+  }
+ });
+ el.addEventListener("pointermove",e=>{
+  if(!pts.has(e.pointerId))return;
+  pts.set(e.pointerId,toView(e));
+  if(camPinch&&pts.size>=2){
+   e.preventDefault();
+   const a=[...pts.values()].slice(0,2);
+   const d=Math.max(10,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));
+   const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+   /* 起始中點下的世界座標為錨點：雙指拖動＝平移、捏合＝縮放 */
+   setCamZoomAt(camPinch.scale0*d/camPinch.d0,mid.x,mid.y,camPinch.world0);
+  }else if(camMousePan&&camMousePan.pid===e.pointerId){
+   const dx=e.clientX-camMousePan.x,dy=e.clientY-camMousePan.y;
+   camMousePan.moved=Math.max(camMousePan.moved,Math.hypot(dx,dy));
+   if(camMousePan.moved>4){
+    camUser.panX=camMousePan.panX-dx/cam.zoom;
+    camUser.panY=camMousePan.panY-dy/cam.zoom;
+    clampCamPan();
+   }
+  }
+ });
+ const up=e=>{
+  const wasPinch=!!camPinch;
+  pts.delete(e.pointerId);
+  if(pts.size<2)camPinch=null;
+  if(camMousePan&&camMousePan.pid===e.pointerId)camMousePan=null;
+  /* 雙擊/雙點重置鏡頭（單指輕點兩下，不干擾搖桿技能鈕：那些不在 canvas 上） */
+  if(!wasPinch&&e.type==="pointerup"&&!campArrange){
+   const now=performance.now(),v=toView(e);
+   if(camLastTap&&now-camLastTap.t<350&&Math.hypot(v.x-camLastTap.x,v.y-camLastTap.y)<44){
+    resetCamUser();camLastTap=null;toast("⌂ 鏡頭已回到預設",1400);
+   }else camLastTap={t:now,x:v.x,y:v.y};
+  }
+ };
+ el.addEventListener("pointerup",up);
+ el.addEventListener("pointercancel",up);
+ el.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const v=toView(e);
+  setCamZoomAt(camUser.scale*Math.exp(-e.deltaY*0.0015),v.x,v.y);
+ },{passive:false});
+ const rb=$("btnCamReset");
+ if(rb)rb.addEventListener("click",()=>{audio();resetCamUser();SFX.click();});
+}
+
+let viewW=0,viewH=0;
+/* v79 周邊松樹林已移除（光禿禿，松樹改買佈置） */
 function drawPine(g,tx,ty,s,night){
  s=s*0.5; /* v27 裝飾縮小一半；v67 分層松樹：樹幹紋路/三層樹冠漸層/高光/雪頂(白天) */
  g.fillStyle="rgba(0,0,0,0.35)";g.beginPath();g.ellipse(tx,ty+2,26*s,7*s,0,0,7);g.fill();
@@ -6448,113 +6904,36 @@ function drawHeroUnit(g,h){
 /* v49 靜態背景快取：地面/泥土/草叢/石子/樹林/營火石圈只畫一次（v76 光禿禿起步，近景裝飾全靠佈置），
    之後每幀貼圖即可（草與旗幟不再搖曳，換取手機不發燙） */
 let bgCache=null,bgCacheNight=null;
-function drawStaticBG(g,night){
- const t=0,vx0=0,vy0=0,vx1=WORLD,vy1=WORLD;
- /* 地面 */
+function groundGradient(g,night){ /* v79 素面草地漸層（延伸背景共用同一漸層，邊界無斷層） */
  const ground=g.createRadialGradient(CX,CY,80,CX,CY,620);
  if(night){
-  ground.addColorStop(0,"#3d4f36");ground.addColorStop(0.45,"#2c4030"); /* v37 夜晚地面提亮 */
+  ground.addColorStop(0,"#3d4f36");ground.addColorStop(0.45,"#2c4030");
   ground.addColorStop(0.8,"#1e3024");ground.addColorStop(1,"#14241a");
  }else{
   ground.addColorStop(0,"#5d8a4a");ground.addColorStop(0.45,"#4a7a3e");
   ground.addColorStop(0.8,"#356030");ground.addColorStop(1,"#264a28");
  }
- g.fillStyle=ground;
+ return ground;
+}
+function drawExtendedGround(g,night,vx0,vy0,vx1,vy1){
+ /* v79 世界外圍延伸：同一徑向漸層填滿可見範圍，任何縮放/平移都不露黑邊/方形斷層 */
+ g.fillStyle=groundGradient(g,night);
+ g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
+}
+function drawStaticBG(g,night){
+ /* v79 真光禿禿（Chen定案）：只剩素面草地＋素面土圈＋營火底座。
+    松樹林/石頭圈/石板路/雜草/腳印/花朵/木柴/地毯全部移除，石頭雜草都要買佈置。 */
+ g.fillStyle=groundGradient(g,night);
  g.fillRect(0,0,WORLD,WORLD);
- /* 中央空地（泥土）：v68 徑向漸層＋質感密度，不再一整片均勻棕色 */
  const dirt=g.createRadialGradient(CX,CY,30,CX,CY,CAMP_R);
- if(night){dirt.addColorStop(0,"#8a6a42");dirt.addColorStop(0.45,"#75582f");
-  dirt.addColorStop(0.8,"#5d4526");dirt.addColorStop(1,"#4a3820");}
- else{dirt.addColorStop(0,"#c49a62");dirt.addColorStop(0.45,"#ad8552");
-  dirt.addColorStop(0.8,"#93703f");dirt.addColorStop(1,"#7a5c33");}
+ if(night){dirt.addColorStop(0,"#8a6a42");dirt.addColorStop(0.55,"#6d5330");
+  dirt.addColorStop(1,"#4a3820");}
+ else{dirt.addColorStop(0,"#c49a62");dirt.addColorStop(0.55,"#a37c4a");
+  dirt.addColorStop(1,"#7a5c33");}
  g.fillStyle=dirt;
  g.beginPath();g.arc(CX,CY,CAMP_R,0,7);g.fill();
- /* 土圈邊緣：石塊＋草簇描邊，邊界清楚 */
- for(let i=0;i<72;i++){
-  const a=i/72*Math.PI*2,ex=CX+Math.cos(a)*CAMP_R,ey=CY+Math.sin(a)*CAMP_R;
-  g.fillStyle=night?"rgba(96,104,118,0.9)":"rgba(140,146,158,0.95)";
-  g.beginPath();g.ellipse(ex,ey,5+hash2(i,3)*4,3.6+hash2(i,5)*2.6,a,0,7);g.fill();
-  g.strokeStyle="rgba(30,22,14,0.5)";g.lineWidth=1;g.stroke();
- }
- /* 石板路：四個方向進營地 */
- for(const da of[0,Math.PI/2,Math.PI,Math.PI*1.5]){
-  for(let k=0;k<6;k++){
-   const rr2=70+k*36,sx=CX+Math.cos(da)*rr2,sy=CY+Math.sin(da)*rr2;
-   g.fillStyle=night?"rgba(110,116,128,0.85)":"rgba(158,162,170,0.9)";
-   g.beginPath();g.ellipse(sx,sy,15-hash2(k,da*10)*3,9.5,da,0,7);g.fill();
-   g.strokeStyle="rgba(40,32,22,0.55)";g.lineWidth=1.4;g.stroke();
-   g.fillStyle="rgba(255,255,255,0.20)";
-   g.beginPath();g.ellipse(sx-4,sy-3,7,3,da,0,7);g.fill();
-  }
- }
- /* 腳印＋草簇（圈內） */
- for(let i=0;i<46;i++){
-  const a=hash2(i,101)*Math.PI*2,r=44+Math.sqrt(hash2(i,103))*(CAMP_R-64);
-  const gx=CX+Math.cos(a)*r,gy=CY+Math.sin(a)*r;
-  g.fillStyle=night?"rgba(52,38,22,0.5)":"rgba(96,70,40,0.45)";
-  g.beginPath();g.ellipse(gx,gy,4.6,2.6,a,0,7);g.fill();
-  g.beginPath();g.ellipse(gx+Math.cos(a+1.2)*7,gy+Math.sin(a+1.2)*7,4.6,2.6,a,0,7);g.fill();
- }
- for(let i=0;i<64;i++){
-  const a=hash2(i,107)*Math.PI*2,r=CAMP_R-14-hash2(i,109)*70;
-  const gx=CX+Math.cos(a)*r,gy=CY+Math.sin(a)*r;
-  g.strokeStyle=night?"rgba(84,150,104,0.85)":"rgba(56,140,66,0.95)";
-  g.lineWidth=2;g.lineCap="round";
-  for(let b=-2;b<=2;b++){g.beginPath();g.moveTo(gx+b*3,gy);
-   g.quadraticCurveTo(gx+b*4.4,gy-8,gx+b*6,gy-13-hash2(i+b,3)*5);g.stroke();}
- }
- /* 草叢與石子（確定性散布） */
- for(let i=0;i<90;i++){ /* v48 草叢減量 */
-  const gx=hash2(i,11)*WORLD,gy=hash2(i,13)*WORLD;
-  if(gx<vx0-20||gx>vx1+20||gy<vy0-20||gy>vy1+20) continue;
-  if(Math.hypot(gx-CX,gy-CY)<CAMP_R+8) continue; /* v32 草叢避開正圓泥土地 */
-  g.strokeStyle=night?"rgba(70,110,70,0.55)":"rgba(90,150,80,0.8)";
-  g.lineWidth=1.8;
-  const sway=Math.sin(t*1.6+i)*2;
-  g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx+sway,gy-4,gx+sway*1.6,gy-8);g.stroke();
- }
- for(let i=0;i<24;i++){
-  const gx=hash2(i,17)*WORLD,gy=hash2(i,19)*WORLD;
-  if(gx<vx0-20||gx>vx1+20||gy<vy0-20||gy>vy1+20) continue;
-  g.fillStyle=night?"rgba(90,96,110,0.7)":"rgba(130,136,150,0.85)";
-  g.beginPath();g.ellipse(gx,gy,3+hash2(i,23)*4,2.5+hash2(i,29)*3,hash2(i,3)*3,0,7);g.fill();
- }
- /* 樹林邊緣（怪物從這裡進攻） */
- for(const tr of PERIM_TREES){
-  if(tr.x<vx0-90||tr.x>vx1+90||tr.y<vy0-160||tr.y>vy1+40) continue;
-  drawPine(g,tr.x,tr.y,tr.s,night);
- }
- /* v67 地面質感：草地色斑/泥土斑點/小花/霧帶（靜態快取，一次繪製） */
- for(let i=0;i<70;i++){
-  const gx=hash2(i,51)*WORLD,gy=hash2(i,53)*WORLD;
-  if(Math.hypot(gx-CX,gy-CY)<CAMP_R+16)continue;
-  g.fillStyle=night?(i%2?"rgba(80,150,100,0.10)":"rgba(6,20,14,0.20)")
-                   :(i%2?"rgba(200,240,160,0.16)":"rgba(40,100,46,0.16)");
-  g.beginPath();g.ellipse(gx,gy,26+hash2(i,57)*46,9+hash2(i,59)*13,hash2(i,61)*3,0,7);g.fill();
- }
- for(let i=0;i<130;i++){
-  const a=hash2(i,67)*Math.PI*2,r=Math.sqrt(hash2(i,71))*CAMP_R*0.96;
-  const gx=CX+Math.cos(a)*r,gy=CY+Math.sin(a)*r;
-  g.fillStyle=night?(i%3?"rgba(70,50,30,0.35)":"rgba(190,150,100,0.22)")
-                   :(i%3?"rgba(120,88,50,0.30)":"rgba(230,200,150,0.35)");
-  g.beginPath();g.ellipse(gx,gy,2.4+hash2(i,73)*4.6,1.6+hash2(i,79)*2.6,hash2(i,83)*3,0,7);g.fill();
- }
- for(let i=0;i<56;i++){
-  const gx=hash2(i,89)*WORLD,gy=hash2(i,97)*WORLD;
-  if(Math.hypot(gx-CX,gy-CY)<CAMP_R+20)continue;
-  g.strokeStyle=night?"rgba(84,150,104,0.75)":"rgba(56,140,66,0.9)";
-  g.lineWidth=1.7;g.lineCap="round";
-  for(let b=-2;b<=2;b++){g.beginPath();g.moveTo(gx+b*2.6,gy);
-   g.quadraticCurveTo(gx+b*3.8,gy-6,gx+b*5.2,gy-10-hash2(i+b,3)*4);g.stroke();}
-  if(!night&&i%3===0){
-   g.fillStyle=["#ffd7e8","#fff3b0","#c9b8ff","#ffffff"][i%4];
-   for(let p=0;p<5;p++){const pa=p/5*Math.PI*2;
-    g.beginPath();g.arc(gx+Math.cos(pa)*2.8,gy-12+Math.sin(pa)*2.8,2.2,0,7);g.fill();}
-   g.fillStyle="#ffcf4d";g.beginPath();g.arc(gx,gy-12,1.9,0,7);g.fill();
-  }
- }
- if(night){g.fillStyle="rgba(170,190,230,0.10)";
-  for(const my of[CY-430,CY+400]){g.beginPath();g.ellipse(CX,my,520,30,0,0,7);g.fill();}}
+ g.strokeStyle=night?"rgba(40,30,18,0.55)":"rgba(90,64,34,0.5)";
+ g.lineWidth=3;g.beginPath();g.arc(CX,CY,CAMP_R-1.5,0,7);g.stroke();
  drawFireBase(g);
 }
 function bgCanvas(night){
@@ -6572,15 +6951,19 @@ function drawWorld(g,w,h){
  const unitN=enemies.length+activeHeroes().reduce((a,h)=>a+1+(h.pets?h.pets.length:0),0);
  ART_Q=unitN>28?0:(unitN>16?1:2);
  const t=timeNow;
- /* 相機：營火與隊伍中心之間 */
- const focusX=fire.x*0.42+teamCenter.x*0.58;
- const focusY=fire.y*0.42+teamCenter.y*0.58;
- cam.zoom=clamp(Math.min(w/600,h/880),0.5,1.15); /* v68 鏡頭拉近：營火圈約佔畫面寬92%，單位放大呈現 */
+ /* 相機：營火與隊伍中心之間；v79 縮小越接近全景，焦點越收回營地中心置中 */
+ clampCamPan();
+ let focusX=fire.x*0.42+teamCenter.x*0.58;
+ let focusY=fire.y*0.42+teamCenter.y*0.58;
+ const centerW=clamp((1-camUser.scale)/0.5,0,1); /* 1x=0、0.5x=1 全置中 */
+ focusX=lerp(focusX,CX,centerW); focusY=lerp(focusY,CY,centerW);
+ cam.baseZoom=clamp(Math.min(w/600,h/880),0.5,1.15); /* v68 鏡頭拉近：營火圈約佔畫面寬92% */
+ cam.focusX=focusX;cam.focusY=focusY;
+ cam.zoom=cam.baseZoom*clamp(camUser.scale,CAM_ZOOM_MIN,CAM_ZOOM_MAX); /* v78 雙指縮放 */
  const vw=w/cam.zoom,vh=h/cam.zoom;
- cam.x=clamp(focusX,vw/2-160,WORLD-vw/2+160);
- cam.y=clamp(focusY,vh/2-160,WORLD-vh/2+160);
- if(vw>=WORLD+320) cam.x=CX;
- if(vh>=WORLD+320) cam.y=CY;
+ /* v79 視野大於世界時上下限反轉會把營地推偏：改為置中，否則正常夾取 */
+ cam.x=vw>=WORLD?CX:clamp(focusX+camUser.panX,vw/2-260,WORLD-vw/2+260);
+ cam.y=vh>=WORLD?CY:clamp(focusY+camUser.panY,vh/2-260,WORLD-vh/2+260);
  const ox=w/2-cam.x*cam.zoom, oy=h/2-cam.y*cam.zoom;
  /* 背景（世界外） */
  g.fillStyle=night?"#12201a":"#23402a";
@@ -6588,6 +6971,7 @@ function drawWorld(g,w,h){
  g.save();
  g.translate(ox,oy);g.scale(cam.zoom,cam.zoom);
  const vx0=cam.x-vw/2,vy0=cam.y-vh/2,vx1=cam.x+vw/2,vy1=cam.y+vh/2;
+ drawExtendedGround(g,night,vx0,vy0,vx1,vy1); /* v79 外圍草地延伸填滿，不斷掉 */
  g.drawImage(bgCanvas(night),0,0,WORLD,WORLD); /* v68 背景快取2倍解析度貼圖 */
  drawCampDecor(g,night); /* v76 佈置裝飾（圈外，不擋戰鬥辨識） */
  /* 單位依 y 排序（火焰一起排） */
@@ -6847,7 +7231,16 @@ function bindUI(){
  if($("codexTabEquip"))$("codexTabEquip").addEventListener("click",
   ()=>{audio();switchCodexTab("equip");SFX.click();});
  $("btnEquip").addEventListener("click",()=>{audio();openPanel("equipWrap");});
- $("btnCamp").addEventListener("click",()=>{audio();openPanel("campWrap");});
+ $("btnCamp").addEventListener("click",()=>{audio();setCampArrange(false);openPanel("campWrap");});
+ setupCampDrag(); setupCamZoom(); /* v78 雙指縮放/平移 */
+ (function(){const btn=$("btnRename"),inp=$("renameInput");if(!btn||!inp)return;
+  btn.addEventListener("click",()=>{audio();
+   const v=validateCharName(inp.value);
+   if(renameArm&&v.ok&&renameArm.name===v.name)renameCharacter(inp.value,true);
+   else renameCharacter(inp.value,false);});
+  inp.addEventListener("input",()=>{if(renameArm){renameArm=null;refreshRenameUI();}});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click();});
+ })();
  document.querySelectorAll(".campTab").forEach(t=>t.addEventListener("click",()=>{
   audio();campTab=t.dataset.campTab;campBuyArm=null;refreshCampPanel();SFX.click();}));
  (function(){const cats=$("campCats");if(!cats)return;
@@ -6992,7 +7385,7 @@ function chatIdentity(extra){
  const a=(G.attrsBy&&G.attrsBy.c1)||freshAttrs(),pr=(G.progBy&&G.progBy.c1)||freshProgress();
  ensureCodex();
  return Object.assign({pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:cls,
-  camp:ensureCamp().placed.slice(), /* v76 佈置清單（房間套用選擇用） */
+  camp:campLayoutCopy(), /* v77 佈置座標（房間套用選擇用） */
   pets:myPetsProfile(),
   pet:myPetsProfile()[0]||null,
   best:Math.max(0,Math.round(+G.bestNight)||0),
@@ -7121,16 +7514,12 @@ function setRoomSetting(kind,value){
 
 /* v76 套用誰的營火佈置：隊長切換（避免大家搶著換畫面亂跳）、預設隊長；
    視覺套用與加成歸屬分開——加成永遠跟個人購買佈置走，不蹭別人。 */
-function sanitizeCampLayout(raw){
- const out=Array(12).fill(null);const used=new Set();
- if(Array.isArray(raw))for(let i=0;i<12;i++){
-  const id=raw[i];
-  if(id&&CAMP_BY_ID[id]&&!used.has(id)){out[i]=id;used.add(id);}
- }
- return out;
+function sanitizeCampLayout(raw){ /* v77 座標佈置；舊版 12 格 id 陣列自動轉固定點座標 */
+ return sanitizeCampPlaced(raw,null);
 }
+function campLayoutCopy(){return ensureCamp().placed.map(q=>({id:q.id,x:q.x,y:q.y}));}
 function campLayoutOfMember(pid){
- if(pid===CHAT_PID)return ensureCamp().placed.slice();
+ if(pid===CHAT_PID)return campLayoutCopy();
  const m=chatPresenceMembers("room").find(x=>x.pid===pid);
  return sanitizeCampLayout(m?m.camp:null);
 }
@@ -7175,19 +7564,24 @@ function syncCampOwnerFromPresence(){
  if(!CHAT.room)return;
  const members=chatPresenceMembers("room");
  if(CHAT.isHost){
-  if(!CHAT.campOwner)applyCampOwner(CHAT_PID,ensureCamp().placed.slice());
+  if(!CHAT.campOwner)applyCampOwner(CHAT_PID,campLayoutCopy());
   else if(CHAT.campOwner!==CHAT_PID&&members.length&&
      !members.some(m=>m.pid===CHAT.campOwner)){
    /* 被選成員離開 → 自動切回隊長佈置 */
    setCampOwner(CHAT_PID);
    toast("🏕️ 套用佈置的成員離開了，已切回隊長的營地",4000);
-  }else refreshCampOwnerUI();
+  }else{
+   /* v77 被套用成員拖曳/購買後，presence 座標即時更新到畫面 */
+   const m=members.find(x=>x.pid===CHAT.campOwner);
+   if(m&&m.pid!==CHAT_PID)applyCampOwner(m.pid,sanitizeCampLayout(m.camp));
+   else refreshCampOwnerUI();
+  }
  }else{
   const host=members.find(m=>m.host);
   if(host&&host.co){
    if(CHAT.campOwner!==host.co||!CHAT.campLayout)
     applyCampOwner(host.co,campLayoutOfMember(host.co));
-   else refreshCampOwnerUI();
+   else applyCampOwner(host.co,campLayoutOfMember(host.co)); /* 座標即時同步 */
   }else refreshCampOwnerUI(); /* 舊版房主無 co → 預設隊長（presence camp） */
   if(host&&!host.co&&!CHAT.campLayout)
    applyCampOwner(host.pid,sanitizeCampLayout(host.camp));
@@ -7288,7 +7682,7 @@ function createRoom(){
 function tryCreateRoom(attempt){
  const code=String(Math.floor(100000+Math.random()*900000));
  CHAT.room=code; CHAT.isHost=true; CHAT.ready=false; CHAT.pendingRoom="create"; CHAT.roomJoinedAt=Date.now();
- CHAT.campOwner=CHAT_PID; CHAT.campLayout=ensureCamp().placed.slice(); /* 預設套用隊長 */
+ CHAT.campOwner=CHAT_PID; CHAT.campLayout=campLayoutCopy(); /* 預設套用隊長 */
  CHAT.presence.room={}; CHAT.trackSig.room="";
  refreshRoomUI();
  chatJoinChannel(CHAT_ROOM_PREFIX+code,()=>{
@@ -7474,7 +7868,7 @@ function mpProfile(){
  return {pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:G.classesBy.c1,
   a:[a.str,a.agi,a.int,a.def],p:[p.str,p.agi,p.int,p.def],
   best:G.bestNight,auto:!!G.autoCast,eq:myEquipBonus(), /* v70 裝備加成摘要 */
-  camp:ensureCamp().placed.slice(),
+  camp:campLayoutCopy(),
   pets:myPetsProfile(),pet:myPetsProfile()[0]||null};
 }
 function mpSanitizeProfile(m){
@@ -7887,6 +8281,13 @@ function mpHandleBroadcast(ev,data){
   }
   return;
  }
+ if(ev==="mp_rename"){ /* v78 隊友改名即時同步名字標籤 */
+  const nm=String(data.name||"").slice(0,10);
+  if(nm&&typeof MP!=="undefined"&&MP.heroes)
+   for(const h of MP.heroes)if(h.mpOwner===data.pid)h.mpName=nm;
+  try{refreshRoomUI();}catch(e){}
+  return;
+ }
  if(ev==="mp_pause_req"){
   if(MP.active&&MP.isHost&&data.s===MP.session)
    mpHostSetPause(data.pid,data.name);
@@ -8057,6 +8458,11 @@ window.__game={
  campBuy,campPlace,campCoinsForNight,awardCampCoins,mergeCampData,drawCampItem,drawCampDecor,
  refreshCampPanel,campLayoutForView,sanitizeCampLayout,setCampOwner,applyCampOwner,
  refreshCampOwnerUI,syncCampOwnerFromPresence,campPlacedCount,
+ CAMP_PLACE_R_MIN,CAMP_PLACE_R_MAX,CAMP_PLACE_GAP,campPosValid,campClampPos,campDefaultPos,
+ campPlacedEntry,campRemove,campTogglePlace,campMove,setCampArrange,screenToWorld,
+ campIsSmall,campBigPlacedCount,campCanPlaceMore,campBonusText,drawStaticBG,drawExtendedGround,groundGradient,
+ campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
+ get campArrange(){return campArrange;},get campDrag(){return campDrag;},
  get lastSettlementCoins(){return lastSettlementCoins;},
  get codexTab(){return codexTab;},
  get pendingEquipCodexNew(){return pendingEquipCodexNew;},
@@ -8067,6 +8473,10 @@ window.__game={
  mpHostHandleFastRequest,showActionPrompt,hideActionPrompt,
  get actionPromptOpen(){return $("actionPrompt").classList.contains("show");},
  get updateLatest(){return updateLatest;},get updateApplying(){return updateApplying;},
+ RENAME_COST,validateCharName,renameCharacter,refreshRenameUI,
+ get renameArm(){return renameArm;},
+ CAM_ZOOM_MIN,CAM_ZOOM_MAX,camUser,cam,clampCamPan,resetCamUser,setCamZoomAt,
+ screenToWorldPoint,setupCamZoom,
 };
 </script>
 </body>
