@@ -309,7 +309,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v68</div>
+    <div id="verTag">v69</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -970,7 +970,7 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:68,codex:freshCodex(),v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:69,codex:freshCodex(),v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -1071,10 +1071,10 @@ function fireRegen(){return 0.04;} /* v33 依火焰血量等比 */
 /* ---------- 累積成長：攻擊命中長攻擊屬性、被打長防禦，進度滿自動 +1 ---------- */
 /* 門檻：攻擊屬性第一級 48 進度（主屬性 +3/命中，約 16 次命中；原定 75 時戰士近戰
    命中數較少（第一晚約 16-22 次）、多半升不了，實測後微調為 48，讓三人第一晚都能 +1）、防禦第一級 45 進度
-   （+3/被打，約被打 15 次）；該屬性每升一級門檻約 ×1.4 */
+   （+3/被打，約被打 15 次）；該屬性每升一級門檻約 ×1.36（v69 微調：原 ×1.4 後期太陡，Lv11 約 463 次命中降至約 347 次） */
 function growthNeed(key,value){
  const base=key==="def"?45:48;
- return Math.round(base*Math.pow(1.4,Math.max(1,value)-1));
+ return Math.round(base*Math.pow(1.36,Math.max(1,value)-1));
 }
 function addGrowth(hero,key,amount,opts){
  if(!hero||!(amount>0)) return 0;
@@ -1159,7 +1159,7 @@ function save(){
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
   ensureCodex(); checkPetSlotUnlocks();
-  G.version=68; G.v15Migrated=true; G.v16Migrated=true;
+  G.version=69; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
@@ -1284,7 +1284,7 @@ function load(){
   delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
   delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
   delete G.skillsOwned; delete G.skillsEquipped;
-  G.version=68; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  G.version=69; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
   /* 每次載入都是新的一輪：第 1 晚白天、角色與火焰全滿 */
   G.night=1; phase="day"; dawnTimer=0;
   fire.hp=fireMax();
@@ -5287,7 +5287,7 @@ window.__game={
 /* v57 自動更新檢查：抓最新版比對，有新版自動重新整理一次，避免手機快取卡舊版 */
 (function(){try{
  if(location.protocol.indexOf("http")!==0)return;
- var cur=68,guard="fcUpd"+cur;
+ var cur=69,guard="fcUpd"+cur;
  if(sessionStorage.getItem(guard))return;
  fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
   var m=t.match(/id="verTag">v(\d+)/);
