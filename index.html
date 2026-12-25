@@ -34,7 +34,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   color:var(--txt);border-radius:9px;width:36px;height:32px;font-size:16px;cursor:pointer;}
 .iconBtn:active{transform:scale(.94);}
 @media(max-width:560px){#charName{font-size:15px}#charBest{font-size:11.5px}
- .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:29px;height:30px;font-size:13.5px}
+ .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:27px;height:30px;font-size:13px}
  #resBox{gap:4px}}
 /* 狀態列：戰鬥中只顯示第幾晚 */
 #statusBar{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:10px;z-index:19; /* v41 第幾晚移左下 */
@@ -346,6 +346,27 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #equipDetail .eqAffix{color:#9fd8ff;} #equipDetail .eqUniq{color:#ffd23e;}
 #equipDetail .up{color:#7dff8a;} #equipDetail .dn{color:#ff8a7a;}
 @media(max-width:560px){#equipBag{grid-template-columns:repeat(4,1fr);}}
+/* v75 裝備圖鑑分頁＋22格收集 */
+.codexTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px;}
+.codexTab{border-radius:10px;border:2px solid rgba(232,182,76,.5);background:rgba(0,0,0,.35);
+ color:var(--mut);padding:8px 4px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;}
+.codexTab.sel{border-color:#7dff8a;color:#eaffea;
+ background:linear-gradient(180deg,rgba(47,120,70,.9),rgba(20,60,35,.9));}
+#equipCodexBonus{font-size:12.5px;font-weight:900;color:#ffd98a;background:rgba(0,0,0,.35);
+ border:1.5px solid rgba(232,182,76,.45);border-radius:9px;padding:7px 10px;margin-bottom:9px;line-height:1.55;}
+#equipCodexGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.eqCodexCell{background:var(--panel2);border:2px solid rgba(232,182,76,.4);border-radius:12px;
+ padding:8px 4px 7px;text-align:center;min-width:0;}
+.eqCodexCell.locked{opacity:.72;}
+.eqCodexCell .eqIc{font-size:27px;line-height:1.25;min-height:34px;}
+.eqCodexCell.locked .eqIc{filter:grayscale(1) brightness(.25);opacity:.65;}
+.eqCodexName{font-size:12.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.eqCodexMeta{font-size:11px;font-weight:800;color:var(--gold2);line-height:1.45;min-height:30px;}
+.eqCodexDesc{font-size:10.5px;color:var(--mut);line-height:1.4;min-height:28px;}
+@media(min-width:760px){#equipCodexGrid{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:560px){.codexTab{font-size:13.5px;padding:8px 2px;}
+ #equipCodexGrid{gap:6px;}.eqCodexCell{padding:7px 2px 6px;}
+ .eqCodexName{font-size:11.5px;}.eqCodexMeta{font-size:10.5px;}}
 /* v67 UI質感升級（版面尺寸不變）：暗色金邊漸層＋高光＋陰影 */
 .panel{background:linear-gradient(180deg,rgba(42,30,58,.97),rgba(20,13,30,.97));
  box-shadow:0 -12px 44px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,223,142,.35),inset 0 0 0 1px rgba(232,182,76,.18);}
@@ -372,17 +393,55 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .codexCell canvas{background:radial-gradient(circle at 50% 68%,rgba(255,176,72,.20),rgba(0,0,0,.28) 72%);border-radius:9px;}
 .shopRow,.cultCard{background:linear-gradient(180deg,rgba(52,40,76,.95),rgba(30,21,46,.95));
  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+
+/* v76 營地佈置面板 */
+.campTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;}
+.campTab,.campCat{border:1.5px solid rgba(232,182,76,.55);background:rgba(10,6,18,.7);color:var(--mut);
+ border-radius:10px;padding:8px 4px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;}
+.campTab.sel,.campCat.sel{background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;border-color:var(--gold);}
+#campCats{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px;}
+.campCat{padding:5px 9px;font-size:12.5px;border-radius:999px;}
+#campHead{font-size:15px;font-weight:900;color:var(--gold2);margin-bottom:4px;}
+#campBonusLine{font-size:12.5px;font-weight:800;color:#ffd98a;background:rgba(0,0,0,.35);
+ border:1px solid rgba(232,182,76,.4);border-radius:9px;padding:6px 9px;margin-bottom:8px;}
+.campGridInner{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.campCell{background:linear-gradient(180deg,rgba(52,40,76,.96),rgba(30,21,46,.96));
+ border:1.5px solid rgba(232,182,76,.45);border-radius:12px;padding:6px 2px 7px;cursor:pointer;
+ color:var(--txt);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;}
+.campCell canvas{width:100%;max-width:96px;height:auto;background:radial-gradient(circle at 50% 72%,rgba(255,176,72,.20),rgba(0,0,0,.30) 74%);border-radius:9px;}
+.campCell b{font-size:13px;color:#fff;}
+.campCell small{font-size:10.5px;color:var(--mut);font-weight:700;line-height:1.25;}
+.campPrice{font-size:12.5px;font-weight:900;color:var(--gold2);}
+.campCell.owned{border-color:#7ac74f;}
+.campCell.arm{border-color:#ff8a7a;background:linear-gradient(180deg,rgba(96,40,40,.96),rgba(52,20,24,.96));}
+.campSpots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px;}
+.campSpot{background:rgba(10,6,18,.65);border:1.5px dashed rgba(255,223,142,.55);border-radius:12px;
+ padding:5px 2px 6px;cursor:pointer;color:var(--mut);font-family:inherit;
+ display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;font-weight:800;}
+.campSpot canvas{width:100%;max-width:72px;height:auto;}
+.campSpot.filled{border-style:solid;border-color:rgba(232,182,76,.7);color:#fff;}
+.campSpot.sel{border-color:#7dff8a;box-shadow:0 0 0 2px rgba(125,255,138,.4);}
+.campHint{font-size:12.5px;color:var(--mut);font-weight:700;margin:2px 0 8px;}
+#campOwnerRow{display:none;margin-top:8px;}
+#campOwnerBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
+.campOwnerBtn{border:1.5px solid rgba(232,182,76,.55);background:rgba(10,6,18,.7);color:var(--mut);
+ border-radius:999px;padding:5px 11px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;}
+.campOwnerBtn.sel{background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;border-color:var(--gold);}
+.campOwnerBtn:disabled{opacity:.75;cursor:default;}
+@media(max-width:560px){.campGridInner{grid-template-columns:repeat(3,1fr);gap:6px;}
+ .campSpots{grid-template-columns:repeat(3,1fr);gap:6px;}.campCell b{font-size:12px;}}
 </style>
 </head>
 <body>
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v74</div>
+    <div id="verTag">v76</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
     <div id="resBox">
+      <button class="iconBtn" id="btnCamp" title="營地佈置">🏕️</button>
       <button class="iconBtn" id="btnEquip" title="裝備背包">🎒</button>
       <button class="iconBtn" id="btnCodex" title="怪物圖鑑">📖</button>
       <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
@@ -485,17 +544,32 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
           <button class="roomBtn" id="btnRoomStart" disabled style="display:none;">開始戰鬥</button>
           <button class="roomBtn" id="btnRoomLeave">離開房間</button>
         </div>
+        <div id="campOwnerRow">
+          <div class="roomTitle">🏕️ 套用誰的營火佈置</div>
+          <div id="campOwnerBtns"></div>
+        </div>
       </div>
     </div>
   </div></div>
 
   <div class="panelWrap" id="codexWrap"><div class="panel" id="codexPanel">
     <button class="closeX" data-close="codexWrap">✕</button>
-    <h2>📖 怪物圖鑑</h2>
-    <div class="sub">打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色</div>
-    <div id="petSlots"></div>
-    <div id="petDmgNote"></div>
-    <div id="codexGrid"></div>
+    <h2 id="codexTitleText">📖 怪物圖鑑</h2>
+    <div class="codexTabs">
+      <button class="codexTab sel" id="codexTabMonster">🐾 怪物</button>
+      <button class="codexTab" id="codexTabEquip">🎒 裝備</button>
+    </div>
+    <div id="monsterCodexPage">
+      <div class="sub">打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色</div>
+      <div id="petSlots"></div>
+      <div id="petDmgNote"></div>
+      <div id="codexGrid"></div>
+    </div>
+    <div id="equipCodexPage" style="display:none;">
+      <div class="sub">拿到過就永久點亮・每格傷害+0.5%・部位全集與獨特全收集另有加成</div>
+      <div id="equipCodexBonus"></div>
+      <div id="equipCodexGrid"></div>
+    </div>
   </div></div>
 
   <div class="panelWrap" id="equipWrap"><div class="panel" id="equipPanel">
@@ -508,6 +582,21 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div id="equipWorn"></div>
     <div id="equipBag"></div>
     <div id="equipDetail">點一件裝備看數值</div>
+  </div></div>
+
+
+  <div class="panelWrap" id="campWrap"><div class="panel" id="campPanel">
+    <button class="closeX" data-close="campWrap">✕</button>
+    <h2>🏕️ 營地佈置</h2>
+    <div class="sub">守夜結算賺營火幣・買裝飾放上營地・佈置有永久加成</div>
+    <div id="campHead"></div>
+    <div id="campBonusLine"></div>
+    <div class="campTabs">
+      <button class="campTab sel" data-camp-tab="shop">🛒 商店</button>
+      <button class="campTab" data-camp-tab="place">📍 佈置（12 位置）</button>
+    </div>
+    <div id="campCats"></div>
+    <div id="campGrid"></div>
   </div></div>
 
   <div class="panelWrap" id="pauseWrap"><div class="panel" id="pauseCard">
@@ -557,7 +646,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=74; /* v74 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=76; /* v75 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -856,9 +945,85 @@ function setActivePet(type){
  SFX.click();
  return true;
 }
+let codexTab="monster"; /* v75 圖鑑分頁：怪物（預設）/裝備 */
+function switchCodexTab(tab){
+ codexTab=tab==="equip"?"equip":"monster";
+ refreshCodexPanel();
+ return codexTab;
+}
+function refreshEquipCodexPanel(){
+ const grid=$("equipCodexGrid"),bonusEl=$("equipCodexBonus");
+ if(!grid)return;
+ ensureEquipCodex();
+ const cx=G.equipCodex,cb=myEquipCodexBonus();
+ if(bonusEl){
+  const full=[];
+  if(cb.slotFull.weapon)full.push("武器全集傷害+3%");
+  if(cb.slotFull.armor)full.push("防具全集血量+3%");
+  if(cb.slotFull.acc)full.push("飾品全集冷卻-3%");
+  bonusEl.textContent="📖 已收集 "+cb.lit+"/22・目前加成：傷害+"+(cb.dmg*100).toFixed(1)+"%"
+   +(cb.hp?"・血量+"+(cb.hp*100).toFixed(1)+"%":"")
+   +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
+   +(full.length?"（"+full.join("・")+"）":"")
+   +(cb.collector?"・🏅 收藏家稱號已解鎖":"・獨特收集 "+cb.uniqLit+"/7");
+ }
+ grid.textContent="";
+ const slotIcon={weapon:"🗡️",armor:"🛡️",acc:"💎"};
+ for(const slot of EQ_SLOTS)for(let r=0;r<5;r++){
+  const rec=cx.cells[slot][r],got=rec.n>0;
+  const cell=document.createElement("div");
+  cell.className="eqCodexCell"+(got?"":" locked");
+  cell.dataset.slot=slot;cell.dataset.rar=String(r);
+  if(got)cell.style.borderColor=EQ_RAR[r].color;
+  const ic=document.createElement("div");ic.className="eqIc";
+  ic.textContent=slotIcon[slot];cell.appendChild(ic);
+  const nm=document.createElement("div");nm.className="eqCodexName";
+  nm.textContent=got?(EQ_RAR[r].name+EQ_SLOT_NAME[slot]):"？？？";
+  if(got)nm.style.color=EQ_RAR[r].color;
+  cell.appendChild(nm);
+  const meta=document.createElement("div");meta.className="eqCodexMeta";
+  meta.textContent=got?("收集 "+rec.n+" 次\n最高 Lv"+rec.maxLv):"尚未收集";
+  meta.style.whiteSpace="pre-line";cell.appendChild(meta);
+  const desc=document.createElement("div");desc.className="eqCodexDesc";
+  desc.textContent=got?"圖鑑加成：傷害+0.5%":"拿到過就永久點亮";
+  cell.appendChild(desc);
+  grid.appendChild(cell);
+ }
+ for(const id of Object.keys(EQ_UNIQUE)){
+  const u=EQ_UNIQUE[id],rec=cx.uniq[id],got=rec.n>0;
+  const cell=document.createElement("div");
+  cell.className="eqCodexCell"+(got?"":" locked");
+  cell.dataset.uniq=id;
+  if(got){cell.style.borderColor="#ffd23e";
+   cell.style.boxShadow="0 0 10px rgba(255,210,62,.45)";}
+  const ic=document.createElement("div");ic.className="eqIc";
+  ic.textContent=u.ic;cell.appendChild(ic);
+  const nm=document.createElement("div");nm.className="eqCodexName";
+  nm.textContent=got?u.name:"？？？";
+  if(got)nm.style.color="#ffd23e";
+  cell.appendChild(nm);
+  const meta=document.createElement("div");meta.className="eqCodexMeta";
+  meta.textContent=got?("✨ 獨特金裝・收集 "+rec.n+" 次\n最高 Lv"+rec.maxLv):"✨ 獨特金裝・尚未收集";
+  meta.style.whiteSpace="pre-line";cell.appendChild(meta);
+  const desc=document.createElement("div");desc.className="eqCodexDesc";
+  desc.textContent=got?u.desc:"收集後顯示專屬效果";
+  cell.appendChild(desc);
+  grid.appendChild(cell);
+ }
+}
 function refreshCodexPanel(){
  const grid=$("codexGrid"); if(!grid)return;
  ensureCodex();
+ const isEquip=codexTab==="equip";
+ const titleEl=$("codexTitleText");
+ if(titleEl)titleEl.textContent=isEquip?"🎒 裝備圖鑑":"📖 怪物圖鑑";
+ const tabM=$("codexTabMonster"),tabE=$("codexTabEquip");
+ if(tabM)tabM.classList.toggle("sel",!isEquip);
+ if(tabE)tabE.classList.toggle("sel",isEquip);
+ const pageM=$("monsterCodexPage"),pageE=$("equipCodexPage");
+ if(pageM)pageM.style.display=isEquip?"none":"";
+ if(pageE)pageE.style.display=isEquip?"":"none";
+ if(isEquip){refreshEquipCodexPanel();return;}
  /* v66 出戰格狀態 */
  const slotsEl=$("petSlots"),noteEl=$("petDmgNote");
  const slots=petSlotCount(),kinds=petKindsUnlocked(G.codex);
@@ -944,6 +1109,7 @@ function refreshCodexPanel(){
 /* 寵物經驗歸屬：自己的直接進存檔；遠端隊友的彙總送回本人（房主端同步其寵物等級） */
 function awardPetExp(hero,pet,amount){
  if(!hero||!pet||!(amount>0))return;
+ amount=amount*(1+(equipBonusForHero(hero).petExp||0)); /* v76 佈置寵物經驗（個人） */
  if(MP.active&&MP.isHost&&hero.mpOwner&&hero.mpOwner!==CHAT_PID){
   if(!MP.codexQ[hero.mpOwner])MP.codexQ[hero.mpOwner]={kills:{},petExps:{}};
   const q=MP.codexQ[hero.mpOwner];
@@ -1129,6 +1295,99 @@ function eqAffixVal(k,it){
  const a=EQ_AFFIX[k];if(!a||it.rar<2)return 0;
  return Math.min(a.cap,a.vals[it.rar-2]*(1+0.02*(it.lv-1))*(it.plus>=10?1.2:1));
 }
+/* v75 裝備圖鑑：3部位×5稀有度＋7獨特＝22格，拿到過永久點亮（分解/合成消耗不熄滅）。
+   加成：每格傷害+0.5%（22格共+11%）；武器全集傷害+3%、防具全集血量+3%、
+   飾品全集冷卻-3%；獨特全收集稱號「收藏家」＋傷害+2%・血量+2%。
+   全部併入裝備加成並受既有總量封頂（傷害+250%等）約束。 */
+function freshEquipCodex(){
+ const cx={cells:{},uniq:{}};
+ for(const slot of EQ_SLOTS)cx.cells[slot]=[0,1,2,3,4].map(()=>({n:0,maxLv:0}));
+ for(const id of Object.keys(EQ_UNIQUE))cx.uniq[id]={n:0,maxLv:0};
+ return cx;
+}
+function sanitizeEquipCodex(raw){
+ const cx=freshEquipCodex();
+ if(!raw||typeof raw!=="object")return cx;
+ const cleanRec=r=>({n:clamp(Math.round(+(r&&r.n))||0,0,999999),
+  maxLv:clamp(Math.round(+(r&&r.maxLv))||0,0,EQ_LV_MAX)});
+ for(const slot of EQ_SLOTS){
+  const arr=Array.isArray((raw.cells||{})[slot])?raw.cells[slot]:[];
+  for(let r=0;r<5;r++){cx.cells[slot][r]=cleanRec(arr[r]);
+   if(cx.cells[slot][r].n>0&&cx.cells[slot][r].maxLv<1)cx.cells[slot][r].maxLv=1;}
+ }
+ for(const id of Object.keys(EQ_UNIQUE)){
+  cx.uniq[id]=cleanRec((raw.uniq||{})[id]);
+  if(cx.uniq[id].n>0&&cx.uniq[id].maxLv<1)cx.uniq[id].maxLv=1;
+ }
+ return cx;
+}
+function ensureEquipCodex(){
+ if(!G.equipCodex||typeof G.equipCodex!=="object"||!G.equipCodex.cells||!G.equipCodex.uniq)
+  G.equipCodex=sanitizeEquipCodex(G.equipCodex);
+ return G.equipCodex;
+}
+function equipCodexBonus(cx){
+ const c=cx?sanitizeEquipCodex(cx):ensureEquipCodex();
+ let lit=0,uniqLit=0;const slotFull={};
+ for(const slot of EQ_SLOTS){
+  let n=0;for(let r=0;r<5;r++)if(c.cells[slot][r].n>0){lit++;n++;}
+  slotFull[slot]=n===5;
+ }
+ for(const id of Object.keys(EQ_UNIQUE))if(c.uniq[id].n>0){lit++;uniqLit++;}
+ const collector=uniqLit===Object.keys(EQ_UNIQUE).length;
+ return {lit:lit,uniqLit:uniqLit,slotFull:slotFull,collector:collector?1:0,
+  dmg:lit*0.005+(slotFull.weapon?0.03:0)+(collector?0.02:0),
+  hp:(slotFull.armor?0.03:0)+(collector?0.02:0),
+  cdr:slotFull.acc?0.03:0};
+}
+function myEquipCodexBonus(){return equipCodexBonus(null);}
+let pendingEquipCodexNew=[];
+function equipCodexNewText(labels){
+ return labels&&labels.length?("📖 裝備圖鑑新收集："+labels.join("、")+"！"):"";
+}
+function takePendingEquipCodexText(){
+ const labels=pendingEquipCodexNew;pendingEquipCodexNew=[];
+ return equipCodexNewText(labels);
+}
+function recordEquipCodex(it,opts){
+ const item=sanitizeEquipItem(it);if(!item)return [];
+ const cx=ensureEquipCodex(),labels=[],lv=item.lv||1;
+ const rec=cx.cells[item.slot][item.rar];
+ if(rec.n<=0)labels.push(EQ_RAR[item.rar].name+EQ_SLOT_NAME[item.slot]);
+ rec.n++;rec.maxLv=Math.max(rec.maxLv,lv);
+ if(item.uniq){
+  const ur=cx.uniq[item.uniq];
+  if(ur.n<=0)labels.push(EQ_UNIQUE[item.uniq].name);
+  ur.n++;ur.maxLv=Math.max(ur.maxLv,lv);
+ }
+ if(labels.length&&!(opts&&opts.deferToast)){
+  toast(equipCodexNewText(labels),4200);SFX.fanfare();
+ }else if(labels.length)pendingEquipCodexNew.push.apply(pendingEquipCodexNew,labels);
+ if($("codexWrap")&&$("codexWrap").classList.contains("open"))refreshCodexPanel();
+ return labels;
+}
+function seedEquipCodexFromEquip(eq,cx){
+ /* 舊玩家/雲端合併後：現有背包＋穿戴自動點亮（次數至少1，不假造歷史、不重複累加） */
+ const c=cx||ensureEquipCodex(),e=sanitizeEquip(eq||G.equip);
+ const items=EQ_SLOTS.map(slot=>e.worn[slot]).filter(Boolean).concat(e.bag);
+ for(const it of items){
+  const rec=c.cells[it.slot][it.rar];
+  rec.n=Math.max(rec.n,1);rec.maxLv=Math.max(rec.maxLv,it.lv||1);
+  if(it.uniq){const ur=c.uniq[it.uniq];
+   ur.n=Math.max(ur.n,1);ur.maxLv=Math.max(ur.maxLv,it.lv||1);}
+ }
+ return c;
+}
+function mergeEquipCodexData(local,cloud){
+ const L=sanitizeEquipCodex(local),C=sanitizeEquipCodex(cloud),out=freshEquipCodex();
+ for(const slot of EQ_SLOTS)for(let r=0;r<5;r++)
+  out.cells[slot][r]={n:Math.max(L.cells[slot][r].n,C.cells[slot][r].n),
+   maxLv:Math.max(L.cells[slot][r].maxLv,C.cells[slot][r].maxLv)};
+ for(const id of Object.keys(EQ_UNIQUE))
+  out.uniq[id]={n:Math.max(L.uniq[id].n,C.uniq[id].n),
+   maxLv:Math.max(L.uniq[id].maxLv,C.uniq[id].maxLv)};
+ return out;
+}
 function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},bag:[],iron:0,pity:0,seq:1};}
 function sanitizeEquipItem(raw){
  if(!raw||typeof raw!=="object")return null;
@@ -1180,7 +1439,7 @@ function equipItemIcon(it){
  return EQ_EFF[it.eff].ic;
 }
 function eqEmptyBonus(){return {dmg:0,hp:0,def:0,leech:0,crit:0,cdr:0,spd:0,thorn:0,
- critDmg:0,atkSpd:0,petDmg:0,skillDmg:0,fireRegen:0,killHeal:0,wRar:-1,setRar:-1,uniq:[]};}
+ critDmg:0,atkSpd:0,petDmg:0,skillDmg:0,fireRegen:0,killHeal:0,drop:0,petExp:0,cozy:0,wRar:-1,setRar:-1,uniq:[],collector:0};}
 const EQ_BONUS_KEYS=["dmg","hp","def","leech","crit","cdr","spd","thorn",
  "critDmg","atkSpd","petDmg","skillDmg","fireRegen","killHeal"];
 function equipItemBonus(it){ /* 單件加成：稀有度×強化×裝備等級×里程碑＋詞條＋獨特被動 */
@@ -1224,7 +1483,26 @@ function equipBonusOfWorn(worn){
  b.fireRegen=Math.min(b.fireRegen,0.35);b.killHeal=Math.min(b.killHeal,0.03);
  return b;
 }
-function myEquipBonus(){ensureEquip();return equipBonusOfWorn(G.equip.worn);}
+function capEquipBonus(b){ /* v75 圖鑑加成併入後再套既有總量封頂 */
+ b.dmg=Math.min(b.dmg,2.5);b.hp=Math.min(b.hp,1.8);b.def=Math.min(b.def,1.5);
+ b.leech=Math.min(b.leech,EQ_EFF.leech.cap);b.crit=Math.min(b.crit,0.35);
+ b.cdr=Math.min(b.cdr,0.25);b.spd=Math.min(b.spd,0.20);
+ b.thorn=Math.min(b.thorn,EQ_EFF.thorn.cap);
+ b.critDmg=Math.min(b.critDmg,0.8);b.atkSpd=Math.min(b.atkSpd,0.30);
+ b.petDmg=Math.min(b.petDmg,0.6);b.skillDmg=Math.min(b.skillDmg,0.5);
+ b.fireRegen=Math.min(b.fireRegen,0.35);b.killHeal=Math.min(b.killHeal,0.03);
+ b.collector=b.collector?1:0;b.cozy=b.cozy?1:0;
+ b.drop=Math.min(b.drop||0,0.15);b.petExp=Math.min(b.petExp||0,0.35);
+ return b;
+}
+function myEquipBonus(){
+ ensureEquip();
+ const b=equipBonusOfWorn(G.equip.worn),cb=myEquipCodexBonus(),kb=myCampBonus();
+ b.dmg+=cb.dmg+kb.dmg;b.hp+=cb.hp+kb.hp;b.cdr+=cb.cdr+kb.cdr;b.collector=cb.collector;
+ b.fireRegen+=kb.fireRegen;b.drop=kb.drop;b.petExp=kb.petExp;b.spd+=kb.spd;b.crit+=kb.crit;
+ b.cozy=kb.cozy; /* v76 佈置加成跟個人走，併入總量封頂 */
+ return capEquipBonus(b);
+}
 function equipBonusForHero(h){
  if(!h)return equipBonusOfWorn(null);
  if(h.mpEquip)return h.mpEquip; /* 多人遠端角色：profile 帶來的加成摘要 */
@@ -1247,6 +1525,8 @@ function sanitizeEquipBonus(raw){ /* 多人 profile 加成摘要（防作弊封�
  b.critDmg=cl(raw.critDmg,0.8);b.atkSpd=cl(raw.atkSpd,0.30);
  b.petDmg=cl(raw.petDmg,0.6);b.skillDmg=cl(raw.skillDmg,0.5);
  b.fireRegen=cl(raw.fireRegen,0.35);b.killHeal=cl(raw.killHeal,0.03);
+ b.collector=raw.collector?1:0; /* v75 收藏家稱號（加成已含在 dmg/hp/cdr 摘要並封頂） */
+ b.cozy=raw.cozy?1:0;b.drop=cl(raw.drop,0.15);b.petExp=cl(raw.petExp,0.35); /* v76 佈置加成摘要 */
  b.wRar=clamp(Math.round(+raw.wRar),-1,4); if(!isFinite(b.wRar))b.wRar=-1;
  b.setRar=clamp(Math.round(+raw.setRar),-1,4); if(!isFinite(b.setRar))b.setRar=-1;
  if(Array.isArray(raw.uniq))for(const u of raw.uniq)
@@ -1310,12 +1590,22 @@ let lastSettlementItem=null;
 function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回傳 "bag"|"iron" */
  ensureEquip(); it=sanitizeEquipItem(it); if(!it)return null;
  if(it.rar>=2)nightGotBlue=true;
+ const newLabels=recordEquipCodex(it,{deferToast:true}); /* v75 任何獲得途徑都記錄 */
  if(G.equip.bag.length>=EQ_BAG_MAX){
   const iron=EQ_RAR[it.rar].iron; G.equip.iron+=iron;
-  if(!(opts&&opts.quiet))toast("🎒 背包滿了，"+equipItemName(it)+" 自動分解成 🔩"+iron+" 鐵片",3600);
+  if(!(opts&&opts.quiet)){
+   toast("🎒 背包滿了，"+equipItemName(it)+" 自動分解成 🔩"+iron+" 鐵片"
+    +(newLabels.length?"・"+equipCodexNewText(newLabels):""),4200);
+   pendingEquipCodexNew=[];
+   if(newLabels.length)SFX.fanfare();
+  }
   return "iron";
  }
  G.equip.bag.push(it);
+ if(!(opts&&opts.quiet)&&!(opts&&opts.deferCodexToast)){
+  const txt=takePendingEquipCodexText();
+  if(txt){toast(txt,4200);SFX.fanfare();}
+ }
  return "bag";
 }
 function announceEquipGain(it,prefix){
@@ -1336,7 +1626,7 @@ function spawnGroundDrop(it,x,y){
 }
 function rollMonsterDrop(e,ownerHero){ /* 房主/單機判定掉落；客人掉落通知本人 */
  const night=e.night||G.night;
- const chance=e.boss?1:(e.elite?0.45:Math.min(0.14,0.07+night*0.003));
+ const chance=e.boss?1:Math.min(0.6,(e.elite?0.45:Math.min(0.14,0.07+night*0.003))*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0))); /* v76 佈置掉落率 */
  if(Math.random()>=chance)return null;
  const slot=rollEquipSlot(e.type);
  const rar=rollEquipRarity(night,e.elite,e.boss,0);
@@ -1362,8 +1652,12 @@ function updateDrops(dt){ /* 走近磁吸撿取（只有本人角色） */
    if(dist<110&&dist>1){const sp=dist<52?340:170;d.x+=dx/dist*sp*dt;d.y+=dy/dist*sp*dt;}
    if(dist<34){
     drops.splice(i,1);
-    const got=gainEquipItem(d.item);
-    if(got==="bag")announceEquipGain(d.item,"🎁 獲得");
+    const got=gainEquipItem(d.item,{deferCodexToast:true});
+    if(got==="bag"){
+     announceEquipGain(d.item,"🎁 獲得");
+     const codexTxt=takePendingEquipCodexText();
+     if(codexTxt)setTimeout(()=>{toast(codexTxt,4200);SFX.fanfare();},650);
+    }else pendingEquipCodexNew=[];
     spawnParticles(h.x,h.y-24,EQ_RAR[d.item.rar].color,16,170,0.55,4);
     save();
    }
@@ -1377,7 +1671,7 @@ function collectGroundDrops(){ /* 結算時未撿的掉落自動入包，不消�
  drops=[];
  return n;
 }
-function equipNightSettlement(clearedNight){ /* 每晚結算保底 1 件＋藍裝保底計數 */
+function equipNightSettlement(clearedNight,cleared){ /* 每晚結算保底 1 件＋藍裝保底計數＋營火幣 */
  ensureEquip();
  collectGroundDrops();
  const n=Math.max(1,Math.round(+clearedNight)||G.night);
@@ -1391,9 +1685,13 @@ function equipNightSettlement(clearedNight){ /* 每晚結算保底 1 件＋藍�
  nightGotBlue=false;
  const res=gainEquipItem(it,{quiet:true});
  lastSettlementItem=it;
- if(res==="bag")toast("🎁 守夜獎勵："+equipItemName(it)+"（"+equipBonusText(it)+"）到 🎒 查看",4600);
- else toast("🎁 守夜獎勵："+equipItemName(it)+"，背包滿自動分解 🔩"+EQ_RAR[it.rar].iron,4600);
- if(it.rar>=3)SFX.fanfare();
+ const coinGain=awardCampCoins(n,!!cleared); /* v76 守過給多、失敗安慰幣 */
+ const codexTxt=takePendingEquipCodexText();
+ if(res==="bag")toast("🪙+"+coinGain+" 營火幣・🎁 守夜獎勵："+equipItemName(it)+"（"+equipBonusText(it)+"）到 🎒 查看"
+  +(codexTxt?"・"+codexTxt:""),5200);
+ else toast("🪙+"+coinGain+" 營火幣・🎁 守夜獎勵："+equipItemName(it)+"，背包滿自動分解 🔩"+EQ_RAR[it.rar].iron
+  +(codexTxt?"・"+codexTxt:""),5200);
+ if(it.rar>=3||codexTxt)SFX.fanfare();
  return it;
 }
 function equipEnhanceCost(it){ /* +11~+15 費用更高 */
@@ -1423,8 +1721,11 @@ function equipSynthesize(id){ /* 3件同部位同稀有度→1件高一階，必
  const out=makeEquipItem(it.slot,it.rar+1,it.wcls,lv);
  out.lv=lv; /* 合成等級取三者最高、強化歸0、詞條重抽 */
  G.equip.bag.push(out);
+ const synthNew=recordEquipCodex(out,{deferToast:true});
+ pendingEquipCodexNew=[];
  equipSelId=out.id;equipSynthArm=null;
- toast("🧩 合成成功！"+equipItemName(out)+"（"+equipBonusText(out)+"）",4200);
+ toast("🧩 合成成功！"+equipItemName(out)+"（"+equipBonusText(out)+"）"
+  +(synthNew.length?"・"+equipCodexNewText(synthNew):""),4800);
  if(out.rar>=3){banner("✨ "+equipItemName(out)+" ✨",equipBonusText(out),2000);}
  SFX.fanfare(); save(); refreshEquipPanel();
  return out;
@@ -1528,9 +1829,14 @@ function refreshEquipPanel(){
   for(const slot of EQ_SLOTS)for(let r=0;r<4;r++){
    const n=G.equip.bag.filter(x=>x.slot===slot&&x.rar===r).length;
    if(n>=3)synthHint+="・可合成"+EQ_RAR[r].name+EQ_SLOT_NAME[slot]+"→"+EQ_RAR[r+1].name;}
+  const cb=myEquipCodexBonus();
   setEl.textContent=(mb.setRar>=1
    ?"✨ "+EQ_RAR[mb.setRar].name+"套裝已觸發："+EQ_SET[mb.setRar].desc
-   :"套裝：3件同稀有度（綠以上）觸發")+synthHint;}
+   :"套裝：3件同稀有度（綠以上）觸發")
+   +"・📖 圖鑑 "+cb.lit+"/22（傷害+"+(cb.dmg*100).toFixed(1)+"%"
+   +(cb.hp?"・血量+"+(cb.hp*100).toFixed(1)+"%":"")
+   +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
+   +(cb.collector?"・🏅收藏家":"")+"）"+synthHint;}
  $("equipPower").textContent="⚡ 戰力 "+equipPower();
  wornEl.textContent="";
  for(const slot of EQ_SLOTS){
@@ -1668,6 +1974,1091 @@ function drawWeaponGlow(g,h){ /* 紫微光/金發光拖尾（多人別人也看�
  }
  g.restore();
 }
+
+/* ================= v76 營地佈置：光禿禿營火起步，45件裝飾購買佈置 =================
+   貨幣營火幣🪙：守過一晚 10+夜數×2，失敗/投降結算 4+夜數。
+   全員從零（Chen定案）：不補發、不給新手幣，營火幣靠守夜結算賺。
+   加成跟個人已佈置走（不蹭隊長），併入裝備加成總量封頂。
+   雲端合併：已購聯集、佈置取進度較高側、幣取「已購總價+餘額」較高側的餘額防複製。 */
+const CAMP_CATS=[["build","🏠 建築"],["decor","🎏 裝飾"],["nature","🌿 自然"],
+ ["life","🪑 生活"],["magic","🔮 魔法"],["food","🍖 食物"],["pet","🐾 寵物"],["fest","🎆 節慶稀有"]];
+const CAMP_BONUS_NAME={dmg:"傷害",hp:"血量",fireRegen:"營火回復",drop:"裝備掉落率",
+ petExp:"寵物經驗",cdr:"技能冷卻減少",spd:"移動速度",crit:"暴擊率"};
+/* [id,名稱,分類,價格,加成key,加成值] */
+const CAMP_ITEMS=[
+ ["tentS","小帳篷","build",120,"hp",0.01],["tentL","大帳篷","build",350,"hp",0.02],
+ ["cabin","木屋","build",900,"hp",0.03],["tower","瞭望台","build",650,"crit",0.01],
+ ["pethouse","寵物小屋","pet",300,"petExp",0.08],["warehouse","倉庫","build",500,"drop",0.03],
+ ["flag","營地旗幟","decor",80,"dmg",0.01],["lanterns","燈籠串","decor",150,"fireRegen",0.02],
+ ["bonfireDeco","篝火裝飾","decor",200,"fireRegen",0.03],["statue","英雄石像","decor",700,"dmg",0.02],
+ ["fountain","噴泉","decor",800,"fireRegen",0.04],["windmill","小風車","decor",260,"spd",0.01],
+ ["flowers","花圃","nature",60,"hp",0.01],["sakura","櫻花樹","nature",420,"petExp",0.06],
+ ["pine","大松樹","nature",140,"hp",0.01],["mushroom","蘑菇圈","nature",110,"drop",0.02],
+ ["pond","小池塘","nature",550,"fireRegen",0.03],["garden","菜園","nature",180,"hp",0.01],
+ ["table","木桌椅","life",90,"hp",0.01],["hammock","吊床","life",160,"cdr",0.01],
+ ["bookshelf","書架","life",240,"cdr",0.01],["herbs","藥草架","life",220,"fireRegen",0.02],
+ ["chest","寶箱","life",380,"drop",0.03],["swing","鞦韆","life",200,"spd",0.01],
+ ["crystal","魔法水晶","magic",600,"dmg",0.02],["magicCircle","魔法陣","magic",750,"cdr",0.02],
+ ["floatLamp","浮空燈","magic",320,"fireRegen",0.03],["portal","傳送門裝飾","magic",1200,"drop",0.04],
+ ["runeStone","符文石","magic",280,"crit",0.01],["starLamp","星光燈柱","magic",460,"dmg",0.01],
+ ["bbq","烤肉架","food",130,"hp",0.01],["soupPot","大湯鍋","food",170,"hp",0.01],
+ ["barrel","酒桶","food",100,"dmg",0.01],["oven","麵包爐","food",300,"hp",0.02],
+ ["foodCart","小吃攤車","food",480,"drop",0.02],
+ ["petBowl","寵物食盆","pet",50,"petExp",0.04],["petToy","寵物玩具","pet",70,"petExp",0.04],
+ ["catTower","貓抓柱","pet",190,"petExp",0.06],["petBed","寵物睡墊","pet",120,"petExp",0.05],
+ ["xmas","聖誕樹","fest",888,"drop",0.04],["pumpkin","南瓜燈","fest",333,"crit",0.01],
+ ["fireworks","煙火筒","fest",520,"dmg",0.01],["festLantern","節慶花燈","fest",260,"fireRegen",0.02],
+ ["goldFire","金色營火","fest",2000,"fireRegen",0.06],["dragonBone","龍骨裝飾","fest",1800,"dmg",0.03]
+].map(a=>({id:a[0],name:a[1],cat:a[2],price:a[3],bk:a[4],bv:a[5]}));
+const CAMP_BY_ID={}; for(const it of CAMP_ITEMS)CAMP_BY_ID[it.id]=it;
+/* 12個佈置點：營火圈外圍一圈（不擋戰鬥單位與搖桿技能鈕），角度避開正下方站位 */
+const CAMP_SPOTS=[];
+for(let i=0;i<12;i++){
+ const a=-Math.PI/2+i/12*Math.PI*2+0.26;
+ const r=352+(i%2)*36;
+ CAMP_SPOTS.push({x:Math.round(CX+Math.cos(a)*r),y:Math.round(CY+Math.sin(a)*r*0.92),a:a});
+}
+function freshCamp(){return {coins:0,owned:[],placed:Array(12).fill(null),seeded:false};}
+function sanitizeCamp(raw){
+ const c=freshCamp(); if(!raw||typeof raw!=="object")return c;
+ c.coins=clamp(Math.round(+raw.coins)||0,0,999999);
+ c.seeded=!!raw.seeded;
+ const seen=new Set();
+ if(Array.isArray(raw.owned))for(const id of raw.owned)
+  if(CAMP_BY_ID[id]&&!seen.has(id)){seen.add(id);c.owned.push(id);}
+ c.placed=Array(12).fill(null);
+ if(Array.isArray(raw.placed)){
+  const used=new Set();
+  for(let i=0;i<12;i++){
+   const id=raw.placed[i];
+   if(id&&CAMP_BY_ID[id]&&c.owned.includes(id)&&!used.has(id)){c.placed[i]=id;used.add(id);}
+  }
+ }
+ return c;
+}
+function ensureCamp(){
+ if(!G.camp||typeof G.camp!=="object"||!Array.isArray(G.camp.owned)||!Array.isArray(G.camp.placed))
+  G.camp=sanitizeCamp(G.camp);
+ if(!G.camp.seeded&&G.created){ /* v76 全員從零：不補發，佈置靠守夜賺幣慢慢買 */
+  G.camp.seeded=true;
+  setTimeout(()=>toast("🏕️ 營地佈置開放！守夜結算賺營火幣，點 🏕️ 買裝飾佈置營地",6000),800);
+ }
+ return G.camp;
+}
+function campPlacedCount(c){return (c||ensureCamp()).placed.filter(Boolean).length;}
+function campBonusOf(camp){
+ const c=camp?sanitizeCamp(camp):ensureCamp();
+ const b={dmg:0,hp:0,fireRegen:0,drop:0,petExp:0,cdr:0,spd:0,crit:0,cozy:0};
+ for(const id of c.placed){if(!id)continue;const it=CAMP_BY_ID[id];if(it)b[it.bk]+=it.bv;}
+ b.dmg=Math.min(b.dmg,0.08);b.hp=Math.min(b.hp,0.08);b.fireRegen=Math.min(b.fireRegen,0.15);
+ b.drop=Math.min(b.drop,0.15);b.petExp=Math.min(b.petExp,0.35);
+ b.cdr=Math.min(b.cdr,0.05);b.spd=Math.min(b.spd,0.03);b.crit=Math.min(b.crit,0.03);
+ b.cozy=campPlacedCount(c)>=12?1:0; /* 溫馨營地稱號 */
+ return b;
+}
+function myCampBonus(){return campBonusOf(null);}
+function campBonusText(it){
+ const v=it.bk==="fireRegen"?("+"+it.bv.toFixed(2)+"/秒"):("+"+Math.round(it.bv*100)+"%");
+ return CAMP_BONUS_NAME[it.bk]+" "+v;
+}
+function campCoinsForNight(night,cleared){
+ const n=Math.max(1,Math.round(+night)||1);
+ return cleared?10+n*2:4+n;
+}
+let lastSettlementCoins=0;
+function awardCampCoins(night,cleared){
+ ensureCamp();
+ const gain=campCoinsForNight(night,cleared);
+ G.camp.coins+=gain; lastSettlementCoins=gain;
+ return gain;
+}
+let campBuyArm=null,campTab="shop",campCat="all",campSelSpot=-1;
+function campBuy(id){
+ ensureCamp();
+ const it=CAMP_BY_ID[id]; if(!it)return false;
+ if(phase!=="day"){toast("🌙 戰鬥中不能買裝飾，回大廳再來",2600);return false;}
+ if(G.camp.owned.includes(id)){toast("已經買過「"+it.name+"」了，到佈置分頁放上去",3000);return false;}
+ if(G.camp.coins<it.price){toast("🪙 營火幣不足：「"+it.name+"」需要 "+it.price+"，目前 "+G.camp.coins+"（守夜結算可獲得）",3600);campBuyArm=null;return false;}
+ if(campBuyArm!==id){campBuyArm=id;refreshCampPanel();
+  toast("再點一次確認購買「"+it.name+"」🪙"+it.price,3000);return false;}
+ campBuyArm=null;
+ G.camp.coins-=it.price; G.camp.owned.push(id);
+ /* 有空位自動放上第一個空位，立刻看得到 */
+ const empty=G.camp.placed.indexOf(null);
+ if(empty>=0)G.camp.placed[empty]=id;
+ toast("🏕️ 買下「"+it.name+"」"+(empty>=0?"，已放到營地！":"，到佈置分頁放上去"),4200);
+ SFX.fanfare(); save(); refreshCampPanel(); refreshHUD();
+ return true;
+}
+function campPlace(spot,id){ /* id=null 收起 */
+ ensureCamp();
+ if(spot<0||spot>=12)return false;
+ if(id&&!G.camp.owned.includes(id))return false;
+ if(id){const old=G.camp.placed.indexOf(id);if(old>=0)G.camp.placed[old]=null;}
+ G.camp.placed[spot]=id||null;
+ campSelSpot=spot;
+ save(); refreshCampPanel();
+ return true;
+}
+function mergeCampData(local,cloud,preferCloud){
+ const L=sanitizeCamp(local),C=sanitizeCamp(cloud);
+ const owned=[...new Set([...L.owned,...C.owned])];
+ const spent=c=>c.owned.reduce((s,id)=>s+(CAMP_BY_ID[id]?CAMP_BY_ID[id].price:0),0);
+ /* 防複製：以「已花+餘額」總財富較高側的餘額為準，已購聯集不遺失 */
+ const rich=(spent(L)+L.coins)>=(spent(C)+C.coins)?L:C;
+ const placedSrc=preferCloud?C:L;
+ const out={coins:rich.coins,owned:owned,placed:placedSrc.placed.slice(),seeded:L.seeded||C.seeded};
+ return sanitizeCamp(out);
+}
+function campLayoutForView(){ /* 房間套用選定成員佈置（預設隊長）；單機看自己 */
+ if(typeof CHAT!=="undefined"&&CHAT.room&&Array.isArray(CHAT.campLayout))
+  return sanitizeCamp({owned:CHAT.campLayout.filter(Boolean),placed:CHAT.campLayout,coins:0,seeded:true}).placed;
+ if(MP.active&&Array.isArray(MP.campLayout))
+  return sanitizeCamp({owned:MP.campLayout.filter(Boolean),placed:MP.campLayout,coins:0,seeded:true}).placed;
+ return ensureCamp().placed;
+}
+function refreshCampPanel(){
+ const wrap=$("campWrap"); if(!wrap)return;
+ ensureCamp();
+ const head=$("campHead"),grid=$("campGrid"),bonusEl=$("campBonusLine");
+ if(!head||!grid)return;
+ const b=myCampBonus(),placed=campPlacedCount();
+ head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・已佈置 "+placed+"/12"+
+  (b.cozy?"・🏡 溫馨營地":"");
+ const parts=[];
+ for(const k of Object.keys(CAMP_BONUS_NAME))if(b[k]>0)
+  parts.push(CAMP_BONUS_NAME[k]+" +"+(k==="fireRegen"?b[k].toFixed(2)+"/秒":Math.round(b[k]*100)+"%"));
+ bonusEl.textContent=parts.length?("佈置加成："+parts.join("・")):"佈置加成：尚未佈置，買裝飾放上營地就有加成";
+ document.querySelectorAll(".campTab").forEach(t=>t.classList.toggle("sel",t.dataset.campTab===campTab));
+ document.querySelectorAll(".campCat").forEach(t=>t.classList.toggle("sel",t.dataset.campCat===campCat));
+ grid.innerHTML="";
+ if(campTab==="place"){
+  const hint=document.createElement("div");hint.className="campHint";
+  hint.textContent="點一個位置，再點下方已購買裝飾放上去（點已佈置的可收起）";
+  grid.appendChild(hint);
+  const spots=document.createElement("div");spots.className="campSpots";
+  for(let i=0;i<12;i++){
+   const id=G.camp.placed[i];
+   const cell=document.createElement("button");
+   cell.className="campSpot"+(campSelSpot===i?" sel":"")+(id?" filled":"");
+   cell.innerHTML="<canvas width='72' height='60'></canvas><span>"+
+    (id?CAMP_BY_ID[id].name:("空位 "+(i+1)))+"</span>";
+   if(id)drawCampPreview(cell.querySelector("canvas"),id);
+   cell.addEventListener("click",()=>{audio();campSelSpot=i;refreshCampPanel();});
+   spots.appendChild(cell);
+  }
+  grid.appendChild(spots);
+  const owned=G.camp.owned;
+  if(!owned.length){
+   const d=document.createElement("div");d.className="campHint";
+   d.textContent="還沒有裝飾，先到商店買幾件吧";grid.appendChild(d);
+  }
+  const list=document.createElement("div");list.className="campGridInner";
+  for(const id of owned){
+   const it=CAMP_BY_ID[id],at=G.camp.placed.indexOf(id);
+   const cell=document.createElement("button");
+   cell.className="campCell"+(at>=0?" owned":"");
+   cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+"</b><small>"+
+    (at>=0?("已佈置（位置 "+(at+1)+"）・點收起"):"點放到選取位置")+"</small>";
+   drawCampPreview(cell.querySelector("canvas"),id);
+   cell.addEventListener("click",()=>{audio();
+    if(campSelSpot<0){toast("先點上面一個位置",2600);return;}
+    if(at===campSelSpot)campPlace(campSelSpot,null);
+    else campPlace(campSelSpot,id);
+    SFX.click();});
+   list.appendChild(cell);
+  }
+  grid.appendChild(list);
+  return;
+ }
+ const list=document.createElement("div");list.className="campGridInner";
+ for(const it of CAMP_ITEMS){
+  if(campCat!=="all"&&it.cat!==campCat)continue;
+  const owned=G.camp.owned.includes(it.id),at=G.camp.placed.indexOf(it.id);
+  const cell=document.createElement("button");
+  cell.className="campCell"+(owned?" owned":"")+(campBuyArm===it.id?" arm":"");
+  cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+"</b><small>"+
+   campBonusText(it)+"</small><span class='campPrice'>"+
+   (owned?(at>=0?"✅ 已佈置":"✅ 已購買"):(campBuyArm===it.id?"再點確認 🪙"+it.price:"🪙 "+it.price))+"</span>";
+  drawCampPreview(cell.querySelector("canvas"),it.id);
+  cell.addEventListener("click",()=>{audio();
+   if(owned){campTab="place";refreshCampPanel();}
+   else campBuy(it.id);});
+  list.appendChild(cell);
+ }
+ grid.appendChild(list);
+}
+function drawCampPreview(cv,id){
+ try{
+  const g=cv.getContext("2d");
+  g.clearRect(0,0,cv.width,cv.height);
+  const grad=g.createRadialGradient(48,58,4,48,58,46);
+  grad.addColorStop(0,"rgba(255,176,72,0.28)");grad.addColorStop(1,"rgba(0,0,0,0.18)");
+  g.fillStyle=grad;g.beginPath();g.ellipse(48,60,44,15,0,0,7);g.fill();
+  drawCampItem(g,id,48,64,0.92,false,1.3);
+ }catch(e){}
+}
+
+
+/* v76 裝飾繪製：與 v68 精緻Q版同畫風（漸層/描邊/高光/接觸陰影/營火暖光），
+   商店預覽與場景實物同一函數。座標：原點=地面中心，向上為負。s=縮放。 */
+function campGrad(g,x0,y0,x1,y1,stops){
+ const gr=g.createLinearGradient(x0,y0,x1,y1);
+ for(const s of stops)gr.addColorStop(s[0],s[1]);
+ return gr;
+}
+function campGlow(g,x,y,r,color,alpha){
+ g.save();g.globalCompositeOperation="lighter";
+ const gr=g.createRadialGradient(x,y,1,x,y,r);
+ gr.addColorStop(0,color);gr.addColorStop(1,"rgba(0,0,0,0)");
+ g.globalAlpha=alpha;g.fillStyle=gr;
+ g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore();
+}
+function drawCampItem(g,id,x,y,s,night,t){
+ const it=CAMP_BY_ID[id]; if(!it)return;
+ t=(t===undefined?timeNow:t);
+ g.save();g.translate(x,y);g.scale(s,s);
+ g.lineJoin="round";g.lineCap="round";
+ /* 接觸陰影 */
+ g.fillStyle="rgba(0,0,0,0.35)";
+ g.beginPath();g.ellipse(0,2,34,8,0,0,7);g.fill();
+ const OUT=typeof ART_OUT!=="undefined"?ART_OUT:"#2b1b10";
+ const wood=(x0,y0,x1,y1)=>campGrad(g,x0,y0,x1,y1,night?
+  [[0,"#6a4526"],[0.55,"#54351a"],[1,"#38220e"]]:[[0,"#a87c4c"],[0.55,"#8a6036"],[1,"#5d3f20"]]);
+ const leaf=(x0,y0,x1,y1)=>campGrad(g,x0,y0,x1,y1,night?
+  [[0,"#2e6b45"],[1,"#12301f"]]:[[0,"#5cb874"],[1,"#2e7a45"]]);
+ const stone=(x0,y0,x1,y1)=>campGrad(g,x0,y0,x1,y1,[[0,"#9aa4b2"],[0.55,"#6b7482"],[1,"#3d434e"]]);
+ const cloth=(c1,c2)=>campGrad(g,-30,-70,30,0,[[0,c1],[1,c2]]);
+ const hi=(hx,hy,rx,ry,a)=>{g.fillStyle="rgba(255,244,214,"+(a||0.28)+")";
+  g.beginPath();g.ellipse(hx,hy,rx,ry,-0.5,0,7);g.fill();};
+ const box=(bx,by,bw,bh,r,fill)=>{g.fillStyle=fill;rr(g,bx,by,bw,bh,r);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.2;rr(g,bx,by,bw,bh,r);g.stroke();};
+ const circ=(cx,cy,r,fill)=>{g.fillStyle=fill;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2;g.stroke();};
+ const tri=(x1,y1,x2,y2,x3,y3,fill)=>{g.fillStyle=fill;g.beginPath();
+  g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();};
+ const pole=(px,py,ph,w)=>{g.fillStyle=wood(px-w/2,py-ph,px+w/2,py);
+  rr(g,px-w/2,py-ph,w,ph,w/2);g.fill();g.strokeStyle=OUT;g.lineWidth=1.8;
+  rr(g,px-w/2,py-ph,w,ph,w/2);g.stroke();};
+ const sway=Math.sin(t*2.4+x*0.05)*2.2;
+ switch(id){
+ case "tentS":case "tentL":{
+  const k=id==="tentL"?1.28:0.92;
+  g.scale(k,k);
+  g.fillStyle=cloth(night?"#8a6a42":"#d8ae72",night?"#4a3418":"#9c743e");
+  g.beginPath();g.moveTo(0,-64);g.quadraticCurveTo(30,-32,46,0);g.lineTo(-46,0);
+  g.quadraticCurveTo(-30,-32,0,-64);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.6;g.stroke();
+  g.strokeStyle="rgba(90,60,30,0.55)";g.lineWidth=1.8;
+  for(const fx of[-28,-14,14,28]){g.beginPath();g.moveTo(fx*0.24,-54);
+   g.quadraticCurveTo(fx*0.7,-26,fx,0);g.stroke();}
+  hi(-16,-40,9,18,0.22);
+  g.fillStyle="#241408";
+  g.beginPath();g.moveTo(0,-40);g.quadraticCurveTo(11,-20,16,0);g.lineTo(-16,0);
+  g.quadraticCurveTo(-11,-20,0,-40);g.closePath();g.fill();
+  const dg=g.createRadialGradient(0,-12,2,0,-12,20);
+  dg.addColorStop(0,night?"rgba(255,196,96,0.95)":"rgba(255,210,130,0.5)");
+  dg.addColorStop(1,"rgba(255,150,50,0)");g.fillStyle=dg;
+  g.beginPath();g.moveTo(0,-34);g.quadraticCurveTo(8,-18,10,0);g.lineTo(-10,0);
+  g.quadraticCurveTo(-8,-18,0,-34);g.closePath();g.fill();
+  g.strokeStyle="#e8c476";g.lineWidth=2;
+  g.beginPath();g.moveTo(0,-64);g.quadraticCurveTo(-30,-32,-46,0);
+  g.moveTo(0,-64);g.quadraticCurveTo(30,-32,46,0);g.stroke();
+  circ(0,-66,3.4,"#e8c476");
+  tri(0,-66,20,-60+sway,0,-54,cloth("#e05a4a","#9c2b1e"));
+  break;}
+ case "cabin":{
+  box(-38,-44,76,44,4,wood(-38,-44,38,0));
+  g.strokeStyle="rgba(60,38,18,0.6)";g.lineWidth=2;
+  for(let i=1;i<4;i++){g.beginPath();g.moveTo(-38,-44+i*11);g.lineTo(38,-44+i*11);g.stroke();}
+  tri(-46,-42,0,-76,46,-42,cloth(night?"#7c3a26":"#b0512f",night?"#4a2012":"#7c3319"));
+  g.strokeStyle="rgba(255,220,180,0.35)";g.lineWidth=2;
+  g.beginPath();g.moveTo(-34,-50);g.lineTo(0,-70);g.stroke();
+  box(-11,-32,22,32,3,wood(-11,-32,11,0));
+  circ(6,-16,2.6,"#e8c476");
+  box(-32,-36,15,15,2,night?"#ffd98a":"#bfe3f2");
+  box(17,-36,15,15,2,night?"#ffd98a":"#bfe3f2");
+  if(night){campGlow(g,-24,-28,26,"rgba(255,196,96,0.8)",0.5);
+   campGlow(g,24,-28,26,"rgba(255,196,96,0.8)",0.5);}
+  box(24,-72,10,20,2,stone(24,-72,34,-52));
+  g.fillStyle="rgba(220,226,238,0.5)";
+  for(let i=0;i<3;i++){const sp=((t*0.18+i*0.33)%1);
+   g.globalAlpha=(1-sp)*0.5;g.beginPath();
+   g.arc(29+Math.sin(t+sp*5)*4,-76-sp*26,4+sp*7,0,7);g.fill();}
+  g.globalAlpha=1;
+  break;}
+ case "tower":{
+  for(const lx of[-24,24]){g.strokeStyle=wood(lx,-70,lx,0);g.lineWidth=7;
+   g.beginPath();g.moveTo(lx*1.25,0);g.lineTo(lx*0.72,-66);g.stroke();
+   g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();}
+  g.strokeStyle=wood(0,-50,0,-10);g.lineWidth=5;
+  g.beginPath();g.moveTo(-26,-14);g.lineTo(22,-52);g.moveTo(26,-14);g.lineTo(-22,-52);g.stroke();
+  box(-30,-84,60,22,3,wood(-30,-84,30,-62));
+  g.strokeStyle="rgba(60,38,18,0.65)";g.lineWidth=2;
+  for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*12,-84);g.lineTo(i*12,-62);g.stroke();}
+  tri(-38,-82,0,-108,38,-82,cloth(night?"#5d7a4a":"#7da35c",night?"#2c4423":"#4a7038"));
+  pole(0,-104,16,3.4);
+  tri(0,-120,24,-114+sway,0,-106,cloth("#4a90e2","#2456a8"));
+  if(night)campGlow(g,0,-73,30,"rgba(255,196,96,0.8)",0.45);
+  break;}
+ case "pethouse":{
+  box(-30,-30,60,30,4,cloth(night?"#a85a6a":"#e08a9a",night?"#5d2c38":"#b0516a"));
+  tri(-38,-28,0,-56,38,-28,cloth(night?"#7c3a4a":"#c25a72",night?"#451c28":"#8a364c"));
+  g.fillStyle="#2a141c";
+  g.beginPath();g.moveTo(0,-30);g.quadraticCurveTo(14,-16,15,0);g.lineTo(-15,0);
+  g.quadraticCurveTo(-14,-16,0,-30);g.closePath();g.fill();
+  circ(0,-44,7,"#fff3e0");
+  g.fillStyle="#e05a7a";
+  for(const [px,py] of[[-6,-50],[0,-53],[6,-50]]){
+   g.beginPath();g.ellipse(px,py,2.6,3.4,0,0,7);g.fill();}
+  g.beginPath();g.ellipse(0,-42,4.6,3.6,0,0,7);g.fill();
+  hi(-18,-20,7,10,0.25);
+  break;}
+ case "warehouse":{
+  box(-36,-40,72,40,4,wood(-36,-40,36,0));
+  g.beginPath();g.moveTo(-42,-38);g.quadraticCurveTo(0,-62,42,-38);
+  g.lineTo(36,-38);g.quadraticCurveTo(0,-54,-36,-38);g.closePath();
+  g.fillStyle=cloth(night?"#6a7a8a":"#93a5b5",night?"#36424e":"#5d6f7f");g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  box(-15,-34,30,34,3,wood(-15,-34,15,0));
+  g.strokeStyle=OUT;g.lineWidth=2.4;
+  g.beginPath();g.moveTo(-15,-34);g.lineTo(15,0);g.moveTo(15,-34);g.lineTo(-15,0);g.stroke();
+  box(-32,-14,16,14,2,wood(-32,-14,-16,0));
+  circ(24,-8,8,wood(16,-16,32,0));
+  break;}
+ case "flag":{
+  pole(-6,0,88,5);
+  circ(-6,-90,4,"#e8c476");
+  const fg=cloth("#e05a4a","#9c2b1e");
+  g.fillStyle=fg;g.beginPath();g.moveTo(-6,-88);
+  g.quadraticCurveTo(16,-84+sway,38,-76+sway*1.4);
+  g.quadraticCurveTo(16,-68+sway,-6,-62);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();
+  g.fillStyle="#ffd98a";g.beginPath();g.arc(10,-75+sway*0.7,5.5,0,7);g.fill();
+  g.fillStyle="#e0651e";g.beginPath();g.arc(10,-74+sway*0.7,2.8,0,7);g.fill();
+  box(-18,-8,24,8,3,stone(-18,-8,6,0));
+  break;}
+ case "lanterns":{
+  pole(-40,0,64,4.4);pole(40,0,64,4.4);
+  g.strokeStyle="rgba(40,26,14,0.9)";g.lineWidth=2;
+  g.beginPath();g.moveTo(-40,-62);g.quadraticCurveTo(0,-44,40,-62);g.stroke();
+  const cols=["#ff8a7a","#ffd98a","#9fe8a8","#9fd8ff","#ffb8e8"];
+  for(let i=0;i<5;i++){
+   const lx=-32+i*16,ly=-58+Math.sin((i+0.5)/5*Math.PI)*9+Math.sin(t*2.2+i)*1.6;
+   g.strokeStyle="rgba(40,26,14,0.8)";g.lineWidth=1.4;
+   g.beginPath();g.moveTo(lx,ly-6);g.lineTo(lx,ly);g.stroke();
+   const lg=campGrad(g,lx-7,ly,lx+7,ly+16,[[0,"#ffffff"],[0.35,cols[i]],[1,cols[i]]]);
+   g.fillStyle=lg;g.beginPath();g.ellipse(lx,ly+8,7.5,9.5,0,0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=1.8;g.stroke();
+   g.strokeStyle="rgba(90,50,20,0.5)";g.lineWidth=1.2;
+   g.beginPath();g.ellipse(lx,ly+8,3.6,9.5,0,0,7);g.stroke();
+   if(night)campGlow(g,lx,ly+8,24,cols[i],0.4);
+  }
+  break;}
+ case "bonfireDeco":{
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
+   circ(Math.cos(a)*24,Math.sin(a)*6,6,stone(-6,-6,6,6));}
+  g.save();g.lineCap="round";
+  for(const rot of[-0.5,0,0.5]){g.save();g.rotate(rot);
+   g.fillStyle=wood(-16,-4,16,4);rr(g,-16,-3.4,32,6.8,3.4);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=1.6;rr(g,-16,-3.4,32,6.8,3.4);g.stroke();g.restore();}
+  g.restore();
+  const fl=(w,h,col,ph)=>{const fh=h*(1+Math.sin(t*6+ph)*0.08);
+   g.fillStyle=col;g.beginPath();g.moveTo(-w/2,-2);
+   g.bezierCurveTo(-w*0.55,-fh*0.45,-w*0.15,-fh*0.7,sway*0.4,-fh);
+   g.bezierCurveTo(w*0.3,-fh*0.68,w*0.55,-fh*0.4,w/2,-2);
+   g.quadraticCurveTo(0,3,-w/2,-2);g.closePath();g.fill();};
+  fl(34,52,"rgba(224,84,22,0.92)",0);fl(24,40,"rgba(255,172,52,0.96)",2);
+  fl(13,26,"rgba(255,232,150,0.98)",4);
+  if(night)campGlow(g,0,-24,52,"rgba(255,150,60,0.85)",0.5);
+  break;}
+ case "statue":{
+  box(-22,-12,44,12,3,stone(-22,-12,22,0));
+  box(-16,-22,32,10,3,stone(-16,-22,16,-12));
+  const sg=stone(-16,-86,16,-20);
+  g.fillStyle=sg;
+  g.beginPath();g.moveTo(-13,-22);g.quadraticCurveTo(-16,-52,-9,-64);
+  g.lineTo(9,-64);g.quadraticCurveTo(16,-52,13,-22);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  circ(0,-74,12,sg);
+  g.fillStyle=night?"#ffd98a":"#5d6675";
+  g.beginPath();g.arc(-4.5,-75,2,0,7);g.arc(4.5,-75,2,0,7);g.fill();
+  tri(-12,-82,0,-94,12,-82,stone(-12,-94,12,-82));
+  g.strokeStyle=sg;g.lineWidth=9;
+  g.beginPath();g.moveTo(10,-58);g.lineTo(26,-78);g.stroke();
+  g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();
+  g.strokeStyle="#c9d4e2";g.lineWidth=5;
+  g.beginPath();g.moveTo(26,-78);g.lineTo(34,-100);g.stroke();
+  tri(30,-96,38,-106,36,-92,"#e8eef5");
+  box(19,-80,14,4,2,"#e8c476");
+  hi(-7,-52,4,14,0.3);
+  break;}
+ case "fountain":{
+  g.fillStyle=stone(-40,-16,40,4);
+  g.beginPath();g.ellipse(0,-6,40,13,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  const wg=campGrad(g,-34,-16,34,2,[[0,"#bfeaff"],[1,"#3a90c9"]]);
+  g.fillStyle=wg;g.beginPath();g.ellipse(0,-9,33,9.5,0,0,7);g.fill();
+  g.strokeStyle="rgba(255,255,255,0.7)";g.lineWidth=1.6;
+  const rp=0.5+0.5*Math.sin(t*2.6);
+  g.beginPath();g.ellipse(0,-9,12+rp*14,3.4+rp*3.6,0,0,7);g.stroke();
+  box(-6,-44,12,36,4,stone(-6,-44,6,-8));
+  g.fillStyle=stone(-20,-52,20,-40);
+  g.beginPath();g.ellipse(0,-46,20,7,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();
+  g.fillStyle=wg;g.beginPath();g.ellipse(0,-48,16,5,0,0,7);g.fill();
+  circ(0,-56,5,stone(-5,-61,5,-51));
+  g.strokeStyle="rgba(170,225,255,0.9)";g.lineWidth=2.6;
+  for(const dir of[-1,1]){
+   g.beginPath();g.moveTo(0,-58);
+   g.quadraticCurveTo(dir*16,-66,dir*24,-12);g.stroke();}
+  g.fillStyle="rgba(200,240,255,0.95)";
+  for(let i=0;i<6;i++){const sp=((t*0.9+i/6)%1),dir=i%2?1:-1;
+   g.beginPath();g.arc(dir*(4+sp*20),-58-Math.sin(sp*Math.PI)*9+sp*sp*44,1.9,0,7);g.fill();}
+  if(night)campGlow(g,0,-30,44,"rgba(120,200,255,0.7)",0.35);
+  break;}
+ case "windmill":{
+  tri(-16,0,-7,-62,7,-62,wood(-16,-62,16,0));
+  g.beginPath();g.moveTo(16,0);g.lineTo(7,-62);g.lineTo(-7,-62);g.closePath();
+  g.fillStyle=wood(-16,-62,16,0);g.fill();g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();
+  box(-8,-34,16,20,2,night?"#ffd98a":"#bfe3f2");
+  const ang=t*0.9;
+  for(let i=0;i<4;i++){
+   g.save();g.translate(0,-70);g.rotate(ang+i*Math.PI/2);
+   g.fillStyle=cloth("#fff3e0","#d8c9a4");
+   g.beginPath();g.moveTo(0,0);g.lineTo(7,-34);g.lineTo(17,-30);g.lineTo(6,-2);
+   g.closePath();g.fill();g.strokeStyle=OUT;g.lineWidth=2;g.stroke();
+   g.restore();}
+  circ(0,-70,6,"#e8c476");
+  break;}
+ case "flowers":{
+  g.fillStyle=night?"#4a3820":"#7a5c33";
+  g.beginPath();g.ellipse(0,-2,40,11,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2;g.stroke();
+  for(let i=0;i<9;i++){
+   const fx=-32+i*8,fy=-6-(i%3)*5;
+   g.strokeStyle=night?"#2e6b45":"#3d9e57";g.lineWidth=2.2;
+   g.beginPath();g.moveTo(fx,0);g.quadraticCurveTo(fx+sway*0.4,fy-6,fx+sway*0.6,fy-12);g.stroke();
+   const cols=["#ff8ab5","#ffd23e","#c9b8ff","#ffffff","#ff8a7a"];
+   g.fillStyle=cols[i%5];
+   for(let p=0;p<5;p++){const pa=p/5*Math.PI*2;
+    g.beginPath();g.arc(fx+sway*0.6+Math.cos(pa)*3.4,fy-14+Math.sin(pa)*3.4,2.9,0,7);g.fill();}
+   circ(fx+sway*0.6,fy-14,2.2,"#ffcf4d");
+  }
+  break;}
+ case "sakura":{
+  g.strokeStyle=wood(-6,-56,6,0);g.lineWidth=11;
+  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-4,-30,2,-54);g.stroke();
+  g.lineWidth=6;
+  g.beginPath();g.moveTo(0,-38);g.quadraticCurveTo(-18,-48,-26,-58);
+  g.moveTo(1,-44);g.quadraticCurveTo(16,-52,24,-62);g.stroke();
+  const pg=campGrad(g,-40,-96,40,-48,night?[[0,"#c97a9a"],[1,"#7a3a52"]]:[[0,"#ffd7e8"],[1,"#f29ac0"]]);
+  for(const [px,py,pr] of[[0,-78,26],[-26,-64,19],[26,-66,20],[-12,-88,18],[14,-90,17]]){
+   g.fillStyle=pg;g.beginPath();g.arc(px,py,pr,0,7);g.fill();
+   g.strokeStyle="rgba(140,60,90,0.5)";g.lineWidth=2;g.stroke();}
+  hi(-14,-84,12,8,0.4);
+  g.fillStyle="rgba(255,190,215,0.9)";
+  for(let i=0;i<7;i++){const sp=((t*0.14+i/7)%1);
+   g.save();g.translate(-30+sp*64+Math.sin(t*2+i)*5,-64+sp*58);g.rotate(t*2+i);
+   g.beginPath();g.ellipse(0,0,3.6,2.2,0,0,7);g.fill();g.restore();}
+  break;}
+ case "pine":{
+  if(typeof drawPine==="function"){g.save();g.translate(0,4);g.scale(1.5,1.5);
+   drawPine(g,0,0,1.15,night);g.restore();}
+  break;}
+ case "mushroom":{
+  g.fillStyle="rgba(120,220,170,0.20)";
+  g.beginPath();g.ellipse(0,-2,40,11,0,0,7);g.fill();
+  const shroom=(mx,my,ms,col)=>{
+   g.fillStyle="#f5ead2";rr(g,mx-4*ms,my-14*ms,8*ms,14*ms,3*ms);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=1.8;rr(g,mx-4*ms,my-14*ms,8*ms,14*ms,3*ms);g.stroke();
+   g.fillStyle=col;g.beginPath();g.arc(mx,my-13*ms,13*ms,Math.PI,0);
+   g.quadraticCurveTo(mx,my-6*ms,mx-13*ms,my-13*ms);g.closePath();g.fill();
+   g.strokeStyle=OUT;g.lineWidth=2;g.stroke();
+   g.fillStyle="rgba(255,255,255,0.9)";
+   for(const [dx,dy] of[[-6,-19],[3,-23],[7,-16]]){
+    g.beginPath();g.arc(mx+dx*ms,my+dy*ms,2.2*ms,0,7);g.fill();}
+  };
+  shroom(0,0,1.25,cloth("#e05a4a","#9c2b1e"));
+  shroom(-26,2,0.8,cloth("#9a6ae0","#5d3a9c"));
+  shroom(27,2,0.9,cloth("#4ab5e0","#246a9c"));
+  if(night)campGlow(g,0,-18,46,"rgba(140,255,200,0.7)",0.4);
+  break;}
+ case "pond":{
+  const wg=campGrad(g,-42,-14,42,6,[[0,"#bfeaff"],[0.6,"#5ab5e8"],[1,"#2a7ab5"]]);
+  g.fillStyle=wg;g.beginPath();g.ellipse(0,-4,42,14,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.strokeStyle="rgba(255,255,255,0.75)";g.lineWidth=1.8;
+  const rp=0.5+0.5*Math.sin(t*2.2);
+  g.beginPath();g.ellipse(-8,-5,10+rp*16,3+rp*4,0,0,7);g.stroke();
+  g.beginPath();g.ellipse(16,-2,6+rp*9,2+rp*2.6,0,0,7);g.stroke();
+  for(const [lx,ly] of[[-24,-8],[20,-10],[2,0]]){
+   g.fillStyle=leaf(lx-9,ly-4,lx+9,ly+4);
+   g.beginPath();g.ellipse(lx,ly,9.5,4.6,0.3,0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();}
+  circ(20,-15,4.4,"#ffb8d5");
+  g.strokeStyle=night?"#2e6b45":"#3d9e57";g.lineWidth=2.6;
+  for(const rx of[-38,-33,36]){g.beginPath();g.moveTo(rx,2);
+   g.quadraticCurveTo(rx+sway*0.5,-16,rx+sway,-26);g.stroke();
+   circ(rx+sway,-28,3,"#8a5c33");}
+  break;}
+ case "garden":{
+  box(-40,-10,80,12,3,wood(-40,-10,40,2));
+  g.fillStyle=night?"#3d2c18":"#6a4a28";
+  g.beginPath();g.ellipse(0,-9,38,7,0,0,7);g.fill();
+  for(let r2=0;r2<2;r2++)for(let i=0;i<5;i++){
+   const gx=-28+i*14,gy=-8+r2*6;
+   g.strokeStyle=night?"#2e6b45":"#3d9e57";g.lineWidth=2.4;
+   for(const b of[-1,0,1]){g.beginPath();g.moveTo(gx,gy);
+    g.quadraticCurveTo(gx+b*4+sway*0.3,gy-8,gx+b*6+sway*0.5,gy-13);g.stroke();}
+   if((i+r2)%2===0)circ(gx,gy-4,3.6,"#e0653a");
+  }
+  pole(34,-2,30,3);
+  box(26,-38,17,12,2,cloth("#fff3e0","#d8c9a4"));
+  g.fillStyle="#3d9e57";g.beginPath();g.arc(34.5,-32,3.4,0,7);g.fill();
+  break;}
+ case "table":{
+  box(-34,-30,68,8,3,wood(-34,-30,34,-22));
+  for(const lx of[-28,28])box(lx-3,-22,6,22,2,wood(lx-3,-22,lx+3,0));
+  box(-42,-16,18,6,3,wood(-42,-16,-24,-10));
+  box(24,-16,18,6,3,wood(24,-16,42,-10));
+  for(const lx of[-38,34])box(lx-2.4,-10,4.8,10,2,wood(lx-2.4,-10,lx+2.4,0));
+  circ(-14,-35,6,"#f5ead2");circ(12,-35,6,"#f5ead2");
+  g.fillStyle="#e0653a";g.beginPath();g.arc(-14,-36,3.6,0,7);g.fill();
+  g.fillStyle="#7ac74f";g.beginPath();g.arc(12,-36,3.6,0,7);g.fill();
+  box(-3,-42,7,12,2,"#4a90e2");
+  break;}
+ case "hammock":{
+  for(const px of[-40,40]){
+   g.strokeStyle=wood(px-4,-58,px+4,0);g.lineWidth=8;
+   g.beginPath();g.moveTo(px,0);g.quadraticCurveTo(px*0.92,-30,px*0.85,-56);g.stroke();
+   g.fillStyle=leaf(px-16,-84,px+16,-50);
+   g.beginPath();g.arc(px*0.85,-66,17,0,7);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=2;g.stroke();}
+  const hg=cloth("#5ab5c9","#2a7a94");
+  const sag=Math.sin(t*1.6)*2;
+  g.fillStyle=hg;g.beginPath();g.moveTo(-34,-52);
+  g.quadraticCurveTo(0,-26+sag,34,-52);
+  g.quadraticCurveTo(0,-14+sag,-34,-52);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.strokeStyle="rgba(255,255,255,0.55)";g.lineWidth=2.4;
+  for(const fx of[-18,0,18]){g.beginPath();g.moveTo(fx,-44+Math.abs(fx)*0.22);
+   g.quadraticCurveTo(fx,-28+sag,fx,-22+Math.abs(fx)*0.3+sag);g.stroke();}
+  box(-20,-44+sag,17,9,4,"#fff3e0");
+  break;}
+ case "bookshelf":{
+  box(-26,-72,52,72,4,wood(-26,-72,26,0));
+  const cols=["#e05a4a","#4a90e2","#7ac74f","#e8b64c","#9a6ae0","#5ab5c9"];
+  for(let sh=0;sh<3;sh++){
+   const sy=-62+sh*22;
+   box(-23,sy+15,46,4,2,wood(-23,sy+15,23,sy+19));
+   let bx=-21;
+   for(let i=0;i<6;i++){
+    const bw=5.4+hash2(sh*7+i,3)*2.4,bh=12+hash2(i,sh+9)*3.4;
+    box(bx,sy+15-bh,bw,bh,1.2,cols[(sh*2+i)%6]);
+    g.fillStyle="rgba(255,255,255,0.5)";g.fillRect(bx+1,sy+17-bh,bw-2,1.8);
+    bx+=bw+1.1;
+   }
+  }
+  if(night)campGlow(g,0,-40,40,"rgba(255,210,130,0.7)",0.35);
+  break;}
+ case "herbs":{
+  box(-30,-56,60,56,4,wood(-30,-56,30,0));
+  for(let sh=0;sh<2;sh++){
+   const sy=-40+sh*24;
+   box(-27,sy+12,54,4,2,wood(-27,sy+12,27,sy+16));
+   for(let i=0;i<4;i++){
+    const hx=-19+i*13;
+    box(hx-5,sy+2,10,11,2,cloth("#c97a4a","#8a4a26"));
+    g.strokeStyle=night?"#2e6b45":"#3d9e57";g.lineWidth=2.2;
+    for(const b of[-1,0,1]){g.beginPath();g.moveTo(hx,sy+3);
+     g.quadraticCurveTo(hx+b*4,sy-5,hx+b*6+sway*0.4,sy-10);g.stroke();}
+    if(i%2===0)circ(hx,sy-11,2.8,"#c9b8ff");
+   }
+  }
+  break;}
+ case "chest":{
+  box(-30,-30,60,30,5,wood(-30,-30,30,0));
+  g.beginPath();g.moveTo(-30,-28);g.quadraticCurveTo(0,-50,30,-28);
+  g.lineTo(30,-22);g.quadraticCurveTo(0,-42,-30,-22);g.closePath();
+  g.fillStyle=wood(-30,-50,30,-22);g.fill();g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  for(const bx of[-20,14])box(bx,-36,7,36,2,"#8a93a3");
+  box(-7,-30,14,16,3,"#e8c476");
+  circ(0,-23,3.6,"#7a5510");
+  g.fillStyle="#ffd23e";
+  for(const [gx,gy] of[[-24,-34],[22,-36],[0,-44]]){
+   g.beginPath();g.arc(gx,gy+Math.sin(t*3+gx)*1.4,3,0,7);g.fill();}
+  if(night)campGlow(g,0,-26,42,"rgba(255,210,62,0.8)",0.45);
+  break;}
+ case "swing":{
+  for(const px of[-34,34]){
+   g.strokeStyle=wood(px-4,-66,px+4,0);g.lineWidth=7;
+   g.beginPath();g.moveTo(px*1.18,0);g.lineTo(px*0.8,-64);g.stroke();
+   g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();}
+  g.strokeStyle=wood(-30,-68,30,-60);g.lineWidth=6;
+  g.beginPath();g.moveTo(-30,-64);g.lineTo(30,-64);g.stroke();
+  const sw=Math.sin(t*1.8)*7;
+  g.strokeStyle="rgba(90,64,36,0.95)";g.lineWidth=2.6;
+  g.beginPath();g.moveTo(-14,-64);g.lineTo(-14+sw,-24);
+  g.moveTo(14,-64);g.lineTo(14+sw,-24);g.stroke();
+  box(-20+sw,-24,40,7,3,wood(-20+sw,-24,20+sw,-17));
+  break;}
+ case "crystal":{
+  box(-20,-10,40,10,3,stone(-20,-10,20,0));
+  const cg=campGrad(g,-18,-78,18,-8,night?
+   [[0,"#c9b8ff"],[0.5,"#8a6ae0"],[1,"#4a2a8a"]]:[[0,"#e4dcff"],[0.5,"#a98ae8"],[1,"#6a4ab5"]]);
+  const shard=(sx,sy,sw2,sh2,lean)=>{
+   g.fillStyle=cg;g.beginPath();
+   g.moveTo(sx-sw2,sy);g.lineTo(sx+lean,sy-sh2);g.lineTo(sx+sw2,sy);
+   g.quadraticCurveTo(sx,sy+4,sx-sw2,sy);g.closePath();g.fill();
+   g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();
+   g.fillStyle="rgba(255,255,255,0.55)";
+   g.beginPath();g.moveTo(sx-sw2*0.4,sy-4);g.lineTo(sx+lean,sy-sh2+5);
+   g.lineTo(sx+sw2*0.15,sy-4);g.closePath();g.fill();};
+  shard(-16,-6,10,38,-6);shard(16,-6,11,46,7);shard(0,-8,15,72,2);
+  const pu=0.5+0.5*Math.sin(t*2.6);
+  campGlow(g,0,-44,44,"rgba(170,140,255,0.9)",night?0.55:0.3+pu*0.12);
+  g.fillStyle="rgba(230,220,255,0.95)";
+  for(let i=0;i<5;i++){const sp=((t*0.3+i/5)%1);
+   g.beginPath();g.arc(Math.sin(i*7+t)*20,-14-sp*56,1.8,0,7);g.fill();}
+  break;}
+ case "magicCircle":{
+  g.save();g.translate(0,-4);g.scale(1,0.42);
+  const pu=0.65+0.35*Math.sin(t*2.4);
+  g.strokeStyle="rgba(170,140,255,"+(0.85*pu)+")";g.lineWidth=3.4;
+  g.beginPath();g.arc(0,0,40,0,7);g.stroke();
+  g.lineWidth=2;g.beginPath();g.arc(0,0,31,0,7);g.stroke();
+  g.save();g.rotate(t*0.25);
+  g.strokeStyle="rgba(220,200,255,0.9)";g.lineWidth=2.4;
+  g.beginPath();
+  for(let i=0;i<=5;i++){const a=i/5*Math.PI*2-Math.PI/2;
+   const px=Math.cos(a)*31,py=Math.sin(a)*31;
+   if(i===0)g.moveTo(px,py);else g.lineTo(px,py);}
+  g.stroke();g.restore();
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2+t*0.25;
+   g.fillStyle="#e4dcff";g.beginPath();
+   g.arc(Math.cos(a)*40,Math.sin(a)*40,2.6,0,7);g.fill();}
+  g.restore();
+  campGlow(g,0,-10,48,"rgba(150,120,255,0.8)",night?0.5:0.28);
+  g.fillStyle="rgba(220,200,255,0.9)";
+  for(let i=0;i<6;i++){const sp=((t*0.35+i/6)%1);
+   g.beginPath();g.arc(Math.sin(i*9+t*1.4)*26,-8-sp*44,1.9,0,7);g.fill();}
+  break;}
+ case "floatLamp":{
+  const bob=Math.sin(t*1.7)*4;
+  campGlow(g,0,-52+bob,46,"rgba(255,214,140,0.9)",night?0.6:0.35);
+  const lg=campGrad(g,-15,-70+bob,15,-34+bob,[[0,"#ffffff"],[0.4,"#ffe9b8"],[1,"#f5b921"]]);
+  g.fillStyle=lg;g.beginPath();g.ellipse(0,-52+bob,16,19,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.strokeStyle="rgba(160,100,30,0.55)";g.lineWidth=1.8;
+  g.beginPath();g.ellipse(0,-52+bob,7.5,19,0,0,7);g.stroke();
+  g.beginPath();g.ellipse(0,-52+bob,16,7,0,0,7);g.stroke();
+  box(-8,-74+bob,16,6,2,"#8a5c33");box(-8,-36+bob,16,6,2,"#8a5c33");
+  g.strokeStyle="#e05a4a";g.lineWidth=2.6;
+  g.beginPath();g.moveTo(0,-30+bob);g.quadraticCurveTo(sway,-20+bob,sway*1.4,-12+bob);g.stroke();
+  circ(sway*1.4,-10+bob,3,"#e8c476");
+  break;}
+ case "portal":{
+  const pg=campGrad(g,-30,-96,30,0,[[0,"#9fd8ff"],[0.55,"#6a8ae8"],[1,"#3a2a8a"]]);
+  g.fillStyle=pg;
+  g.beginPath();g.moveTo(-26,0);g.lineTo(-26,-58);
+  g.quadraticCurveTo(-26,-92,0,-92);g.quadraticCurveTo(26,-92,26,-58);
+  g.lineTo(26,0);g.quadraticCurveTo(0,-8,-26,0);g.closePath();g.fill();
+  g.save();g.clip();
+  g.translate(0,-46);
+  for(let i=0;i<3;i++){
+   g.save();g.rotate(t*(0.5+i*0.22)*(i%2?-1:1));
+   g.strokeStyle="rgba(255,255,255,"+(0.75-i*0.18)+")";g.lineWidth=3.4-i*0.7;
+   g.beginPath();g.arc(0,0,10+i*8,0.4,4.4);g.stroke();g.restore();}
+  g.fillStyle="rgba(255,255,255,0.95)";
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2+t*0.8;
+   g.beginPath();g.arc(Math.cos(a)*19,Math.sin(a)*30,1.9,0,7);g.fill();}
+  g.restore();
+  g.strokeStyle=stone(-34,-96,34,0);g.lineWidth=9;
+  g.beginPath();g.moveTo(-29,0);g.lineTo(-29,-58);
+  g.quadraticCurveTo(-29,-95,0,-95);g.quadraticCurveTo(29,-95,29,-58);
+  g.lineTo(29,0);g.stroke();
+  g.strokeStyle=OUT;g.lineWidth=2;
+  g.beginPath();g.moveTo(-34,0);g.lineTo(-34,-58);
+  g.quadraticCurveTo(-34,-100,0,-100);g.quadraticCurveTo(34,-100,34,-58);
+  g.lineTo(34,0);g.stroke();
+  circ(0,-100,6,"#9fd8ff");
+  campGlow(g,0,-48,58,"rgba(120,170,255,0.85)",night?0.55:0.32);
+  break;}
+ case "runeStone":{
+  const rg=stone(-24,-72,24,0);
+  g.fillStyle=rg;g.beginPath();
+  g.moveTo(-22,0);g.lineTo(-18,-56);g.quadraticCurveTo(-16,-72,0,-74);
+  g.quadraticCurveTo(18,-72,20,-54);g.lineTo(23,0);
+  g.quadraticCurveTo(0,5,-22,0);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.6;g.stroke();
+  hi(-10,-56,6,16,0.3);
+  const pu=0.6+0.4*Math.sin(t*2.8);
+  g.strokeStyle="rgba(140,230,255,"+pu+")";g.lineWidth=3;
+  g.beginPath();g.moveTo(0,-58);g.lineTo(0,-24);
+  g.moveTo(0,-50);g.lineTo(10,-40);g.moveTo(0,-40);g.lineTo(-10,-30);g.stroke();
+  circ(0,-63,3.4,"rgba(180,240,255,0.95)");
+  if(night)campGlow(g,0,-42,42,"rgba(120,220,255,0.8)",0.45);
+  break;}
+ case "starLamp":{
+  pole(0,0,72,5);
+  box(-13,-8,26,8,3,stone(-13,-8,13,0));
+  const bob=Math.sin(t*2)*1.6;
+  campGlow(g,0,-86+bob,48,"rgba(255,226,150,0.9)",night?0.6:0.35);
+  g.save();g.translate(0,-86+bob);g.rotate(Math.sin(t*1.4)*0.12);
+  const sg2=campGrad(g,-18,-18,18,18,[[0,"#fff3b0"],[1,"#f5b921"]]);
+  g.fillStyle=sg2;g.beginPath();
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r2=i%2?8.5:19;
+   const px=Math.cos(a)*r2,py=Math.sin(a)*r2;
+   if(i===0)g.moveTo(px,py);else g.lineTo(px,py);}
+  g.closePath();g.fill();g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  circ(-3.4,-2,1.9,"#7a5510");circ(3.4,-2,1.9,"#7a5510");
+  g.strokeStyle="#7a5510";g.lineWidth=2;
+  g.beginPath();g.arc(0,1.5,4.4,0.25,Math.PI-0.25);g.stroke();
+  g.restore();
+  break;}
+ case "bbq":{
+  for(const lx of[-24,24]){g.strokeStyle="#4a4a55";g.lineWidth=5;
+   g.beginPath();g.moveTo(lx*0.7,-30);g.lineTo(lx,0);g.stroke();}
+  g.fillStyle=campGrad(g,-34,-44,34,-26,[[0,"#6b7482"],[1,"#343a46"]]);
+  g.beginPath();g.moveTo(-34,-42);g.quadraticCurveTo(0,-24,34,-42);
+  g.quadraticCurveTo(0,-32,-34,-42);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.fillStyle="rgba(255,120,40,0.9)";
+  for(let i=0;i<5;i++){g.beginPath();
+   g.ellipse(-22+i*11,-40+Math.sin(t*7+i*2)*1.2,5,3,0,0,7);g.fill();}
+  g.strokeStyle="#d8c9a4";g.lineWidth=3;
+  for(const [sx,sy] of[[-16,-52],[2,-56],[18,-50]]){
+   g.beginPath();g.moveTo(sx-12,sy+5);g.lineTo(sx+14,sy-5);g.stroke();
+   for(let i=0;i<3;i++)circ(sx-5+i*7,sy+2-i*2.6,4.6,i%2?"#7ac74f":"#c96a3a");}
+  g.fillStyle="rgba(220,226,238,0.45)";
+  for(let i=0;i<3;i++){const sp=((t*0.22+i*0.33)%1);
+   g.globalAlpha=(1-sp)*0.45;g.beginPath();
+   g.arc(Math.sin(t+i*4)*6,-58-sp*30,4+sp*7,0,7);g.fill();}
+  g.globalAlpha=1;
+  if(night)campGlow(g,0,-40,42,"rgba(255,140,60,0.85)",0.45);
+  break;}
+ case "soupPot":{
+  for(const lx of[-18,18]){g.strokeStyle=wood(lx,-52,lx,0);g.lineWidth=6;
+   g.beginPath();g.moveTo(lx*1.3,0);g.lineTo(lx*0.4,-52);g.stroke();}
+  g.strokeStyle="rgba(60,60,70,0.95)";g.lineWidth=2.6;
+  g.beginPath();g.moveTo(0,-52);g.lineTo(0,-40);g.stroke();
+  const pg2=campGrad(g,-28,-42,28,-8,[[0,"#8a93a3"],[0.55,"#4a505c"],[1,"#262b33"]]);
+  g.fillStyle=pg2;g.beginPath();
+  g.moveTo(-27,-38);g.quadraticCurveTo(-28,-12,0,-9);
+  g.quadraticCurveTo(28,-12,27,-38);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.6;g.stroke();
+  g.fillStyle=campGrad(g,-24,-44,24,-34,[[0,"#ffb84d"],[1,"#e0651e"]]);
+  g.beginPath();g.ellipse(0,-38,25,6.5,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2;g.stroke();
+  g.fillStyle="rgba(255,240,210,0.85)";
+  for(let i=0;i<4;i++){const sp=((t*0.7+i/4)%1);
+   g.beginPath();g.arc(-14+i*9,-39-Math.sin(sp*Math.PI)*2.4,2.6,0,7);g.fill();}
+  g.strokeStyle="#c9a35c";g.lineWidth=4;
+  g.beginPath();g.moveTo(10,-40);g.lineTo(26,-58);g.stroke();
+  circ(27,-59,4.4,"#d8b47e");
+  g.fillStyle="rgba(220,226,238,0.45)";
+  for(let i=0;i<3;i++){const sp=((t*0.2+i*0.33)%1);
+   g.globalAlpha=(1-sp)*0.45;g.beginPath();
+   g.arc(-6+Math.sin(t+i*5)*5,-48-sp*28,4+sp*7,0,7);g.fill();}
+  g.globalAlpha=1;
+  break;}
+ case "barrel":{
+  const bg2=wood(-24,-52,24,0);
+  g.fillStyle=bg2;g.beginPath();
+  g.moveTo(-20,-50);g.quadraticCurveTo(-27,-25,-20,0);
+  g.lineTo(20,0);g.quadraticCurveTo(27,-25,20,-50);
+  g.quadraticCurveTo(0,-56,-20,-50);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.6;g.stroke();
+  g.fillStyle=campGrad(g,-20,-56,20,-46,[[0,"#d8b47e"],[1,"#a87c4c"]]);
+  g.beginPath();g.ellipse(0,-50,20,5.6,0,0,7);g.fill();g.stroke();
+  g.strokeStyle="#5d6675";g.lineWidth=4.4;
+  for(const by of[-40,-24,-8]){
+   g.beginPath();g.moveTo(-24,by);g.quadraticCurveTo(0,by+4,24,by);g.stroke();}
+  g.strokeStyle="rgba(60,38,18,0.55)";g.lineWidth=2;
+  for(const bx of[-11,0,11]){g.beginPath();g.moveTo(bx,-49);
+   g.quadraticCurveTo(bx*1.25,-25,bx,0);g.stroke();}
+  box(8,-66,11,15,3,"#e8c476");
+  g.fillStyle="#fff7e0";g.beginPath();g.ellipse(13.5,-66,6.4,3.4,0,0,7);g.fill();
+  break;}
+ case "oven":{
+  const og=stone(-34,-58,34,0);
+  g.fillStyle=og;g.beginPath();
+  g.moveTo(-32,0);g.lineTo(-32,-34);g.quadraticCurveTo(-32,-58,0,-58);
+  g.quadraticCurveTo(32,-58,32,-34);g.lineTo(32,0);
+  g.quadraticCurveTo(0,5,-32,0);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.6;g.stroke();
+  g.strokeStyle="rgba(40,44,52,0.5)";g.lineWidth=2;
+  for(const yy of[-44,-30,-16]){g.beginPath();g.moveTo(-31,yy);
+   g.quadraticCurveTo(0,yy+4,31,yy);g.stroke();}
+  g.fillStyle="#241408";
+  g.beginPath();g.moveTo(-16,0);g.lineTo(-16,-20);
+  g.quadraticCurveTo(-16,-34,0,-34);g.quadraticCurveTo(16,-34,16,-20);
+  g.lineTo(16,0);g.closePath();g.fill();
+  const fg2=g.createRadialGradient(0,-8,2,0,-8,22);
+  fg2.addColorStop(0,"rgba(255,196,96,0.98)");fg2.addColorStop(1,"rgba(255,110,20,0.15)");
+  g.fillStyle=fg2;g.beginPath();
+  g.moveTo(-13,0);g.lineTo(-13,-18);g.quadraticCurveTo(-13,-30,0,-30);
+  g.quadraticCurveTo(13,-30,13,-18);g.lineTo(13,0);g.closePath();g.fill();
+  g.fillStyle="#e8b476";g.beginPath();g.ellipse(0,-6,10,4.6,0,0,7);g.fill();
+  g.strokeStyle="#b07a3a";g.lineWidth=1.8;
+  for(const bx of[-5,0,5]){g.beginPath();g.moveTo(bx-2,-8.6);g.lineTo(bx+2,-4.6);g.stroke();}
+  box(18,-74,10,20,2,stone(18,-74,28,-54));
+  if(night)campGlow(g,0,-18,46,"rgba(255,160,70,0.85)",0.5);
+  break;}
+ case "foodCart":{
+  box(-36,-40,72,26,4,wood(-36,-40,36,-14));
+  for(const wx of[-24,24]){circ(wx,-8,9,wood(wx-9,-17,wx+9,1));
+   circ(wx,-8,3.4,"#e8c476");}
+  for(const px of[-32,32])pole(px,-14,44,4);
+  const aw=cloth("#e05a4a","#b03a2a");
+  g.fillStyle=aw;g.beginPath();g.moveTo(-42,-56);
+  g.quadraticCurveTo(0,-70,42,-56);g.lineTo(38,-44);
+  for(let i=0;i<6;i++)g.quadraticCurveTo(32-i*12.6,-38,26-i*12.6,-44);
+  g.lineTo(-38,-44);g.closePath();g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.fillStyle="rgba(255,255,255,0.75)";
+  for(let i=0;i<3;i++){g.beginPath();
+   g.moveTo(-28+i*24,-60);g.quadraticCurveTo(-16+i*24,-66,-4+i*24,-60);
+   g.lineTo(-8+i*24,-45);g.quadraticCurveTo(-16+i*24,-41,-24+i*24,-45);
+   g.closePath();g.fill();}
+  for(let i=0;i<4;i++)circ(-24+i*16,-34,5.6,["#e0653a","#7ac74f","#ffd23e","#ff8ab5"][i]);
+  box(-30,-30,60,5,2,"#e8c476");
+  if(night)campGlow(g,0,-36,48,"rgba(255,200,120,0.8)",0.45);
+  break;}
+ case "petBowl":{
+  g.fillStyle=cloth("#5ab5c9","#2a7a94");
+  g.beginPath();g.moveTo(-26,-16);g.quadraticCurveTo(-24,0,0,1);
+  g.quadraticCurveTo(24,0,26,-16);g.quadraticCurveTo(0,-9,-26,-16);
+  g.closePath();g.fill();g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.fillStyle="#8a5c33";g.beginPath();g.ellipse(0,-15,23,5.6,0,0,7);g.fill();
+  g.fillStyle="#a87c4c";
+  for(let i=0;i<7;i++){g.beginPath();
+   g.arc(-16+i*5.4,-16-(i%2)*2.4,3,0,7);g.fill();}
+  circ(0,-7,4.6,"#ffffff");
+  g.fillStyle="#5ab5c9";
+  for(const [px,py] of[[-4.6,-11],[0,-12.4],[4.6,-11]]){
+   g.beginPath();g.ellipse(px,py,1.9,2.5,0,0,7);g.fill();}
+  g.beginPath();g.ellipse(0,-6.4,3.4,2.7,0,0,7);g.fill();
+  break;}
+ case "petToy":{
+  circ(-14,-10,11,cloth("#ff8ab5","#d85a8a"));
+  g.strokeStyle="rgba(255,255,255,0.8)";g.lineWidth=2.6;
+  g.beginPath();g.arc(-14,-10,7,0.6,3.6);g.stroke();
+  g.beginPath();g.arc(-14,-10,3.6,2.4,5.6);g.stroke();
+  g.strokeStyle="#d85a8a";g.lineWidth=2.4;
+  g.beginPath();g.moveTo(-6,-4);g.quadraticCurveTo(8,2,20,-3+sway);g.stroke();
+  g.save();g.translate(22,-8);g.rotate(Math.sin(t*2.2)*0.3);
+  g.fillStyle=cloth("#c9b8ff","#8a6ae0");
+  g.beginPath();g.ellipse(0,0,13,8,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2;g.stroke();
+  tri(11,-2,22,-8,20,3,cloth("#c9b8ff","#8a6ae0"));
+  circ(-6,-2.4,2,"#2b1b10");
+  g.strokeStyle="rgba(90,60,160,0.6)";g.lineWidth=1.8;
+  g.beginPath();g.moveTo(2,-7);g.quadraticCurveTo(6,0,2,7);g.stroke();
+  g.restore();
+  break;}
+ case "catTower":{
+  box(-26,-8,52,8,3,cloth("#e8d8c9","#c9ae94"));
+  pole(0,-6,52,11);
+  g.strokeStyle="rgba(150,115,80,0.8)";g.lineWidth=2.2;
+  for(let i=0;i<6;i++){g.beginPath();g.moveTo(-5.4,-14-i*7.4);
+   g.lineTo(5.4,-17-i*7.4);g.stroke();}
+  box(-24,-68,48,10,4,cloth("#f2e4d4","#d8bda2"));
+  box(-17,-86,34,20,6,cloth("#e8d8c9","#c9ae94"));
+  g.fillStyle="#3a2a1e";g.beginPath();g.ellipse(0,-74,8.6,6.4,0,0,7);g.fill();
+  g.strokeStyle="rgba(90,64,36,0.9)";g.lineWidth=2.2;
+  g.beginPath();g.moveTo(20,-62);g.quadraticCurveTo(28,-48+sway,24,-38+sway);g.stroke();
+  circ(24,-35+sway,5,cloth("#ff8ab5","#d85a8a"));
+  break;}
+ case "petBed":{
+  g.fillStyle=cloth("#9fd8c9","#5aa894");
+  g.beginPath();g.ellipse(0,-8,36,14,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.fillStyle=cloth("#d8f2e8","#9fd8c9");
+  g.beginPath();g.ellipse(0,-11,27,9.6,0,0,7);g.fill();
+  g.strokeStyle="rgba(60,140,115,0.55)";g.lineWidth=2;g.stroke();
+  g.fillStyle="rgba(90,168,148,0.8)";
+  for(const [px,py] of[[-14,-12],[0,-14],[14,-12],[-7,-8],[8,-8]]){
+   g.beginPath();g.ellipse(px,py,3.6,2.6,0.4,0,7);g.fill();}
+  box(18,-22,17,10,4,"#fff3e0");
+  break;}
+ case "xmas":{
+  box(-13,-12,26,12,3,wood(-13,-12,13,0));
+  pole(0,-10,16,7);
+  for(let i=0;i<3;i++){
+   const tw=58-i*14,ty=-24-i*26;
+   g.fillStyle=leaf(-tw/2,ty-38,tw/2,ty);
+   g.beginPath();g.moveTo(0,ty-40);
+   g.quadraticCurveTo(tw*0.3,ty-16,tw/2,ty);
+   g.quadraticCurveTo(tw*0.22,ty-7,0,ty-4);
+   g.quadraticCurveTo(-tw*0.22,ty-7,-tw/2,ty);
+   g.quadraticCurveTo(-tw*0.3,ty-16,0,ty-40);g.closePath();g.fill();
+   g.strokeStyle=OUT;g.lineWidth=2.2;g.stroke();
+   g.fillStyle="rgba(255,255,255,0.85)";
+   g.beginPath();g.ellipse(-tw*0.2,ty-24,tw*0.14,4.4,-0.4,0,7);g.fill();
+  }
+  const cols=["#ff6b6b","#ffd23e","#7ac74f","#5ab5e8","#ff8ab5"];
+  for(let i=0;i<12;i++){
+   const a=hash2(i,7)*Math.PI*2,r2=8+hash2(i,11)*20;
+   const ox=Math.cos(a)*r2,oy=-34-hash2(i,13)*56;
+   const tw2=0.6+0.4*Math.sin(t*4+i*1.7);
+   g.globalAlpha=tw2;circ(ox,oy,3.4,cols[i%5]);g.globalAlpha=1;
+   if(night)campGlow(g,ox,oy,13,cols[i%5],0.4*tw2);
+  }
+  g.save();g.translate(0,-108);g.rotate(Math.sin(t*2)*0.14);
+  g.fillStyle=campGrad(g,-11,-11,11,11,[[0,"#fff3b0"],[1,"#f5b921"]]);
+  g.beginPath();
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r2=i%2?5:11.5;
+   const px=Math.cos(a)*r2,py=Math.sin(a)*r2;
+   if(i===0)g.moveTo(px,py);else g.lineTo(px,py);}
+  g.closePath();g.fill();g.strokeStyle=OUT;g.lineWidth=2;g.stroke();g.restore();
+  for(const [gx,gc] of[[-26,"#e05a4a"],[24,"#4a90e2"]]){
+   box(gx-9,-14,18,14,2,cloth(gc,gc));
+   g.fillStyle="#ffd98a";g.fillRect(gx-2,-14,4,14);g.fillRect(gx-9,-9,18,3.4);}
+  break;}
+ case "pumpkin":{
+  const pg3=campGrad(g,-28,-44,28,0,[[0,"#ffb84d"],[0.55,"#e8821e"],[1,"#b3540e"]]);
+  g.fillStyle=pg3;g.beginPath();g.ellipse(0,-21,29,23,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.6;g.stroke();
+  g.strokeStyle="rgba(150,70,10,0.55)";g.lineWidth=2.2;
+  for(const ex of[-17,-8.5,8.5,17]){
+   g.beginPath();g.ellipse(0,-21,Math.abs(ex)+4,22,0,0,7);g.stroke();}
+  g.strokeStyle="#3d7a2e";g.lineWidth=6;
+  g.beginPath();g.moveTo(0,-42);g.quadraticCurveTo(4,-52,10,-54);g.stroke();
+  g.fillStyle=leaf(6,-62,30,-46);
+  g.beginPath();g.ellipse(18,-52,12,6,0.5,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=1.8;g.stroke();
+  const fg3=night?"#ffe08a":"#5a3410";
+  g.fillStyle=fg3;
+  tri(-17,-30,-7,-30,-12,-20,fg3);tri(7,-30,17,-30,12,-20,fg3);
+  g.beginPath();g.moveTo(-16,-13);
+  for(let i=0;i<5;i++){g.lineTo(-12.8+i*6.4,-7-(i%2)*4);g.lineTo(-9.6+i*6.4,-13);}
+  g.quadraticCurveTo(0,-4,-16,-13);g.closePath();g.fill();
+  if(night)campGlow(g,0,-22,48,"rgba(255,170,60,0.9)",0.55);
+  break;}
+ case "fireworks":{
+  box(-20,-34,40,34,4,cloth("#7a4a9c","#4a2a66"));
+  g.fillStyle="#ffd98a";g.fillRect(-20,-26,40,4);
+  const cols=["#ff6b6b","#ffd23e","#7ac74f","#5ab5e8"];
+  for(let i=0;i<4;i++){
+   const tx=-14+i*9.4;
+   g.save();g.translate(tx,-34);g.rotate((i-1.5)*0.13);
+   box(-3.4,-26,6.8,26,3,cloth(cols[i],cols[i]));
+   tri(-3.4,-26,0,-36,3.4,-26,cloth("#e8c476","#b08a3a"));
+   g.restore();}
+  const sp=((t*0.4)%1);
+  if(sp<0.75){
+   const bx2=26,by2=-86,br=6+sp*30;
+   g.globalAlpha=1-sp/0.75;
+   for(let i=0;i<10;i++){const a=i/10*Math.PI*2;
+    g.strokeStyle=cols[i%4];g.lineWidth=2.6;
+    g.beginPath();g.moveTo(bx2+Math.cos(a)*br*0.55,by2+Math.sin(a)*br*0.55);
+    g.lineTo(bx2+Math.cos(a)*br,by2+Math.sin(a)*br);g.stroke();
+    g.fillStyle=cols[i%4];g.beginPath();
+    g.arc(bx2+Math.cos(a)*br,by2+Math.sin(a)*br,2.2,0,7);g.fill();}
+   g.globalAlpha=1;
+  }
+  break;}
+ case "festLantern":{
+  pole(0,0,26,5);
+  box(-14,-8,28,8,3,stone(-14,-8,14,0));
+  const bob=Math.sin(t*1.9)*1.8;
+  campGlow(g,0,-58+bob,52,"rgba(255,150,110,0.9)",night?0.6:0.35);
+  const lg=campGrad(g,-24,-88+bob,24,-28+bob,[[0,"#ffb8a0"],[0.45,"#e8543a"],[1,"#a82a18"]]);
+  g.fillStyle=lg;g.beginPath();g.ellipse(0,-58+bob,25,31,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.6;g.stroke();
+  g.strokeStyle="rgba(140,40,20,0.55)";g.lineWidth=2;
+  for(const ex of[-15,-7.5,7.5,15]){
+   g.beginPath();g.ellipse(0,-58+bob,Math.abs(ex)+3,30,0,0,7);g.stroke();}
+  box(-11,-92+bob,22,7,2,"#8a5c33");box(-11,-31+bob,22,7,2,"#8a5c33");
+  g.fillStyle="#ffd98a";g.beginPath();g.arc(0,-58+bob,10,0,7);g.fill();
+  g.strokeStyle="#b3540e";g.lineWidth=2.2;g.stroke();
+  g.fillStyle="#c23a1e";g.font="900 13px sans-serif";g.textAlign="center";
+  g.fillText("福",0,-53.5+bob);
+  g.strokeStyle="#e8c476";g.lineWidth=2.6;
+  for(const tx of[-6,0,6]){g.beginPath();g.moveTo(tx,-24+bob);
+   g.quadraticCurveTo(tx+sway*0.5,-15+bob,tx+sway,-8+bob);g.stroke();}
+  break;}
+ case "goldFire":{
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2;
+   circ(Math.cos(a)*26,Math.sin(a)*6.5,6.4,campGrad(g,-6,-6,6,6,[[0,"#ffe9a8"],[1,"#c9962e"]]));}
+  g.save();g.lineCap="round";
+  for(const rot of[-0.5,0,0.5]){g.save();g.rotate(rot);
+   g.fillStyle=campGrad(g,-17,-4,17,4,[[0,"#e8c476"],[1,"#9c742a"]]);
+   rr(g,-17,-3.6,34,7.2,3.6);g.fill();
+   g.strokeStyle=OUT;g.lineWidth=1.6;rr(g,-17,-3.6,34,7.2,3.6);g.stroke();g.restore();}
+  g.restore();
+  campGlow(g,0,-34,64,"rgba(255,214,90,0.95)",night?0.65:0.45);
+  const fl=(w,h,col,ph)=>{const fh=h*(1+Math.sin(t*6.4+ph)*0.08);
+   g.fillStyle=col;g.beginPath();g.moveTo(-w/2,-2);
+   g.bezierCurveTo(-w*0.55,-fh*0.45,-w*0.15,-fh*0.72,sway*0.5,-fh);
+   g.bezierCurveTo(w*0.3,-fh*0.68,w*0.55,-fh*0.4,w/2,-2);
+   g.quadraticCurveTo(0,3,-w/2,-2);g.closePath();g.fill();};
+  fl(42,68,"rgba(245,185,33,0.92)",0);fl(30,52,"rgba(255,216,90,0.96)",2);
+  fl(17,34,"rgba(255,250,220,0.99)",4);
+  g.fillStyle="#ffd23e";
+  for(let i=0;i<6;i++){const sp=((t*0.5+i/6)%1);
+   g.globalAlpha=1-sp;g.beginPath();
+   g.arc(Math.sin(i*8+t*2)*16,-16-sp*58,2.2,0,7);g.fill();}
+  g.globalAlpha=1;
+  break;}
+ case "dragonBone":{
+  const bg3=campGrad(g,-40,-70,40,0,[[0,"#f5ead2"],[0.6,"#d8c9a4"],[1,"#a8946e"]]);
+  g.strokeStyle=bg3;g.lineWidth=9;
+  for(let i=0;i<4;i++){
+   const rx=-27+i*18,rh=58-Math.abs(i-1.5)*9;
+   g.beginPath();g.moveTo(rx,0);
+   g.quadraticCurveTo(rx-4,-rh*0.7,rx+7,-rh);g.stroke();
+   g.strokeStyle="rgba(120,100,66,0.55)";g.lineWidth=2;
+   g.beginPath();g.moveTo(rx-3,-4);
+   g.quadraticCurveTo(rx-7,-rh*0.7,rx+4,-rh+3);g.stroke();
+   g.strokeStyle=bg3;g.lineWidth=9;
+  }
+  g.strokeStyle=bg3;g.lineWidth=11;
+  g.beginPath();g.moveTo(-38,-6);g.quadraticCurveTo(0,-20,40,-8);g.stroke();
+  g.save();g.translate(38,-16);g.rotate(0.24);
+  g.fillStyle=bg3;g.beginPath();g.ellipse(0,0,17,12,0,0,7);g.fill();
+  g.strokeStyle=OUT;g.lineWidth=2.4;g.stroke();
+  g.fillStyle=bg3;g.beginPath();
+  g.moveTo(8,-4);g.lineTo(30,1);g.lineTo(9,7);g.closePath();g.fill();g.stroke();
+  g.fillStyle=night?"#ff8a7a":"#3a2c1c";
+  g.beginPath();g.arc(2,-3,3.6,0,7);g.fill();
+  g.fillStyle="#ffffff";
+  for(let i=0;i<4;i++)tri(12+i*5,5,15+i*5,5,13.5+i*5,11,"#ffffff");
+  tri(-8,-10,-20,-24,-3,-13,bg3);
+  g.restore();
+  if(night)campGlow(g,40,-18,30,"rgba(255,120,100,0.8)",0.4);
+  break;}
+ default:{
+  box(-24,-40,48,40,6,cloth("#c9a35c","#8a6a34"));
+  break;}
+ }
+ g.restore();
+}
+function drawCampDecor(g,night){
+ const placed=campLayoutForView();
+ for(let i=0;i<12;i++){
+  const spot=CAMP_SPOTS[i],id=placed[i];
+  if(id&&CAMP_BY_ID[id]){
+   try{drawCampItem(g,id,spot.x,spot.y,1.05,night,timeNow);}catch(e){}
+  }else if(phase==="day"){
+   /* 空位提示：虛線圈＋＋號（白天大廳，引導購買佈置） */
+   g.save();
+   g.strokeStyle="rgba(255,223,142,0.55)";g.lineWidth=2;g.setLineDash([6,6]);
+   g.beginPath();g.ellipse(spot.x,spot.y-4,30,12,0,0,7);g.stroke();
+   g.setLineDash([]);
+   g.strokeStyle="rgba(255,223,142,0.8)";g.lineWidth=3;g.lineCap="round";
+   const pu=1+Math.sin(timeNow*2.6+i)*0.12;
+   g.beginPath();
+   g.moveTo(spot.x-8*pu,spot.y-22);g.lineTo(spot.x+8*pu,spot.y-22);
+   g.moveTo(spot.x,spot.y-30*pu);g.lineTo(spot.x,spot.y-14);
+   g.stroke();g.restore();
+  }
+ }
+}
+
 function mergeEquipData(local,cloud,preferCloud){ /* 雲端合併：聯集不遺失，鐵片/保底取高 */
  const L=sanitizeEquip(local),C=sanitizeEquip(cloud);
  const out=freshEquip();
@@ -1699,7 +3090,8 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:GAME_VER,codex:freshCodex(),equip:freshEquip(),v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:GAME_VER,codex:freshCodex(),equip:freshEquip(),
+  equipCodex:freshEquipCodex(),camp:freshCamp(),v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -1729,7 +3121,7 @@ const MP={active:false,isHost:false,session:null,heroes:[],playerCount:1,teamKil
  settings:{fast:"all",pause:"all"},hostBestNight:0,
  teamPaused:false,pausedBy:null,pausedName:"",pauseUntil:0,pauseRemainMs:0,pauseRecvAt:0,
  pauseTimer:null,pauseLastAt:{},pauseCounts:{},pausePendingUntil:0,resumePendingUntil:0,
- fastReqNight:0,fastPendingUntil:0,fastReqSeen:{},fastPromptPid:null};
+ fastReqNight:0,fastPendingUntil:0,fastReqSeen:{},fastPromptPid:null,campLayout:null};
 function isSolo(){return !MP.active;}
 function activeHeroes(){return MP.active&&MP.heroes.length?MP.heroes:[heroes[0]];}
 function heroDerived(h){return derivedFor(h.cls,h.mpAttrs||null,h.key,equipBonusForHero(h));}
@@ -1805,10 +3197,10 @@ function fireRegen(){return 0.04;} /* v33 依火焰血量等比 */
 /* ---------- 累積成長：攻擊命中長攻擊屬性、被打長防禦，進度滿自動 +1 ---------- */
 /* 門檻：攻擊屬性第一級 48 進度（主屬性 +3/命中，約 16 次命中；原定 75 時戰士近戰
    命中數較少（第一晚約 16-22 次）、多半升不了，實測後微調為 48，讓三人第一晚都能 +1）、防禦第一級 45 進度
-   （+3/被打，約被打 15 次）；該屬性每升一級門檻約 ×1.36（v69 微調：原 ×1.4 後期太陡，Lv11 約 463 次命中降至約 347 次） */
+   （+3/被打，約被打 15 次）；該屬性每升一級門檻約 ×1.33（v76 再寬鬆：v69 ×1.36 Lv11 約347次命中降至約277次） */
 function growthNeed(key,value){
  const base=key==="def"?45:48;
- return Math.round(base*Math.pow(1.36,Math.max(1,value)-1));
+ return Math.round(base*Math.pow(1.33,Math.max(1,value)-1));
 }
 function addGrowth(hero,key,amount,opts){
  if(!hero||!(amount>0)) return 0;
@@ -1892,7 +3284,8 @@ function save(){
   mergeSoloAttrs(); /* v60 單人成長鏡像回三槽位，雲端分數不倒退 */
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
-  ensureCodex(); checkPetSlotUnlocks(); ensureEquip();
+  ensureCodex(); checkPetSlotUnlocks(); ensureEquip(); ensureEquipCodex(); ensureCamp();
+  seedEquipCodexFromEquip(G.equip,G.equipCodex);
   G.version=GAME_VER; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
@@ -1944,6 +3337,9 @@ function load(){
   G.autoCast=!!sv.autoCast;
   G.codex=sanitizeCodex(sv.codex); /* v65 舊存檔無圖鑑欄位→全新圖鑑 */
   G.equip=sanitizeEquip(sv.equip); /* v70 舊存檔無裝備欄位→空背包 */
+  G.equipCodex=sanitizeEquipCodex(sv.equipCodex); /* v75 舊存檔無裝備圖鑑→現有裝備自動點亮 */
+  G.camp=sanitizeCamp(sv.camp); ensureCamp(); /* v76 舊存檔無佈置→光禿禿從零（不補發） */
+  seedEquipCodexFromEquip(G.equip,G.equipCodex);
   G.kills=Math.max(0,Math.round(+G.kills)||0);
   G.deaths=Math.max(0,Math.round(+G.deaths)||0);
   G.bestNight=clamp(Math.round(+G.bestNight)||0,0,9999);
@@ -2310,6 +3706,13 @@ function progressScore(d){
  const eq=sanitizeEquip(d.equip); /* v70 裝備計入進度分數 */
  sc+=eq.iron+eq.bag.length*20;
  for(const slot of EQ_SLOTS)if(eq.worn[slot])sc+=(eq.worn[slot].rar+1)*100+eq.worn[slot].plus*30;
+ const ecx=sanitizeEquipCodex(d.equipCodex); /* v75 裝備圖鑑計入進度 */
+ for(const slot of EQ_SLOTS)for(let r=0;r<5;r++)
+  sc+=Math.min(ecx.cells[slot][r].n,50)*2+ecx.cells[slot][r].maxLv*5;
+ for(const id of Object.keys(EQ_UNIQUE))
+  sc+=Math.min(ecx.uniq[id].n,50)*2+ecx.uniq[id].maxLv*5;
+ const camp=sanitizeCamp(d.camp); /* v76 佈置計入進度 */
+ sc+=camp.owned.length*60+camp.placed.filter(Boolean).length*30+Math.min(camp.coins,2000)/10;
  return sc;}
 /* 逐項取最高合併：空白/未創角永遠贏不了有進度的，任何一邊都不倒退 */
 function mergeProgressData(local,cloud){
@@ -2355,6 +3758,9 @@ function mergeProgressData(local,cloud){
  mcx.activePet=mcx.activePets[0]||null;
  out.codex=mcx;
  out.equip=mergeEquipData(local.equip,cloud.equip,preferCloud); /* v70 裝備聯集合併不遺失 */
+ out.equipCodex=mergeEquipCodexData(local.equipCodex,cloud.equipCodex); /* v75 圖鑑取高/聯集 */
+ out.camp=mergeCampData(local.camp,cloud.camp,preferCloud); /* v76 已購聯集/佈置取高側/幣防複製 */
+ seedEquipCodexFromEquip(out.equip,out.equipCodex);
  out.created=true;
  if(progressScore(cloud)>progressScore(local)){
   if(cloud.name)out.name=cloud.name;
@@ -2941,7 +4347,7 @@ function dawn(){
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
  /* 連續守夜：不回大廳，停留在 night 階段短暫黎明過場，倒數完自動接下一晚 */
  phase="night"; dawnTimer=2.6;
- equipNightSettlement(cleared); /* v70 每晚結算保底裝備（未撿掉落自動入包） */
+ equipNightSettlement(cleared,true); /* v70 每晚結算保底裝備（未撿掉落自動入包） */
  enemies=[];projectiles=[];spawnQueue=[];drops=[];
  for(const h of activeHeroes()){
   const d=heroDerived(h);
@@ -2970,7 +4376,7 @@ function gameOver(reason){
   ?"怪物撲滅了營火的最後火光。":(MP.active?"全隊陣亡，營火隨之熄滅。":"你陣亡了，營火隨之熄滅。");
  $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
 " 晚<br>"+(MP.active?("全隊本次擊殺："+MP.teamKills+" 隻・自己擊殺："+MP.myKills+" 隻"):("本次擊殺："+runKills+" 隻"))
- +(lastSettlementItem?("<br>🎁 結算裝備："+equipItemName(lastSettlementItem)):"");
+ +(lastSettlementItem?("<br>🎁 結算裝備："+equipItemName(lastSettlementItem)):"")+(lastSettlementCoins?("<br>🪙 營火幣 +"+lastSettlementCoins):"");
  $("overWrap").classList.add("open");
  refreshPhaseUI(); refreshHUD();
  SFX.die(); save();
@@ -5031,14 +6437,15 @@ function drawHeroUnit(g,h){
  if(MP.active&&h.mpName){ /* v64 多人名字標籤在血條上方，不遮血條；自己綠名＋▼ */
   const me=h.mpOwner===CHAT_PID;
   g.font="900 14px 'PingFang TC','Microsoft JhengHei',sans-serif";
-  const nw=g.measureText((me?"▼ ":"")+h.mpName).width+12;
+  const label=(me?"▼ ":"")+(equipBonusForHero(h).collector?"🏅收藏家 ":"")+(equipBonusForHero(h).cozy?"🏡溫馨 ":"")+h.mpName;
+  const nw=g.measureText(label).width+12;
   g.fillStyle="rgba(10,6,18,0.72)";rr(g,h.x-nw/2,by-22,nw,18,9);g.fill();
   g.strokeStyle=me?"rgba(125,255,138,0.7)":"rgba(232,182,76,0.6)";g.lineWidth=1;
   rr(g,h.x-nw/2,by-22,nw,18,9);g.stroke();
-  g.fillStyle=me?"#7dff8a":"#ffdf8e";g.fillText((me?"▼ ":"")+h.mpName,h.x,by-8);
+  g.fillStyle=me?"#7dff8a":"#ffdf8e";g.fillText(label,h.x,by-8);
  }
 }
-/* v49 靜態背景快取：地面/泥土/草叢/石子/樹林/帳篷/木箱/營火石圈只畫一次，
+/* v49 靜態背景快取：地面/泥土/草叢/石子/樹林/營火石圈只畫一次（v76 光禿禿起步，近景裝飾全靠佈置），
    之後每幀貼圖即可（草與旗幟不再搖曳，換取手機不發燙） */
 let bgCache=null,bgCacheNight=null;
 function drawStaticBG(g,night){
@@ -5080,30 +6487,6 @@ function drawStaticBG(g,night){
    g.beginPath();g.ellipse(sx-4,sy-3,7,3,da,0,7);g.fill();
   }
  }
- /* 中央地毯圈（營火周圍） */
- g.strokeStyle=night?"rgba(150,60,44,0.75)":"rgba(176,72,50,0.8)";g.lineWidth=10;
- g.beginPath();g.arc(CX,CY,92,0,7);g.stroke();
- g.strokeStyle="rgba(232,182,76,0.65)";g.lineWidth=2.4;
- g.beginPath();g.arc(CX,CY,99,0,7);g.stroke();
- g.beginPath();g.arc(CX,CY,85,0,7);g.stroke();
- /* 木柴堆＋木樁座椅 */
- for(const [lx,ly] of [[CX-118,CY+74],[CX+124,CY+66]]){
-  for(let k=0;k<5;k++){
-   g.save();g.translate(lx+(k%3-1)*13,ly-Math.floor(k/3)*11);g.rotate((hash2(k,lx)-0.5)*0.5);
-   g.fillStyle=night?"#6a4526":"#8a5c33";rr(g,-17,-5,34,10,5);g.fill();
-   g.strokeStyle="rgba(40,24,10,0.7)";g.lineWidth=1.4;rr(g,-17,-5,34,10,5);g.stroke();
-   g.fillStyle="#d8b47e";g.beginPath();g.ellipse(16,0,4,4.4,0,0,7);g.fill();
-   g.restore();
-  }
- }
- for(const [sx2,sy2] of [[CX-96,CY-58],[CX+102,CY-46],[CX-70,CY+118],[CX+78,CY+112]]){
-  g.fillStyle=night?"#7a5636":"#a87c4c";
-  g.beginPath();g.ellipse(sx2,sy2,17,11,0,0,7);g.fill();
-  g.strokeStyle="rgba(50,32,16,0.7)";g.lineWidth=1.6;g.stroke();
-  g.strokeStyle="rgba(90,60,30,0.6)";g.lineWidth=1.2;
-  g.beginPath();g.ellipse(sx2,sy2,10,6,0,0,7);g.stroke();
-  g.beginPath();g.ellipse(sx2,sy2,4.5,2.6,0,0,7);g.stroke();
- }
  /* 腳印＋草簇（圈內） */
  for(let i=0;i<46;i++){
   const a=hash2(i,101)*Math.PI*2,r=44+Math.sqrt(hash2(i,103))*(CAMP_R-64);
@@ -5141,34 +6524,6 @@ function drawStaticBG(g,night){
   if(tr.x<vx0-90||tr.x>vx1+90||tr.y<vy0-160||tr.y>vy1+40) continue;
   drawPine(g,tr.x,tr.y,tr.s,night);
  }
- /* 帳篷、旗幟、木箱、木桶 */
- drawTent(g,CX+252,CY-238,0.88,night);
- const bx=CX-262,by=CY-165;
- g.strokeStyle="#4a2f1a";g.lineWidth=3.5;g.lineCap="round";
- g.beginPath();g.moveTo(bx,by);g.lineTo(bx,by-75);g.stroke();
- g.fillStyle="#7c2d12";
- g.beginPath();g.moveTo(bx,by-75);
- g.quadraticCurveTo(bx+22,by-71+Math.sin(t*3.4)*2,bx+41,by-67+Math.sin(t*3.4+1)*2.5);
- g.quadraticCurveTo(bx+21,by-60,bx,by-54);g.closePath();g.fill();
- g.strokeStyle="#e8b64c";g.lineWidth=2;g.stroke();
- g.font="bold 12px sans-serif";g.fillStyle="#ffdf8e";g.textAlign="center";
- g.fillText("🔥",bx+17,by-61);
- const crate=(cx,cy,s)=>{
-  g.save();g.translate(cx,cy);g.scale(s,s);
-  g.fillStyle=night?"#54381c":"#7d552c";rr(g,-24,-44,48,44,4);g.fill();
-  g.strokeStyle="#2a1808";g.lineWidth=3;rr(g,-24,-44,48,44,4);g.stroke();
-  g.beginPath();g.moveTo(-24,-44);g.lineTo(24,0);g.moveTo(24,-44);g.lineTo(-24,0);g.stroke();
-  g.restore();
- };
- crate(CX+262,CY+148,0.44);crate(CX+226,CY+166,0.33);
- g.save();g.translate(CX-262,CY+162);g.scale(0.425,0.425);
- g.fillStyle=night?"#5d3f20":"#8a6036";
- g.beginPath();g.ellipse(0,-22,21,25,0,0,7);g.fill();
- g.strokeStyle="#2a1808";g.lineWidth=3;
- g.beginPath();g.ellipse(0,-38,19,6,0,0,7);g.stroke();
- g.beginPath();g.moveTo(-21,-26);g.lineTo(21,-26);g.moveTo(-20,-12);g.lineTo(20,-12);g.stroke();
- g.restore();
-
  /* v67 地面質感：草地色斑/泥土斑點/小花/霧帶（靜態快取，一次繪製） */
  for(let i=0;i<70;i++){
   const gx=hash2(i,51)*WORLD,gy=hash2(i,53)*WORLD;
@@ -5234,6 +6589,7 @@ function drawWorld(g,w,h){
  g.translate(ox,oy);g.scale(cam.zoom,cam.zoom);
  const vx0=cam.x-vw/2,vy0=cam.y-vh/2,vx1=cam.x+vw/2,vy1=cam.y+vh/2;
  g.drawImage(bgCanvas(night),0,0,WORLD,WORLD); /* v68 背景快取2倍解析度貼圖 */
+ drawCampDecor(g,night); /* v76 佈置裝飾（圈外，不擋戰鬥辨識） */
  /* 單位依 y 排序（火焰一起排） */
  const drawList=[];
  for(const e of enemies){
@@ -5422,6 +6778,7 @@ function openPanel(id){
  if(id==="chatWrap") refreshChatPanel();
  if(id==="codexWrap") refreshCodexPanel();
  if(id==="equipWrap") refreshEquipPanel();
+ if(id==="campWrap") refreshCampPanel();
 }
 
 /* ---------- 主迴圈（單一 rAF＋看門狗備援＋錯誤浮層） ---------- */
@@ -5485,7 +6842,23 @@ function bindUI(){
  $("btnSurrender").addEventListener("click",()=>{audio();surrender();});
  $("btnInfo").addEventListener("click",()=>{audio();openPanel("infoWrap");});
  $("btnCodex").addEventListener("click",()=>{audio();openPanel("codexWrap");});
+ if($("codexTabMonster"))$("codexTabMonster").addEventListener("click",
+  ()=>{audio();switchCodexTab("monster");SFX.click();});
+ if($("codexTabEquip"))$("codexTabEquip").addEventListener("click",
+  ()=>{audio();switchCodexTab("equip");SFX.click();});
  $("btnEquip").addEventListener("click",()=>{audio();openPanel("equipWrap");});
+ $("btnCamp").addEventListener("click",()=>{audio();openPanel("campWrap");});
+ document.querySelectorAll(".campTab").forEach(t=>t.addEventListener("click",()=>{
+  audio();campTab=t.dataset.campTab;campBuyArm=null;refreshCampPanel();SFX.click();}));
+ (function(){const cats=$("campCats");if(!cats)return;
+  const all=document.createElement("button");all.className="campCat sel";
+  all.dataset.campCat="all";all.textContent="全部";cats.appendChild(all);
+  for(const [cid,cname] of CAMP_CATS){
+   const b=document.createElement("button");b.className="campCat";
+   b.dataset.campCat=cid;b.textContent=cname;cats.appendChild(b);}
+  cats.querySelectorAll(".campCat").forEach(t=>t.addEventListener("click",()=>{
+   audio();campCat=t.dataset.campCat;campBuyArm=null;refreshCampPanel();SFX.click();}));
+ })();
  $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
  $("btnMute").addEventListener("click",()=>{
@@ -5601,7 +6974,7 @@ const CHAT_MAX_MSGS=50, CHAT_MAX_LEN=80, CHAT_SEND_GAP_MS=1500, ROOM_MAX=4;
 const CHAT={ws:null,ref:0,joined:{},joinCbs:{},presence:{lobby:{},room:{}},
  tab:"lobby",unread:0,lastSendAt:0,room:null,isHost:false,ready:false,
  pendingRoom:null,roomJoinedAt:0,reconnectT:null,hbT:null,backoff:1000,leavingRoom:false,
- trackSig:{lobby:"",room:""},hostGoneT:null,
+ trackSig:{lobby:"",room:""},hostGoneT:null,campOwner:null,campLayout:null,
  settings:(()=>{try{return sanitizeRoomSettings(JSON.parse(
   localStorage.getItem("flameCampRoomPrefs")||"null"));}
   catch(e){return {fast:"all",pause:"all"};}})()};
@@ -5619,6 +6992,7 @@ function chatIdentity(extra){
  const a=(G.attrsBy&&G.attrsBy.c1)||freshAttrs(),pr=(G.progBy&&G.progBy.c1)||freshProgress();
  ensureCodex();
  return Object.assign({pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:cls,
+  camp:ensureCamp().placed.slice(), /* v76 佈置清單（房間套用選擇用） */
   pets:myPetsProfile(),
   pet:myPetsProfile()[0]||null,
   best:Math.max(0,Math.round(+G.bestNight)||0),
@@ -5647,7 +7021,8 @@ function chatTrack(scope,force){
  const topic=scope==="room"?(CHAT.room?CHAT_ROOM_PREFIX+CHAT.room:null):CHAT_LOBBY_TOPIC;
  if(!topic||!CHAT.joined[topic])return;
  const payload=chatIdentity(scope==="room"?{host:!!CHAT.isHost,ready:!!CHAT.ready,
-  joinedAt:CHAT.roomJoinedAt||0,rs:CHAT.isHost?sanitizeRoomSettings(CHAT.settings):undefined}:{});
+  joinedAt:CHAT.roomJoinedAt||0,rs:CHAT.isHost?sanitizeRoomSettings(CHAT.settings):undefined,
+  co:CHAT.isHost?(CHAT.campOwner||CHAT_PID):undefined}:{});
  const sig=JSON.stringify(payload);
  if(!force&&CHAT.trackSig[scope]===sig)return; /* 只在加入/狀態變更時送，避免 presence rate limit */
  CHAT.trackSig[scope]=sig;
@@ -5743,8 +7118,83 @@ function setRoomSetting(kind,value){
  }
  return true;
 }
+
+/* v76 套用誰的營火佈置：隊長切換（避免大家搶著換畫面亂跳）、預設隊長；
+   視覺套用與加成歸屬分開——加成永遠跟個人購買佈置走，不蹭別人。 */
+function sanitizeCampLayout(raw){
+ const out=Array(12).fill(null);const used=new Set();
+ if(Array.isArray(raw))for(let i=0;i<12;i++){
+  const id=raw[i];
+  if(id&&CAMP_BY_ID[id]&&!used.has(id)){out[i]=id;used.add(id);}
+ }
+ return out;
+}
+function campLayoutOfMember(pid){
+ if(pid===CHAT_PID)return ensureCamp().placed.slice();
+ const m=chatPresenceMembers("room").find(x=>x.pid===pid);
+ return sanitizeCampLayout(m?m.camp:null);
+}
+function applyCampOwner(pid,layout){
+ CHAT.campOwner=pid||null;
+ CHAT.campLayout=layout?sanitizeCampLayout(layout):(pid?campLayoutOfMember(pid):null);
+ if(MP.active)MP.campLayout=CHAT.campLayout;
+ refreshCampOwnerUI();
+}
+function setCampOwner(pid){
+ if(!CHAT.room)return false;
+ if(!CHAT.isHost){toast("只有隊長能切換套用誰的佈置",3000);return false;}
+ const members=chatPresenceMembers("room");
+ if(pid!==CHAT_PID&&!members.some(m=>m.pid===pid))return false;
+ const layout=campLayoutOfMember(pid);
+ applyCampOwner(pid,layout);
+ chatTrack("room",true);
+ chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"camp_owner",
+  {pid:CHAT_PID,owner:pid,layout:layout});
+ const m=members.find(x=>x.pid===pid);
+ toast("🏕️ 已套用 "+(pid===CHAT_PID?"隊長（我）":String((m&&m.name)||"隊友").slice(0,10))+" 的營火佈置",3200);
+ return true;
+}
+function refreshCampOwnerUI(){
+ const row=$("campOwnerRow"),box=$("campOwnerBtns");
+ if(!row||!box)return;
+ row.style.display=CHAT.room?"":"none";
+ if(!CHAT.room)return;
+ box.textContent="";
+ const members=chatPresenceMembers("room");
+ const list=members.length?members:[{pid:CHAT_PID,name:G.name,host:CHAT.isHost}];
+ for(const m of list){
+  const b=document.createElement("button");
+  b.className="campOwnerBtn"+((CHAT.campOwner||list[0].pid)===m.pid?" sel":"");
+  b.textContent=(m.host?"👑 ":"")+String(m.name||"勇者").slice(0,10)+(m.pid===CHAT_PID?"（我）":"");
+  b.disabled=!CHAT.isHost;
+  b.addEventListener("click",()=>{audio();setCampOwner(m.pid);});
+  box.appendChild(b);
+ }
+}
+function syncCampOwnerFromPresence(){
+ if(!CHAT.room)return;
+ const members=chatPresenceMembers("room");
+ if(CHAT.isHost){
+  if(!CHAT.campOwner)applyCampOwner(CHAT_PID,ensureCamp().placed.slice());
+  else if(CHAT.campOwner!==CHAT_PID&&members.length&&
+     !members.some(m=>m.pid===CHAT.campOwner)){
+   /* 被選成員離開 → 自動切回隊長佈置 */
+   setCampOwner(CHAT_PID);
+   toast("🏕️ 套用佈置的成員離開了，已切回隊長的營地",4000);
+  }else refreshCampOwnerUI();
+ }else{
+  const host=members.find(m=>m.host);
+  if(host&&host.co){
+   if(CHAT.campOwner!==host.co||!CHAT.campLayout)
+    applyCampOwner(host.co,campLayoutOfMember(host.co));
+   else refreshCampOwnerUI();
+  }else refreshCampOwnerUI(); /* 舊版房主無 co → 預設隊長（presence camp） */
+  if(host&&!host.co&&!CHAT.campLayout)
+   applyCampOwner(host.pid,sanitizeCampLayout(host.camp));
+ }
+}
 function refreshRoomUI(){
- refreshRoomSettingsUI();
+ refreshRoomSettingsUI(); refreshCampOwnerUI();
  const inRoom=!!CHAT.room;
  $("roomLobby").style.display=inRoom?"none":"";
  $("roomInside").style.display=inRoom?"":"none";
@@ -5798,7 +7248,7 @@ function chatAfterPresence(scope){
   const host=chatPresenceMembers("room").find(m=>m.host);
   if(host)CHAT.settings=sanitizeRoomSettings(host.rs); /* 舊版房主無 rs → 預設大家都可以 */
  }
- renderRoomMembers(); refreshRoomUI(); mpOnRoomPresence();
+ renderRoomMembers(); syncCampOwnerFromPresence(); refreshRoomUI(); mpOnRoomPresence();
  /* 房主消失（離開/斷線）→ 房間結束 */
  if(CHAT.room&&!CHAT.isHost&&!CHAT.pendingRoom&&!CHAT.leavingRoom){
   const members=chatPresenceMembers("room");
@@ -5821,6 +7271,7 @@ function closeRoomByHost(){
 function leaveRoomLocal(){
  const topic=CHAT.room?CHAT_ROOM_PREFIX+CHAT.room:null;
  CHAT.room=null; CHAT.isHost=false; CHAT.ready=false; CHAT.pendingRoom=null;
+ CHAT.campOwner=null; CHAT.campLayout=null;
  try{CHAT.settings=sanitizeRoomSettings(JSON.parse(
   localStorage.getItem("flameCampRoomPrefs")||"null"));}
  catch(e){CHAT.settings={fast:"all",pause:"all"};}
@@ -5837,6 +7288,7 @@ function createRoom(){
 function tryCreateRoom(attempt){
  const code=String(Math.floor(100000+Math.random()*900000));
  CHAT.room=code; CHAT.isHost=true; CHAT.ready=false; CHAT.pendingRoom="create"; CHAT.roomJoinedAt=Date.now();
+ CHAT.campOwner=CHAT_PID; CHAT.campLayout=ensureCamp().placed.slice(); /* 預設套用隊長 */
  CHAT.presence.room={}; CHAT.trackSig.room="";
  refreshRoomUI();
  chatJoinChannel(CHAT_ROOM_PREFIX+code,()=>{
@@ -5865,6 +7317,7 @@ function joinRoom(){
  const code=($("roomCodeInput").value||"").trim();
  if(!/^\d{6}$/.test(code)){toast("請輸入 6 位數字房間碼",3000);return;}
  CHAT.room=code; CHAT.isHost=false; CHAT.ready=false; CHAT.pendingRoom="join"; CHAT.roomJoinedAt=Date.now();
+ CHAT.campOwner=null; CHAT.campLayout=null;
  CHAT.presence.room={}; CHAT.trackSig.room="";
  refreshRoomUI();
  toast("加入房間 "+code+" 中…",2500);
@@ -5954,6 +7407,9 @@ function chatHandleMessage(m){
    else if(ev==="room_settings"&&scope==="room"&&!CHAT.isHost&&!MP.active){
     CHAT.settings=sanitizeRoomSettings(data.rs); refreshRoomUI();
    }
+   else if(ev==="camp_owner"&&scope==="room"&&!CHAT.isHost){
+    applyCampOwner(data.owner,sanitizeCampLayout(data.layout));
+   }
    else if(scope==="room"&&ev.indexOf("mp_")===0)mpHandleBroadcast(ev,data);
   }
  }catch(e){}
@@ -6018,6 +7474,7 @@ function mpProfile(){
  return {pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:G.classesBy.c1,
   a:[a.str,a.agi,a.int,a.def],p:[p.str,p.agi,p.int,p.def],
   best:G.bestNight,auto:!!G.autoCast,eq:myEquipBonus(), /* v70 裝備加成摘要 */
+  camp:ensureCamp().placed.slice(),
   pets:myPetsProfile(),pet:myPetsProfile()[0]||null};
 }
 function mpSanitizeProfile(m){
@@ -6029,6 +7486,7 @@ function mpSanitizeProfile(m){
   a:[cl(a[0],1,999),cl(a[1],1,999),cl(a[2],1,999),cl(a[3],1,999)],
   p:[cl(p[0],0,1e7),cl(p[1],0,1e7),cl(p[2],0,1e7),cl(p[3],0,1e7)],
   best:cl(m.best,0,9999),auto:!!m.auto,eq:sanitizeEquipBonus(m.eq),
+  camp:sanitizeCampLayout(m.camp),
   pets:(()=>{const src=Array.isArray(m.pets)?m.pets:(m.pet?[m.pet]:[]);
    const out=[];
    for(const q of src){
@@ -6048,6 +7506,7 @@ function mpMakeHero(prof,idx){
  h.idx=idx; h.cls=prof.cls; h.def=classDef(prof.cls);
  h.mpOwner=prof.pid; h.mpName=prof.name; h.mpAuto=!!prof.auto;
  h.mpEquip=mine?null:sanitizeEquipBonus(prof.eq); /* v70 遠端裝備加成（自己用存檔） */
+ h.mpCollector=sanitizeEquipBonus(prof.eq).collector; /* v75 收藏家稱號同步 */
  h.wRar=sanitizeEquipBonus(prof.eq).wRar;
  h.mpInput={x:0,y:0}; h.lock=null; h.target=null; h.defendTarget=null;
  h.cds=[0,0]; h.shield=0; h.downed=false; h.rootT=0; h.invuln=0; h.atkTimer=0;
@@ -6150,7 +7609,9 @@ function mpHostLaunch(session){
  MP.pendingStart=null;
  if(players.length<2){toast("隊友離開了，人數不足",3500);return;}
  const payload={pid:CHAT_PID,s:session,players:players,
-  rs:sanitizeRoomSettings(CHAT.settings),hb:G.bestNight};
+  rs:sanitizeRoomSettings(CHAT.settings),hb:G.bestNight,
+  co:CHAT.campOwner||CHAT_PID,
+  camp:sanitizeCampLayout(CHAT.campLayout||ensureCamp().placed)};
  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);
  setTimeout(()=>{if(MP.active&&MP.session===session)
   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);},700);
@@ -6169,6 +7630,8 @@ function mpSendSnapshot(){
  const snap={pid:CHAT_PID,s:MP.session,n:G.night,ph:phase,dw:dawnTimer>0?1:0,
   f:Math.round(fire.hp*10),tk:MP.teamKills,pz:MP.teamPaused?1:0,
   rs:sanitizeRoomSettings(MP.settings),hb:G.bestNight,
+  co:CHAT.campOwner||CHAT_PID,
+  camp:sanitizeCampLayout(CHAT.campLayout||ensureCamp().placed),
   pzi:MP.teamPaused?{by:MP.pausedBy,name:MP.pausedName,
    remainMs:Math.round(mpPauseRemainMs())}:null,
   players:MP.heroes.map(h=>({pid:h.mpOwner,name:h.mpName,cls:h.cls,
@@ -6297,13 +7760,16 @@ function mpGuestUpdate(dt){
 function mpGuestApplySnapshot(snap){
  if(!snap||snap.pid===CHAT_PID)return;
  if(!MP.active){ /* 錯過 mp_start：用 snapshot 的 players 中途同步進場 */
-  if(snap.players&&snap.ph==="night")
+  if(snap.players&&snap.ph==="night"){
+   if(snap.camp)applyCampOwner(snap.co||null,sanitizeCampLayout(snap.camp));
    mpEnterBattle(snap.players,false,snap.s,snap.rs,snap.hb);
+  }
   else return;
  }
  if(snap.s!==MP.session)return;
  MP.lastSnapAt=Date.now();
  if(snap.rs)MP.settings=sanitizeRoomSettings(snap.rs);
+ if(snap.camp)applyCampOwner(snap.co||CHAT.campOwner,sanitizeCampLayout(snap.camp));
  if(snap.hb!==undefined)MP.hostBestNight=Math.max(0,Math.round(+snap.hb)||0);
  if(snap.pzi&&snap.pzi.by){
   if(!MP.teamPaused||MP.pausedBy!==snap.pzi.by)
@@ -6326,6 +7792,7 @@ function mpGuestApplySnapshot(snap){
  for(const pl of snap.players||[]){ /* v70 同步隊友武器外觀與加成摘要 */
   const hh=byOwner[pl.pid]; if(!hh||pl.pid===CHAT_PID)continue;
   hh.mpEquip=sanitizeEquipBonus(pl.eq); hh.wRar=hh.mpEquip.wRar;
+  hh.mpCollector=hh.mpEquip.collector;
  }
  for(const row of snap.h||[]){
   const h=byOwner[row[0]]; if(!h)continue;
@@ -6394,7 +7861,7 @@ function mpGuestEnd(reason){
  $("overReason").textContent=reason==="heroes"?"全隊陣亡，營火隨之熄滅。":"怪物撲滅了營火的最後火光。";
  $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
   " 晚<br>全隊本次擊殺："+MP.teamKills+" 隻・自己擊殺："+MP.myKills+" 隻"
-  +(lastSettlementItem?("<br>🎁 結算裝備："+equipItemName(lastSettlementItem)):"");
+  +(lastSettlementItem?("<br>🎁 結算裝備："+equipItemName(lastSettlementItem)):"")+(lastSettlementCoins?("<br>🪙 營火幣 +"+lastSettlementCoins):"");
  $("overWrap").classList.add("open");
  refreshPhaseUI(); refreshHUD(); SFX.die(); save();
 }
@@ -6413,9 +7880,11 @@ function mpHandleBroadcast(ev,data){
   }
   return;
  }
- if(ev==="mp_start"){
-  if(!MP.active&&data.players)
+  if(ev==="mp_start"){
+  if(!MP.active&&data.players){
+   if(data.camp)applyCampOwner(data.co||null,sanitizeCampLayout(data.camp));
    mpEnterBattle(data.players,false,data.s,data.rs,data.hb);
+  }
   return;
  }
  if(ev==="mp_pause_req"){
@@ -6476,7 +7945,7 @@ function mpHandleBroadcast(ev,data){
    mpReturnToLobby("🏳️ 房主結束戰鬥","回到房間大廳，成長保留");}
   else if(data.kind==="dawn"){
    MP.fastPendingUntil=0; hideActionPrompt();
-   equipNightSettlement(Math.round(+data.cleared)||G.night); /* v70 客人黎明保底 */
+   equipNightSettlement(Math.round(+data.cleared)||G.night,true); /* v70 客人黎明保底 */
    G.night=Math.max(G.night,Math.round(+data.night)||G.night);
    banner("🌅 黎明・守住第 "+(data.cleared||G.night-1)+" 晚","血量回復10%，直接接下一晚",2600);
    SFX.dawn();
@@ -6581,6 +8050,16 @@ window.__game={
  equipEnhance,equipEnhanceCost,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
  EQ_AFFIX,EQ_SET,EQ_UNIQUE,EQ_PLUS_MAX,equipSynthesize,equipReroll,equipRerollCost,
  synthCandidates,eqAffixVal,rollAffixes,heroEqUniq,crownAnchor,drawCrown,sanitizeEquipItem,
+ freshEquipCodex,sanitizeEquipCodex,ensureEquipCodex,equipCodexBonus,myEquipCodexBonus,
+ recordEquipCodex,seedEquipCodexFromEquip,mergeEquipCodexData,switchCodexTab,
+ refreshEquipCodexPanel,capEquipBonus,
+ CAMP_ITEMS,CAMP_CATS,CAMP_SPOTS,freshCamp,sanitizeCamp,ensureCamp,campBonusOf,myCampBonus,
+ campBuy,campPlace,campCoinsForNight,awardCampCoins,mergeCampData,drawCampItem,drawCampDecor,
+ refreshCampPanel,campLayoutForView,sanitizeCampLayout,setCampOwner,applyCampOwner,
+ refreshCampOwnerUI,syncCampOwnerFromPresence,campPlacedCount,
+ get lastSettlementCoins(){return lastSettlementCoins;},
+ get codexTab(){return codexTab;},
+ get pendingEquipCodexNew(){return pendingEquipCodexNew;},
  GAME_VER,checkForUpdate,applyUpdate,refreshUpdateBanner,onNewVersionFound,parseRemoteVersion,
  sanitizeRoomSettings,currentRoomSettings,setRoomSetting,refreshRoomSettingsUI,
  requestTeamPause,requestTeamResume,mpHostSetPause,mpHostResume,mpPauseRemainMs,
