@@ -548,7 +548,6 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button class="iconBtn" id="btnCodex" title="怪物圖鑑">📖</button>
       <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
       <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
-      <button class="iconBtn" id="btnMute" title="音效開關">🔊</button>
       <button class="iconBtn" id="btnTopScale" title="上排選項收合/展開"></button>
     </div>
   </div>
@@ -604,7 +603,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.13</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.14</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -618,6 +617,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       </div>
       <div class="cloudBtns" id="cloudLoggedRow" style="display:none;"><button class="buyBtn" id="btnCloudSwitch">切換帳號</button></div>
       </div></div>
+    <div class="shopRow"><div class="shopIc">🔊</div>
+      <div class="shopMain"><b>音效</b><div>遊戲音效開關。</div></div>
+      <button class="buyBtn" id="btnSetSound">🔊 開啟中</button></div>
+    <div class="shopRow"><div class="shopIc">📳</div>
+      <div class="shopMain"><b>震動</b><div>受擊、首領來襲、掉好裝備時手機震動。</div></div>
+      <button class="buyBtn" id="btnSetVibrate">📳 開啟中</button></div>
     <div class="shopRow deleteRow"><div class="shopIc">🆕</div>
       <div class="shopMain"><b>刪除存檔・重新創角</b><div>只刪這台裝置並解除登入，雲端進度保留。點兩次確認。</div></div>
       <button class="buyBtn" id="btnNewGame" style="border-color:#ff8a7a;">刪除存檔</button></div>
@@ -799,7 +804,7 @@ const I18N_ID={
 "連續守夜・第 1 晚":"Bertahan terus・Malam 1","角色栽培":"Karakter","選職業・看屬性":"Pilih kelas・atribut",
 "暫停":"Jeda","回自己營地":"Kembali ke kemahku","鏡頭":"Kamera","回到預設鏡頭":"Reset kamera",
 "營地佈置":"Dekorasi kemah","裝備背包":"Tas perlengkapan","怪物圖鑑":"Ensiklopedia monster",
-"聊天大廳":"Lobi obrolan","玩法說明":"Cara bermain","音效開關":"Suara","上排選項收合/展開":"Sembunyikan/tampilkan menu",
+"聊天大廳":"Lobi obrolan","玩法說明":"Cara bermain","音效開關":"Suara","音效":"Suara","震動":"Getaran","開啟中":"Aktif","已關閉":"Mati","上排選項收合/展開":"Sembunyikan/tampilkan menu",
 "角色名字":"Nama karakter","改名 🪙100":"Ganti nama 🪙100",
 "角色顯示名（聊天／房間同步）・登入帳號不變":"Nama tampil (obrolan/ruangan)・akun login tetap",
 "目前版本":"Versi saat ini",
@@ -952,7 +957,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=213; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=214; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1972,7 +1977,7 @@ function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回�
 function announceEquipGain(it,prefix){
  const nm=equipItemName(it);
  toast((prefix||"🎁 獲得")+nm+"！"+equipBonusText(it),4200);
- if(it.rar>=3){banner("✨ "+nm+" ✨",equipBonusText(it),2000);SFX.fanfare();}
+ if(it.rar>=3){banner("✨ "+nm+" ✨",equipBonusText(it),2000);SFX.fanfare();buzz(it.rar>=5?[60,40,60,40,120]:[50,30,50]);}
  else SFX.heal();
 }
 function equipBonusText(it){
@@ -4567,6 +4572,33 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 window.addEventListener("pageshow",()=>audio());
 document.addEventListener("pointerdown",()=>audio(),true);
 document.addEventListener("touchstart",()=>audio(),{capture:true,passive:true});
+/* 2.14 震動效果＋開關（玩法說明） */
+let vibrateOn=true;
+try{vibrateOn=localStorage.getItem("flameVibrate")!=="0";}catch(e){}
+let hapticLabel=null,lastBuzzAt=0;
+function buzz(pat){
+ if(!vibrateOn)return;
+ try{
+  if(navigator.vibrate){navigator.vibrate(pat);return;}
+  /* iPhone Safari 無震動 API：用隱藏 switch 開關觸發系統觸感（iOS 17.4~26.4 有效；
+     iOS 26.5 後蘋果封鎖程式觸發，只剩手指真的點到開關才震，遊戲事件無法觸發） */
+  const now=Date.now(); if(now-lastBuzzAt<70)return; lastBuzzAt=now;
+  if(!hapticLabel){
+   hapticLabel=document.createElement("label");
+   hapticLabel.setAttribute("aria-hidden","true");
+   hapticLabel.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;";
+   const inp=document.createElement("input");
+   inp.type="checkbox";inp.setAttribute("switch","");inp.tabIndex=-1;
+   hapticLabel.appendChild(inp);document.body.appendChild(hapticLabel);
+  }
+  const ticks=Array.isArray(pat)?Math.min(3,Math.ceil(pat.length/2)):1;
+  for(let i=0;i<ticks;i++)setTimeout(()=>{try{hapticLabel.click();}catch(e){}},i*90);
+ }catch(e){}
+}
+function refreshSettingBtns(){
+ const sb=$("btnSetSound");if(sb)sb.textContent=G.muted?"🔇 已關閉":"🔊 開啟中";
+ const vb=$("btnSetVibrate");if(vb)vb.textContent=vibrateOn?"📳 開啟中":"📴 已關閉";
+}
 function tone(f,dur,type,vol,slide){
  const ac=audio(); if(!ac) return;
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
@@ -5372,7 +5404,7 @@ function refreshPhaseUI(){
 function refreshHUD(){
  setText("charName",G.name);
  setText("charBest","最高 第 "+G.bestNight+" 晚");
- $("btnMute").textContent=G.muted?"🔇":"🔊";
+ refreshSettingBtns();
  setText("phasePill",phase==="night"&&dawnTimer>0?("🌅 第 "+G.night+" 晚")
   :phase==="night"?("🌙 第 "+G.night+" 晚"):"");
  for(const s of skillBtnEls){
@@ -5469,7 +5501,7 @@ function spawnEnemyItem(item){
  markSeen(e.type); /* v65 圖鑑：遇見標記 */
  enemies.push(e);
  spawnParticles(x,y-16,item.boss?"#ffd23e":"#b07fe8",item.boss?36:14,170,0.6,4);
- if(item.boss) banner("👑 首領來襲！","擊敗它，守住營火",2400);
+ if(item.boss){banner("👑 首領來襲！","擊敗它，守住營火",2400);buzz([70,40,70]);}
  return e;
 }
 function beginNight(){
@@ -5786,12 +5818,14 @@ function damageHero(h,raw,magic){
   addFloat(h.x,h.y-42,"-"+dmg.toFixed(1),"#ff8a7a",16);
   spawnParticles(h.x,h.y-24,"#e5484d",8,140,0.45,3.5);
   SFX.hurt();
+  if(!h.mpOwner||h.mpOwner===CHAT_PID)buzz(35);
  }
  if(h.hp<=0){
   h.hp=0; h.downed=true; h.target=null; if(h.lock){h.lock.lockHero=null;h.lock=null;} h.vx=h.vy=0; /* v30 角色死解除鎖定，怪恢復衝營火 */
   spawnParticles(h.x,h.y-16,"#e5484d",26,190,0.8,4.5);
   addFloat(h.x,h.y-46,"✖","#ff8a7a",20);
   SFX.die();
+  if(!h.mpOwner||h.mpOwner===CHAT_PID)buzz([90,50,140]);
   if(activeHeroes().every(x=>x.downed)){refreshHUD();if(!MP.active||MP.isHost)gameOver("heroes");return;}
   toast(h.mpOwner&&h.mpOwner!==CHAT_PID?("⚠️ "+(h.mpName||"隊友")+" 陣亡了！"):"⚠️ 你陣亡了！",2600);
  }
@@ -8652,9 +8686,16 @@ function bindUI(){
   try{localStorage.setItem("flameTopCollapsed",collapsed?"0":"1");}catch(e){}
   syncTopCollapse();
  });
- $("btnMute").addEventListener("click",()=>{
+ $("btnSetSound").addEventListener("click",()=>{
   G.muted=!G.muted; refreshHUD(); save();
   toast(G.muted?"🔇 音效已關閉":"🔊 音效已開啟",1200);
+ });
+ $("btnSetVibrate").addEventListener("click",()=>{
+  vibrateOn=!vibrateOn;
+  try{localStorage.setItem("flameVibrate",vibrateOn?"1":"0");}catch(e){}
+  refreshSettingBtns();
+  if(vibrateOn)buzz(60);
+  toast(vibrateOn?"📳 震動已開啟":"📴 震動已關閉",1200);
  });
  $("btnCloudCreate").addEventListener("click",()=>{audio();createCloudAccount();});
  $("btnCloudLoad").addEventListener("click",()=>{audio();loadCloudAccount();});
