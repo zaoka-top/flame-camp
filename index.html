@@ -616,7 +616,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.33</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.35</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1008,7 +1008,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=233; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=235; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -4519,7 +4519,8 @@ const fire={x:CX,y:CY,hp:40,hurtFlash:0}; /* v33 火焰血量小數字尺度 */
 const teamCenter={x:CX,y:CY+70};
 let enemies=[],projectiles=[],particles=[],floats=[],drops=[],arcs=[];
 let enemySeq=0;
-let spawnQueue=[],spawnTimer=0,nightTotal=0,nightKills=0,runKills=0; /* v38 runKills=本輪擊殺，入夜歸零、連續守夜累加到失敗 */
+let spawnQueue=[],spawnTimer=0,spawnClock=0,nightTotal=0,nightKills=0,runKills=0;
+const SPAWN_WINDOW=15,SPAWN_SAFETY_CAP=300; /* 2.35 每批15秒內全出；300僅防當機安全上限 */ /* v38 runKills=本輪擊殺，入夜歸零、連續守夜累加到失敗 */
 const heroes=SLOT_IDS.map((key,i)=>({
  idx:i,key,slotName:SLOT_NAMES[i],cls:DEFAULT_CLASSES[key],def:classDef(DEFAULT_CLASSES[key]),
  guardA:SLOT_GUARD[i].guardA,guardR:SLOT_GUARD[i].guardR,formOff:SLOT_GUARD[i].formOff,
@@ -5513,7 +5514,7 @@ function buildHUD(){
  }
  refreshAutoCastBtn();
 }
-function nightEnemyTotal(n){const base=n%5===0?12+n*2:16+n*5;
+function nightEnemyTotal(n){const base=16+n*5; /* 2.35 首領夜同公式，首領在佇列額外+1 */
  const solo=Math.max(6,Math.round(base*0.45));
  /* v64 多人縮放：每多1人怪物數量+60%（血量見 makeEnemy +40%/人，攻擊不變） */
  return MP.active?Math.round(solo*(1+0.6*(mpCount()-1))):solo;}
@@ -5871,6 +5872,22 @@ function spawnNextEnemy(){
  const item=spawnQueue.shift(); if(!item) return null;
  return spawnEnemyItem(item);
 }
+/* 2.35 每批怪以自己的開始時刻起算：開夜/快速過夜立即進場計入，
+   其餘依 15秒÷該批總數 均勻排程，15秒內佇列清空、一個不少。 */
+function scheduleSpawnBatch(q,burst){
+ const total=q.length,interval=total?SPAWN_WINDOW/total:0;
+ q.forEach((item,i)=>{item.spawnDue=spawnClock+(i<burst?0:(i-burst+1)*interval);});
+ return q;
+}
+function spawnDueEnemies(){
+ let alive=enemies.reduce((a,e)=>a+(e.dead?0:1),0);
+ for(let i=0;i<spawnQueue.length&&alive<SPAWN_SAFETY_CAP;){
+  const item=spawnQueue[i];
+  if((item.spawnDue||0)<=spawnClock+1e-9){
+   spawnQueue.splice(i,1); spawnEnemyItem(item); alive++;
+  }else i++;
+ }
+}
 function spawnEnemyItem(item){
  const a=rnd(0,Math.PI*2);
  const x=clamp(CX+Math.cos(a)*515,36,WORLD-36);
@@ -5887,11 +5904,11 @@ function beginNight(){
  dawnTimer=0; nightGotBlue=false; lastSettlementItem=null;
  MP.fastPendingUntil=0; hideActionPrompt();
  enemies=[];projectiles=[];drops=[];spawnQueue=buildNightQueue(G.night);
- nightTotal=spawnQueue.length; nightKills=0; spawnTimer=0;
+ nightTotal=spawnQueue.length; nightKills=0; spawnTimer=0; spawnClock=0;
  recordBest(G.night);
  for(const h of activeHeroes()){h.target=null;h.lock=null;h.cds=[0,0];h.rootT=0;h.defendTarget=null;}
  const burst=Math.min(MP.active?2*mpCount():2,spawnQueue.length);
- for(let i=0;i<burst;i++) spawnNextEnemy();
+ scheduleSpawnBatch(spawnQueue,burst); spawnDueEnemies();
  refreshPhaseUI(); refreshHUD();
  if(MP.active&&MP.isHost)mpBroadcastEvent("night",{night:G.night});
  banner("🌙 第 "+G.night+" 晚",
@@ -5929,12 +5946,13 @@ function fastSkipNight(opts){
   h.mp=d.maxMp; h.shield=0; h.cds=[0,0];
  }
  fire.hp=clamp(fire.hp+fireMax()*0.15,0,fireMax());
- /* 下一晚整批怪加入出怪佇列（與場上/佇列中的舊怪累積），先立刻進場 4 隻 */
+ /* 下一晚整批怪加入出怪佇列（與場上/佇列中的舊怪累積），先立刻進場 4 隻；
+    2.35 無場上上限（僅300安全上限），該批15秒內全出、一個不少 */
  const q=buildNightQueue(G.night);
  nightTotal+=q.length;
- const burst=q.slice(0,4);
- spawnQueue.push(...q.slice(4));
- for(const item of burst) spawnEnemyItem(item);
+ scheduleSpawnBatch(q,Math.min(4,q.length));
+ spawnQueue.push(...q);
+ spawnDueEnemies();
  refreshPhaseUI(); refreshHUD(); refreshFastBtn();
  hideActionPrompt(); MP.fastPendingUntil=0; MP.fastPromptPid=null;
  if(MP.active&&MP.isHost){mpBroadcastEvent("fast",{night:G.night,by:opts.by||CHAT_PID,
@@ -6251,6 +6269,15 @@ function updateLocks(){
  if(phase!=="night"){for(const h of activeHeroes()){h.lock=null;h.target=null;}return;}
  for(const h of activeHeroes()){
   if(h.lock&&(h.lock.dead||h.downed)){if(h.lock.lockHero===h)h.lock.lockHero=null;h.lock=null;}
+  /* 2.34 不可達鎖定解除：近戰角色鎖到營火圈外遠程怪、距離超過射程一截時，
+     角色到圈邊也打不到，鎖死會讓整晚卡住。解除並冷卻2.5秒，角色回防、
+     怪依新距離帶跟進營火圈後重新鎖定。遠程職業射程夠，不受影響。 */
+  if(h.lock&&h.lock.ranged&&!h.def.ranged){
+   const ld=Math.hypot(h.lock.x-h.x,h.lock.y-h.y);
+   if(ld>h.def.range+h.lock.r+18&&enemyFireDist(h.lock)>CAMP_R+15){
+    h.lock.lockBreakT=2.5; if(h.lock.lockHero===h)h.lock.lockHero=null; h.lock=null;
+   }
+  }
  }
  for(const e of enemies){
   if(e.lockHero&&(e.dead||e.lockHero.downed||e.lockHero.lock!==e)) e.lockHero=null;
@@ -6261,7 +6288,7 @@ function updateLocks(){
   /* v37 回防優先：已指派回防打營火怪的角色只鎖那隻，不被路過的怪帶走 */
   const dt=(h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero&&isHittingFire(h.defendTarget))?h.defendTarget:null;
   for(const e of enemies){
-   if(e.dead||e.lockHero) continue;
+   if(e.dead||e.lockHero||e.lockBreakT>0) continue;
    if(dt&&e!==dt) continue;
    /* v37 不搶別人正在回防的那隻（一隻怪只被一人鎖） */
    if(activeHeroes().some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
@@ -6600,15 +6627,10 @@ function update(dt){
    for(const hh of activeHeroes())fr+=equipBonusForHero(hh).fireRegen;
   fire.hp=clamp(fire.hp+fr*dt,0,fireMax());}
 
- /* 刷怪 */
- if(phase==="night"&&spawnQueue.length){
-  spawnTimer-=dt;
-  const alive=enemies.filter(e=>!e.dead).length;
-  const cap=6+Math.min(4,G.night)+(MP.active?3*(mpCount()-1):0);
-  if(spawnTimer<=0&&alive<cap){
-   spawnTimer=Math.max(1.0,2.0-G.night*0.06); /* v60 單人出怪放慢 */
-   spawnNextEnemy();
-  }
+ /* 刷怪：2.35 依每批排程15秒內全出，不受場上數量上限卡佇列（僅300安全上限） */
+ if(phase==="night"){
+  spawnClock+=dt;
+  if(spawnQueue.length)spawnDueEnemies();
  }
 
  /* v30 先更新相互鎖定再跑英雄邏輯 */
@@ -6661,8 +6683,13 @@ function update(dt){
     if(td>want+24){goalX=target.x-(target.x-h.x)/td*want;goalY=target.y-(target.y-h.y)/td*want;}
     else if(td<118){goalX=h.x-(target.x-h.x)/td*90;goalY=h.y-(target.y-h.y)/td*90;}
     else{goalX=h.x;goalY=h.y;}
+   }else if(td>h.def.range+target.r){
+    /* 2.34 戰士未進射程直接朝怪接近（站在自己這側64處）：
+       舊目標點「怪往營火56處」在怪近營火對側時會卡在火堆邊（距離113>射程109），
+       怪在圈外時目標點被夾到圈邊、角色到邊就停（距離144打不到），整晚卡死。 */
+    goalX=target.x-(target.x-h.x)/td*64; goalY=target.y-(target.y-h.y)/td*64;
    }else{
-    /* 戰士站在怪與營火之間 */
+    /* 戰士已進射程：站在怪與營火之間 */
     const a=Math.atan2(fire.y-target.y,fire.x-target.x);
     goalX=target.x+Math.cos(a)*56; goalY=target.y+Math.sin(a)*56;
    }
@@ -6686,6 +6713,13 @@ function update(dt){
   if(gd>10){
    const sp=d.moveSpeed*clamp(gd/70,0.32,1);
    desX=gdx/gd*sp; desY=gdy/gd*sp;
+   /* 2.34 繞火轉向：目標在營火對側時直線會卡在火堆邊（戰士隔火距離112打不到怪），
+      靠近營火且目標在對側就加切線分量繞過去，不再隔火僵持。 */
+   const hfx=h.x-fire.x,hfy=h.y-fire.y,hfd=Math.hypot(hfx,hfy);
+   if(phase==="night"&&hfd>0.01&&hfd<78&&((goalX-fire.x)*hfx+(goalY-fire.y)*hfy)<0){
+    const cross=hfx*gdy-hfy*gdx,sgn=cross>=0?1:-1;
+    desX+=(-hfy/hfd)*sgn*sp*0.9; desY+=(hfx/hfd)*sgn*sp*0.9;
+   }
   }
   /* 英雄彼此分離，不疊點 */
   for(const o of activeHeroes()){
@@ -6738,6 +6772,7 @@ function update(dt){
    e.atkAnim=Math.max(0,e.atkAnim-dt);
    e.atkCd-=dt;
    e.slow=Math.max(0,e.slow-dt);
+   e.lockBreakT=Math.max(0,(e.lockBreakT||0)-dt);
    e.spawnT=Math.max(0,e.spawnT-dt);
    /* 2.17 獵人怪衝角色（每人同時最多3隻，滿了先衝營火等空位）；其餘衝營火，進範圍被鎖定改打角色 */
    let heroTarget=(e.lockHero&&!e.lockHero.downed)?e.lockHero:null;
@@ -6766,8 +6801,12 @@ function update(dt){
    else if(heroTarget){
     /* 打角色：追打目標英雄，遠程保持射程 */
     if(e.ranged){
-     if(dist>213){desX=dx/dist*sp;desY=dy/dist*sp;}
-     else if(dist<125){desX=-dx/dist*sp*0.8;desY=-dy/dist*sp*0.8;}
+     /* 2.34 遠程獵人距離帶修正：第19夜雷霆巨鳥舊帶213/125，停在200射角色卻進不了
+        鎖定範圍185，自動角色永遠鎖不到；鎖到後又退到營火圈外，戰士到圈邊距離155
+        超過射程109打不到、鎖定不解除，場上卡滿佇列不出＝打沒停。
+        新帶：接近到104、退到88以內才退（戰士射程92+怪半徑約109可命中；被分離推到圈外也會自己跟進）。 */
+     if(dist>104){desX=dx/dist*sp;desY=dy/dist*sp;}
+     else if(dist<88){desX=-dx/dist*sp*0.8;desY=-dy/dist*sp*0.8;}
     }else if(dist>e.range*0.85){
      const sx=tx+Math.cos(e.slotAngle)*e.range*0.85;
      const sy=ty+Math.sin(e.slotAngle)*e.range*0.85;
@@ -11277,7 +11316,7 @@ window.__game={
  get G(){return G;},set G(v){G=v;},
  get phase(){return phase;},get heroes(){return heroes;},
  get enemies(){return enemies;},get fire(){return fire;},
- get queue(){return spawnQueue;},get paused(){return paused;},get dawnTimer(){return dawnTimer;},get lastClearedNight(){return lastClearedNight;},
+ get queue(){return spawnQueue;},get spawnClock(){return spawnClock;},SPAWN_WINDOW,SPAWN_SAFETY_CAP,scheduleSpawnBatch,spawnDueEnemies,get paused(){return paused;},get dawnTimer(){return dawnTimer;},get lastClearedNight(){return lastClearedNight;},
  get projectiles(){return projectiles;},get drops(){return drops;},get autoCastCount(){return autoCastCount;},
  CLASSES,SKILLS,ENEMY_TYPES,derivedFor,fireMax,fireRegen,
  SLOT_IDS,SLOT_NAMES,DEFAULT_CLASSES,setHeroClass,syncHeroClasses,heroByKey,heroLabel,
