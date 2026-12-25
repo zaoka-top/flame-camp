@@ -393,7 +393,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  padding:8px 4px;text-align:center;font-size:11.5px;font-weight:900;color:var(--mut);min-width:0;cursor:pointer;}
 .eqSlot b{display:block;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .eqSlot .eqIc{font-size:24px;line-height:1.25;}
-#equipBag{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+#equipBag{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
 .eqCell{background:var(--panel2);border:2px solid rgba(232,182,76,.35);border-radius:11px;
  padding:6px 2px 5px;text-align:center;min-width:0;cursor:pointer;color:var(--txt);font-family:inherit;}
 .eqCell .eqIc{font-size:21px;line-height:1.2;}
@@ -411,7 +411,16 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  border:1.5px solid rgba(232,182,76,.45);border-radius:9px;padding:6px 10px;margin-bottom:9px;line-height:1.5;}
 #equipDetail .eqAffix{color:#9fd8ff;} #equipDetail .eqUniq{color:#ffd23e;}
 #equipDetail .up{color:#7dff8a;} #equipDetail .dn{color:#ff8a7a;}
-@media(max-width:560px){#equipBag{grid-template-columns:repeat(4,1fr);}}
+.eqCell.eqDark{background:rgba(0,0,0,.55);border-color:rgba(120,120,140,.3);}
+.eqCell.eqDark .eqIc{filter:grayscale(1) brightness(.22);opacity:.6;}
+.eqCell.eqDark .eqNm{color:#6a6a7a;}
+.eqCell.eqDark .eqPlus{color:#55556a;}
+.eqCell.eqWorn{box-shadow:0 0 0 2px #7dff8a inset,0 0 10px rgba(125,255,138,.35);}
+.eqWornTag{display:inline-block;background:#2f7a46;color:#eaffea;border-radius:6px;padding:0 5px;font-size:9.5px;font-weight:900;margin-left:3px;vertical-align:1px;}
+@keyframes eqFlashOk{0%{box-shadow:0 0 0 3px #ffd23e,0 0 26px #ffd23e;}100%{box-shadow:none;}}
+@keyframes eqFlashFail{0%{filter:grayscale(1) brightness(.45);}100%{filter:none;}}
+.eqCell.eqFlashOk{animation:eqFlashOk .9s ease-out;}
+.eqCell.eqFlashFail{animation:eqFlashFail .7s ease-out;}
 /* 裝備圖鑑分頁＋25格收集（2.13 紅裝） */
 .codexTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px;}
 .codexTab{border-radius:10px;border:2px solid rgba(232,182,76,.5);background:rgba(0,0,0,.35);
@@ -607,7 +616,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.25</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.26</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -735,8 +744,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <button class="closeX" data-close="equipWrap">✕</button>
     <h2>🎒 裝備</h2>
     <div class="sub">什麼怪掉什麼套裝（普通 5%・精英 25%・首領必掉）・同零件強化，失敗只損失材料</div>
-    <div id="equipHead"><span id="equipIron">🧩 強化材料 0 件</span><span id="equipPower">⚡ 戰力 0</span>
-      <button class="roomBtn" id="btnEnhanceAll">⭐ 一鍵強化穿戴</button></div>
+    <div id="equipHead"><span id="equipIron">🧩 強化材料 0 件</span><span id="equipPower">⚡ 戰力 0</span></div>
     <div id="equipSetLine"></div>
     <div id="equipWorn"></div>
     <div id="equipBag"></div>
@@ -839,7 +847,7 @@ const I18N_ID={
 "打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・500: gelar+bingkai emas・1000: warna langka",
 "拿到過就永久點亮・每格傷害+0.5%・部位全集與獨特全收集另有加成":"Pernah dapat = menyala permanen・tiap kotak damage +0,5%・bonus koleksi lengkap",
 "打怪掉裝備・每晚結算保底 1 件・連 3 晚沒藍裝，第 4 晚必掉藍裝":"Monster menjatuhkan perlengkapan・minimal 1 tiap malam・3 malam tanpa biru, malam ke-4 pasti biru",
-"一鍵分解白綠":"Bongkar putih+hijau","🧩 一鍵合成":"🧩 Sintesis semua","點一件裝備看數值":"Ketuk perlengkapan untuk detail",
+"一鍵分解白綠":"Bongkar putih+hijau","🧩 一鍵合成":"🧩 Sintesis semua","點一件裝備看數值":"Ketuk perlengkapan untuk detail","⭐ 強化一次（材料":"⭐ Perkuat 1x (bahan ","・成功率":"・peluang ","：打":"：kalahkan ","掉落":" untuk drop",
 "100殺解鎖寵物+傷害0.5%・500殺稱號金框+0.5%・1000殺異色+1%・5000殺剋星金光+1%・10000殺傳說皇冠+1.5%":"100 kill: hewan+damage 0,5%・500: gelar+bingkai emas+0,5%・1000: warna langka+1%・5000: cahaya emas+1%・10000: legenda+mahkota+1,5%",
 "打怪掉裝備（普通 3%・精英 15%・首領 30%）・3 件同部位同品質可合成升階":"Monster menjatuhkan perlengkapan (biasa 3%・elit 15%・bos 30%)・3 item sejenis bisa digabung",
 "依部位排序":"Urut bagian","依品質排序":"Urut kualitas","史萊姆殺手":"Pemburu Slime","史萊姆剋星":"Musuh Slime","史萊姆傳說":"Legenda Slime","蝙蝠殺手":"Pemburu Kelelawar","蝙蝠剋星":"Musuh Kelelawar","蝙蝠傳說":"Legenda Kelelawar","骷髏殺手":"Pemburu Tengkorak","骷髏剋星":"Musuh Tengkorak","骷髏傳說":"Legenda Tengkorak","蜘蛛殺手":"Pemburu Laba-laba","蜘蛛剋星":"Musuh Laba-laba","蜘蛛傳說":"Legenda Laba-laba","獸人殺手":"Pemburu Orc","獸人剋星":"Musuh Orc","獸人傳說":"Legenda Orc","法師怪殺手":"Pemburu Penyihir","法師怪剋星":"Musuh Penyihir","法師怪傳說":"Legenda Penyihir","野狼殺手":"Pemburu Serigala","野狼剋星":"Musuh Serigala","野狼傳說":"Legenda Serigala","哥布林殺手":"Pemburu Goblin","哥布林剋星":"Musuh Goblin","哥布林傳說":"Legenda Goblin","幽靈殺手":"Pemburu Hantu","幽靈剋星":"Musuh Hantu","幽靈傳說":"Legenda Hantu","石像鬼殺手":"Pemburu Gargoyle","石像鬼剋星":"Musuh Gargoyle","石像鬼傳說":"Legenda Gargoyle","吸血鬼殺手":"Pemburu Vampir","吸血鬼剋星":"Musuh Vampir","吸血鬼傳說":"Legenda Vampir","暗黑騎士殺手":"Pemburu Ksatria gelap","暗黑騎士剋星":"Musuh Ksatria gelap","暗黑騎士傳說":"Legenda Ksatria gelap","毒菇怪殺手":"Pemburu Jamur racun","毒菇怪剋星":"Musuh Jamur racun","毒菇怪傳說":"Legenda Jamur racun","烈鬃野豬殺手":"Pemburu Babi hutan api","烈鬃野豬剋星":"Musuh Babi hutan api","烈鬃野豬傳說":"Legenda Babi hutan api","沙漠毒蠍殺手":"Pemburu Kalajengking gurun","沙漠毒蠍剋星":"Musuh Kalajengking gurun","沙漠毒蠍傳說":"Legenda Kalajengking gurun","冰霜元素殺手":"Pemburu Elemen es","冰霜元素剋星":"Musuh Elemen es","冰霜元素傳說":"Legenda Elemen es","熔岩魔像殺手":"Pemburu Golem lava","熔岩魔像剋星":"Musuh Golem lava","熔岩魔像傳說":"Legenda Golem lava","暗影刺客殺手":"Pemburu Pembunuh bayangan","暗影刺客剋星":"Musuh Pembunuh bayangan","暗影刺客傳說":"Legenda Pembunuh bayangan","雷霆巨鳥殺手":"Pemburu Burung petir","雷霆巨鳥剋星":"Musuh Burung petir","雷霆巨鳥傳說":"Legenda Burung petir","遠古樹人殺手":"Pemburu Pohon kuno","遠古樹人剋星":"Musuh Pohon kuno","遠古樹人傳說":"Legenda Pohon kuno","獸人":"Orc","法師怪":"Penyihir","暗黑騎士":"Ksatria gelap","怪物衝營火——⚔️獵人怪會衝角色打，守住營火到黎明！":"Monster menyerang api——⚔️pemburu menyerangmu, jaga api sampai fajar!","我的紀錄":"Rekor saya","紀錄":"Rekor","實力":"Kekuatan","營地":"Kemah","總擊殺":"Total kill","陣亡":"Kalah",
@@ -863,7 +871,7 @@ const I18N_ID={
 "出戰中（點我休息）":"Bertarung (ketuk: istirahat)","空格・點寵物出戰":"Kosong・ketuk hewan",
 "解鎖第一隻寵物":"Buka hewan pertama","已解鎖":"Terbuka",
 "新版本":"Versi baru","點我更新":"Ketuk untuk update","稍後":"Nanti",
-"什麼怪掉什麼套裝（普通 5%・精英 25%・首領必掉）・同零件強化，失敗只損失材料":"Monster menjatuhkan set-nya (biasa 5%・elit 25%・bos pasti)・perkuat dengan item sama, gagal hanya kehilangan bahan","20套套裝・60格收集次數五階換框・每階永久傷害加成":"20 set・60 kotak koleksi 5 tingkat bingkai・bonus damage permanen tiap tingkat","⭐ 一鍵強化穿戴":"⭐ Perkuat semua terpakai","⭐ 一鍵強化":"⭐ Perkuat semua","強化材料":"Bahan perkuat","套裝效果":"Efek set","套裝：穿2件同套裝觸發效果":"Set: pakai 2 item set sama untuk efek","無備用零件":"Tidak ada item cadangan","備用零件":"Item cadangan","點一件裝備看數值":"Ketuk perlengkapan untuk detail","穿戴中":"Terpakai","收集":"Koleksi","次":"x","材料":"Bahan","下階成功率":"Peluang naik","已滿 +20":"Maks +20","已點亮":"Terbuka","尚未收集":"Belum terkumpul","皇冠滿階":"Mahkota maks","銀框":"Bingkai perak","金框":"Bingkai emas","彩虹框":"Bingkai pelangi","👑皇冠":"👑Mahkota","已收集":"Terkumpul","圖鑑加成：傷害":"Bonus koleksi: damage","套裝收藏家稱號已解鎖":"Gelar kolektor set terbuka","收集次數 1/10/50/200/1000 次五階換框":"Koleksi 1/10/50/200/1000x = 5 tingkat bingkai","目前穿":"Terpakai","件":"item","空缺，穿上直接變強":"kosong, pakai langsung lebih kuat","與穿戴中":"Dibanding terpakai","比：":" : ","差不多":"hampir sama","戰鬥中只能看，回大廳才能換裝/強化":"Di pertempuran hanya lihat; ganti/perkuat di lobi","戰鬥中不能換裝，回大廳再換":"Tidak bisa ganti di pertempuran","戰鬥中不能強化，回大廳再處理":"Tidak bisa perkuat di pertempuran","已強化到上限":"Sudah maks perkuat","材料不足：強化需要1件同樣的":"Bahan kurang: perlu 1 item sama","強化成功！":"Perkuat berhasil!","強化失敗，材料消失":"Perkuat gagal, bahan hilang","成功率":"peluang","一鍵強化完成：嘗試":"Perkuat semua selesai: coba","成功":"berhasil","沒有可強化的材料（需要同套裝同部位零件）":"Tidak ada bahan (perlu item set+bagian sama)","材料+1・":"Bahan+1・","獲得":"Dapat","裝備圖鑑新收集：":"Koleksi baru: ","掉落：":"Jatuhan: ","零件":"item","套裝收藏家":"Kolektor set","史萊姆套":"Set Slime","侵蝕劍":"Pedang Korosi","腐蝕衣":"Baju Korosi","開口鞋":"Sepatu Sobek","營火回復+0.1/秒":"Api pulih +0,1/dtk","營火回復+0.3/秒・擊殺回復營火":"Api pulih +0,3/dtk・kill memulihkan api","2件：營火回復+0.1/秒":"2 item: Api pulih +0,1/dtk","3件：營火回復+0.3/秒・擊殺回復營火":"3 item: Api pulih +0,3/dtk・kill memulihkan api","蝙蝠套":"Set Kelelawar","夜翼刃":"Bilah Sayap Malam","蝠翼披":"Jubah Sayap","迴聲墜":"Liontin Gema","攻速+8%":"Kecepatan serang +8%","每第5下範圍傷害":"Serangan ke-5 area","2件：攻速+8%":"2 item: Kecepatan serang +8%","3件：每第5下範圍傷害":"3 item: Serangan ke-5 area","骷髏套":"Set Tengkorak","骸骨劍":"Pedang Tulang","骸骨甲":"Armor Tulang","顱骨戒":"Cincin Tengkorak","血量+10%":"HP +10%","受傷反彈傷害":"Pantulkan damage","2件：血量+10%":"2 item: HP +10%","3件：受傷反彈傷害":"3 item: Pantulkan damage","蜘蛛套":"Set Laba-laba","毒牙刃":"Bilah Taring","蛛絲衣":"Baju Sutra","蛛眼墜":"Liontin Mata","命中緩速":"Hit memperlambat","緩速敵人受傷+20%":"Musuh lambat kena +20%","2件：命中緩速":"2 item: Hit memperlambat","3件：緩速敵人受傷+20%":"3 item: Musuh lambat kena +20%","獸人套":"Set Orc","裂顱斧":"Kapak Tengkorak","獸皮甲":"Armor Kulit","獠牙墜":"Liontin Taring","傷害+10%":"Damage +10%","擊殺短暫狂暴":"Kill: mengamuk sebentar","2件：傷害+10%":"2 item: Damage +10%","3件：擊殺短暫狂暴":"3 item: Kill: mengamuk sebentar","法師套":"Set Penyihir","奧術杖":"Tongkat Arcana","奧術袍":"Jubah Arcana","魔力墜":"Liontin Mana","技能冷卻-10%":"Cooldown skill -10%","技能傷害+30%":"Damage skill +30%","2件：技能冷卻-10%":"2 item: Cooldown skill -10%","3件：技能傷害+30%":"3 item: Damage skill +30%","野狼套":"Set Serigala","野狼爪":"Cakar Serigala","狼皮甲":"Armor Serigala","狼牙墜":"Liontin Serigala","暴擊+8%":"Kritikal +8%","暴擊追加一次攻擊":"Kritikal: serangan ekstra","2件：暴擊+8%":"2 item: Kritikal +8%","3件：暴擊追加一次攻擊":"3 item: Kritikal: serangan ekstra","哥布林套":"Set Goblin","暗影匕":"Belati Bayangan","破布衣":"Baju Robek","金幣墜":"Liontin Koin","營火幣+20%":"Koin api +20%","裝備掉落率+10%":"Drop perlengkapan +10%","2件：營火幣+20%":"2 item: Koin api +20%","3件：裝備掉落率+10%":"3 item: Drop perlengkapan +10%","幽靈套":"Set Hantu","幽冥刃":"Bilah Arwah","幽魂衣":"Baju Arwah","幽冥墜":"Liontin Arwah","暴擊傷害+30%":"Damage kritikal +30%","攻擊無視防禦（傷害+15%）":"Abaikan pertahanan (damage +15%)","2件：暴擊傷害+30%":"2 item: Damage kritikal +30%","3件：攻擊無視防禦（傷害+15%）":"3 item: Abaikan pertahanan (damage +15%)","石像鬼套":"Set Gargoyle","石像劍":"Pedang Batu","石像甲":"Armor Batu","石心墜":"Liontin Batu","被打獲得護盾":"Kena pukul: perisai","護盾破裂範圍傷害":"Perisai pecah: damage area","2件：被打獲得護盾":"2 item: Kena pukul: perisai","3件：護盾破裂範圍傷害":"3 item: Perisai pecah: damage area","吸血鬼套":"Set Vampir","嗜血刃":"Bilah Darah","血蝠衣":"Baju Darah","血之墜":"Liontin Darah","擊殺回血":"Kill memulihkan HP","命中吸血":"Hit menyerap HP","2件：擊殺回血":"2 item: Kill memulihkan HP","3件：命中吸血":"3 item: Hit menyerap HP","暗黑騎士套":"Set Ksatria Gelap","暗黑劍":"Pedang Gelap","暗黑甲":"Armor Gelap","暗黑墜":"Liontin Gelap","對低血敵傷害+20%":"Damage ke musuh HP rendah +20%","敵血<15%傷害+50%":"HP musuh <15%: damage +50%","2件：對低血敵傷害+20%":"2 item: Damage ke musuh HP rendah +20%","3件：敵血<15%傷害+50%":"3 item: HP musuh <15%: damage +50%","毒菇套":"Set Jamur Racun","毒菇杖":"Tongkat Jamur","毒菇衣":"Baju Jamur","孢子墜":"Liontin Spora","命中中毒":"Hit meracuni","毒傷可疊加":"Racun bisa menumpuk","2件：命中中毒":"2 item: Hit meracuni","3件：毒傷可疊加":"3 item: Racun bisa menumpuk","野豬套":"Set Babi Hutan","獠牙槍":"Tombak Taring","鬃毛甲":"Armor Bulu","豬牙墜":"Liontin Babi","移速+10%":"Kecepatan gerak +10%","衝鋒首擊增傷":"Serangan pertama lebih kuat","2件：移速+10%":"2 item: Kecepatan gerak +10%","3件：衝鋒首擊增傷":"3 item: Serangan pertama lebih kuat","毒蠍套":"Set Kalajengking","蠍尾刃":"Bilah Ekor","蠍殼甲":"Armor Cangkang","蠍毒墜":"Liontin Racun","毒傷+50%":"Damage racun +50%","中毒敵人緩速":"Musuh beracun melambat","2件：毒傷+50%":"2 item: Damage racun +50%","3件：中毒敵人緩速":"3 item: Musuh beracun melambat","冰霜套":"Set Es","冰晶杖":"Tongkat Es","冰晶甲":"Armor Es","冰晶墜":"Liontin Es","命中緩速加深":"Hit memperlambat kuat","機率冰凍敵人":"Peluang membekukan","2件：命中緩速加深":"2 item: Hit memperlambat kuat","3件：機率冰凍敵人":"3 item: Peluang membekukan","熔岩套":"Set Lava","熔岩劍":"Pedang Lava","熔岩甲":"Armor Lava","熔心墜":"Liontin Lava","命中灼燒":"Hit membakar","灼燒敵人死亡爆炸":"Musuh terbakar meledak saat mati","2件：命中灼燒":"2 item: Hit membakar","3件：灼燒敵人死亡爆炸":"3 item: Musuh terbakar meledak saat mati","刺客套":"Set Pembunuh","暗影刃":"Bilah Bayangan","暗影衣":"Baju Bayangan","暗影墜":"Liontin Bayangan","暴擊+12%":"Kritikal +12%","暴擊大幅強化":"Kritikal jauh lebih kuat","2件：暴擊+12%":"2 item: Kritikal +12%","3件：暴擊大幅強化":"3 item: Kritikal jauh lebih kuat","雷鳥套":"Set Burung Petir","雷羽刃":"Bilah Petir","雷羽衣":"Baju Petir","雷霆墜":"Liontin Petir","攻擊機率連鎖閃電":"Peluang petir berantai","連鎖次數+2":"Rantai +2","2件：攻擊機率連鎖閃電":"2 item: Peluang petir berantai","3件：連鎖次數+2":"3 item: Rantai +2","樹人套":"Set Pohon Kuno","神木劍":"Pedang Kayu Dewa","神木甲":"Armor Kayu Dewa","年輪墜":"Liontin Lingkaran","血量回復":"HP pulih","營火與角色雙回復・減傷":"Api & karakter pulih・damage berkurang","2件：血量回復":"2 item: HP pulih","3件：營火與角色雙回復・減傷":"3 item: Api & karakter pulih・damage berkurang","營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan"
+"什麼怪掉什麼套裝（普通 5%・精英 25%・首領必掉）・同零件強化，失敗只損失材料":"Monster menjatuhkan set-nya (biasa 5%・elit 25%・bos pasti)・perkuat dengan item sama, gagal hanya kehilangan bahan","20套套裝・60格收集次數五階換框・每階永久傷害加成":"20 set・60 kotak koleksi 5 tingkat bingkai・bonus damage permanen tiap tingkat","強化材料":"Bahan perkuat","套裝效果":"Efek set","套裝：穿2件同套裝觸發效果":"Set: pakai 2 item set sama untuk efek","無備用零件":"Tidak ada item cadangan","備用零件":"Item cadangan","點一件裝備看數值":"Ketuk perlengkapan untuk detail","穿戴中":"Terpakai","收集":"Koleksi","次":"x","材料":"Bahan","下階成功率":"Peluang naik","已滿 +20":"Maks +20","已點亮":"Terbuka","尚未收集":"Belum terkumpul","皇冠滿階":"Mahkota maks","銀框":"Bingkai perak","金框":"Bingkai emas","彩虹框":"Bingkai pelangi","👑皇冠":"👑Mahkota","已收集":"Terkumpul","圖鑑加成：傷害":"Bonus koleksi: damage","套裝收藏家稱號已解鎖":"Gelar kolektor set terbuka","收集次數 1/10/50/200/1000 次五階換框":"Koleksi 1/10/50/200/1000x = 5 tingkat bingkai","目前穿":"Terpakai","件":"item","空缺，穿上直接變強":"kosong, pakai langsung lebih kuat","與穿戴中":"Dibanding terpakai","比：":" : ","差不多":"hampir sama","戰鬥中只能看，回大廳才能換裝/強化":"Di pertempuran hanya lihat; ganti/perkuat di lobi","戰鬥中不能換裝，回大廳再換":"Tidak bisa ganti di pertempuran","戰鬥中不能強化，回大廳再處理":"Tidak bisa perkuat di pertempuran","已強化到上限":"Sudah maks perkuat","材料不足：強化需要1件同樣的":"Bahan kurang: perlu 1 item sama","強化成功！":"Perkuat berhasil!","強化失敗，材料消失":"Perkuat gagal, bahan hilang","成功率":"peluang","成功":"berhasil","沒有可強化的材料（需要同套裝同部位零件）":"Tidak ada bahan (perlu item set+bagian sama)","材料+1・":"Bahan+1・","獲得":"Dapat","裝備圖鑑新收集：":"Koleksi baru: ","掉落：":"Jatuhan: ","零件":"item","套裝收藏家":"Kolektor set","史萊姆套":"Set Slime","侵蝕劍":"Pedang Korosi","腐蝕衣":"Baju Korosi","開口鞋":"Sepatu Sobek","營火回復+0.1/秒":"Api pulih +0,1/dtk","營火回復+0.3/秒・擊殺回復營火":"Api pulih +0,3/dtk・kill memulihkan api","2件：營火回復+0.1/秒":"2 item: Api pulih +0,1/dtk","3件：營火回復+0.3/秒・擊殺回復營火":"3 item: Api pulih +0,3/dtk・kill memulihkan api","蝙蝠套":"Set Kelelawar","夜翼刃":"Bilah Sayap Malam","蝠翼披":"Jubah Sayap","迴聲墜":"Liontin Gema","攻速+8%":"Kecepatan serang +8%","每第5下範圍傷害":"Serangan ke-5 area","2件：攻速+8%":"2 item: Kecepatan serang +8%","3件：每第5下範圍傷害":"3 item: Serangan ke-5 area","骷髏套":"Set Tengkorak","骸骨劍":"Pedang Tulang","骸骨甲":"Armor Tulang","顱骨戒":"Cincin Tengkorak","血量+10%":"HP +10%","受傷反彈傷害":"Pantulkan damage","2件：血量+10%":"2 item: HP +10%","3件：受傷反彈傷害":"3 item: Pantulkan damage","蜘蛛套":"Set Laba-laba","毒牙刃":"Bilah Taring","蛛絲衣":"Baju Sutra","蛛眼墜":"Liontin Mata","命中緩速":"Hit memperlambat","緩速敵人受傷+20%":"Musuh lambat kena +20%","2件：命中緩速":"2 item: Hit memperlambat","3件：緩速敵人受傷+20%":"3 item: Musuh lambat kena +20%","獸人套":"Set Orc","裂顱斧":"Kapak Tengkorak","獸皮甲":"Armor Kulit","獠牙墜":"Liontin Taring","傷害+10%":"Damage +10%","擊殺短暫狂暴":"Kill: mengamuk sebentar","2件：傷害+10%":"2 item: Damage +10%","3件：擊殺短暫狂暴":"3 item: Kill: mengamuk sebentar","法師套":"Set Penyihir","奧術杖":"Tongkat Arcana","奧術袍":"Jubah Arcana","魔力墜":"Liontin Mana","技能冷卻-10%":"Cooldown skill -10%","技能傷害+30%":"Damage skill +30%","2件：技能冷卻-10%":"2 item: Cooldown skill -10%","3件：技能傷害+30%":"3 item: Damage skill +30%","野狼套":"Set Serigala","野狼爪":"Cakar Serigala","狼皮甲":"Armor Serigala","狼牙墜":"Liontin Serigala","暴擊+8%":"Kritikal +8%","暴擊追加一次攻擊":"Kritikal: serangan ekstra","2件：暴擊+8%":"2 item: Kritikal +8%","3件：暴擊追加一次攻擊":"3 item: Kritikal: serangan ekstra","哥布林套":"Set Goblin","暗影匕":"Belati Bayangan","破布衣":"Baju Robek","金幣墜":"Liontin Koin","營火幣+20%":"Koin api +20%","裝備掉落率+10%":"Drop perlengkapan +10%","2件：營火幣+20%":"2 item: Koin api +20%","3件：裝備掉落率+10%":"3 item: Drop perlengkapan +10%","幽靈套":"Set Hantu","幽冥刃":"Bilah Arwah","幽魂衣":"Baju Arwah","幽冥墜":"Liontin Arwah","暴擊傷害+30%":"Damage kritikal +30%","攻擊無視防禦（傷害+15%）":"Abaikan pertahanan (damage +15%)","2件：暴擊傷害+30%":"2 item: Damage kritikal +30%","3件：攻擊無視防禦（傷害+15%）":"3 item: Abaikan pertahanan (damage +15%)","石像鬼套":"Set Gargoyle","石像劍":"Pedang Batu","石像甲":"Armor Batu","石心墜":"Liontin Batu","被打獲得護盾":"Kena pukul: perisai","護盾破裂範圍傷害":"Perisai pecah: damage area","2件：被打獲得護盾":"2 item: Kena pukul: perisai","3件：護盾破裂範圍傷害":"3 item: Perisai pecah: damage area","吸血鬼套":"Set Vampir","嗜血刃":"Bilah Darah","血蝠衣":"Baju Darah","血之墜":"Liontin Darah","擊殺回血":"Kill memulihkan HP","命中吸血":"Hit menyerap HP","2件：擊殺回血":"2 item: Kill memulihkan HP","3件：命中吸血":"3 item: Hit menyerap HP","暗黑騎士套":"Set Ksatria Gelap","暗黑劍":"Pedang Gelap","暗黑甲":"Armor Gelap","暗黑墜":"Liontin Gelap","對低血敵傷害+20%":"Damage ke musuh HP rendah +20%","敵血<15%傷害+50%":"HP musuh <15%: damage +50%","2件：對低血敵傷害+20%":"2 item: Damage ke musuh HP rendah +20%","3件：敵血<15%傷害+50%":"3 item: HP musuh <15%: damage +50%","毒菇套":"Set Jamur Racun","毒菇杖":"Tongkat Jamur","毒菇衣":"Baju Jamur","孢子墜":"Liontin Spora","命中中毒":"Hit meracuni","毒傷可疊加":"Racun bisa menumpuk","2件：命中中毒":"2 item: Hit meracuni","3件：毒傷可疊加":"3 item: Racun bisa menumpuk","野豬套":"Set Babi Hutan","獠牙槍":"Tombak Taring","鬃毛甲":"Armor Bulu","豬牙墜":"Liontin Babi","移速+10%":"Kecepatan gerak +10%","衝鋒首擊增傷":"Serangan pertama lebih kuat","2件：移速+10%":"2 item: Kecepatan gerak +10%","3件：衝鋒首擊增傷":"3 item: Serangan pertama lebih kuat","毒蠍套":"Set Kalajengking","蠍尾刃":"Bilah Ekor","蠍殼甲":"Armor Cangkang","蠍毒墜":"Liontin Racun","毒傷+50%":"Damage racun +50%","中毒敵人緩速":"Musuh beracun melambat","2件：毒傷+50%":"2 item: Damage racun +50%","3件：中毒敵人緩速":"3 item: Musuh beracun melambat","冰霜套":"Set Es","冰晶杖":"Tongkat Es","冰晶甲":"Armor Es","冰晶墜":"Liontin Es","命中緩速加深":"Hit memperlambat kuat","機率冰凍敵人":"Peluang membekukan","2件：命中緩速加深":"2 item: Hit memperlambat kuat","3件：機率冰凍敵人":"3 item: Peluang membekukan","熔岩套":"Set Lava","熔岩劍":"Pedang Lava","熔岩甲":"Armor Lava","熔心墜":"Liontin Lava","命中灼燒":"Hit membakar","灼燒敵人死亡爆炸":"Musuh terbakar meledak saat mati","2件：命中灼燒":"2 item: Hit membakar","3件：灼燒敵人死亡爆炸":"3 item: Musuh terbakar meledak saat mati","刺客套":"Set Pembunuh","暗影刃":"Bilah Bayangan","暗影衣":"Baju Bayangan","暗影墜":"Liontin Bayangan","暴擊+12%":"Kritikal +12%","暴擊大幅強化":"Kritikal jauh lebih kuat","2件：暴擊+12%":"2 item: Kritikal +12%","3件：暴擊大幅強化":"3 item: Kritikal jauh lebih kuat","雷鳥套":"Set Burung Petir","雷羽刃":"Bilah Petir","雷羽衣":"Baju Petir","雷霆墜":"Liontin Petir","攻擊機率連鎖閃電":"Peluang petir berantai","連鎖次數+2":"Rantai +2","2件：攻擊機率連鎖閃電":"2 item: Peluang petir berantai","3件：連鎖次數+2":"3 item: Rantai +2","樹人套":"Set Pohon Kuno","神木劍":"Pedang Kayu Dewa","神木甲":"Armor Kayu Dewa","年輪墜":"Liontin Lingkaran","血量回復":"HP pulih","營火與角色雙回復・減傷":"Api & karakter pulih・damage berkurang","2件：血量回復":"2 item: HP pulih","3件：營火與角色雙回復・減傷":"3 item: Api & karakter pulih・damage berkurang","營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan"
 };
 const I18N_PATTERNS_ID=[
  [/最高 第 (\d+) 晚/g,"Terbaik: Malam $1"],
@@ -994,7 +1002,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=225; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=226; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2057,6 +2065,7 @@ function equipNightSettlement(clearedNight,cleared){
  return null;
 }
 let equipSelId=null;
+let equipFlash=null; /* 2.26 單次強化回饋：{id,ok} 格子金光/灰掉 */
 function findEquipItem(id){
  ensureEquip();
  for(const slot of EQ_SLOTS)if(G.equip.worn[slot]&&G.equip.worn[slot].id===id)
@@ -2109,33 +2118,11 @@ function equipEnhance(id,quiet){ /* 消耗1件同套裝同部位材料，成功�
   clampHeroStats(heroes[0]);
   toast(ok?("⭐ "+equipItemName(it)+" 強化成功！"+equipBonusText(it))
    :("💨 "+equipItemName(it)+" 強化失敗，材料消失（成功率"+Math.round(eqEnhanceRate(it.plus)*100)+"%）"),3400);
-  if(ok)SFX.fanfare();else SFX.click();
+  equipFlash={id:it.id,ok:ok};
+  if(ok){SFX.fanfare();buzz(60);}else{SFX.click();buzz([30,40,30]);}
   save();refreshEquipPanel();refreshCultivatePanel();
  }
  return ok;
-}
-function equipEnhanceAll(id){ /* 一鍵強化：指定零件或穿戴3件，連續到材料用完或+20 */
- if(phase!=="day"){toast("🌙 戰鬥中不能強化，回大廳再處理",2600);return {tries:0,ups:0};}
- ensureEquip();
- let targets=[];
- if(id){const f=findEquipItem(id);if(f)targets=[f.item];}
- else targets=EQ_SLOTS.map(s=>G.equip.worn[s]).filter(Boolean);
- let tries=0,ups=0;
- for(const it of targets){
-  while(it.plus<EQ_PLUS_MAX&&(G.equip.mats[eqMatKey(it.set,it.slot)]||0)>=1){
-   const before=it.plus;
-   equipEnhance(it.id,true);tries++;
-   if(it.plus>before)ups++;
-   if(tries>9999)break;
-  }
- }
- clampHeroStats(heroes[0]);
- if(tries){
-  toast("⭐ 一鍵強化完成：嘗試 "+tries+" 次・成功 "+ups+" 次",4200);
-  SFX.fanfare();save();
- }else toast("🧩 沒有可強化的材料（需要同套裝同部位零件）",3200);
- refreshEquipPanel();refreshCultivatePanel();
- return {tries:tries,ups:ups};
 }
 function refreshEquipPanel(){
  const wornEl=$("equipWorn"),bagEl=$("equipBag"),detEl=$("equipDetail");
@@ -2174,30 +2161,48 @@ function refreshEquipPanel(){
   wornEl.appendChild(d);
  }
  bagEl.textContent="";
- const sorted=G.equip.bag.slice().sort((a,b)=>a.set-b.set||
-  EQ_SLOTS.indexOf(a.slot)-EQ_SLOTS.indexOf(b.slot));
- if(!sorted.length){
-  const c=document.createElement("button");
-  c.className="eqCell eqEmpty";c.disabled=true;
-  c.innerHTML='<div class="eqIc">·</div><div class="eqNm">無備用零件</div><div class="eqPlus"></div>';
-  bagEl.appendChild(c);
+ /* 2.26 固定60格：20套×3部位固定位置，沒有的反黑空著，位置不跳動 */
+ const cxCounts=ensureEquipCodex().counts;
+ for(let setIdx=0;setIdx<EQ_SETS.length;setIdx++){
+  for(let slotIdx=0;slotIdx<EQ_SLOTS.length;slotIdx++){
+   const slot=EQ_SLOTS[slotIdx];
+   const wornIt=G.equip.worn[slot];
+   const it=(wornIt&&wornIt.set===setIdx)?wornIt
+    :G.equip.bag.find(x=>x.set===setIdx&&x.slot===slot);
+   const c=document.createElement("button");
+   const ic=document.createElement("div");ic.className="eqIc";
+   const nm=document.createElement("div");nm.className="eqNm";
+   const pl=document.createElement("div");pl.className="eqPlus";
+   if(it){
+    const isWorn=it===wornIt;
+    c.className="eqCell"+(equipSelId===it.id?" sel":"")+(isWorn?" eqWorn":"")
+     +(equipFlash&&equipFlash.id===it.id?(equipFlash.ok?" eqFlashOk":" eqFlashFail"):"");
+    c.style.borderColor=eqFrameColor(it);
+    ic.textContent=equipItemIcon(it);
+    nm.textContent=EQ_SETS[setIdx].items[slotIdx]+(it.plus>0?" +"+it.plus:"");
+    nm.style.color=EQ_SETS[setIdx].col;
+    if(isWorn){const tag=document.createElement("span");tag.className="eqWornTag";
+     tag.textContent="穿戴中";nm.appendChild(tag);}
+    pl.textContent=EQ_SETS[setIdx].name+"・材料"+equipMatCount(it)
+     +"・收集"+cxCounts[setIdx][slotIdx]+"次";
+    c.addEventListener("click",()=>{audio();equipSelId=it.id;refreshEquipPanel();});
+   }else{
+    c.className="eqCell eqDark";
+    ic.textContent=EQ_SLOT_IC[slot];
+    nm.textContent=EQ_SETS[setIdx].items[slotIdx];
+    pl.textContent=EQ_SETS[setIdx].name+"・尚未收集";
+    c.addEventListener("click",()=>{audio();
+     toast("🌑 "+EQ_SETS[setIdx].name+"・"+EQ_SETS[setIdx].items[slotIdx]
+      +"：打"+ENEMY_TYPES[setIdx].name+"掉落",2800);});
+   }
+   c.appendChild(ic);c.appendChild(nm);c.appendChild(pl);
+   bagEl.appendChild(c);
+  }
  }
- for(const it of sorted){
-  const c=document.createElement("button");
-  c.className="eqCell"+(equipSelId===it.id?" sel":"");
-  c.style.borderColor=eqFrameColor(it);
-  const ic=document.createElement("div");ic.className="eqIc";ic.textContent=equipItemIcon(it);
-  const nm=document.createElement("div");nm.className="eqNm";
-  nm.textContent=equipItemName(it);nm.style.color=EQ_SETS[it.set].col;
-  const pl=document.createElement("div");pl.className="eqPlus";
-  pl.textContent=EQ_SETS[it.set].name+"・材料"+equipMatCount(it);
-  c.appendChild(ic);c.appendChild(nm);c.appendChild(pl);
-  c.addEventListener("click",()=>{audio();equipSelId=it.id;refreshEquipPanel();});
-  bagEl.appendChild(c);
- }
+ equipFlash=null;
  detEl.textContent="";
  const f=equipSelId?findEquipItem(equipSelId):null;
- if(!f){detEl.textContent="點一件裝備看數值（備用零件 "+G.equip.bag.length+" 件）";return;}
+ if(!f){detEl.textContent="點一件裝備看數值";return;}
  const it=f.item,set=EQ_SETS[it.set];
  const title=document.createElement("div");
  title.textContent=equipItemIcon(it)+" "+set.name+"・"+equipItemName(it)+"・"+equipBonusText(it)
@@ -2240,10 +2245,8 @@ function refreshEquipPanel(){
  if(f.where==="bag")mkBtn("穿上",()=>equipWear(it.id),!day);
  else mkBtn("換下",()=>equipUnequip(it.slot),!day);
  mkBtn(it.plus>=EQ_PLUS_MAX?"已滿 +20":
-  ("強化（材料"+equipMatCount(it)+"・"+Math.round(eqEnhanceRate(it.plus)*100)+"%）"),
+  ("⭐ 強化一次（材料"+equipMatCount(it)+"・成功率"+Math.round(eqEnhanceRate(it.plus)*100)+"%）"),
   ()=>equipEnhance(it.id),!day||it.plus>=EQ_PLUS_MAX||equipMatCount(it)<1);
- mkBtn("⭐ 一鍵強化",()=>equipEnhanceAll(it.id),
-  !day||it.plus>=EQ_PLUS_MAX||equipMatCount(it)<1);
  detEl.appendChild(btns);
  if(!day){const note=document.createElement("div");
   note.textContent="🌙 戰鬥中只能看，回大廳才能換裝/強化";detEl.appendChild(note);}
@@ -8734,7 +8737,6 @@ function bindUI(){
   cats.querySelectorAll(".campCat").forEach(t=>t.addEventListener("click",()=>{
    audio();campCat=t.dataset.campCat;campBuyArm=null;refreshCampPanel();SFX.click();}));
  })();
- if($("btnEnhanceAll"))$("btnEnhanceAll").addEventListener("click",()=>{audio();equipEnhanceAll();});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
  /* v92 上排收合按鈕：全部變成一個，再按一下變回全部，記住選擇 */
  const syncTopCollapse=()=>{
@@ -10256,7 +10258,7 @@ window.__game={
  equipItemName,equipItemBonus,equipBonusOfWorn,myEquipBonus,equipPower,
  rollEquipSlot,makeEquipItem,gainEquipItem,rollMonsterDrop,updateDrops,
  collectGroundDrops,equipNightSettlement,equipWear,equipUnequip,
- equipEnhance,equipEnhanceAll,eqEnhanceRate,equipMatCount,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
+ equipEnhance,eqEnhanceRate,equipMatCount,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
  heroSetPieces,eqCodexTier,eqCodexTierBonus,crownAnchor,drawCrown,sanitizeEquipItem,
  freshEquipCodex,sanitizeEquipCodex,ensureEquipCodex,equipCodexBonus,myEquipCodexBonus,
  recordEquipCodex,seedEquipCodexFromEquip,mergeEquipCodexData,switchCodexTab,
