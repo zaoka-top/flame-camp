@@ -450,6 +450,14 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  background:linear-gradient(180deg,#7ac74f,#4a8a2e);color:#fff;font-size:13.5px;}
 .campArrangeBtn{width:100%;border:1.5px solid var(--gold);border-radius:12px;padding:11px;
  background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;font-size:15px;font-weight:900;margin-bottom:9px;}
+.campSets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}
+.campSetBtn{border:1.5px solid rgba(232,182,76,.55);background:rgba(10,6,18,.7);color:var(--mut);
+ border-radius:10px;padding:8px 2px;font-weight:900;font-size:13.5px;cursor:pointer;font-family:inherit;}
+.campSetBtn.sel{background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;border-color:var(--gold);}
+.campSetBtn small{display:block;font-size:10.5px;font-weight:700;opacity:.85;margin-top:1px;}
+.campRandomBtn{width:100%;border:1.5px solid #7dff8a;border-radius:12px;padding:11px;
+ background:linear-gradient(180deg,#2e6b45,#173d28);color:#fff;font-size:15px;font-weight:900;margin-bottom:9px;cursor:pointer;font-family:inherit;}
+.campRandomBtn.arm{border-color:#ff8a7a;background:linear-gradient(180deg,#7c2d12,#451a03);}
 @media(max-width:560px){.campGridInner{grid-template-columns:repeat(3,1fr);gap:6px;}
  .campSpots{grid-template-columns:repeat(3,1fr);gap:6px;}.campCell b{font-size:12px;}}
 </style>
@@ -458,7 +466,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v79</div>
+    <div id="verTag">v80</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -672,7 +680,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=79; /* v75 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=80; /* v75 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -2095,7 +2103,11 @@ function sanitizeCampPlaced(raw,ownedSet){
  }
  return out;
 }
-function freshCamp(){return {coins:0,owned:[],placed:[],seeded:false};}
+function freshCamp(){const sets=[[],[],[]];
+ return {coins:0,owned:[],placed:sets[0],sets:sets,curSet:0,setAt:[0,0,0],curAt:0,seeded:false};}
+function campSetScore(placed){let sc=0;for(const q of placed||[])sc+=campIsSmall(q.id)?1:3;return sc;}
+function campTouchSet(){const c=G.camp;if(c&&Array.isArray(c.setAt))c.setAt[c.curSet]=Date.now();}
+function campAssignPlaced(c,arr){c.sets[c.curSet]=arr;c.placed=arr;return arr;}
 function sanitizeCamp(raw){
  const c=freshCamp(); if(!raw||typeof raw!=="object")return c;
  c.coins=clamp(Math.round(+raw.coins)||0,0,999999);
@@ -2103,13 +2115,25 @@ function sanitizeCamp(raw){
  const seen=new Set();
  if(Array.isArray(raw.owned))for(const id of raw.owned)
   if(CAMP_BY_ID[id]&&!seen.has(id)){seen.add(id);c.owned.push(id);}
- c.placed=sanitizeCampPlaced(raw.placed,seen);
+ /* v80 三套佈置：舊存檔 placed 自動成為套1，套2/3 空白 */
+ c.curSet=clamp(Math.round(+raw.curSet)||0,0,2);
+ const rawSets=Array.isArray(raw.sets)?raw.sets:[raw.placed,[],[]];
+ c.sets=[0,1,2].map(i=>sanitizeCampPlaced(rawSets[i],seen));
+ /* 若只有 placed 且 sets 缺失/空，placed 視為目前套（相容中途格式） */
+ if(!Array.isArray(raw.sets)&&Array.isArray(raw.placed)&&c.curSet!==0)
+  c.sets[c.curSet]=sanitizeCampPlaced(raw.placed,seen);
+ c.placed=c.sets[c.curSet];
+ c.setAt=[0,1,2].map(i=>Math.max(0,Math.round(+(Array.isArray(raw.setAt)?raw.setAt[i]:0))||0));
+ c.curAt=Math.max(0,Math.round(+raw.curAt)||0);
  return c;
 }
 function ensureCamp(){
- if(!G.camp||typeof G.camp!=="object"||!Array.isArray(G.camp.owned)||!Array.isArray(G.camp.placed)
-  ||G.camp.placed.some(e=>!e||typeof e!=="object"||!CAMP_BY_ID[e.id]||!isFinite(+e.x)||!isFinite(+e.y)))
-  G.camp=sanitizeCamp(G.camp); /* v77 舊固定點格式在此轉座標 */
+ const c0=G.camp;
+ if(!c0||typeof c0!=="object"||!Array.isArray(c0.owned)||!Array.isArray(c0.placed)
+  ||!Array.isArray(c0.sets)||c0.sets.length!==3||!Array.isArray(c0.setAt)
+  ||!(c0.curSet>=0&&c0.curSet<=2)||c0.placed!==c0.sets[c0.curSet]
+  ||c0.sets.some(set=>!Array.isArray(set)||set.some(e=>!e||typeof e!=="object"||!CAMP_BY_ID[e.id]||!isFinite(+e.x)||!isFinite(+e.y))))
+  G.camp=sanitizeCamp(G.camp); /* v77 舊固定點/v80 三套遷移在此處理 */
  if(!G.camp.seeded&&G.created){ /* v76 全員從零：不補發，佈置靠守夜賺幣慢慢買 */
   G.camp.seeded=true;
   setTimeout(()=>toast("🏕️ 營地佈置開放！守夜結算賺營火幣，點 🏕️ 買裝飾佈置營地",6000),800);
@@ -2157,7 +2181,7 @@ function campBuy(id){
  G.camp.coins-=it.price; G.camp.owned.push(id);
  /* 未滿 12 件自動放預設環帶位置，立刻看得到，之後可自由拖曳 */
  const autoPos=campCanPlaceMore(id)?campDefaultPos(id):null;
- if(autoPos)G.camp.placed.push({id:id,x:autoPos.x,y:autoPos.y});
+ if(autoPos){G.camp.placed.push({id:id,x:autoPos.x,y:autoPos.y});campTouchSet();}
  toast("🏕️ 買下「"+it.name+"」"+(autoPos?"，已放到營地！到佈置分頁可拖曳位置":"，到佈置分頁放上去"),4200);
  SFX.fanfare(); save(); refreshCampPanel(); refreshHUD();
  return true;
@@ -2176,8 +2200,9 @@ function campPlacedEntry(id){return ensureCamp().placed.find(q=>q.id===id)||null
 function campRemove(id){
  ensureCamp();
  const n=G.camp.placed.length;
- G.camp.placed=G.camp.placed.filter(q=>q.id!==id);
+ campAssignPlaced(G.camp,G.camp.placed.filter(q=>q.id!==id));
  if(G.camp.placed.length===n)return false;
+ campTouchSet();
  save(); refreshCampPanel(); syncCampPresence();
  return true;
 }
@@ -2190,6 +2215,7 @@ function campTogglePlace(id){ /* 已佈置→收起；未佈置→放預設位�
  const pos=campDefaultPos(id);
  if(!pos){toast("🏕️ 營地太擠了，先拖開其他裝飾",3200);return false;}
  G.camp.placed.push({id:id,x:pos.x,y:pos.y});
+ campTouchSet();
  save(); refreshCampPanel(); syncCampPresence();
  return true;
 }
@@ -2219,7 +2245,62 @@ function campMove(id,x,y,force){
   if(!campCanPlaceMore(id))return false;
   G.camp.placed.push({id:id,x:x,y:y});
  }
+ campTouchSet();
  save(); syncCampPresence();
+ return true;
+}
+function campSwitchSet(i){
+ ensureCamp();
+ i=clamp(Math.round(+i)||0,0,2);
+ if(i===G.camp.curSet)return false;
+ G.camp.curSet=i;
+ G.camp.placed=G.camp.sets[i];
+ G.camp.curAt=Date.now();
+ campRandomArm=-1;
+ save(); refreshCampPanel(); refreshHUD(); syncCampPresence();
+ toast("🏕️ 已切換到佈置套 "+(i+1)+"（"+G.camp.placed.length+" 件）",2800);
+ return true;
+}
+let campRandomArm=-1;
+function campShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function campRandomLayout(){
+ ensureCamp();
+ if(phase!=="day"){toast("🌙 戰鬥中不能隨機佈置，回大廳再來",2800);return false;}
+ if(!G.camp.owned.length){toast("🏕️ 還沒有買任何佈置，先到商店買幾件再隨機",3400);return false;}
+ if(G.camp.placed.length&&campRandomArm!==G.camp.curSet){
+  campRandomArm=G.camp.curSet; refreshCampPanel();
+  toast("🎲 再點一次：隨機佈置會覆蓋目前套 "+(G.camp.curSet+1)+"（之後可連按重骰）",3800);
+  return false;
+ }
+ const big=campShuffle(G.camp.owned.filter(id=>!campIsSmall(id))).slice(0,CAMP_PLACE_MAX);
+ const small=campShuffle(G.camp.owned.filter(id=>campIsSmall(id))).slice(0,10);
+ const picks=[...big,...small];
+ const out=[];
+ const startA=Math.random()*Math.PI*2;
+ picks.forEach((id,idx)=>{
+  const n=picks.length,smallItem=campIsSmall(id);
+  const sector=Math.PI*2/Math.max(1,n);
+  const baseA=startA+idx*sector+(Math.random()-0.5)*sector*0.7;
+  let placedPos=null;
+  for(let t=0;t<90&&!placedPos;t++){
+   const a=baseA+(Math.random()-0.5)*(0.25+t*0.012);
+   const r=smallItem?rnd(318,438):rnd(378,466);
+   const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
+   if(campPosValid(x,y,id,out))placedPos={x:x,y:y};
+  }
+  for(let t=0;t<288&&!placedPos;t++){
+   const a=startA+t/288*Math.PI*2+(idx%5)*0.11;
+   const r=smallItem?322+(t%5)*26:372+(t%4)*28;
+   const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
+   if(campPosValid(x,y,id,out))placedPos={x:x,y:y};
+  }
+  if(placedPos)out.push({id:id,x:placedPos.x,y:placedPos.y});
+ });
+ if(!out.length){toast("🏕️ 隨機佈置失敗，請再按一次",3000);return false;}
+ campAssignPlaced(G.camp,out);
+ campTouchSet();
+ save(); refreshCampPanel(); refreshHUD(); syncCampPresence(); SFX.fanfare();
+ toast("🎲 套 "+(G.camp.curSet+1)+" 已隨機佈置 "+out.length+" 件，再按可重骰",3200);
  return true;
 }
 function syncCampPresence(){ /* 佈置變更同步房間（presence 節流靠 sig 比對） */
@@ -2312,8 +2393,20 @@ function mergeCampData(local,cloud,preferCloud){
  const spent=c=>c.owned.reduce((s,id)=>s+(CAMP_BY_ID[id]?CAMP_BY_ID[id].price:0),0);
  /* 防複製：以「已花+餘額」總財富較高側的餘額為準，已購聯集不遺失 */
  const rich=(spent(L)+L.coins)>=(spent(C)+C.coins)?L:C;
- const placedSrc=preferCloud?C:L;
- const out={coins:rich.coins,owned:owned,placed:placedSrc.placed.map(q=>({id:q.id,x:q.x,y:q.y})),seeded:L.seeded||C.seeded};
+ /* v80 三套各自取進度較高側（同分比修改時間，再比整體 preferCloud） */
+ const sets=[],setAt=[];
+ for(let i=0;i<3;i++){
+  const ls=campSetScore(L.sets[i]),cs=campSetScore(C.sets[i]);
+  let src;
+  if(cs>ls)src=C; else if(ls>cs)src=L;
+  else if(C.setAt[i]!==L.setAt[i])src=C.setAt[i]>L.setAt[i]?C:L;
+  else src=preferCloud?C:L;
+  sets.push(src.sets[i].map(q=>({id:q.id,x:q.x,y:q.y})));
+  setAt.push(Math.max(L.setAt[i],C.setAt[i]));
+ }
+ const curSrc=C.curAt!==L.curAt?(C.curAt>L.curAt?C:L):(preferCloud?C:L);
+ const out={coins:rich.coins,owned:owned,sets:sets,curSet:curSrc.curSet,
+  setAt:setAt,curAt:Math.max(L.curAt,C.curAt),seeded:L.seeded||C.seeded};
  return sanitizeCamp(out);
 }
 function campLayoutForView(){ /* 房間套用選定成員佈置（預設隊長）；單機看自己 */
@@ -2329,7 +2422,7 @@ function refreshCampPanel(){
  const head=$("campHead"),grid=$("campGrid"),bonusEl=$("campBonusLine");
  if(!head||!grid)return;
  const b=myCampBonus(),placed=campBigPlacedCount(),smallN=campPlacedCount()-placed;
- head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・大型佈置 "+placed+"/12"+(smallN?"・小件 "+smallN:"")+
+ head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・套 "+(G.camp.curSet+1)+" 大型 "+placed+"/12"+(smallN?"・小件 "+smallN:"")+
   (b.cozy?"・🏡 溫馨營地":"");
  const parts=[];
  for(const k of Object.keys(CAMP_BONUS_NAME))if(b[k]>0)
@@ -2339,8 +2432,26 @@ function refreshCampPanel(){
  document.querySelectorAll(".campCat").forEach(t=>t.classList.toggle("sel",t.dataset.campCat===campCat));
  grid.innerHTML="";
  if(campTab==="place"){
+  const setRow=document.createElement("div");setRow.className="campSets";
+  for(let i=0;i<3;i++){
+   const sb=document.createElement("button");
+   sb.className="campSetBtn"+(G.camp.curSet===i?" sel":"");
+   sb.dataset.campSet=String(i);
+   sb.innerHTML="套 "+(i+1)+"<small>"+G.camp.sets[i].length+" 件</small>";
+   sb.addEventListener("click",()=>{audio();campSwitchSet(i);SFX.click();});
+   setRow.appendChild(sb);
+  }
+  grid.appendChild(setRow);
+  const rndBtn=document.createElement("button");
+  rndBtn.className="campRandomBtn"+(campRandomArm===G.camp.curSet?" arm":"");
+  rndBtn.id="btnCampRandom";
+  rndBtn.textContent=campRandomArm===G.camp.curSet
+   ?"🎲 再點一次覆蓋套 "+(G.camp.curSet+1)
+   :"🎲 自動隨機佈置（用已買的）";
+  rndBtn.addEventListener("click",()=>{audio();campRandomLayout();});
+  grid.appendChild(rndBtn);
   const hint=document.createElement("div");hint.className="campHint";
-  hint.textContent="點下方裝飾放上／收起，再按拖曳調整把裝飾拖到任意位置（大型最多 12 件，石頭雜草小件不佔格）";
+  hint.textContent="三套佈置各自保存，切換即套用；點下方裝飾放上／收起目前套，再拖曳調整位置（大型最多 12 件，小件不佔格）";
   grid.appendChild(hint);
   const dragBtn=document.createElement("button");
   dragBtn.className="campArrangeBtn";dragBtn.id="btnCampArrange";
@@ -4074,7 +4185,7 @@ function progressScore(d){
  for(const id of Object.keys(EQ_UNIQUE))
   sc+=Math.min(ecx.uniq[id].n,50)*2+ecx.uniq[id].maxLv*5;
  const camp=sanitizeCamp(d.camp); /* v76 佈置計入進度 */
- sc+=camp.owned.length*60+camp.placed.length*30+Math.min(camp.coins,2000)/10;
+ sc+=camp.owned.length*60+camp.sets.reduce((s,set)=>s+set.length,0)*30+Math.min(camp.coins,2000)/10;
  return sc;}
 /* 逐項取最高合併：空白/未創角永遠贏不了有進度的，任何一邊都不倒退 */
 function mergeProgressData(local,cloud){
@@ -8459,10 +8570,11 @@ window.__game={
  refreshCampPanel,campLayoutForView,sanitizeCampLayout,setCampOwner,applyCampOwner,
  refreshCampOwnerUI,syncCampOwnerFromPresence,campPlacedCount,
  CAMP_PLACE_R_MIN,CAMP_PLACE_R_MAX,CAMP_PLACE_GAP,campPosValid,campClampPos,campDefaultPos,
- campPlacedEntry,campRemove,campTogglePlace,campMove,setCampArrange,screenToWorld,
+ campPlacedEntry,campRemove,campTogglePlace,campMove,setCampArrange,screenToWorld,campSwitchSet,campRandomLayout,campSetScore,
  campIsSmall,campBigPlacedCount,campCanPlaceMore,campBonusText,drawStaticBG,drawExtendedGround,groundGradient,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
  get campArrange(){return campArrange;},get campDrag(){return campDrag;},
+ get campTab(){return campTab;},set campTab(v){campTab=v;},get campRandomArm(){return campRandomArm;},
  get lastSettlementCoins(){return lastSettlementCoins;},
  get codexTab(){return codexTab;},
  get pendingEquipCodexNew(){return pendingEquipCodexNew;},
