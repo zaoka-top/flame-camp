@@ -496,7 +496,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v89</div>
+    <div id="verTag">v90</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -723,7 +723,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=89; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=90; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -7488,11 +7488,16 @@ function pineSprite(night){ /* 預繪松樹 sprite，延伸森林大量貼圖不
  drawPine(g,70,160,2,night);
  pineSpriteCache[key]=c;return c;
 }
-function drawExtendedGround(g,night,vx0,vy0,vx1,vy1){
+function drawExtendedGround(g,night,vx0,vy0,vx1,vy1,mode){
  /* v88 無邊界：漸層草地＋世界外圍無限延伸森林（松樹/草簇/花朵/石子散布），
-    縮到最小也看不到邊界、方形斷層或空草地，營地像在森林深處。 */
- g.fillStyle=groundGradient(g,night);
- g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
+    縮到最小也看不到邊界、方形斷層或空草地，營地像在森林深處。
+    v90 mode="fill"只鋪漸層、"scatter"只散布：散布改在背景方形圖之後畫，
+    跨過方形邊界銜接，修真機上中間上面的切邊（預覽順序與真機一致）。 */
+ if(mode!=="scatter"){
+  g.fillStyle=groundGradient(g,night);
+  g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
+ }
+ if(mode==="fill")return;
  const CELL=76,spr=pineSprite(night),items=[];
  const cx0=Math.floor(vx0/CELL)-1,cx1=Math.floor(vx1/CELL)+1;
  const cy0=Math.floor(vy0/CELL)-1,cy1=Math.floor(vy1/CELL)+1;
@@ -7500,13 +7505,13 @@ function drawExtendedGround(g,night,vx0,vy0,vx1,vy1){
   const h1=hash2(cx*3+11,cy*5+7),h2=hash2(cx*7+3,cy*11+13),h3=hash2(cx*13+5,cy*17+19);
   const x=cx*CELL+h1*CELL,y=cy*CELL+h2*CELL;
   const r=Math.hypot(x-CX,y-CY);
-  if(r<520)continue; /* 營地與樹林圈內不散布（靜態背景負責）；520起與樹林圈重疊銜接 */
+  if(r<430)continue; /* v90 草簇色斑430起跨邊界銜接，松樹500起（見pineP） */
   if(h3<0.55){ /* 草地色斑（淡一點，不形成亮斑切邊） */
    g.fillStyle=night?(h1<0.5?"rgba(80,150,100,0.06)":"rgba(6,20,14,0.14)")
                     :(h1<0.5?"rgba(200,240,160,0.09)":"rgba(40,100,46,0.10)");
    g.beginPath();g.ellipse(x,y,30+h2*44,10+h3*14,h1*3,0,7);g.fill();
   }
-  const pineP=r<720?0.58:0.48; /* v89 樹林圈外一帶加密，填掉切邊空帶、銜接不突兀 */
+  const pineP=r<500?0:(r<720?0.58:0.48); /* v89 樹林圈外加密填空帶；500內只草簇不種樹 */
   if(h1<pineP)items.push({kind:"pine",x:x,y:y,s:0.85+h2*0.8,r:r});
   else if(h1<pineP+0.34)items.push({kind:"tuft",x:x,y:y,h:h2,r:r});
   else if(h1<pineP+0.47)items.push({kind:"stone",x:x,y:y,h:h2,r:r});
@@ -7686,8 +7691,9 @@ function drawWorld(g,w,h){
  g.save();
  g.translate(ox,oy);g.scale(cam.zoom,cam.zoom);
  const vx0=cam.x-vw/2,vy0=cam.y-vh/2,vx1=cam.x+vw/2,vy1=cam.y+vh/2;
- drawExtendedGround(g,night,vx0,vy0,vx1,vy1); /* v88 無邊界延伸森林，縮到最小也沒邊 */
+ drawExtendedGround(g,night,vx0,vy0,vx1,vy1,"fill"); /* v90 先鋪漸層 */
  g.drawImage(bgCanvas(night),0,0,WORLD,WORLD); /* v68 背景快取2倍解析度貼圖 */
+ drawExtendedGround(g,night,vx0,vy0,vx1,vy1,"scatter"); /* v90 散布跨方形邊界，修切邊 */
  drawOuterShade(g,night,vx0,vy0,vx1,vy1); /* v89 越外圍漸漸暗 */
  drawCampDecor(g,night); /* 佈置裝飾（近營火～外圍，疊在基本營地之上） */
  /* 單位依 y 排序（火焰一起排） */
