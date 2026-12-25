@@ -42,6 +42,11 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  #verTag{font-size:11.5px;padding:2px 6px}#charName{font-size:13.5px}#charBest{font-size:10.5px}
  #whoLine{gap:5px}.iconBtn{width:25px;height:28px;font-size:12px;border-radius:8px}#resBox{gap:3px}}
 @media(max-width:340px){#charBest{display:none}.iconBtn{width:23px;height:26px;font-size:11px}}
+/* v92 上排收合：全部變成一個按鈕，再按一下變回全部 */
+#topbar.collapsed{justify-content:flex-end;background:none}
+#topbar.collapsed #verTag,#topbar.collapsed #whoBox{display:none}
+#topbar.collapsed .iconBtn{display:none}
+#topbar.collapsed #btnTopScale{display:flex}
 /* 狀態列：戰鬥中只顯示第幾晚 */
 #statusBar{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:10px;z-index:19; /* v41 第幾晚移左下 */
   display:flex;align-items:center;gap:8px;pointer-events:none;}
@@ -496,7 +501,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v91</div>
+    <div id="verTag">v92</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -507,7 +512,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
       <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
       <button class="iconBtn" id="btnMute" title="音效開關">🔊</button>
-      <button class="iconBtn" id="btnTopScale" title="上排選項縮放" style="font-size:12px;font-weight:700">縮</button>
+      <button class="iconBtn" id="btnTopScale" title="上排選項收合/展開" style="font-size:13px;font-weight:800">收</button>
     </div>
   </div>
   <button id="updateBanner" type="button"></button>
@@ -724,7 +729,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=91; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=92; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -7161,7 +7166,7 @@ function applyTopbarScale(){ /* v88 白天上方選項跟著鏡頭縮放，不�
  const day=typeof phase==="undefined"||phase==="day";
  /* 小手機自動縮小上方列（寬度<430等比縮，最小0.78），不太長不遮營地 */
  const fit=clamp(((typeof viewW!=="undefined"&&viewW)||window.innerWidth||430)/430,0.78,1);
- const sc=(day?clamp(0.78+0.22*camUser.scale,0.89,1.1):1)*fit*(window.__topScale||1); /* v91 上排縮放按鈕 */
+ const sc=(day?clamp(0.78+0.22*camUser.scale,0.89,1.1):1)*fit;
  if(Math.abs(sc-lastTopScale)<0.005)return;
  lastTopScale=sc;
  bar.style.transform="scale("+sc.toFixed(3)+")";
@@ -7985,14 +7990,17 @@ function bindUI(){
  })();
  $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
- /* v91 上排選項縮放按鈕：縮小/還原，記住選擇 */
- window.__topScale=parseFloat(localStorage.getItem("flameTopScale")||"1")||1;
- const syncTopScaleBtn=()=>{const b=$("btnTopScale");if(b)b.textContent=window.__topScale<1?"放":"縮";};
- syncTopScaleBtn();lastTopScale=-1;applyTopbarScale();
+ /* v92 上排收合按鈕：全部變成一個，再按一下變回全部，記住選擇 */
+ const syncTopCollapse=()=>{
+  const collapsed=localStorage.getItem("flameTopCollapsed")==="1";
+  $("topbar").classList.toggle("collapsed",collapsed);
+  $("btnTopScale").textContent=collapsed?"☰":"收";
+ };
+ syncTopCollapse();
  $("btnTopScale").addEventListener("click",()=>{
-  window.__topScale=window.__topScale<1?1:0.72;
-  try{localStorage.setItem("flameTopScale",String(window.__topScale));}catch(e){}
-  syncTopScaleBtn();lastTopScale=-1;applyTopbarScale();
+  const collapsed=localStorage.getItem("flameTopCollapsed")==="1";
+  try{localStorage.setItem("flameTopCollapsed",collapsed?"0":"1");}catch(e){}
+  syncTopCollapse();
  });
  $("btnMute").addEventListener("click",()=>{
   G.muted=!G.muted; refreshHUD(); save();
