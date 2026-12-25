@@ -22,8 +22,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   transform-origin:top left;will-change:transform;
   padding:calc(6px + env(safe-area-inset-top)) 10px 4px;pointer-events:none;z-index:20;
   background:linear-gradient(180deg,rgba(5,3,10,.82),rgba(5,3,10,0));}
-#verTag{flex:0 0 auto;background:linear-gradient(180deg,#3a2a12,#241a08);border:1.5px solid var(--gold);
-  color:var(--gold2);font-weight:800;font-size:13px;border-radius:8px;padding:3px 8px;}
+#verTag{display:inline-block;background:linear-gradient(180deg,#3a2a12,#241a08);border:1.5px solid var(--gold);
+  color:var(--gold2);font-weight:800;font-size:13px;border-radius:8px;padding:2px 8px;}
 #whoBox{flex:1 1 auto;min-width:0;}
 #whoLine{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden;}
 #charName{font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;}
@@ -32,19 +32,19 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .resChip{background:rgba(10,6,18,.8);border:1.5px solid rgba(232,182,76,.7);border-radius:9px;
   padding:4px 9px;font-size:13px;font-weight:800;color:var(--gold2);}
 .iconBtn{pointer-events:auto;background:rgba(10,6,18,.85);border:1.5px solid rgba(232,182,76,.7);
-  color:var(--txt);border-radius:9px;width:36px;height:32px;font-size:16px;cursor:pointer;}
+  color:var(--txt);border-radius:10px;width:42px;height:38px;font-size:19px;cursor:pointer;}
 .iconBtn:active{transform:scale(.94);}
-@media(max-width:560px){#charName{font-size:15px}#charBest{font-size:11.5px}
- .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:27px;height:30px;font-size:13px}
- #resBox{gap:4px}}
+@media(max-width:560px){#charName{font-size:17px}#charBest{font-size:12.5px}
+ .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:34px;height:37px;font-size:16px}
+ #resBox{gap:5px}}
 /* v88 小手機：上方選項列自動縮小，不太長、不遮營地 */
 @media(max-width:400px){#topbar{gap:5px;padding-left:7px;padding-right:7px}
- #verTag{font-size:11.5px;padding:2px 6px}#charName{font-size:13.5px}#charBest{font-size:10.5px}
- #whoLine{gap:5px}.iconBtn{width:25px;height:28px;font-size:12px;border-radius:8px}#resBox{gap:3px}}
-@media(max-width:340px){#charBest{display:none}.iconBtn{width:23px;height:26px;font-size:11px}}
+ #charName{font-size:15px}#charBest{font-size:11px}
+ #whoLine{gap:5px}.iconBtn{width:31px;height:34px;font-size:15px;border-radius:9px}#resBox{gap:4px}}
+@media(max-width:340px){#charBest{display:none}.iconBtn{width:28px;height:31px;font-size:13px}}
 /* v92 上排收合：全部變成一個按鈕，再按一下變回全部 */
 #topbar.collapsed{justify-content:flex-end;background:none}
-#topbar.collapsed #verTag,#topbar.collapsed #whoBox{display:none}
+#topbar.collapsed #whoBox{display:none}
 #topbar.collapsed .iconBtn{display:none}
 #topbar.collapsed #btnTopScale{display:flex}
 /* 狀態列：戰鬥中只顯示第幾晚 */
@@ -501,7 +501,6 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v93</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -566,6 +565,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
+    <div class="sub">目前版本 <span id="verTag">v98</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -729,7 +729,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=93; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=98; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -7567,13 +7567,54 @@ function drawOuterShade(g,night,vx0,vy0,vx1,vy1){
  g.fillStyle=gr;
  g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
 }
+let fogSpriteCache=null;
+function fogSprite(){
+ if(fogSpriteCache)return fogSpriteCache;
+ const c=document.createElement("canvas");c.width=320;c.height=160;
+ const g=c.getContext("2d");
+ /* 多團柔邊霧氣疊成不規則霧團，不是橢圓 */
+ for(let i=0;i<26;i++){
+  const x=50+hash2(i,301)*220,y=48+hash2(i,303)*64,r=26+hash2(i,305)*52;
+  const gr=g.createRadialGradient(x,y,0,x,y,r);
+  gr.addColorStop(0,"rgba(205,220,240,0.16)");
+  gr.addColorStop(0.6,"rgba(190,205,230,0.07)");
+  gr.addColorStop(1,"rgba(180,198,225,0)");
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+ }
+ fogSpriteCache=c;return c;
+}
+function drawNightFog(g,t,vx0,vy0,vx1,vy1){
+ /* v97 白霧：外圍霧團緩慢飄移、聚散呼吸，觸手偶爾探向營地又退回；
+    越外圍越濃，營地中心保持乾淨，營造黑暗降臨的恐怖感。 */
+ const spr=fogSprite();
+ const bank=(i,rBase,rVar,wBase,alphaBase,speed)=>{
+  const h1=hash2(i,311),h2=hash2(i,313),h3=hash2(i,317);
+  /* v98 角度均勻分布（每層繞滿一圈），四個角落都有霧，不留空角 */
+  const slot=i<44?i/44:(i<68?(i-44)/24:(i-68)/14);
+  const ang=slot*Math.PI*2+h1*0.38+t*speed*(0.6+h3*0.8)*(i%2?1:-1);
+  const breathe=Math.sin(t*(0.10+h2*0.12)+h3*17);
+  const r=rBase+h2*rVar+breathe*46;
+  const x=CX+Math.cos(ang)*r,y=CY+Math.sin(ang)*r*0.96;
+  if(x<vx0-260||x>vx1+260||y<vy0-160||y>vy1+160)return;
+  const w=wBase*(0.8+h3*0.7)*(1+breathe*0.13),h=w*0.42;
+  const fade=0.72+0.28*Math.sin(t*(0.16+h1*0.14)+h2*23); /* v98 最淡也看得到 */
+  g.save();g.translate(x,y);g.rotate(ang+Math.PI/2+Math.sin(t*0.07+h3*9)*0.22);
+  g.globalAlpha=alphaBase*fade;
+  g.drawImage(spr,-w/2,-h/2,w,h);
+  g.restore();
+ };
+ for(let i=0;i<44;i++)bank(i,560,620,340,0.85,0.006);   /* 外圍濃霧牆 */
+ for(let i=44;i<68;i++)bank(i,430,190,250,0.5,0.010);   /* 中圈霧帶 */
+ for(let i=68;i<82;i++)bank(i,330,110,180,0.26,0.014);  /* 探向營地的霧觸手 */
+ g.globalAlpha=1;
+}
 function drawStaticBG(g,night){
  /* v86 基本營地：松樹林/石頭邊/石板路/地毯圈/草簇花朵是固定基本場景；
     帳篷旗幟木箱木桶木柴木樁是「基本佈置」可自由調整（drawBasicItem），
     買的佈置另外疊加，想要更豐富再慢慢添購。 */
  const t=0;
- g.fillStyle=groundGradient(g,night);
- g.fillRect(0,0,WORLD,WORLD);
+ /* v94 不鋪方形草地底（方形邊界就是切邊來源，夜晚最明顯）：
+    草地漸層由延伸地面負責，這裡只畫營地本體，背景圖透明疊上。 */
  /* 中央空地（泥土） */
  const dirt=g.createRadialGradient(CX,CY,30,CX,CY,CAMP_R);
  if(night){dirt.addColorStop(0,"#8a6a42");dirt.addColorStop(0.45,"#75582f");
@@ -7665,16 +7706,14 @@ function drawStaticBG(g,night){
    g.fillStyle="#ffcf4d";g.beginPath();g.arc(gx,gy-12,1.9,0,7);g.fill();
   }
  }
- if(night){g.fillStyle="rgba(170,190,230,0.10)";
-  for(const my of[CY-430,CY+400]){g.beginPath();g.ellipse(CX,my,520,30,0,0,7);g.fill();}}
+ /* v95 夜霧整組移除（柔邊後仍看得出白線，乾脆不要） */
  drawFireBase(g);
 }
 function bgCanvas(night){
  if(bgCache&&bgCacheNight===night) return bgCache;
  const c=document.createElement("canvas"); c.width=WORLD*2; c.height=WORLD*2; /* v68 背景快取2倍解析度，拉近不糊 */
  const g=c.getContext("2d"); g.scale(2,2);
- g.fillStyle=night?"#12201a":"#23402a"; g.fillRect(0,0,WORLD,WORLD);
- drawStaticBG(g,night);
+ drawStaticBG(g,night); /* v94 透明底，無方形切邊 */
  bgCache=c; bgCacheNight=night;
  return c;
 }
@@ -7708,6 +7747,7 @@ function drawWorld(g,w,h){
  g.drawImage(bgCanvas(night),0,0,WORLD,WORLD); /* v68 背景快取2倍解析度貼圖 */
  drawExtendedGround(g,night,vx0,vy0,vx1,vy1,"scatter"); /* v90 散布跨方形邊界，修切邊 */
  drawOuterShade(g,night,vx0,vy0,vx1,vy1); /* v89 越外圍漸漸暗 */
+ if(night)drawNightFog(g,t,vx0,vy0,vx1,vy1); /* v97 外圍飄散白霧 */
  drawCampDecor(g,night); /* 佈置裝飾（近營火～外圍，疊在基本營地之上） */
  /* 單位依 y 排序（火焰一起排） */
  const drawList=[];
@@ -9210,7 +9250,7 @@ window.__game={
  campPlacedEntry,campRemove,campTogglePlace,campMove,setCampArrange,screenToWorld,campSwitchSet,campRandomLayout,campSetScore,
  campPreviewSet,campPreviewConfirm,campPreviewCancel,campPreviewReroll,campPreviewActive,refreshCampPreviewBar,setupCampPreview,CAMP_PREVIEW_ANIM_MS,
  campIsSmall,campBigPlacedCount,campSmallPlacedCount,campCanPlaceMore,CAMP_SMALL_MAX,campBonusText,drawStaticBG,drawExtendedGround,groundGradient,
- BASIC_CAMP_ITEMS,isBasicId,defaultBasics,sanitizeBasics,basicsVisible,campBasicEntry,campMoveBasic,campToggleBasic,campResetBasics,drawBasicItem,drawOuterShade,
+ BASIC_CAMP_ITEMS,isBasicId,defaultBasics,sanitizeBasics,basicsVisible,campBasicEntry,campMoveBasic,campToggleBasic,campResetBasics,drawBasicItem,drawOuterShade,drawNightFog,
  isChristmasSale,campItemPrice,claimChristmasSnowman,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
  get campArrange(){return campArrange;},get campDrag(){return campDrag;},
