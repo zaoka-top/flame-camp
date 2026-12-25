@@ -64,6 +64,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #btnFastNight{position:static;pointer-events:auto;display:none;} /* v46 快速過夜：夜數右邊 */
 #pauseCard{text-align:center;}
 .pauseBtns{display:grid;gap:9px;margin-top:12px;}
+#btnSurrender{border-color:#ff6b6b;color:#ffe1e1;}
 #btnSurrender.confirmSurrender{background:linear-gradient(180deg,#dc2626,#7f1d1d);border-color:#fecaca;
   box-shadow:0 0 0 2px rgba(220,38,38,.45),0 0 18px rgba(220,38,38,.65);}
 #skillArea{position:absolute;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));
@@ -207,6 +208,31 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #banner .bT{font-size:38px;font-weight:900;color:var(--gold2);text-shadow:0 0 24px rgba(232,150,30,.9),0 4px 6px #000;letter-spacing:2px;}
 #banner .bS{font-size:16px;font-weight:800;color:#fff;text-shadow:0 2px 5px #000;margin-top:5px;}
 
+/* v72 組隊暫停橫幅＋房間權限設定＋快速過夜確認 */
+#mpPauseBanner{position:absolute;left:50%;top:calc(50px + env(safe-area-inset-top));
+ transform:translateX(-50%);z-index:31;display:none;width:min(92vw,520px);
+ padding:10px 12px;border-radius:13px;border:2px solid #ffd23e;text-align:center;
+ background:linear-gradient(180deg,rgba(90,64,12,.96),rgba(48,32,6,.96));color:#fff7d6;
+ font-size:15px;font-weight:900;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.6);}
+#mpPauseBanner.show{display:block;}
+#actionPrompt{position:absolute;left:50%;top:calc(104px + env(safe-area-inset-top));
+ transform:translateX(-50%);z-index:72;display:none;width:min(92vw,460px);
+ padding:13px;border-radius:15px;border:2px solid var(--gold);text-align:center;
+ background:linear-gradient(180deg,rgba(52,38,76,.98),rgba(24,16,38,.98));
+ box-shadow:0 10px 30px rgba(0,0,0,.72);}
+#actionPrompt.show{display:block;}
+#actionPromptText{font-size:15px;font-weight:900;line-height:1.55;color:#fff;}
+#actionPromptBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+#roomSettings{margin-top:8px;display:grid;gap:6px;}
+.roomSettingRow{display:grid;grid-template-columns:92px 1fr 1fr;align-items:center;gap:6px;
+ font-size:13px;font-weight:900;color:var(--gold2);}
+.rsBtn{border-radius:9px;border:1.5px solid rgba(232,182,76,.55);background:rgba(0,0,0,.35);
+ color:var(--mut);padding:7px 3px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;}
+.rsBtn.sel{border-color:#7dff8a;color:#eaffea;background:linear-gradient(180deg,rgba(47,120,70,.92),rgba(20,60,35,.92));}
+.rsBtn:disabled{opacity:.55;cursor:default;}
+@media(max-width:560px){#mpPauseBanner{font-size:14px;padding:9px 7px;}
+ .roomSettingRow{grid-template-columns:82px 1fr 1fr;font-size:12px;gap:5px;}
+ .rsBtn{font-size:11.5px;padding:7px 2px;}}
 /* v63 聊天大廳＋朋友房間 */
 #btnChat{position:relative;}
 #chatBadge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
@@ -349,7 +375,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v71</div>
+    <div id="verTag">v72</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -362,6 +388,13 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     </div>
   </div>
   <button id="updateBanner" type="button"></button>
+  <div id="mpPauseBanner"></div>
+  <div id="actionPrompt"><div id="actionPromptText"></div>
+    <div id="actionPromptBtns">
+      <button class="roomBtn" id="btnActionCancel">取消</button>
+      <button class="roomBtn" id="btnActionOk">確定</button>
+    </div>
+  </div>
   <div id="statusBar">
     <div id="phasePill">☀️ 白天準備</div>
     <button class="sideBtn" id="btnFastNight">⏩ 快速過夜</button>
@@ -426,6 +459,14 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     </div>
     <div id="roomBox">
       <div class="roomTitle">🏠 朋友房間（最多 4 人）</div>
+      <div id="roomSettings">
+        <div class="roomSettingRow"><span>⏩ 快速過夜</span>
+          <button class="rsBtn" data-rs-kind="fast" data-rs-value="all">大家都可以</button>
+          <button class="rsBtn" data-rs-kind="fast" data-rs-value="host">只有隊長</button></div>
+        <div class="roomSettingRow"><span>⏸ 暫停</span>
+          <button class="rsBtn" data-rs-kind="pause" data-rs-value="all">大家都可以</button>
+          <button class="rsBtn" data-rs-kind="pause" data-rs-value="host">只有隊長</button></div>
+      </div>
       <div id="roomLobby">
         <div id="roomJoinRow">
           <button class="roomBtn" id="btnRoomCreate">建立房間</button>
@@ -512,7 +553,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=71; /* v71 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=72; /* v72 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -1513,7 +1554,11 @@ function heroByKey(key){return heroes.find(h=>h.key===key)||heroes[0];}
    遠端角色帶 mpAttrs/mpProg（房主端模擬用），絕不寫入自己的 G 存檔。 */
 const MP={active:false,isHost:false,session:null,heroes:[],playerCount:1,teamKills:0,myKills:0,
  growthQ:{},killQ:{},codexQ:{},snapT:null,growthT:null,inputT:0,lastInputSig:"",hostPaused:false,
- pendingStart:null,profiles:{},ended:false,guestOverShown:false,lastSnapAt:0};
+ pendingStart:null,profiles:{},ended:false,guestOverShown:false,lastSnapAt:0,
+ settings:{fast:"all",pause:"all"},hostBestNight:0,
+ teamPaused:false,pausedBy:null,pausedName:"",pauseUntil:0,pauseRemainMs:0,pauseRecvAt:0,
+ pauseTimer:null,pauseLastAt:{},pauseCounts:{},pausePendingUntil:0,resumePendingUntil:0,
+ fastReqNight:0,fastPendingUntil:0,fastReqSeen:{},fastPromptPid:null};
 function isSolo(){return !MP.active;}
 function activeHeroes(){return MP.active&&MP.heroes.length?MP.heroes:[heroes[0]];}
 function heroDerived(h){return derivedFor(h.cls,h.mpAttrs||null,h.key,equipBonusForHero(h));}
@@ -2334,7 +2379,216 @@ function nightEnemyTotal(n){const base=n%5===0?12+n*2:16+n*5;
  const solo=Math.max(6,Math.round(base*0.45));
  /* v64 多人縮放：每多1人怪物數量+60%（血量見 makeEnemy +40%/人，攻擊不變） */
  return MP.active?Math.round(solo*(1+0.6*(mpCount()-1))):solo;}
-function canFastNight(){return phase==="night"&&dawnTimer<=0&&!paused&&G.night<G.bestNight&&(!MP.active||MP.isHost);}
+
+/* ---------- v72 房間權限／組隊暫停／快速過夜請求 ---------- */
+function sanitizeRoomSettings(v){
+ const o=(v&&typeof v==="object")?v:{};
+ return {fast:o.fast==="host"?"host":"all",pause:o.pause==="host"?"host":"all"};
+}
+function currentRoomSettings(){
+ if(MP.active)return sanitizeRoomSettings(MP.settings);
+ try{if(typeof CHAT!=="undefined"&&CHAT.settings)return sanitizeRoomSettings(CHAT.settings);}catch(e){}
+ return {fast:"all",pause:"all"};
+}
+let actionPromptCb=null,actionPromptCancelCb=null,actionPromptTimer=null;
+function hideActionPrompt(){
+ const el=$("actionPrompt"); if(el)el.classList.remove("show");
+ actionPromptCb=null; actionPromptCancelCb=null;
+ if(actionPromptTimer){clearTimeout(actionPromptTimer);actionPromptTimer=null;}
+ if(typeof MP!=="undefined")MP.fastPromptPid=null;
+}
+function showActionPrompt(text,okText,cancelText,onOk,timeoutMs,onTimeout,onCancel){
+ const el=$("actionPrompt"); if(!el)return false;
+ $("actionPromptText").textContent=text;
+ $("btnActionOk").textContent=okText||"確定";
+ $("btnActionCancel").textContent=cancelText||"取消";
+ actionPromptCb=typeof onOk==="function"?onOk:null;
+ actionPromptCancelCb=typeof onCancel==="function"?onCancel:null;
+ el.classList.add("show");
+ if(actionPromptTimer)clearTimeout(actionPromptTimer);
+ if(timeoutMs>0)actionPromptTimer=setTimeout(()=>{
+  hideActionPrompt(); if(typeof onTimeout==="function")onTimeout();
+ },timeoutMs);
+ return true;
+}
+function mpPauseRemainMs(){
+ if(!MP.active||!MP.teamPaused)return 0;
+ if(MP.isHost)return Math.max(0,MP.pauseUntil-Date.now());
+ return Math.max(0,MP.pauseRemainMs-(Date.now()-MP.pauseRecvAt));
+}
+function refreshMpPauseBanner(){
+ const el=$("mpPauseBanner"); if(!el)return;
+ const show=MP.active&&MP.teamPaused&&phase==="night";
+ el.classList.toggle("show",!!show);
+ if(show){
+  const sec=Math.max(0,Math.ceil(mpPauseRemainMs()/1000));
+  el.textContent="⏸ "+(MP.pausedName||"隊友")+" 暫停中・"+sec+" 秒後自動繼續";
+ }
+}
+function clearMpPauseState(){
+ if(MP.pauseTimer){clearTimeout(MP.pauseTimer);MP.pauseTimer=null;}
+ MP.teamPaused=false; MP.hostPaused=false; MP.pausedBy=null; MP.pausedName="";
+ MP.pauseUntil=0; MP.pauseRemainMs=0; MP.pauseRecvAt=0;
+ MP.pausePendingUntil=0; MP.resumePendingUntil=0;
+ refreshMpPauseBanner();
+}
+function applyMpPauseState(by,name,remainMs){
+ MP.teamPaused=true; MP.hostPaused=true;
+ MP.pausedBy=by||null; MP.pausedName=String(name||"隊友").slice(0,10);
+ MP.pauseRemainMs=clamp(Math.round(+remainMs)||60000,0,60000);
+ MP.pauseRecvAt=Date.now();
+ MP.pauseUntil=Date.now()+MP.pauseRemainMs;
+ MP.pausePendingUntil=0;
+ paused=true; input.x=0; input.y=0;
+ refreshMpPauseBanner(); refreshFastBtn();
+ if($("pauseWrap").classList.contains("open"))refreshPausePanel();
+}
+function canResumeMpPause(){
+ return !MP.active||MP.isHost||MP.pausedBy===CHAT_PID;
+}
+function mpHeroName(pid){
+ const h=MP.heroes.find(x=>x.mpOwner===pid);
+ return h?(h.mpName||"隊友"):"隊友";
+}
+function mpSendPauseReject(pid,msg){
+ if(MP.isHost&&pid&&pid!==CHAT_PID)
+  mpBroadcastEvent("pause_reject",{to:pid,msg:msg});
+ else if(pid===CHAT_PID)toast(msg,3200);
+}
+function mpHostSetPause(pid,name){
+ if(!MP.active||!MP.isHost||phase!=="night"||MP.teamPaused)return false;
+ const now=Date.now(),settings=currentRoomSettings();
+ if(settings.pause==="host"&&pid!==CHAT_PID){
+  mpSendPauseReject(pid,"只有隊長能暫停"); return false;
+ }
+ const last=MP.pauseLastAt[pid]||0;
+ if(now-last<30000){
+  mpSendPauseReject(pid,"暫停冷卻中，還要 "+Math.ceil((30000-(now-last))/1000)+" 秒");
+  return false;
+ }
+ const key=G.night+":"+pid;
+ if(pid!==CHAT_PID&&(MP.pauseCounts[key]||0)>=3){
+  mpSendPauseReject(pid,"這一晚暫停次數已用完（最多 3 次）"); return false;
+ }
+ MP.pauseLastAt[pid]=now;
+ if(pid!==CHAT_PID)MP.pauseCounts[key]=(MP.pauseCounts[key]||0)+1;
+ const nm=String(name||mpHeroName(pid)).slice(0,10);
+ applyMpPauseState(pid,nm,60000);
+ if(MP.pauseTimer)clearTimeout(MP.pauseTimer);
+ MP.pauseTimer=setTimeout(()=>{mpHostResume("timeout");},60000);
+ mpBroadcastEvent("pause",{by:pid,name:nm,remainMs:60000});
+ mpSendSnapshot();
+ toast("⏸ "+nm+" 暫停了全隊",2600);
+ return true;
+}
+function mpHostResume(reason,byPid){
+ if(!MP.active||!MP.isHost||!MP.teamPaused)return false;
+ if(byPid&&byPid!==CHAT_PID&&byPid!==MP.pausedBy){
+  mpSendPauseReject(byPid,"只有暫停的人或隊長能繼續"); return false;
+ }
+ const nm=MP.pausedName;
+ clearMpPauseState(); paused=false;
+ mpBroadcastEvent("resume",{reason:reason||"manual",name:nm});
+ mpSendSnapshot(); refreshFastBtn();
+ if($("pauseWrap").classList.contains("open"))closeAllPanels();
+ toast(reason==="timeout"?"▶️ 暫停時間到，自動繼續":"▶️ 繼續戰鬥",2200);
+ return true;
+}
+function requestTeamPause(){
+ if(!MP.active||phase!=="night")return false;
+ if(MP.teamPaused)return true;
+ if(currentRoomSettings().pause==="host"&&!MP.isHost){
+  toast("只有隊長能暫停",3000); return false;
+ }
+ if(MP.isHost)return mpHostSetPause(CHAT_PID,G.name);
+ MP.pausePendingUntil=Date.now()+3000;
+ chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_pause_req",
+  {pid:CHAT_PID,s:MP.session,name:(G.name||"勇者").slice(0,10)});
+ setTimeout(()=>{
+  if(MP.active&&!MP.teamPaused&&MP.pausePendingUntil&&Date.now()>=MP.pausePendingUntil){
+   MP.pausePendingUntil=0;
+   if($("pauseWrap").classList.contains("open"))closeAllPanels();
+   toast("暫停沒有回應（房主可能還是舊版）",3600);
+  }
+ },3100);
+ return true;
+}
+function requestTeamResume(){
+ if(!MP.active||!MP.teamPaused)return false;
+ if(!canResumeMpPause()){
+  toast("只有 "+(MP.pausedName||"暫停的人")+" 或隊長能繼續",3200); return false;
+ }
+ if(MP.isHost)return mpHostResume("manual",CHAT_PID);
+ MP.resumePendingUntil=Date.now()+3000;
+ chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_resume_req",
+  {pid:CHAT_PID,s:MP.session,name:(G.name||"勇者").slice(0,10)});
+ setTimeout(()=>{
+  if(MP.active&&MP.teamPaused&&MP.resumePendingUntil&&Date.now()>=MP.resumePendingUntil){
+   MP.resumePendingUntil=0; refreshPausePanel();
+   toast("繼續沒有回應（房主可能還是舊版）",3600);
+  }
+ },3100);
+ refreshPausePanel();
+ return true;
+}
+function mpSendFastReject(pid,msg){
+ if(MP.isHost&&pid&&pid!==CHAT_PID)mpBroadcastEvent("fast_reject",{to:pid,msg:msg});
+ else if(pid===CHAT_PID)toast(msg,3200);
+}
+function requestFastNight(){
+ if(phase!=="night"||dawnTimer>0||paused||(MP.active&&MP.teamPaused))return false;
+ if(!MP.active)return fastSkipNight();
+ if(!canFastNight()){toast("還沒到能快速過夜的夜晚",2800);return false;}
+ const target=G.night+1,settings=currentRoomSettings();
+ if(MP.isHost){
+  return showActionPrompt("⏩ 全隊快速過夜到第 "+target+" 晚？\n多晚怪物會同時累積在場。",
+   "確定過夜","取消",()=>fastSkipNight({authorized:true,by:CHAT_PID,name:G.name}));
+ }
+ if(settings.fast==="host"){
+  if(MP.fastReqNight===G.night){toast("這一晚已經請求過快速過夜",3000);return false;}
+  MP.fastReqNight=G.night; MP.fastPendingUntil=Date.now()+11000;
+  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_fast_req",
+   {pid:CHAT_PID,s:MP.session,name:(G.name||"勇者").slice(0,10),night:G.night});
+  toast("⏩ 已請求隊長快速過夜",3200);
+  setTimeout(()=>{
+   if(MP.active&&MP.fastPendingUntil&&Date.now()>=MP.fastPendingUntil){
+    MP.fastPendingUntil=0; toast("隊長沒有回應快速過夜請求",3400);
+   }
+  },11100);
+  return true;
+ }
+ return showActionPrompt("⏩ 全隊快速過夜到第 "+target+" 晚？\n多晚怪物會同時累積在場。",
+  "確定過夜","取消",()=>{
+   MP.fastPendingUntil=Date.now()+5000;
+   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_fast_req",
+    {pid:CHAT_PID,s:MP.session,name:(G.name||"勇者").slice(0,10),night:G.night});
+   setTimeout(()=>{
+    if(MP.active&&MP.fastPendingUntil&&Date.now()>=MP.fastPendingUntil){
+     MP.fastPendingUntil=0; toast("快速過夜沒有回應（房主可能還是舊版）",3600);
+    }
+   },5100);
+  });
+}
+function mpHostHandleFastRequest(data){
+ if(!MP.active||!MP.isHost||!data||!data.pid)return false;
+ const pid=data.pid,name=String(data.name||mpHeroName(pid)).slice(0,10);
+ if(!canFastNight()){mpSendFastReject(pid,"目前不能快速過夜");return false;}
+ const settings=currentRoomSettings();
+ if(settings.fast==="all")
+  return fastSkipNight({authorized:true,by:pid,name:name});
+ const key=G.night+":"+pid;
+ if(MP.fastReqSeen[key]){mpSendFastReject(pid,"這一晚已經請求過快速過夜");return false;}
+ if(MP.fastPromptPid){mpSendFastReject(pid,"隊長正在處理另一個快速過夜請求");return false;}
+ MP.fastReqSeen[key]=1; MP.fastPromptPid=pid;
+ return showActionPrompt("⏩ "+name+" 想快速過夜到第 "+(G.night+1)+" 晚？\n多晚怪物會同時累積在場。",
+  "同意","拒絕",
+  ()=>fastSkipNight({authorized:true,by:pid,name:name}),
+  10000,
+  ()=>mpSendFastReject(pid,"隊長沒有回應快速過夜請求"),
+  ()=>mpSendFastReject(pid,"隊長拒絕快速過夜"));
+}
+function canFastNight(){const best=MP.active?Math.max(G.bestNight,MP.hostBestNight||0):G.bestNight;
+ return phase==="night"&&dawnTimer<=0&&!paused&&!(MP.active&&MP.teamPaused)&&G.night<best;}
 function refreshFastBtn(){const b=$("btnFastNight"); if(b) b.style.display=canFastNight()?"block":"none";}
 function refreshPhaseUI(){
  refreshAutoCastBtn(); refreshUpdateBanner(); /* v71 回大廳顯示新版本橫幅 */
@@ -2452,6 +2706,7 @@ function spawnEnemyItem(item){
 function beginNight(){
  /* 開始某一晚的出怪（第 1 晚由 startNight 呼叫，之後每晚黎明過場結束自動呼叫） */
  dawnTimer=0; nightGotBlue=false; lastSettlementItem=null;
+ MP.fastPendingUntil=0; hideActionPrompt();
  enemies=[];projectiles=[];drops=[];spawnQueue=buildNightQueue(G.night);
  nightTotal=spawnQueue.length; nightKills=0; spawnTimer=0;
  G.bestNight=Math.max(G.bestNight,G.night);
@@ -2473,8 +2728,9 @@ function startNight(){
  phase="night"; runKills=0; /* v38 每輪從入夜開始計擊殺 */
  return beginNight();
 }
-function fastSkipNight(){
- if(MP.active&&!MP.isHost){toast("快速過夜由房主操作",2500);return false;}
+function fastSkipNight(opts){
+ opts=opts||{};
+ if(MP.active&&!MP.isHost){toast("快速過夜要由房主執行",2500);return false;}
  /* v47 快速過夜：不清除場上怪物——上一晚剩下的怪留著，下一晚的怪同時進場累積。
     只能跳到最高紀錄那晚為止；比照黎明回復（存活+10%、陣亡10%復活、火焰+15%），
     角色不傳送、鎖定不中斷，擊殺與成長照常累積 */
@@ -2497,13 +2753,16 @@ function fastSkipNight(){
  spawnQueue.push(...q.slice(4));
  for(const item of burst) spawnEnemyItem(item);
  refreshPhaseUI(); refreshHUD(); refreshFastBtn();
- if(MP.active&&MP.isHost){mpBroadcastEvent("fast",{night:G.night});mpSendSnapshot();}
+ hideActionPrompt(); MP.fastPendingUntil=0; MP.fastPromptPid=null;
+ if(MP.active&&MP.isHost){mpBroadcastEvent("fast",{night:G.night,by:opts.by||CHAT_PID,
+  name:String(opts.name||G.name||"隊長").slice(0,10)});mpSendSnapshot();}
  banner("⏩ 快速過夜・第 "+G.night+" 晚","新怪物："+newMonsterForNight(G.night).name+"！場上怪物累積中，守住營火！",2600);
  SFX.night(); save();
  return true;
 }
 function dawn(){
  if(MP.active&&!MP.isHost)return false; /* 客人等房主 snapshot/event */
+ hideActionPrompt(); MP.fastPendingUntil=0;
  if(phase!=="night"||dawnTimer>0) return false;
  const cleared=G.night;
  lastClearedNight=cleared;
@@ -2531,6 +2790,7 @@ function dawn(){
 function gameOver(reason){
  if(phase==="over") return;
  phase="over"; dawnTimer=0; G.deaths++;
+ hideActionPrompt(); if(MP.active)clearMpPauseState(); paused=false;
  equipNightSettlement(G.night); /* v70 失敗結算保底裝備 */
  G.bestNight=Math.max(G.bestNight,G.night);
  spawnQueue=[];
@@ -2559,34 +2819,68 @@ function resetSurrenderConfirm(){
  const btn=$("btnSurrender");
  if(btn){btn.innerHTML=(typeof MP!=="undefined"&&MP.active&&!MP.isHost)
   ?"🚪 離開戰鬥<small>退出房間回大廳・成長保留</small>"
-  :"🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>";
+  :((typeof MP!=="undefined"&&MP.active)?"🏳️ 結束戰鬥<small>全隊回房間大廳・成長保留</small>"
+  :"🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>");
   btn.classList.remove("confirmSurrender");}
 }
 function refreshPausePanel(){
  const remain=spawnQueue.length+enemies.filter(e=>!e.dead).length;
+ let mpNote="";
+ if(MP.active){
+  if(MP.teamPaused)mpNote="・⏸ "+(MP.pausedName||"隊友")+" 暫停中（全隊）・"+
+   Math.max(0,Math.ceil(mpPauseRemainMs()/1000))+" 秒後自動繼續";
+  else if(MP.pausePendingUntil)mpNote="・暫停請求送出中…";
+  else mpNote=currentRoomSettings().pause==="host"
+   ?(MP.isHost?"・多人（你是隊長，可暫停全隊）":"・多人（只有隊長能暫停）")
+   :"・多人（任何人可暫停全隊）";
+ }
  $("pauseInfo").textContent="本輪第 "+G.night+" 晚・剩餘怪物 "+remain+
-  " 隻・火焰值 "+Math.max(0,fire.hp).toFixed(1)+"/"+fireMax()
-  +(MP.active?(MP.isHost?"・多人（你是房主，暫停全場）":"・多人（暫停只開你的面板，戰鬥繼續）"):"");
+  " 隻・火焰值 "+Math.max(0,fire.hp).toFixed(1)+"/"+fireMax()+mpNote;
+ const rb=$("btnResume");
+ if(rb){
+  if(MP.active&&MP.teamPaused&&!canResumeMpPause()){
+   rb.disabled=true;
+   rb.innerHTML="⏸ 等 "+(MP.pausedName||"暫停的人")+" 或隊長繼續";
+  }else if(MP.active&&MP.resumePendingUntil){
+   rb.disabled=true; rb.innerHTML="▶️ 繼續請求送出中…";
+  }else{
+   rb.disabled=false; rb.innerHTML="▶️ 繼續戰鬥";
+  }
+ }
  const sb=$("btnSurrender");
  if(sb&&!confirmSurrenderUntil)sb.innerHTML=MP.active&&!MP.isHost
   ?"🚪 離開戰鬥<small>退出房間回大廳・成長保留</small>"
-  :"🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>";
+  :(MP.active?"🏳️ 結束戰鬥<small>全隊回房間大廳・成長保留</small>"
+  :"🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>");
 }
-function openPause(){
+function openPause(localOnly){
  if(phase!=="night"||!G.created) return false;
  resetSurrenderConfirm();
  input.x=0; input.y=0;
+ if(MP.active&&!localOnly&&!MP.teamPaused&&
+    currentRoomSettings().pause==="host"&&!MP.isHost){
+  toast("只有隊長能暫停",3000); return false;
+ }
  openPanel("pauseWrap");
- if(MP.active&&MP.isHost){MP.hostPaused=true;paused=true;mpBroadcastEvent("pause",{});mpSendSnapshot();}
- if(MP.active&&!MP.isHost)paused=false; /* 客人開面板不暫停戰鬥 */
- refreshPausePanel();
+ if(MP.active&&!localOnly&&!MP.teamPaused)requestTeamPause();
+ if(!MP.active)paused=true;
+ else paused=!!MP.teamPaused;
+ refreshPausePanel(); refreshMpPauseBanner();
  return true;
 }
 function resumeBattle(){
  if(phase!=="night") return false;
  resetSurrenderConfirm();
  cultivateReturnToPause=false;
- if(MP.active&&MP.isHost){MP.hostPaused=false;mpBroadcastEvent("resume",{});}
+ if(MP.active&&MP.teamPaused){
+  const ok=requestTeamResume();
+  if(ok&&MP.isHost){closeAllPanels();refreshHUD();refreshPhaseUI();}
+  else refreshPausePanel();
+  return ok;
+ }
+ if(MP.active&&MP.pausePendingUntil){
+  toast("暫停請求送出中，稍等一下",2200); return false;
+ }
  closeAllPanels();
  refreshHUD(); refreshPhaseUI();
  return true;
@@ -2594,6 +2888,7 @@ function resumeBattle(){
 function togglePause(){
  if(phase!=="night"||!G.created) return false;
  if($("pauseWrap").classList.contains("open")) return resumeBattle();
+ if(MP.active&&MP.teamPaused) return openPause(true);
  if(paused){ /* 屬性/說明面板開啟中：關閉面板回到戰鬥 */
   cultivateReturnToPause=false;
   closeAllPanels(); refreshHUD(); refreshPhaseUI();
@@ -2606,15 +2901,20 @@ function surrender(){
  if(Date.now()>confirmSurrenderUntil){
   confirmSurrenderUntil=Date.now()+5000;
   const btn=$("btnSurrender");
-  if(btn){btn.innerHTML=MP.active&&!MP.isHost?"⚠️ 再點一次確認離開<small>退出房間回大廳・成長保留</small>":"⚠️ 再點一次確認投降<small>回到第 1 晚・屬性與進度保留</small>";
+  if(btn){btn.innerHTML=MP.active&&!MP.isHost?"⚠️ 再點一次確認離開<small>退出房間回大廳・成長保留</small>"
+   :(MP.active?"⚠️ 再點一次確認結束<small>全隊回房間大廳・成長保留</small>"
+   :"⚠️ 再點一次確認投降<small>回到第 1 晚・屬性與進度保留</small>");
    btn.classList.add("confirmSurrender");}
   if(confirmSurrenderTimer) clearTimeout(confirmSurrenderTimer);
   confirmSurrenderTimer=setTimeout(resetSurrenderConfirm,5000);
-  toast("⚠️ 還沒投降：再點一次「確認投降」才會結束本輪",3600);
+  toast(MP.active&&!MP.isHost?"⚠️ 還沒離開：再點一次才會退出房間"
+   :(MP.active?"⚠️ 還沒結束：再點一次才會全隊回大廳"
+   :"⚠️ 還沒投降：再點一次「確認投降」才會結束本輪"),3600);
   return false;
  }
  resetSurrenderConfirm();
  cultivateReturnToPause=false;
+ hideActionPrompt();
  particles=[];floats=[];arcs=[];
  input.x=0; input.y=0;
  closeAllPanels();
@@ -2843,7 +3143,7 @@ function explode(p){
 }
 function castSkill(heroIdx,slot,opts){
  if(MP.active&&!MP.isHost){ /* 客人：送操作給房主，本地先扣冷卻/魔力求手感，snapshot 校正 */
-  const h=heroes[0]; if(!h||h.downed||phase!=="night"||dawnTimer>0)return false;
+  const h=heroes[0]; if(!h||h.downed||phase!=="night"||dawnTimer>0||MP.teamPaused)return false;
   const sk0=skillDef(h.def.skills[slot]);
   if(h.cds[slot]>0||h.mp<sk0.mp)return false;
   h.cds[slot]=skillCdMax(h,sk0); h.mp-=sk0.mp; h.atkAnim=0.4; SFX.skill();
@@ -2857,7 +3157,7 @@ function castSkillHero(h,slot,opts){
  if(!h) return false;
  const sk=skillDef(h.def.skills[slot]);
  if(phase!=="night"||dawnTimer>0){if(!(opts&&opts.auto))toast("🌙 夜晚迎戰時才能施放「"+sk.name+"」",1500);return false;}
- if(paused&&(!MP.active||MP.isHost)) return false;
+ if(paused||(MP.active&&MP.teamPaused)) return false;
  if(h.downed){if(!(opts&&opts.auto))toast(h.def.name+"已陣亡，無法施放「"+sk.name+"」",1500);return false;}
  if(h.cds[slot]>0) return false;
  if(h.mp<sk.mp){if(!(opts&&opts.auto))toast(h.def.name+"魔力不足（「"+sk.name+"」需要 "+sk.mp+"）",1700);return false;}
@@ -2991,7 +3291,7 @@ window.addEventListener("keydown",e=>{
  if(e.key==="Escape"){
   if(phase==="night"&&$("pauseWrap").classList.contains("open")){resumeBattle();return;}
   if(phase==="night"&&cultivateReturnToPause&&$("cultivateWrap").classList.contains("open")){
-   cultivateReturnToPause=false; openPause(); return;
+   cultivateReturnToPause=false; openPause(true); return;
   }
   if(paused){closeAllPanels();refreshHUD();refreshPhaseUI();return;}
   if(phase==="night"){openPause();return;}
@@ -3066,6 +3366,11 @@ function update(dt){
   h.atkAnim=Math.max(0,h.atkAnim-dt);
  }
  if(MP.active&&!MP.isHost){mpGuestUpdate(dt);return;}
+ if(MP.active&&MP.isHost&&MP.teamPaused){
+  refreshMpPauseBanner();
+  if($("pauseWrap").classList.contains("open"))refreshPausePanel();
+  if(Date.now()>=MP.pauseUntil)mpHostResume("timeout");
+ }
  if(!G.created||paused||phase==="over") return;
  if(phase==="night"&&dawnTimer>0){
   dawnTimer-=dt;
@@ -4892,13 +5197,14 @@ function closeAllPanels(){
  document.querySelectorAll(".panelWrap").forEach(p=>{
   if(p.id!=="overWrap") p.classList.remove("open");
  });
- paused=MP.active?(MP.isHost&&MP.hostPaused):false;
+ paused=MP.active?!!MP.teamPaused:false;
 }
 function openPanel(id){
  closeAllPanels();
  $(id).classList.add("open");
- /* v64 聊天面板不暫停戰鬥；多人客人開任何面板都不暫停，房主靠暫停鍵暫停全場 */
- paused=id==="chatWrap"?paused:(MP.active?(MP.isHost&&MP.hostPaused):true);
+ /* v72 多人開面板不自行暫停；全隊暫停時開任何面板都維持凍結 */
+ paused=id==="chatWrap"?(MP.active?!!MP.teamPaused:paused)
+  :(MP.active?!!MP.teamPaused:true);
  if(id==="cultivateWrap") refreshCultivatePanel();
  if(id==="infoWrap") refreshInfo();
  if(id==="pauseWrap") refreshPausePanel();
@@ -4960,8 +5266,10 @@ function bindUI(){
  $("btnNight").addEventListener("click",()=>{audio();startNight();});
  $("btnCultivate").addEventListener("click",()=>{audio();openPanel("cultivateWrap");});
  $("btnPause").addEventListener("click",()=>{audio();openPause();});
- $("btnFastNight").addEventListener("click",()=>{audio();fastSkipNight();});
+ $("btnFastNight").addEventListener("click",()=>{audio();requestFastNight();});
  $("btnResume").addEventListener("click",()=>{audio();resumeBattle();});
+ $("btnActionOk").addEventListener("click",()=>{audio();const cb=actionPromptCb;hideActionPrompt();if(cb)cb();});
+ $("btnActionCancel").addEventListener("click",()=>{audio();const cb=actionPromptCancelCb;hideActionPrompt();if(cb)cb();});
  $("btnPauseCultivate").addEventListener("click",()=>{audio();cultivateReturnToPause=true;openPanel("cultivateWrap");});
  $("btnSurrender").addEventListener("click",()=>{audio();surrender();});
  $("btnInfo").addEventListener("click",()=>{audio();openPanel("infoWrap");});
@@ -5012,7 +5320,7 @@ function bindUI(){
   b.addEventListener("click",()=>{
    audio();
    if(b.dataset.close==="cultivateWrap"&&cultivateReturnToPause&&phase==="night"){
-    cultivateReturnToPause=false; openPause(); refreshHUD(); return;
+    cultivateReturnToPause=false; openPause(true); refreshHUD(); return;
    }
    closeAllPanels();refreshHUD();refreshPhaseUI();
   });
@@ -5082,7 +5390,10 @@ const CHAT_MAX_MSGS=50, CHAT_MAX_LEN=80, CHAT_SEND_GAP_MS=1500, ROOM_MAX=4;
 const CHAT={ws:null,ref:0,joined:{},joinCbs:{},presence:{lobby:{},room:{}},
  tab:"lobby",unread:0,lastSendAt:0,room:null,isHost:false,ready:false,
  pendingRoom:null,roomJoinedAt:0,reconnectT:null,hbT:null,backoff:1000,leavingRoom:false,
- trackSig:{lobby:"",room:""},hostGoneT:null};
+ trackSig:{lobby:"",room:""},hostGoneT:null,
+ settings:(()=>{try{return sanitizeRoomSettings(JSON.parse(
+  localStorage.getItem("flameCampRoomPrefs")||"null"));}
+  catch(e){return {fast:"all",pause:"all"};}})()};
 function chatPlayerId(){
  try{
   let id=localStorage.getItem("flameCampPlayerId");
@@ -5124,7 +5435,8 @@ function chatTrack(scope,force){
  if(!G.created)return;
  const topic=scope==="room"?(CHAT.room?CHAT_ROOM_PREFIX+CHAT.room:null):CHAT_LOBBY_TOPIC;
  if(!topic||!CHAT.joined[topic])return;
- const payload=chatIdentity(scope==="room"?{host:!!CHAT.isHost,ready:!!CHAT.ready,joinedAt:CHAT.roomJoinedAt||0}:{});
+ const payload=chatIdentity(scope==="room"?{host:!!CHAT.isHost,ready:!!CHAT.ready,
+  joinedAt:CHAT.roomJoinedAt||0,rs:CHAT.isHost?sanitizeRoomSettings(CHAT.settings):undefined}:{});
  const sig=JSON.stringify(payload);
  if(!force&&CHAT.trackSig[scope]===sig)return; /* 只在加入/狀態變更時送，避免 presence rate limit */
  CHAT.trackSig[scope]=sig;
@@ -5196,7 +5508,32 @@ function renderRoomMembers(){
   box.appendChild(row);
  }
 }
+function refreshRoomSettingsUI(){
+ const settings=sanitizeRoomSettings(CHAT.settings);
+ const locked=MP.active||(!!CHAT.room&&!CHAT.isHost);
+ document.querySelectorAll("[data-rs-kind]").forEach(b=>{
+  const kind=b.dataset.rsKind,value=b.dataset.rsValue;
+  b.classList.toggle("sel",settings[kind]===value);
+  b.disabled=locked;
+ });
+}
+function setRoomSetting(kind,value){
+ if(kind!=="fast"&&kind!=="pause")return false;
+ if(value!=="all"&&value!=="host")return false;
+ if(MP.active){toast("戰鬥中不能改房間設定",2800);refreshRoomSettingsUI();return false;}
+ if(CHAT.room&&!CHAT.isHost){toast("只有隊長能改房間設定",2800);refreshRoomSettingsUI();return false;}
+ CHAT.settings=sanitizeRoomSettings(Object.assign({},CHAT.settings,{[kind]:value}));
+ try{localStorage.setItem("flameCampRoomPrefs",JSON.stringify(CHAT.settings));}catch(e){}
+ refreshRoomSettingsUI();
+ if(CHAT.room&&CHAT.isHost){
+  chatTrack("room",true);
+  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"room_settings",
+   {pid:CHAT_PID,rs:sanitizeRoomSettings(CHAT.settings)});
+ }
+ return true;
+}
 function refreshRoomUI(){
+ refreshRoomSettingsUI();
  const inRoom=!!CHAT.room;
  $("roomLobby").style.display=inRoom?"none":"";
  $("roomInside").style.display=inRoom?"":"none";
@@ -5246,6 +5583,10 @@ function chatApplyPresenceDiff(scope,payload){
 }
 function chatAfterPresence(scope){
  if(scope==="lobby"){chatSetStatus();return;}
+ if(CHAT.room&&!CHAT.isHost){
+  const host=chatPresenceMembers("room").find(m=>m.host);
+  if(host)CHAT.settings=sanitizeRoomSettings(host.rs); /* 舊版房主無 rs → 預設大家都可以 */
+ }
  renderRoomMembers(); refreshRoomUI(); mpOnRoomPresence();
  /* 房主消失（離開/斷線）→ 房間結束 */
  if(CHAT.room&&!CHAT.isHost&&!CHAT.pendingRoom&&!CHAT.leavingRoom){
@@ -5269,6 +5610,9 @@ function closeRoomByHost(){
 function leaveRoomLocal(){
  const topic=CHAT.room?CHAT_ROOM_PREFIX+CHAT.room:null;
  CHAT.room=null; CHAT.isHost=false; CHAT.ready=false; CHAT.pendingRoom=null;
+ try{CHAT.settings=sanitizeRoomSettings(JSON.parse(
+  localStorage.getItem("flameCampRoomPrefs")||"null"));}
+ catch(e){CHAT.settings={fast:"all",pause:"all"};}
  CHAT.presence.room={}; CHAT.trackSig.room="";
  if(topic)chatLeaveChannel(topic);
  refreshRoomUI(); chatSwitchTab("lobby");
@@ -5396,6 +5740,9 @@ function chatHandleMessage(m){
    if(ev==="chat"&&data.pid&&data.pid!==CHAT_PID)
     chatAppendMsg(scope,{pid:data.pid,name:data.name,cls:data.cls,text:data.text},false);
    else if(ev==="room_closed"&&scope==="room"&&!CHAT.isHost)closeRoomByHost();
+   else if(ev==="room_settings"&&scope==="room"&&!CHAT.isHost&&!MP.active){
+    CHAT.settings=sanitizeRoomSettings(data.rs); refreshRoomUI();
+   }
    else if(scope==="room"&&ev.indexOf("mp_")===0)mpHandleBroadcast(ev,data);
   }
  }catch(e){}
@@ -5442,6 +5789,8 @@ function initChat(){
   $("btnRoomReady").addEventListener("click",()=>{audio();toggleReady();});
   $("btnRoomLeave").addEventListener("click",()=>{audio();leaveRoom();});
   $("btnRoomStart").addEventListener("click",()=>{audio();mpHostStart();});
+  document.querySelectorAll("[data-rs-kind]").forEach(b=>
+   b.addEventListener("click",()=>{audio();setRoomSetting(b.dataset.rsKind,b.dataset.rsValue);}));
   document.addEventListener("visibilitychange",()=>{
    if(document.visibilityState==="visible"&&!chatConnected())chatConnect();
   });
@@ -5502,11 +5851,15 @@ function mpMakeHero(prof,idx){
  h.pet=h.pets[0]||null; /* v66 每人最多帶3隻 */
  return h;
 }
-function mpEnterBattle(players,isHost,session){
+function mpEnterBattle(players,isHost,session,settings,hostBestNight){
  const profs=players.map(mpSanitizeProfile).filter(Boolean);
  if(profs.length<2||!profs.some(p=>p.pid===CHAT_PID))return false;
  MP.active=true; MP.isHost=!!isHost; MP.session=session; MP.ended=false;
- MP.guestOverShown=false; MP.hostPaused=false; paused=false;
+ MP.settings=sanitizeRoomSettings(settings||CHAT.settings);
+ MP.hostBestNight=Math.max(0,Math.round(+hostBestNight)||(isHost?G.bestNight:0));
+ MP.guestOverShown=false; clearMpPauseState(); paused=false;
+ MP.pauseLastAt={}; MP.pauseCounts={}; MP.fastReqNight=0; MP.fastPendingUntil=0;
+ MP.fastReqSeen={}; hideActionPrompt();
  MP.playerCount=profs.length; MP.teamKills=0; MP.myKills=0;
  MP.growthQ={}; MP.killQ={}; MP.codexQ={}; MP.profiles={};
  MP.heroes=profs.map((p,i)=>mpMakeHero(p,i));
@@ -5536,8 +5889,10 @@ function mpEnterBattle(players,isHost,session){
 }
 function mpExitBattleState(){
  clearInterval(MP.snapT); clearInterval(MP.growthT);
+ hideActionPrompt(); clearMpPauseState(); paused=false;
  MP.active=false; MP.isHost=false; MP.session=null; MP.heroes=[];
  MP.playerCount=1; MP.hostPaused=false; MP.pendingStart=null;
+ MP.fastPendingUntil=0; MP.fastPromptPid=null; refreshRoomSettingsUI();
  heroes[0].idx=0; heroes[0].mpOwner=null; heroes[0].mpName=null;
  heroes[0].mpAttrs=null; heroes[0].mpProg=null; heroes[0].guardX=undefined;
  heroes[0].mpEquip=null; heroes[0].wRar=G.equip&&G.equip.worn.weapon?G.equip.worn.weapon.rar:-1;
@@ -5583,13 +5938,14 @@ function mpHostLaunch(session){
  }
  MP.pendingStart=null;
  if(players.length<2){toast("隊友離開了，人數不足",3500);return;}
- const payload={pid:CHAT_PID,s:session,players:players};
+ const payload={pid:CHAT_PID,s:session,players:players,
+  rs:sanitizeRoomSettings(CHAT.settings),hb:G.bestNight};
  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);
  setTimeout(()=>{if(MP.active&&MP.session===session)
   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);},700);
  setTimeout(()=>{if(MP.active&&MP.session===session)
   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);},1600);
- mpEnterBattle(players,true,session);
+ mpEnterBattle(players,true,session,CHAT.settings,G.bestNight);
 }
 function mpBroadcastEvent(kind,extra){
  if(!CHAT.room)return false;
@@ -5600,7 +5956,10 @@ function mpSendSnapshot(){
  if(!MP.active||!MP.isHost||!CHAT.room)return false;
  const heroIdx={}; MP.heroes.forEach((h,i)=>heroIdx[h.mpOwner]=i);
  const snap={pid:CHAT_PID,s:MP.session,n:G.night,ph:phase,dw:dawnTimer>0?1:0,
-  f:Math.round(fire.hp*10),tk:MP.teamKills,pz:MP.hostPaused?1:0,
+  f:Math.round(fire.hp*10),tk:MP.teamKills,pz:MP.teamPaused?1:0,
+  rs:sanitizeRoomSettings(MP.settings),hb:G.bestNight,
+  pzi:MP.teamPaused?{by:MP.pausedBy,name:MP.pausedName,
+   remainMs:Math.round(mpPauseRemainMs())}:null,
   players:MP.heroes.map(h=>({pid:h.mpOwner,name:h.mpName,cls:h.cls,
    a:h.mpAttrs?[h.mpAttrs.str,h.mpAttrs.agi,h.mpAttrs.int,h.mpAttrs.def]
      :[G.attrsBy.c1.str,G.attrsBy.c1.agi,G.attrsBy.c1.int,G.attrsBy.c1.def],
@@ -5664,6 +6023,11 @@ function mpSendInput(force){
   {pid:CHAT_PID,s:MP.session,x:+x.toFixed(2),y:+y.toFixed(2),auto:!!G.autoCast});
 }
 function mpGuestUpdate(dt){
+ if(MP.teamPaused){
+  paused=true; refreshMpPauseBanner();
+  if($("pauseWrap").classList.contains("open"))refreshPausePanel();
+  return; /* 全隊暫停：怪物/冷卻/黎明/掉落全部凍結 */
+ }
  updateDrops(dt); /* v70 客人撿自己的掉落 */
  /* 客人：不模擬戰鬥，插值渲染房主 snapshot＋自己角色輕量預測 */
  MP.inputT=MP.inputT||0;
@@ -5722,11 +6086,22 @@ function mpGuestUpdate(dt){
 function mpGuestApplySnapshot(snap){
  if(!snap||snap.pid===CHAT_PID)return;
  if(!MP.active){ /* 錯過 mp_start：用 snapshot 的 players 中途同步進場 */
-  if(snap.players&&snap.ph==="night")mpEnterBattle(snap.players,false,snap.s);
+  if(snap.players&&snap.ph==="night")
+   mpEnterBattle(snap.players,false,snap.s,snap.rs,snap.hb);
   else return;
  }
  if(snap.s!==MP.session)return;
  MP.lastSnapAt=Date.now();
+ if(snap.rs)MP.settings=sanitizeRoomSettings(snap.rs);
+ if(snap.hb!==undefined)MP.hostBestNight=Math.max(0,Math.round(+snap.hb)||0);
+ if(snap.pzi&&snap.pzi.by){
+  if(!MP.teamPaused||MP.pausedBy!==snap.pzi.by)
+   applyMpPauseState(snap.pzi.by,snap.pzi.name,snap.pzi.remainMs);
+ }else if(snap.pz&&!MP.teamPaused){
+  applyMpPauseState(null,"房主",60000); /* 舊版房主暫停相容 */
+ }else if(!snap.pz&&MP.teamPaused){
+  clearMpPauseState(); paused=false; refreshFastBtn();
+ }
  G.night=Math.max(1,Math.round(+snap.n)||1);
  runNightFloor=G.night;
  G.bestNight=Math.max(G.bestNight,G.night);
@@ -5802,6 +6177,7 @@ function mpGuestEnd(reason){
  if(phase==="over"||MP.guestOverShown)return;
  MP.guestOverShown=true;
  phase="over"; dawnTimer=0; G.deaths++;
+ hideActionPrompt(); clearMpPauseState(); paused=false;
  equipNightSettlement(G.night); /* v70 客人失敗結算保底 */
  G.bestNight=Math.max(G.bestNight,G.night);
  $("overReason").textContent=reason==="heroes"?"全隊陣亡，營火隨之熄滅。":"怪物撲滅了營火的最後火光。";
@@ -5827,7 +6203,23 @@ function mpHandleBroadcast(ev,data){
   return;
  }
  if(ev==="mp_start"){
-  if(!MP.active&&data.players)mpEnterBattle(data.players,false,data.s);
+  if(!MP.active&&data.players)
+   mpEnterBattle(data.players,false,data.s,data.rs,data.hb);
+  return;
+ }
+ if(ev==="mp_pause_req"){
+  if(MP.active&&MP.isHost&&data.s===MP.session)
+   mpHostSetPause(data.pid,data.name);
+  return;
+ }
+ if(ev==="mp_resume_req"){
+  if(MP.active&&MP.isHost&&data.s===MP.session)
+   mpHostResume("manual",data.pid);
+  return;
+ }
+ if(ev==="mp_fast_req"){
+  if(MP.active&&MP.isHost&&data.s===MP.session)
+   mpHostHandleFastRequest(data);
   return;
  }
  if(ev==="mp_drop"){ /* v70 房主判定、只給本人的掉落 */
@@ -5868,9 +6260,11 @@ function mpHandleBroadcast(ev,data){
  if(ev==="mp_event"){
   if(!MP.active||MP.isHost||data.s!==MP.session)return;
   if(data.kind==="over")mpGuestEnd(data.reason);
-  else if(data.kind==="end"){equipNightSettlement(G.night);
+  else if(data.kind==="end"){hideActionPrompt();clearMpPauseState();paused=false;
+   equipNightSettlement(G.night);
    mpReturnToLobby("🏳️ 房主結束戰鬥","回到房間大廳，成長保留");}
   else if(data.kind==="dawn"){
+   MP.fastPendingUntil=0; hideActionPrompt();
    equipNightSettlement(Math.round(+data.cleared)||G.night); /* v70 客人黎明保底 */
    G.night=Math.max(G.night,Math.round(+data.night)||G.night);
    banner("🌅 黎明・守住第 "+(data.cleared||G.night-1)+" 晚","血量回復10%，直接接下一晚",2600);
@@ -5881,9 +6275,29 @@ function mpHandleBroadcast(ev,data){
    banner("🌙 第 "+G.night+" 晚","新怪物："+newMonsterForNight(G.night).name+"！守住營火",2400);
    SFX.night();
   }
-  else if(data.kind==="fast")banner("⏩ 快速過夜・第 "+data.night+" 晚","怪物累積中，守住營火！",2400);
-  else if(data.kind==="pause")toast("⏸ 房主暫停了戰鬥",2500);
-  else if(data.kind==="resume")toast("▶️ 房主繼續戰鬥",2000);
+  else if(data.kind==="fast"){
+   MP.fastPendingUntil=0; hideActionPrompt();
+   banner("⏩ 快速過夜・第 "+data.night+" 晚","怪物累積中，守住營火！",2400);
+  }
+  else if(data.kind==="fast_reject"&&data.to===CHAT_PID){
+   MP.fastPendingUntil=0; toast(data.msg||"快速過夜被拒絕",3400);
+  }
+  else if(data.kind==="pause"){
+   applyMpPauseState(data.by,data.name,data.remainMs);
+   toast("⏸ "+(MP.pausedName||"隊友")+" 暫停了全隊",2600);
+  }
+  else if(data.kind==="pause_reject"&&data.to===CHAT_PID){
+   MP.pausePendingUntil=0; MP.resumePendingUntil=0;
+   if($("pauseWrap").classList.contains("open")&&!MP.teamPaused)closeAllPanels();
+   else if($("pauseWrap").classList.contains("open"))refreshPausePanel();
+   toast(data.msg||"暫停被拒絕",3400);
+  }
+  else if(data.kind==="resume"){
+   clearMpPauseState(); paused=false;
+   if($("pauseWrap").classList.contains("open"))closeAllPanels();
+   refreshFastBtn();
+   toast(data.reason==="timeout"?"▶️ 暫停時間到，自動繼續":"▶️ 繼續戰鬥",2200);
+  }
   refreshPhaseUI(); refreshHUD();
  }
 }
@@ -5897,7 +6311,9 @@ function mpRemovePlayer(pid,why){
  MP.heroes.forEach((x,i)=>x.idx=i);
  MP.playerCount=Math.max(1,MP.heroes.length);
  toast("🚪 "+(h.mpName||"隊友")+" "+(why||"離開")+"，其角色已移除",3500);
- if(MP.isHost)mpSendSnapshot();
+ if(MP.fastPromptPid===pid){hideActionPrompt();}
+ if(MP.isHost&&MP.teamPaused&&MP.pausedBy===pid)mpHostResume("leaver");
+ else if(MP.isHost)mpSendSnapshot();
 }
 function mpOnRoomPresence(){
  /* 房主端：戰鬥中客人斷線/離開 → 移除其角色，怪物重新分配 */
@@ -5940,8 +6356,8 @@ window.__game={
  cloudSyncOnStart,mergeProgressData,refreshCloudUI,
  get cloudAcct(){return cloudAcct;},setCloudAcct,
  setCloudRpc:fn=>{cloudRpcImpl=fn;},
- chat:CHAT,chatConnect,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
- MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpProfile,
+ chat:CHAT,chatConnect,chatHandleMessage,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
+ MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpGuestApplySnapshot,mpProfile,
  mpReturnToLobby,mpGuestLeaveBattle,mpRemovePlayer,castSkillHero,heroDerived,chatPresenceMembers,chatBroadcast,
  PET_TRAITS,CODEX_GOALS,freshCodex,sanitizeCodex,ensureCodex,recordCodexKill,addPetExp,petDamage,petExpNeed,
  petUnlocked,petShiny,setActivePet,syncLocalPet,syncLocalPets,refreshCodexPanel,updatePets,drawPetUnit,drawMonster,markSeen,
@@ -5953,6 +6369,11 @@ window.__game={
  collectGroundDrops,equipNightSettlement,equipWear,equipUnequip,equipSalvage,equipSalvageAll,
  equipEnhance,equipEnhanceCost,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
  GAME_VER,checkForUpdate,applyUpdate,refreshUpdateBanner,onNewVersionFound,parseRemoteVersion,
+ sanitizeRoomSettings,currentRoomSettings,setRoomSetting,refreshRoomSettingsUI,
+ requestTeamPause,requestTeamResume,mpHostSetPause,mpHostResume,mpPauseRemainMs,
+ refreshMpPauseBanner,clearMpPauseState,canResumeMpPause,requestFastNight,
+ mpHostHandleFastRequest,showActionPrompt,hideActionPrompt,
+ get actionPromptOpen(){return $("actionPrompt").classList.contains("show");},
  get updateLatest(){return updateLatest;},get updateApplying(){return updateApplying;},
 };
 </script>
