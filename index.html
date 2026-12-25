@@ -614,7 +614,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.30</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.31</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1005,7 +1005,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=230; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=231; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2561,7 +2561,7 @@ const CAMP_ITEMS=[
  ["xmas","聖誕樹","fest",888,"drop",0.04],["snowman","雪人","fest",150,"none",0],["pumpkin","南瓜燈","fest",333,"crit",0.01],
  ["fireworks","煙火筒","fest",520,"dmg",0.01],["festLantern","節慶花燈","fest",260,"fireRegen",0.02],
  ["goldFire","金色營火","fest",2000,"fireRegen",0.06],["dragonBone","龍骨裝飾","fest",1800,"dmg",0.03],
- /* v79 便宜自然小件：石頭雜草都要買（10~60幣，第一晚就買得起；純裝飾無加成、不佔12件上限） */
+ /* v79 便宜自然小件：石頭雜草都要買（10~60幣，第一晚就買得起；純裝飾無加成、不佔大型件上限） */
  ["stoneS","小石頭","nature",10,"none",0],["weed","雜草叢","nature",10,"none",0],
  ["footprintPath","腳印小徑","nature",15,"none",0],["pebblePile","碎石堆","nature",15,"none",0],
  ["stump","樹樁","nature",20,"none",0],["flowerPatch","草地花叢","nature",25,"none",0],
@@ -2649,7 +2649,7 @@ for(let i=0;i<12;i++){
 /* v77 自由拖曳、v85 放寬到營火邊：可放範圍（橢圓正規化半徑，y 軸 ×0.92 與場景透視一致）
    內半徑 90（只避開營火本體石圈與火焰，角色活動圈內、靠近營火也能放，不再限制第二圈）
    ～外半徑 480（場景邊緣內）；裝飾中心間距至少 56，允許視覺輕微重疊但不能全疊在同一點。 */
-const CAMP_PLACE_R_MIN=90,CAMP_PLACE_R_MAX=480,CAMP_PLACE_GAP=56,CAMP_PLACE_MAX=12,CAMP_SMALL_MAX=40;
+const CAMP_PLACE_R_MIN=90,CAMP_PLACE_R_MAX=480,CAMP_PLACE_GAP=56,CAMP_PLACE_MAX=36,CAMP_SMALL_MAX=40; /* 2.31 大型擺放上限12→36 */
 const CAMP_BUY_MAX_BIG=5,CAMP_BUY_MAX_SMALL=20; /* 2.19 每種可重複買：大件5、小件20（做花園） */
 function campBuyMax(id){return campIsSmall(id)?CAMP_BUY_MAX_SMALL:CAMP_BUY_MAX_BIG;}
 function campOwnedCount(id){return ensureCamp().owned.filter(x=>x===id).length;}
@@ -2692,7 +2692,7 @@ function sanitizeCampPlaced(raw,ownedCounts){
   const basic=isBasicId(id);
   if(!id||(!basic&&!CAMP_BY_ID[id])||(basic&&usedBasic.has(id)))continue;
   if(basic&&ownedCounts)continue; /* 基本佈置不進存檔套裝（另外存 basics），只出現在房間同步佈局 */
-  if(!basic&&!campIsSmall(id)&&bigN>=CAMP_PLACE_MAX)continue; /* 大件上限12 */
+  if(!basic&&!campIsSmall(id)&&bigN>=CAMP_PLACE_MAX)continue; /* 大件上限36（2.31） */
   if(!basic&&campIsSmall(id)&&smallN>=CAMP_SMALL_MAX)continue; /* 2.19 小件上限40（做花園） */
   if(!basic&&ownedCounts&&(perId[id]||0)>=(ownedCounts[id]||0))continue; /* 擺放不超過擁有數量 */
   const def=CAMP_SPOTS[Math.min(i,11)];
@@ -2807,7 +2807,7 @@ function campBuy(id){
   toast("再點一次確認購買「"+it.name+"」🪙"+price,3000);return false;}
  campBuyArm=null;
  G.camp.coins-=price; G.camp.owned.push(id);
- /* 未滿 12 件自動放預設環帶位置，立刻看得到，之後可自由拖曳 */
+ /* 未滿上限自動放預設環帶位置，立刻看得到，之後可自由拖曳 */
  const autoPos=campCanPlaceMore(id)?campDefaultPos(id):null;
  if(autoPos){G.camp.placed.push({id:id,x:autoPos.x,y:autoPos.y});campTouchSet();}
  toast("🏕️ 買下「"+it.name+"」（第 "+(ownedN+1)+" 個）"+(autoPos?"，已放到營地！到佈置分頁可拖曳位置":"，到佈置分頁放上去"),4200);
@@ -2840,7 +2840,7 @@ function campTogglePlace(id){ /* 還有未放的→再放一件；全部已放�
  if(!G.camp.owned.includes(id))return false;
  if(campPlacedCountId(id)>=campOwnedCount(id))return campRemove(id);
  if(!campCanPlaceMore(id)){
-  toast(campIsSmall(id)?"🏕️ 小件佈置最多 40 件，先收起一件再放":"🏕️ 大型佈置最多 12 件，先收起一件再放",3400);return false;}
+  toast(campIsSmall(id)?"🏕️ 小件佈置最多 "+CAMP_SMALL_MAX+" 件，先收起一件再放":"🏕️ 大型佈置最多 "+CAMP_PLACE_MAX+" 件，先收起一件再放",3400);return false;}
  const pos=campDefaultPos(id);
  if(!pos){toast("🏕️ 營地太擠了，先拖開其他裝飾",3200);return false;}
  G.camp.placed.push({id:id,x:pos.x,y:pos.y});
@@ -3159,7 +3159,7 @@ function refreshCampPanel(){
  const head=$("campHead"),grid=$("campGrid"),bonusEl=$("campBonusLine");
  if(!head||!grid)return;
  const b=myCampBonus(),placed=campBigPlacedCount(),smallN=campPlacedCount()-placed;
- head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・套 "+(G.camp.curSet+1)+" 大型 "+placed+"/12・小件 "+smallN+"/40"+
+ head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・套 "+(G.camp.curSet+1)+" 大型 "+placed+"/"+CAMP_PLACE_MAX+"・小件 "+smallN+"/"+CAMP_SMALL_MAX+
   (b.cozy?"・🏡 溫馨營地":"");
  const parts=[];
  for(const k of Object.keys(CAMP_BONUS_NAME))if(b[k]>0)
@@ -3215,7 +3215,7 @@ function refreshCampPanel(){
   rndBtn.addEventListener("click",()=>{audio();campRandomLayout();});
   grid.appendChild(rndBtn);
   const hint=document.createElement("div");hint.className="campHint";
-  hint.textContent="點套 1/2/3 或 🎲 先看預覽（可拖曳微調），喜歡按確認才保存；點下方裝飾放上／收起（大型最多 12 件、小件最多 40 件，同款可放多件）";
+  hint.textContent="點套 1/2/3 或 🎲 先看預覽（可拖曳微調），喜歡按確認才保存；點下方裝飾放上／收起（大型最多 "+CAMP_PLACE_MAX+" 件、小件最多 "+CAMP_SMALL_MAX+" 件，同款可放多件）";
   grid.appendChild(hint);
   const dragBtn=document.createElement("button");
   dragBtn.className="campArrangeBtn";dragBtn.id="btnCampArrange";
