@@ -408,7 +408,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
 
 /* v76 營地佈置面板 */
-.campTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;}
+.campTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}
 .campTab,.campCat{border:1.5px solid rgba(232,182,76,.55);background:rgba(10,6,18,.7);color:var(--mut);
  border-radius:10px;padding:8px 4px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;}
 .campTab.sel,.campCat.sel{background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;border-color:var(--gold);}
@@ -490,7 +490,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v85</div>
+    <div id="verTag">v86</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -658,12 +658,13 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="campWrap"><div class="panel" id="campPanel">
     <button class="closeX" data-close="campWrap">✕</button>
     <h2>🏕️ 營地佈置</h2>
-    <div class="sub">守夜結算賺營火幣・買裝飾放上營地・佈置有永久加成</div>
+    <div class="sub">基本營地免費可調整・守夜賺營火幣買裝飾・買的佈置有永久加成</div>
     <div id="campHead"></div>
     <div id="campBonusLine"></div>
     <div class="campTabs">
       <button class="campTab sel" data-camp-tab="shop">🛒 商店</button>
-      <button class="campTab" data-camp-tab="place">📍 佈置（自由拖曳）</button>
+      <button class="campTab" data-camp-tab="basic">🏕️ 基本佈置</button>
+      <button class="campTab" data-camp-tab="place">📍 我的佈置</button>
     </div>
     <div id="campCats"></div>
     <div id="campGrid"></div>
@@ -716,7 +717,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=85; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=86; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -2088,6 +2089,64 @@ const CAMP_ITEMS=[
 ].map(a=>({id:a[0],name:a[1],cat:a[2],price:a[3],bk:a[4],bv:a[5],small:a[4]==="none"}));
 function campIsSmall(id){const it=CAMP_BY_ID[id];return !!(it&&it.small);}
 const CAMP_BY_ID={}; for(const it of CAMP_ITEMS)CAMP_BY_ID[it.id]=it;
+/* v86 基本佈置：開局就有的基本營地物件，免費、不佔佈置格、無加成，
+   一樣可以自由拖曳調整位置、收起、歸位（🏕️ 基本佈置分頁）。
+   地面基本場景（松樹林/石板路/地毯圈/草簇）固定在背景，不用調整。 */
+const BASIC_CAMP_ITEMS=[
+ {id:"basicTent",name:"基本帳篷",kind:"tent",x:CX+252,y:CY-238},
+ {id:"basicFlag",name:"基本旗幟",kind:"flag",x:CX-262,y:CY-165},
+ {id:"basicCrate",name:"基本木箱",kind:"crate",x:CX+262,y:CY+148},
+ {id:"basicBarrel",name:"基本木桶",kind:"barrel",x:CX-262,y:CY+162},
+ {id:"basicLog1",name:"木柴堆",kind:"log",x:CX-118,y:CY+74},
+ {id:"basicLog2",name:"木柴堆",kind:"log",x:CX+124,y:CY+66},
+ {id:"basicStump1",name:"木樁座椅",kind:"stump",x:CX-96,y:CY-58},
+ {id:"basicStump2",name:"木樁座椅",kind:"stump",x:CX+102,y:CY-46},
+ {id:"basicStump3",name:"木樁座椅",kind:"stump",x:CX-70,y:CY+118},
+ {id:"basicStump4",name:"木樁座椅",kind:"stump",x:CX+78,y:CY+112},
+];
+const BASIC_BY_ID={}; for(const it of BASIC_CAMP_ITEMS)BASIC_BY_ID[it.id]=it;
+function isBasicId(id){return !!BASIC_BY_ID[id];}
+function defaultBasics(){return BASIC_CAMP_ITEMS.map(it=>({id:it.id,x:it.x,y:it.y,hidden:false}));}
+function sanitizeBasics(raw){
+ const byId={};
+ if(Array.isArray(raw))for(const e of raw)
+  if(e&&BASIC_BY_ID[e.id]&&!byId[e.id])byId[e.id]=e;
+ return BASIC_CAMP_ITEMS.map(it=>{
+  const e=byId[it.id];
+  if(!e)return {id:it.id,x:it.x,y:it.y,hidden:false};
+  const pos=(isFinite(+e.x)&&isFinite(+e.y))?campClampPos(+e.x,+e.y):{x:it.x,y:it.y};
+  return {id:it.id,x:pos.x,y:pos.y,hidden:!!e.hidden};
+ });
+}
+function basicsVisible(camp){
+ const c=camp||ensureCamp();
+ return (c.basics||[]).filter(q=>!q.hidden).map(q=>({id:q.id,x:q.x,y:q.y,basic:true}));
+}
+function campBasicEntry(id){return ensureCamp().basics.find(q=>q.id===id)||null;}
+function campTouchBasics(){const c=G.camp;if(c)c.basicsAt=Date.now();}
+function campMoveBasic(id,x,y){
+ ensureCamp();
+ const q=campBasicEntry(id); if(!q||q.hidden)return false;
+ x=Math.round(+x); y=Math.round(+y);
+ if(!campPosValid(x,y,id))return false;
+ q.x=x; q.y=y; campTouchBasics();
+ save(); syncCampPresence();
+ return true;
+}
+function campToggleBasic(id){
+ ensureCamp();
+ const q=campBasicEntry(id); if(!q)return false;
+ q.hidden=!q.hidden; campTouchBasics();
+ save(); refreshCampPanel(); syncCampPresence();
+ return true;
+}
+function campResetBasics(){
+ ensureCamp();
+ G.camp.basics=defaultBasics(); campTouchBasics();
+ save(); refreshCampPanel(); syncCampPresence();
+ toast("🏕️ 基本佈置已全部歸位",2600);
+ return true;
+}
 /* v82 聖誕小更新：12/25~12/26（玩家裝置本地日期）聖誕樹 888→88，開遊戲送雪人小件。
    已購買聖誕樹者不退差價；雪人永久保留，過期商店售價 150。 */
 function isChristmasSale(now){
@@ -2115,10 +2174,13 @@ function campPosValid(x,y,ignoreId,placed){
  if(x<70||x>WORLD-70||y<90||y>WORLD-70)return false;
  const r=campNormR(x,y);
  if(r<CAMP_PLACE_R_MIN||r>CAMP_PLACE_R_MAX)return false;
- for(const q of (placed||ensureCamp().placed)){
+ for(const q of (placed||[...ensureCamp().placed,...basicsVisible()])){
   if(!q||q.id===ignoreId)continue;
-  /* v79 小件間距較小（石頭雜草可密一點），大件維持56 */
-  const gap=(campIsSmall(ignoreId)&&campIsSmall(q.id))?30:((campIsSmall(ignoreId)||campIsSmall(q.id))?40:CAMP_PLACE_GAP);
+  /* v79 小件間距較小（石頭雜草可密一點），大件維持56；
+     v86 基本小物（木柴/木樁/木箱/木桶）間距40，基本帳篷旗幟維持56 */
+  const basicSmall=id=>isBasicId(id)&&BASIC_BY_ID[id].kind!=="tent"&&BASIC_BY_ID[id].kind!=="flag";
+  const gap=(campIsSmall(ignoreId)&&campIsSmall(q.id))?30:
+   ((campIsSmall(ignoreId)||campIsSmall(q.id)||basicSmall(ignoreId)||basicSmall(q.id))?40:CAMP_PLACE_GAP);
   if(Math.hypot(x-q.x,(y-q.y)/0.92)<gap)return false;
  }
  return true;
@@ -2140,19 +2202,23 @@ function sanitizeCampPlaced(raw,ownedSet){
   const e=raw[i]; if(!e)continue;
   /* 舊版 v76：placed 是 12 格 id 陣列 → 轉固定點座標；新版 {id,x,y} 直接用 */
   const id=typeof e==="string"?e:e.id;
-  if(!id||!CAMP_BY_ID[id]||used.has(id))continue;
-  if(!campIsSmall(id)&&bigN>=CAMP_PLACE_MAX)continue; /* v79 大件上限12，小件不佔大格 */
-  if(campIsSmall(id)&&smallN>=CAMP_SMALL_MAX)continue; /* v82 小件最多10（雪人佔小件名額） */
+  const basic=isBasicId(id);
+  if(!id||(!basic&&!CAMP_BY_ID[id])||used.has(id))continue;
+  if(basic&&ownedSet)continue; /* 基本佈置不進存檔套裝（另外存 basics），只出現在房間同步佈局 */
+  if(!basic&&!campIsSmall(id)&&bigN>=CAMP_PLACE_MAX)continue; /* v79 大件上限12，小件不佔大格 */
+  if(!basic&&campIsSmall(id)&&smallN>=CAMP_SMALL_MAX)continue; /* v82 小件最多10（雪人佔小件名額） */
   if(ownedSet&&!ownedSet.has(id))continue;
   const def=CAMP_SPOTS[Math.min(i,11)];
   const pos=(typeof e==="object"&&isFinite(+e.x)&&isFinite(+e.y))
    ?campClampPos(+e.x,+e.y):{x:def.x,y:def.y};
-  used.add(id); if(campIsSmall(id))smallN++; else bigN++; out.push({id:id,x:pos.x,y:pos.y});
+  used.add(id); if(!basic){if(campIsSmall(id))smallN++; else bigN++;}
+  out.push(basic?{id:id,x:pos.x,y:pos.y,basic:true}:{id:id,x:pos.x,y:pos.y});
  }
  return out;
 }
 function freshCamp(){const sets=[[],[],[]];
- return {coins:0,owned:[],placed:sets[0],sets:sets,curSet:0,setAt:[0,0,0],curAt:0,seeded:false,snowmanGift:false};}
+ return {coins:0,owned:[],placed:sets[0],sets:sets,curSet:0,setAt:[0,0,0],curAt:0,seeded:false,snowmanGift:false,
+  basics:defaultBasics(),basicsAt:0};}
 function campSetScore(placed){let sc=0;for(const q of placed||[])sc+=campIsSmall(q.id)?1:3;return sc;}
 function campTouchSet(){const c=G.camp;if(c&&Array.isArray(c.setAt))c.setAt[c.curSet]=Date.now();}
 function campAssignPlaced(c,arr){c.sets[c.curSet]=arr;c.placed=arr;return arr;}
@@ -2174,6 +2240,8 @@ function sanitizeCamp(raw){
  c.placed=c.sets[c.curSet];
  c.setAt=[0,1,2].map(i=>Math.max(0,Math.round(+(Array.isArray(raw.setAt)?raw.setAt[i]:0))||0));
  c.curAt=Math.max(0,Math.round(+raw.curAt)||0);
+ c.basics=sanitizeBasics(raw.basics); /* v86 舊存檔無 basics → 基本佈置預設全放上 */
+ c.basicsAt=Math.max(0,Math.round(+raw.basicsAt)||0);
  return c;
 }
 function claimChristmasSnowman(now){
@@ -2200,6 +2268,8 @@ function ensureCamp(){
  if(!c0||typeof c0!=="object"||!Array.isArray(c0.owned)||!Array.isArray(c0.placed)
   ||!Array.isArray(c0.sets)||c0.sets.length!==3||!Array.isArray(c0.setAt)
   ||!(c0.curSet>=0&&c0.curSet<=2)||typeof c0.snowmanGift!=="boolean"||c0.placed!==c0.sets[c0.curSet]
+  ||!Array.isArray(c0.basics)||c0.basics.length!==BASIC_CAMP_ITEMS.length
+  ||c0.basics.some(e=>!e||!BASIC_BY_ID[e.id]||!isFinite(+e.x)||!isFinite(+e.y))
   ||c0.sets.some(set=>!Array.isArray(set)||set.some(e=>!e||typeof e!=="object"||!CAMP_BY_ID[e.id]||!isFinite(+e.x)||!isFinite(+e.y))))
   G.camp=sanitizeCamp(G.camp); /* v77 舊固定點/v80 三套遷移在此處理 */
  if(!G.camp.seeded&&G.created){ /* v76 全員從零：不補發，佈置靠守夜賺幣慢慢買 */
@@ -2355,7 +2425,7 @@ function refreshCampPreviewBar(){
  if(ok)ok.textContent=p.kind==="random"?"✅ 確認套用":"✅ 確認切換";
 }
 function campPreviewBegin(kind,targetSet,layout){
- const from=campPreviewCopy(campPreview?campPreview.layout:campLayoutForView());
+ const from=campPreviewCopy(campPreview?campPreview.layout:ensureCamp().placed);
  const fromMap={}; from.forEach(q=>{fromMap[q.id]=q;});
  const ghosts=from.filter(q=>!layout.some(n=>n.id===q.id));
  if(!campPreview){ /* 進預覽：記住原鏡頭，自動縮小看全佈置範圍 */
@@ -2435,6 +2505,7 @@ function campRandomLayout(targetSet){ /* 🎲產生預覽佈局：不立即存�
  const small=campShuffle(G.camp.owned.filter(id=>campIsSmall(id))).slice(0,10);
  const picks=[...big,...small];
  const out=[];
+ const blockers=basicsVisible(); /* v86 隨機不疊上基本佈置 */
  const startA=Math.random()*Math.PI*2;
  picks.forEach((id,idx)=>{
   const n=picks.length,smallItem=campIsSmall(id);
@@ -2447,13 +2518,13 @@ function campRandomLayout(targetSet){ /* 🎲產生預覽佈局：不立即存�
    const rMin=smallItem?95:115,rMax=smallItem?438:466;
    const r=Math.sqrt(rnd(rMin*rMin,rMax*rMax));
    const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
-   if(campPosValid(x,y,id,out))placedPos={x:x,y:y};
+   if(campPosValid(x,y,id,[...blockers,...out]))placedPos={x:x,y:y};
   }
   for(let t=0;t<288&&!placedPos;t++){
    const a=startA+t/288*Math.PI*2+(idx%5)*0.11;
    const r=smallItem?100+(t%7)*52:120+(t%6)*58;
    const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
-   if(campPosValid(x,y,id,out))placedPos={x:x,y:y};
+   if(campPosValid(x,y,id,[...blockers,...out]))placedPos={x:x,y:y};
   }
   if(placedPos)out.push({id:id,x:placedPos.x,y:placedPos.y});
  });
@@ -2464,7 +2535,7 @@ function syncCampPresence(){ /* 佈置變更同步房間（presence 節流靠 si
  try{
   if(typeof CHAT!=="undefined"&&CHAT.room){
    if(CHAT.campOwner===CHAT_PID||!CHAT.campOwner)
-    CHAT.campLayout=ensureCamp().placed.map(q=>({id:q.id,x:q.x,y:q.y}));
+    CHAT.campLayout=[...basicsVisible(),...ensureCamp().placed].map(q=>({id:q.id,x:q.x,y:q.y}));
    chatTrack("room",true);
   }
  }catch(e){}
@@ -2503,7 +2574,7 @@ function campDragStart(clientX,clientY,pointerId){
  if((!campArrange&&!campPreview)||phase!=="day"||MP.active)return false;
  const w=screenToWorld(clientX,clientY);
  let best=null,bd=1e9;
- for(const q of (campPreview?campPreview.layout:ensureCamp().placed)){
+ for(const q of (campPreview?campPreview.layout:[...basicsVisible(),...ensureCamp().placed])){
   const d=Math.hypot(w.x-q.x,(w.y-(q.y-26))/0.92);
   if(d<bd){bd=d;best=q;}
  }
@@ -2518,7 +2589,7 @@ function campDragMove(clientX,clientY){
  const w=screenToWorld(clientX,clientY);
  campDrag.x=Math.round(w.x-campDrag.dx);
  campDrag.y=Math.round(w.y-campDrag.dy);
- campDrag.valid=campPosValid(campDrag.x,campDrag.y,campDrag.id,campPreview?campPreview.layout:undefined);
+ campDrag.valid=campPosValid(campDrag.x,campDrag.y,campDrag.id,campPreview?[...basicsVisible(),...campPreview.layout]:undefined);
  return true;
 }
 function campDragEnd(commit){
@@ -2530,7 +2601,7 @@ function campDragEnd(commit){
   return false;
  }
  if(commit&&d.valid){
-  if(campMove(d.id,d.x,d.y)){SFX.click();return true;}
+  if(isBasicId(d.id)?campMoveBasic(d.id,d.x,d.y):campMove(d.id,d.x,d.y)){SFX.click();return true;}
  }
  if(commit&&!d.valid)toast("🏕️ 這裡不能放（太靠近營火／太擠／超出範圍），已彈回原位",3400);
  return false;
@@ -2572,18 +2643,21 @@ function mergeCampData(local,cloud,preferCloud){
   setAt.push(Math.max(L.setAt[i],C.setAt[i]));
  }
  const curSrc=C.curAt!==L.curAt?(C.curAt>L.curAt?C:L):(preferCloud?C:L);
+ const basicSrc=C.basicsAt!==L.basicsAt?(C.basicsAt>L.basicsAt?C:L):(preferCloud?C:L);
  const out={coins:rich.coins,owned:owned,sets:sets,curSet:curSrc.curSet,
   setAt:setAt,curAt:Math.max(L.curAt,C.curAt),seeded:L.seeded||C.seeded,
-  snowmanGift:L.snowmanGift||C.snowmanGift};
+  snowmanGift:L.snowmanGift||C.snowmanGift,
+  basics:basicSrc.basics.map(q=>({id:q.id,x:q.x,y:q.y,hidden:!!q.hidden})),
+  basicsAt:Math.max(L.basicsAt,C.basicsAt)};
  return sanitizeCamp(out);
 }
-function campLayoutForView(){ /* v84 預覽中看預覽佈局（本機視覺，不同步）；房間套用選定成員佈置；單機看自己 */
- if(campPreview)return campPreview.layout;
+function campLayoutForView(){ /* 預覽看預覽佈局＋基本佈置；房間套用選定成員佈置（含其基本佈置）；單機看自己 */
+ if(campPreview)return [...basicsVisible(),...campPreview.layout];
  if(typeof CHAT!=="undefined"&&CHAT.room&&Array.isArray(CHAT.campLayout))
   return sanitizeCampPlaced(CHAT.campLayout,null);
  if(MP.active&&Array.isArray(MP.campLayout))
   return sanitizeCampPlaced(MP.campLayout,null);
- return ensureCamp().placed;
+ return [...basicsVisible(),...ensureCamp().placed];
 }
 function refreshCampPanel(){
  const wrap=$("campWrap"); if(!wrap)return;
@@ -2598,8 +2672,37 @@ function refreshCampPanel(){
   parts.push(CAMP_BONUS_NAME[k]+" +"+(k==="fireRegen"?b[k].toFixed(2)+"/秒":Math.round(b[k]*100)+"%"));
  bonusEl.textContent=parts.length?("佈置加成："+parts.join("・")):"佈置加成：尚未佈置，買裝飾放上營地就有加成";
  document.querySelectorAll(".campTab").forEach(t=>t.classList.toggle("sel",t.dataset.campTab===campTab));
+ const catsEl=$("campCats"); if(catsEl)catsEl.style.display=campTab==="shop"?"":"none";
  document.querySelectorAll(".campCat").forEach(t=>t.classList.toggle("sel",t.dataset.campCat===campCat));
  grid.innerHTML="";
+ if(campTab==="basic"){ /* v86 基本佈置：免費、不佔格、可拖曳/收起/歸位 */
+  const hint=document.createElement("div");hint.className="campHint";
+  hint.textContent="基本營地不用買：點下方放上／收起，按拖曳調整可自由移動位置（不佔佈置格、無加成）";
+  grid.appendChild(hint);
+  const dragBtn=document.createElement("button");
+  dragBtn.className="campArrangeBtn";dragBtn.id="btnBasicArrange";
+  dragBtn.textContent="✋ 拖曳調整位置（基本＋我的佈置都能拖）";
+  dragBtn.addEventListener("click",()=>{audio();setCampArrange(true);});
+  grid.appendChild(dragBtn);
+  const resetBtn=document.createElement("button");
+  resetBtn.className="campRandomBtn";resetBtn.id="btnBasicReset";
+  resetBtn.textContent="↩️ 基本佈置全部歸位";
+  resetBtn.addEventListener("click",()=>{audio();campResetBasics();SFX.click();});
+  grid.appendChild(resetBtn);
+  const list=document.createElement("div");list.className="campGridInner";
+  for(const it of BASIC_CAMP_ITEMS){
+   const q=campBasicEntry(it.id),at=q&&!q.hidden;
+   const cell=document.createElement("button");
+   cell.className="campCell"+(at?" owned":"");
+   cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+"</b><small>"+
+    (at?"✅ 已放上・點收起":"點放上營地")+"</small><span class='campPrice'>免費</span>";
+   drawCampPreview(cell.querySelector("canvas"),it.id);
+   cell.addEventListener("click",()=>{audio();campToggleBasic(it.id);SFX.click();});
+   list.appendChild(cell);
+  }
+  grid.appendChild(list);
+  return;
+ }
  if(campTab==="place"){
   const setRow=document.createElement("div");setRow.className="campSets";
   for(let i=0;i<3;i++){
@@ -2669,7 +2772,8 @@ function drawCampPreview(cv,id){
   const grad=g.createRadialGradient(48,58,4,48,58,46);
   grad.addColorStop(0,"rgba(255,176,72,0.28)");grad.addColorStop(1,"rgba(0,0,0,0.18)");
   g.fillStyle=grad;g.beginPath();g.ellipse(48,60,44,15,0,0,7);g.fill();
-  drawCampItem(g,id,48,64,0.92,false,1.3);
+  if(isBasicId(id))drawBasicItem(g,id,48,66,0.9,false);
+  else drawCampItem(g,id,48,64,0.92,false,1.3);
  }catch(e){}
 }
 
@@ -3678,6 +3782,58 @@ function drawCampItem(g,id,x,y,s,night,t){
  }
  g.restore();
 }
+function drawBasicItem(g,id,x,y,s,night){ /* v86 基本佈置繪製（原基本場景物件，改可調整） */
+ const it=BASIC_BY_ID[id]; if(!it)return;
+ s=s||1;
+ if(it.kind==="tent"){drawTent(g,x,y,0.88*s,night);return;}
+ g.save();g.translate(x,y);g.scale(s,s);g.lineJoin="round";g.lineCap="round";
+ g.fillStyle="rgba(0,0,0,0.32)";
+ g.beginPath();g.ellipse(0,2,it.kind==="stump"?19:26,it.kind==="stump"?6:7.5,0,0,7);g.fill();
+ if(it.kind==="flag"){
+  g.strokeStyle="#4a2f1a";g.lineWidth=3.5;
+  g.beginPath();g.moveTo(0,0);g.lineTo(0,-75);g.stroke();
+  g.fillStyle="#7c2d12";
+  g.beginPath();g.moveTo(0,-75);
+  g.quadraticCurveTo(22,-71,41,-67);
+  g.quadraticCurveTo(21,-60,0,-54);g.closePath();g.fill();
+  g.strokeStyle="#e8b64c";g.lineWidth=2;g.stroke();
+  g.font="bold 12px sans-serif";g.fillStyle="#ffdf8e";g.textAlign="center";
+  g.fillText("🔥",17,-61);
+ }else if(it.kind==="crate"){
+  const crate=(cx,cy,cs)=>{
+   g.save();g.translate(cx,cy);g.scale(cs,cs);
+   g.fillStyle=night?"#54381c":"#7d552c";rr(g,-24,-44,48,44,4);g.fill();
+   g.strokeStyle="#2a1808";g.lineWidth=3;rr(g,-24,-44,48,44,4);g.stroke();
+   g.beginPath();g.moveTo(-24,-44);g.lineTo(24,0);g.moveTo(24,-44);g.lineTo(-24,0);g.stroke();
+   g.restore();
+  };
+  crate(6,0,0.62);crate(-22,4,0.46);
+ }else if(it.kind==="barrel"){
+  g.save();g.scale(0.85,0.85);
+  g.fillStyle=night?"#5d3f20":"#8a6036";
+  g.beginPath();g.ellipse(0,-22,21,25,0,0,7);g.fill();
+  g.strokeStyle="#2a1808";g.lineWidth=3;
+  g.beginPath();g.ellipse(0,-38,19,6,0,0,7);g.stroke();
+  g.beginPath();g.moveTo(-21,-26);g.lineTo(21,-26);g.moveTo(-20,-12);g.lineTo(20,-12);g.stroke();
+  g.restore();
+ }else if(it.kind==="log"){
+  for(let k=0;k<5;k++){
+   g.save();g.translate((k%3-1)*13,-Math.floor(k/3)*11);g.rotate((hash2(k,x)-0.5)*0.5);
+   g.fillStyle=night?"#6a4526":"#8a5c33";rr(g,-17,-5,34,10,5);g.fill();
+   g.strokeStyle="rgba(40,24,10,0.7)";g.lineWidth=1.4;rr(g,-17,-5,34,10,5);g.stroke();
+   g.fillStyle="#d8b47e";g.beginPath();g.ellipse(16,0,4,4.4,0,0,7);g.fill();
+   g.restore();
+  }
+ }else if(it.kind==="stump"){
+  g.fillStyle=night?"#7a5636":"#a87c4c";
+  g.beginPath();g.ellipse(0,-4,17,11,0,0,7);g.fill();
+  g.strokeStyle="rgba(50,32,16,0.7)";g.lineWidth=1.6;g.stroke();
+  g.strokeStyle="rgba(90,60,30,0.6)";g.lineWidth=1.2;
+  g.beginPath();g.ellipse(0,-4,10,6,0,0,7);g.stroke();
+  g.beginPath();g.ellipse(0,-4,4.5,2.6,0,0,7);g.stroke();
+ }
+ g.restore();
+}
 function drawCampDecor(g,night){
  const placed=campLayoutForView().slice().sort((a,b)=>a.y-b.y);
  if(campArrange&&phase==="day"){
@@ -3705,12 +3861,12 @@ function drawCampDecor(g,night){
  }
  let decorIdx=0;
  for(const q of placed){
-  if(!CAMP_BY_ID[q.id])continue;
-  const idx=decorIdx++;
+  if(!CAMP_BY_ID[q.id]&&!isBasicId(q.id))continue;
+  const idx=q.basic?-1:decorIdx++;
   const dragging=campDrag&&campDrag.id===q.id;
   let dx=dragging?campDrag.x:q.x,dy=dragging?campDrag.y:q.y;
   let pvAlpha=1,pvScale=1.05;
-  if(pv&&!dragging){ /* v84 逐件彈跳落下/移動到新位置，看得到正變化 */
+  if(pv&&!dragging&&!q.basic){ /* v84 逐件彈跳落下/移動到新位置（基本佈置不動） */
    const local=clamp((pvElapsed-idx*20)/500,0,1);
    const ease=campPreviewEase(local),posEase=1-Math.pow(1-local,3);
    const from=pv.from[q.id];
@@ -3731,11 +3887,13 @@ function drawCampDecor(g,night){
    g.beginPath();g.ellipse(dx,dy-2,42,16,0,0,7);g.stroke();
    g.setLineDash([]);
    g.globalAlpha=0.72;
-   try{drawCampItem(g,q.id,dx,dy-14,1.12,night,timeNow);}catch(e){}
+   try{if(q.basic)drawBasicItem(g,q.id,dx,dy-14,1.08,night);
+    else drawCampItem(g,q.id,dx,dy-14,1.12,night,timeNow);}catch(e){}
    g.restore();
   }else{
    g.save();g.globalAlpha=pvAlpha;
-   try{drawCampItem(g,q.id,dx,dy,pvScale,night,timeNow);}catch(e){}
+   try{if(q.basic)drawBasicItem(g,q.id,dx,dy,1,night);
+    else drawCampItem(g,q.id,dx,dy,pvScale,night,timeNow);}catch(e){}
    g.restore();
   }
  }
@@ -7077,7 +7235,14 @@ function setupCamZoom(){
 }
 
 let viewW=0,viewH=0;
-/* v79 周邊松樹林已移除（光禿禿，松樹改買佈置） */
+/* v86 基本營地回來（老婆回報光禿禿體驗不好）：周邊松樹林恢復，
+   買的佈置照常疊加在基本營地之上，存檔/加成/價格全不動。 */
+const PERIM_TREES=[];
+for(let i=0;i<64;i++){
+ const a=i/64*Math.PI*2;
+ const r=505+hash2(i,31)*42;
+ PERIM_TREES.push({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,s:0.85+hash2(i,37)*0.75});
+}
 function drawPine(g,tx,ty,s,night){
  s=s*0.5; /* v27 裝飾縮小一半；v67 分層松樹：樹幹紋路/三層樹冠漸層/高光/雪頂(白天) */
  g.fillStyle="rgba(0,0,0,0.35)";g.beginPath();g.ellipse(tx,ty+2,26*s,7*s,0,0,7);g.fill();
@@ -7267,7 +7432,7 @@ function drawHeroUnit(g,h){
   g.fillStyle=me?"#7dff8a":"#ffdf8e";g.fillText(label,h.x,by-8);
  }
 }
-/* v49 靜態背景快取：地面/泥土/草叢/石子/樹林/營火石圈只畫一次（v76 光禿禿起步，近景裝飾全靠佈置），
+/* v49 靜態背景快取：基本營地（地面/樹林/帳篷旗幟等）只畫一次（v86 基本營地回來），
    之後每幀貼圖即可（草與旗幟不再搖曳，換取手機不發燙） */
 let bgCache=null,bgCacheNight=null;
 function groundGradient(g,night){ /* v79 素面草地漸層（延伸背景共用同一漸層，邊界無斷層） */
@@ -7287,19 +7452,106 @@ function drawExtendedGround(g,night,vx0,vy0,vx1,vy1){
  g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
 }
 function drawStaticBG(g,night){
- /* v79 真光禿禿（Chen定案）：只剩素面草地＋素面土圈＋營火底座。
-    松樹林/石頭圈/石板路/雜草/腳印/花朵/木柴/地毯全部移除，石頭雜草都要買佈置。 */
+ /* v86 基本營地：松樹林/石頭邊/石板路/地毯圈/草簇花朵是固定基本場景；
+    帳篷旗幟木箱木桶木柴木樁是「基本佈置」可自由調整（drawBasicItem），
+    買的佈置另外疊加，想要更豐富再慢慢添購。 */
+ const t=0;
  g.fillStyle=groundGradient(g,night);
  g.fillRect(0,0,WORLD,WORLD);
+ /* 中央空地（泥土） */
  const dirt=g.createRadialGradient(CX,CY,30,CX,CY,CAMP_R);
- if(night){dirt.addColorStop(0,"#8a6a42");dirt.addColorStop(0.55,"#6d5330");
-  dirt.addColorStop(1,"#4a3820");}
- else{dirt.addColorStop(0,"#c49a62");dirt.addColorStop(0.55,"#a37c4a");
-  dirt.addColorStop(1,"#7a5c33");}
+ if(night){dirt.addColorStop(0,"#8a6a42");dirt.addColorStop(0.45,"#75582f");
+  dirt.addColorStop(0.8,"#5d4526");dirt.addColorStop(1,"#4a3820");}
+ else{dirt.addColorStop(0,"#c49a62");dirt.addColorStop(0.45,"#ad8552");
+  dirt.addColorStop(0.8,"#93703f");dirt.addColorStop(1,"#7a5c33");}
  g.fillStyle=dirt;
  g.beginPath();g.arc(CX,CY,CAMP_R,0,7);g.fill();
- g.strokeStyle=night?"rgba(40,30,18,0.55)":"rgba(90,64,34,0.5)";
- g.lineWidth=3;g.beginPath();g.arc(CX,CY,CAMP_R-1.5,0,7);g.stroke();
+ /* 土圈邊緣石塊 */
+ for(let i=0;i<72;i++){
+  const a=i/72*Math.PI*2,ex=CX+Math.cos(a)*CAMP_R,ey=CY+Math.sin(a)*CAMP_R;
+  g.fillStyle=night?"rgba(96,104,118,0.9)":"rgba(140,146,158,0.95)";
+  g.beginPath();g.ellipse(ex,ey,5+hash2(i,3)*4,3.6+hash2(i,5)*2.6,a,0,7);g.fill();
+  g.strokeStyle="rgba(30,22,14,0.5)";g.lineWidth=1;g.stroke();
+ }
+ /* 石板路：四個方向進營地 */
+ for(const da of[0,Math.PI/2,Math.PI,Math.PI*1.5]){
+  for(let k=0;k<6;k++){
+   const rr2=70+k*36,sx=CX+Math.cos(da)*rr2,sy=CY+Math.sin(da)*rr2;
+   g.fillStyle=night?"rgba(110,116,128,0.85)":"rgba(158,162,170,0.9)";
+   g.beginPath();g.ellipse(sx,sy,15-hash2(k,da*10)*3,9.5,da,0,7);g.fill();
+   g.strokeStyle="rgba(40,32,22,0.55)";g.lineWidth=1.4;g.stroke();
+   g.fillStyle="rgba(255,255,255,0.20)";
+   g.beginPath();g.ellipse(sx-4,sy-3,7,3,da,0,7);g.fill();
+  }
+ }
+ /* 中央地毯圈（營火周圍） */
+ g.strokeStyle=night?"rgba(150,60,44,0.75)":"rgba(176,72,50,0.8)";g.lineWidth=10;
+ g.beginPath();g.arc(CX,CY,92,0,7);g.stroke();
+ g.strokeStyle="rgba(232,182,76,0.65)";g.lineWidth=2.4;
+ g.beginPath();g.arc(CX,CY,99,0,7);g.stroke();
+ g.beginPath();g.arc(CX,CY,85,0,7);g.stroke();
+ /* 腳印＋草簇（圈內） */
+ for(let i=0;i<46;i++){
+  const a=hash2(i,101)*Math.PI*2,r=44+Math.sqrt(hash2(i,103))*(CAMP_R-64);
+  const gx=CX+Math.cos(a)*r,gy=CY+Math.sin(a)*r;
+  g.fillStyle=night?"rgba(52,38,22,0.5)":"rgba(96,70,40,0.45)";
+  g.beginPath();g.ellipse(gx,gy,4.6,2.6,a,0,7);g.fill();
+  g.beginPath();g.ellipse(gx+Math.cos(a+1.2)*7,gy+Math.sin(a+1.2)*7,4.6,2.6,a,0,7);g.fill();
+ }
+ for(let i=0;i<64;i++){
+  const a=hash2(i,107)*Math.PI*2,r=CAMP_R-14-hash2(i,109)*70;
+  const gx=CX+Math.cos(a)*r,gy=CY+Math.sin(a)*r;
+  g.strokeStyle=night?"rgba(84,150,104,0.85)":"rgba(56,140,66,0.95)";
+  g.lineWidth=2;g.lineCap="round";
+  for(let b=-2;b<=2;b++){g.beginPath();g.moveTo(gx+b*3,gy);
+   g.quadraticCurveTo(gx+b*4.4,gy-8,gx+b*6,gy-13-hash2(i+b,3)*5);g.stroke();}
+ }
+ /* 草叢與石子（圈外） */
+ for(let i=0;i<90;i++){
+  const gx=hash2(i,11)*WORLD,gy=hash2(i,13)*WORLD;
+  if(Math.hypot(gx-CX,gy-CY)<CAMP_R+8) continue;
+  g.strokeStyle=night?"rgba(70,110,70,0.55)":"rgba(90,150,80,0.8)";
+  g.lineWidth=1.8;
+  g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx,gy-4,gx,gy-8);g.stroke();
+ }
+ for(let i=0;i<24;i++){
+  const gx=hash2(i,17)*WORLD,gy=hash2(i,19)*WORLD;
+  g.fillStyle=night?"rgba(90,96,110,0.7)":"rgba(130,136,150,0.85)";
+  g.beginPath();g.ellipse(gx,gy,3+hash2(i,23)*4,2.5+hash2(i,29)*3,hash2(i,3)*3,0,7);g.fill();
+ }
+ /* 樹林邊緣（怪物從這裡進攻） */
+ for(const tr of PERIM_TREES)drawPine(g,tr.x,tr.y,tr.s,night);
+ /* 地面質感：草地色斑/泥土斑點/小花/夜霧 */
+ for(let i=0;i<70;i++){
+  const gx=hash2(i,51)*WORLD,gy=hash2(i,53)*WORLD;
+  if(Math.hypot(gx-CX,gy-CY)<CAMP_R+16)continue;
+  g.fillStyle=night?(i%2?"rgba(80,150,100,0.10)":"rgba(6,20,14,0.20)")
+                   :(i%2?"rgba(200,240,160,0.16)":"rgba(40,100,46,0.16)");
+  g.beginPath();g.ellipse(gx,gy,26+hash2(i,57)*46,9+hash2(i,59)*13,hash2(i,61)*3,0,7);g.fill();
+ }
+ for(let i=0;i<130;i++){
+  const a=hash2(i,67)*Math.PI*2,r=Math.sqrt(hash2(i,71))*CAMP_R*0.96;
+  const gx=CX+Math.cos(a)*r,gy=CY+Math.sin(a)*r;
+  g.fillStyle=night?(i%3?"rgba(70,50,30,0.35)":"rgba(190,150,100,0.22)")
+                   :(i%3?"rgba(120,88,50,0.30)":"rgba(230,200,150,0.35)");
+  g.beginPath();g.ellipse(gx,gy,2.4+hash2(i,73)*4.6,1.6+hash2(i,79)*2.6,hash2(i,83)*3,0,7);g.fill();
+ }
+ for(let i=0;i<56;i++){
+  const gx=hash2(i,89)*WORLD,gy=hash2(i,97)*WORLD;
+  if(Math.hypot(gx-CX,gy-CY)<CAMP_R+20)continue;
+  g.strokeStyle=night?"rgba(84,150,104,0.75)":"rgba(56,140,66,0.9)";
+  g.lineWidth=1.7;g.lineCap="round";
+  for(let b=-2;b<=2;b++){g.beginPath();g.moveTo(gx+b*2.6,gy);
+   g.quadraticCurveTo(gx+b*3.8,gy-6,gx+b*5.2,gy-10-hash2(i+b,3)*4);g.stroke();}
+  if(!night&&i%3===0){
+   g.fillStyle=["#ffd7e8","#fff3b0","#c9b8ff","#ffffff"][i%4];
+   for(let q=0;q<5;q++){const pa=q/5*Math.PI*2;
+    g.beginPath();g.arc(gx+Math.cos(pa)*2.8,gy-12+Math.sin(pa)*2.8,2.2,0,7);g.fill();}
+   g.fillStyle="#ffcf4d";g.beginPath();g.arc(gx,gy-12,1.9,0,7);g.fill();
+  }
+ }
+ if(night){g.fillStyle="rgba(170,190,230,0.10)";
+  for(const my of[CY-430,CY+400]){g.beginPath();g.ellipse(CX,my,520,30,0,0,7);g.fill();}}
  drawFireBase(g);
 }
 function bgCanvas(night){
@@ -7339,7 +7591,7 @@ function drawWorld(g,w,h){
  const vx0=cam.x-vw/2,vy0=cam.y-vh/2,vx1=cam.x+vw/2,vy1=cam.y+vh/2;
  drawExtendedGround(g,night,vx0,vy0,vx1,vy1); /* v79 外圍草地延伸填滿，不斷掉 */
  g.drawImage(bgCanvas(night),0,0,WORLD,WORLD); /* v68 背景快取2倍解析度貼圖 */
- drawCampDecor(g,night); /* v76 佈置裝飾（圈外，不擋戰鬥辨識） */
+ drawCampDecor(g,night); /* 佈置裝飾（近營火～外圍，疊在基本營地之上） */
  /* 單位依 y 排序（火焰一起排） */
  const drawList=[];
  for(const e of enemies){
@@ -7884,7 +8136,7 @@ function setRoomSetting(kind,value){
 function sanitizeCampLayout(raw){ /* v77 座標佈置；舊版 12 格 id 陣列自動轉固定點座標 */
  return sanitizeCampPlaced(raw,null);
 }
-function campLayoutCopy(){return ensureCamp().placed.map(q=>({id:q.id,x:q.x,y:q.y}));}
+function campLayoutCopy(){return [...basicsVisible(),...ensureCamp().placed].map(q=>({id:q.id,x:q.x,y:q.y}));}
 function campLayoutOfMember(pid){
  if(pid===CHAT_PID)return campLayoutCopy();
  const m=chatPresenceMembers("room").find(x=>x.pid===pid);
@@ -8829,6 +9081,7 @@ window.__game={
  campPlacedEntry,campRemove,campTogglePlace,campMove,setCampArrange,screenToWorld,campSwitchSet,campRandomLayout,campSetScore,
  campPreviewSet,campPreviewConfirm,campPreviewCancel,campPreviewReroll,campPreviewActive,refreshCampPreviewBar,setupCampPreview,CAMP_PREVIEW_ANIM_MS,
  campIsSmall,campBigPlacedCount,campSmallPlacedCount,campCanPlaceMore,CAMP_SMALL_MAX,campBonusText,drawStaticBG,drawExtendedGround,groundGradient,
+ BASIC_CAMP_ITEMS,isBasicId,defaultBasics,sanitizeBasics,basicsVisible,campBasicEntry,campMoveBasic,campToggleBasic,campResetBasics,drawBasicItem,
  isChristmasSale,campItemPrice,claimChristmasSnowman,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
  get campArrange(){return campArrange;},get campDrag(){return campDrag;},
