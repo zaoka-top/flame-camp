@@ -343,6 +343,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .codexCell{background:var(--panel2);border:2px solid rgba(232,182,76,.4);border-radius:12px;
   padding:6px 4px 7px;text-align:center;min-width:0;}
 .codexCell.gold{border-color:#ffd23e;box-shadow:0 0 10px rgba(255,210,62,.45);}
+.codexCell.rainbow{border:2px solid transparent;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,linear-gradient(45deg,#ff5a5a,#ffb84d,#ffe14d,#5aff8a,#4db8ff,#b84dff,#ff5a5a) border-box;box-shadow:0 0 14px rgba(255,140,220,.55);}
 .codexCell{position:relative;}
 .codexCell.active{border:3px solid #7dff8a;background:linear-gradient(180deg,rgba(46,90,52,.96),rgba(24,48,30,.96));
  box-shadow:0 0 16px rgba(87,201,107,.85),inset 0 0 0 2px rgba(125,255,138,.35);}
@@ -603,7 +604,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.14</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.15</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -709,7 +710,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button class="codexTab" id="codexTabEquip">🎒 裝備</button>
     </div>
     <div id="monsterCodexPage">
-      <div class="sub">打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色</div>
+      <div class="sub">100殺解鎖寵物+傷害0.5%・500殺稱號金框+0.5%・1000殺異色+1%・5000殺剋星金光+1%・10000殺傳說皇冠+1.5%</div>
       <div id="petSlots"></div>
       <div id="petDmgNote"></div>
       <div id="codexGrid"></div>
@@ -717,6 +718,10 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div id="equipCodexPage" style="display:none;">
       <div class="sub">拿到過就永久點亮・每格傷害+0.5%・部位全集與獨特全收集另有加成</div>
       <div id="equipCodexBonus"></div>
+      <div class="codexTabs" style="margin:8px 0;">
+        <button class="codexTab" id="eqSortSlot">🗡️ 依部位排序</button>
+        <button class="codexTab" id="eqSortRar">🔴 依品質排序</button>
+      </div>
       <div id="equipCodexGrid"></div>
     </div>
   </div></div>
@@ -724,7 +729,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="equipWrap"><div class="panel" id="equipPanel">
     <button class="closeX" data-close="equipWrap">✕</button>
     <h2>🎒 裝備</h2>
-    <div class="sub">打怪掉裝備・每晚結算保底 1 件・連 3 晚沒藍裝，第 4 晚必掉藍裝</div>
+    <div class="sub">打怪掉裝備（普通 3%・精英 15%・首領 30%）・3 件同部位同品質可合成升階</div>
     <div id="equipHead"><span id="equipIron">🔩 鐵片 0</span><span id="equipPower">⚡ 戰力 0</span>
       <button class="roomBtn" id="btnSalvageAll">一鍵分解白綠</button></div>
     <div id="equipSetLine"></div>
@@ -830,7 +835,7 @@ const I18N_ID={
 "拿到過就永久點亮・每格傷害+0.5%・部位全集與獨特全收集另有加成":"Pernah dapat = menyala permanen・tiap kotak damage +0,5%・bonus koleksi lengkap",
 "打怪掉裝備・每晚結算保底 1 件・連 3 晚沒藍裝，第 4 晚必掉藍裝":"Monster menjatuhkan perlengkapan・minimal 1 tiap malam・3 malam tanpa biru, malam ke-4 pasti biru",
 "一鍵分解白綠":"Bongkar putih+hijau","點一件裝備看數值":"Ketuk perlengkapan untuk detail",
-"穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
+"依部位排序":"Urut bagian","依品質排序":"Urut kualitas","穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
 "分解":"Bongkar","已滿 +15":"Maks +15","確認合成（消耗3件）":"Konfirmasi gabung (pakai 3)",
 "武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas","紅色":"Merah",
 "參觀":"Kunjungi","參觀營地":"Kunjungi kemah","私密訊息":"Pesan pribadi","刪除好友":"Hapus teman","我的好友":"Temanku","好友名單":"Daftar teman","在線":"Online","刪除":"Hapus","確認刪除？":"Hapus?","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
@@ -957,7 +962,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=214; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=215; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1071,7 +1076,10 @@ function newMonsterForNight(night){const pool=enemyPoolForNight(night);return po
    寵物傷害依出戰數量：1隻25%、2隻各18%、3隻各15%（合計25/36/45%）×特色×1.1^(等級-1)，
    單隻上限＝主人普攻×該比例×6（1隻1.5倍、2隻1.08倍、3隻0.9倍）。
    寵物經驗：命中 +2（該隻）、主人擊殺 +5（出戰全員）；升級門檻 30×1.35^(等級-1)。 */
-const CODEX_GOALS=[100,500,1000]; /* v74 寵物/稱號/異色門檻 */
+const CODEX_GOALS=[100,500,1000,5000,10000]; /* 2.15 圖鑑五階：寵物/殺手/異色/剋星金光/傳說皇冠 */
+const CODEX_BONUS=[0.005,0.005,0.01,0.01,0.015]; /* 每階傷害加成（累加，一種全滿+4.5%） */
+function codexTierBonus(kills){let b=0;CODEX_GOALS.forEach((g,i)=>{if(kills>=g)b+=CODEX_BONUS[i];});return b;}
+function myCodexDmgBonus(){ensureCodex();let b=0;for(const t of ENEMY_TYPES)b+=codexTierBonus(G.codex.kills[t.type]||0);return b;}
 const PET_TRAITS={
  slime:{cd:1.2,mult:1,range:72,desc:"平衡型，穩定幫打"},
  bat:{cd:0.65,mult:0.7,range:92,desc:"攻速快，連續啄擊"},
@@ -1132,6 +1140,8 @@ function ensureCodex(){
 function codexKills(type){return (G.codex&&G.codex.kills[type])||0;}
 function petUnlocked(type){return codexKills(type)>=100;}
 function petShiny(type){return codexKills(type)>=1000;} /* v74 異色門檻 */
+function petGlow(type){return codexKills(type)>=5000;} /* 2.15 5000殺寵物金光 */
+function petCrown(type){return codexKills(type)>=10000;} /* 2.15 10000殺寵物皇冠 */
 function petExpNeed(lv){return Math.round(30*Math.pow(1.35,Math.max(1,lv)-1));}
 const PET_DMG_RATIO=[0,0.25,0.18,0.15]; /* v66 依出戰數量：合計 25/36/45% */
 const PET_OFFSETS=[[-38,10],[38,14],[-4,40]]; /* v66 三隻跟隨偏移，不重疊 */
@@ -1174,9 +1184,11 @@ function recordCodexKill(type,count){
  const after=G.codex.kills[type];
  for(const goal of CODEX_GOALS){
   if(before<goal&&after>=goal){
-   if(goal===100)toast("🐾 圖鑑成就："+def.name+" 打滿 100 隻，解鎖寵物！到 📖 圖鑑點它出戰",5200);
-   else if(goal===500)toast("🏆 圖鑑成就："+def.name+" 打滿 500 隻，獲得稱號「"+def.name+"殺手」！",5200);
-   else toast("✨ 圖鑑成就："+def.name+" 打滿 1000 隻，寵物變異色！",5200);
+   if(goal===100)toast("🐾 圖鑑成就："+def.name+" 打滿 100 隻，解鎖寵物！傷害+0.5%",5200);
+   else if(goal===500)toast("🏆 圖鑑成就："+def.name+" 打滿 500 隻，稱號「"+def.name+"殺手」！傷害+0.5%",5200);
+   else if(goal===1000)toast("✨ 圖鑑成就："+def.name+" 打滿 1000 隻，寵物變異色！傷害+1%",5200);
+   else if(goal===5000)toast("🌟 圖鑑成就："+def.name+" 打滿 5000 隻，稱號「"+def.name+"剋星」，寵物發金光！傷害+1%",6200);
+   else toast("👑 圖鑑成就："+def.name+" 打滿 10000 隻，稱號「"+def.name+"傳說」，寵物戴皇冠！傷害+1.5%",6200);
    SFX.fanfare();
   }
  }
@@ -1220,7 +1232,7 @@ function syncDisplayPets(){
     fire.x+Math.cos(a)*r,fire.y+Math.sin(a)*r*0.82);
    p.homeA=a; p.homeR=r; p.wanderT=rnd(0,2); p.display=true;
   }
-  p.lv=G.codex.pets[type].lv; p.shiny=petShiny(type);
+  p.lv=G.codex.pets[type].lv; p.shiny=petShiny(type); p.glow=petGlow(type); p.crown=petCrown(type);
   p.tint=p.shiny?"#ffd23e":null;
   return p;
  });
@@ -1236,7 +1248,7 @@ function syncLocalPets(){
   const rec=G.codex.pets[type]; let p=old[type];
   if(!p)p=makePet(type,rec.lv,petShiny(type),
    h.x+PET_OFFSETS[i][0],h.y+PET_OFFSETS[i][1]);
-  p.lv=rec.lv; p.shiny=petShiny(type); p.tint=p.shiny?"#ffd23e":null;
+  p.lv=rec.lv; p.shiny=petShiny(type); p.glow=petGlow(type); p.crown=petCrown(type); p.tint=p.shiny?"#ffd23e":null;
   p.slot=i;
   return p;
  });
@@ -1248,7 +1260,7 @@ function syncLocalPet(){const ps=syncLocalPets();return ps[0]||null;}
 function myPetsProfile(){
  ensureCodex();
  return G.codex.activePets.filter(t=>petUnlocked(t)).slice(0,3)
-  .map(t=>({t:t,lv:G.codex.pets[t].lv,sh:petShiny(t)?1:0}));
+  .map(t=>({t:t,lv:G.codex.pets[t].lv,sh:petShiny(t)?1:0,gl:petGlow(t)?1:0,cr:petCrown(t)?1:0}));
 }
 function setActivePet(type){
  ensureCodex();
@@ -1298,7 +1310,18 @@ function refreshEquipCodexPanel(){
  }
  grid.textContent="";
  const slotIcon={weapon:"🗡️",armor:"🛡️",acc:"💎"};
- for(const slot of EQ_SLOTS)for(let r=0;r<6;r++){
+ /* 2.15 排序：依部位（武器/防具/飾品各一排）或依品質（紅→白，同品質三部位一排） */
+ let sortMode="slot";
+ try{sortMode=localStorage.getItem("flameEqCodexSort")==="rar"?"rar":"slot";}catch(e){}
+ const bs=$("eqSortSlot"),br=$("eqSortRar");
+ if(bs){bs.classList.toggle("sel",sortMode==="slot");
+  bs.onclick=()=>{audio();try{localStorage.setItem("flameEqCodexSort","slot");}catch(e){}refreshEquipCodexPanel();};}
+ if(br){br.classList.toggle("sel",sortMode==="rar");
+  br.onclick=()=>{audio();try{localStorage.setItem("flameEqCodexSort","rar");}catch(e){}refreshEquipCodexPanel();};}
+ const pairs=[];
+ if(sortMode==="rar"){for(let r=5;r>=0;r--)for(const slot of EQ_SLOTS)pairs.push([slot,r]);}
+ else{for(const slot of EQ_SLOTS)for(let r=5;r>=0;r--)pairs.push([slot,r]);}
+ for(const pair of pairs){const slot=pair[0],r=pair[1];
   const rec=cx.cells[slot][r],got=rec.n>0;
   const cell=document.createElement("div");
   cell.className="eqCodexCell"+(got?"":" locked");
@@ -1376,17 +1399,17 @@ function refreshCodexPanel(){
  }
  if(noteEl){
   const n=G.codex.activePets.length;
-  noteEl.textContent=n?("目前帶 "+n+" 隻・每隻傷害約普攻 "+
+  noteEl.textContent="🐾 圖鑑收藏加成：傷害 +"+(myCodexDmgBonus()*100).toFixed(1)+"%・"+(n?("目前帶 "+n+" 隻・每隻傷害約普攻 "+
    Math.round(PET_DMG_RATIO[n]*100)+"%（合計 "+
    Math.round(PET_DMG_RATIO[n]*n*100)+"%）")
-   :"點已解鎖寵物出戰（1隻25%・2隻各18%・3隻各15%）";
+   :"點已解鎖寵物出戰（1隻25%・2隻各18%・3隻各15%）");
  }
  grid.textContent="";
  for(const def of ENEMY_TYPES){
   const type=def.type,kills=G.codex.kills[type],seen=!!G.codex.seen[type];
   const unlocked=kills>=100,rec=G.codex.pets[type];
   const cell=document.createElement("div");
-  cell.className="codexCell"+(kills>=500?" gold":"")+(unlocked?" unlocked":"")
+  cell.className="codexCell"+(kills>=10000?" rainbow":(kills>=500?" gold":""))+(unlocked?" unlocked":"")
    +(G.codex.activePets.includes(type)?" active":"");
   cell.dataset.type=type;
   const activeIdx=G.codex.activePets.indexOf(type);
@@ -1404,15 +1427,15 @@ function refreshCodexPanel(){
   cell.appendChild(kl);
   const bar=document.createElement("div"); bar.className="codexBar";
   const fill=document.createElement("i");
-  const prev=next?(CODEX_GOALS[CODEX_GOALS.indexOf(next)-1]||0):1000;
+  const prev=next?(CODEX_GOALS[CODEX_GOALS.indexOf(next)-1]||0):10000;
   fill.style.width=(next?clamp((kills-prev)/(next-prev)*100,0,100):100)+"%";
   bar.appendChild(fill); cell.appendChild(bar);
   const badges=document.createElement("div"); badges.className="codexBadges";
   badges.innerHTML=CODEX_GOALS.map((g,i)=>
-   '<span class="'+(kills>=g?"":"off")+'">'+["🐾","🏆","✨"][i]+"</span>").join("");
+   '<span class="'+(kills>=g?"":"off")+'">'+["🐾","🏆","✨","🌟","👑"][i]+"</span>").join("");
   cell.appendChild(badges);
   const title=document.createElement("div"); title.className="codexTitle";
-  title.textContent=kills>=500?(def.name+"殺手"):""; cell.appendChild(title);
+  title.textContent=kills>=10000?(def.name+"傳說"):kills>=5000?(def.name+"剋星"):kills>=500?(def.name+"殺手"):""; cell.appendChild(title);
   const trait=document.createElement("div"); trait.className="codexTrait";
   trait.textContent=seen?petTrait(type).desc:"尚未遇見"; cell.appendChild(trait);
   const dropLine=document.createElement("div"); dropLine.className="codexDrop";
@@ -1423,7 +1446,7 @@ function refreshCodexPanel(){
    btn.textContent=activeIdx>=0?"✅ 出戰中（點我休息）":"🐾 點我出戰";
    petLine.appendChild(btn);
    const lv=document.createElement("div");
-   lv.textContent="Lv"+rec.lv+"（"+rec.exp+"/"+petExpNeed(rec.lv)+"）"+(kills>=1000?" ✨異色":"");
+   lv.textContent="Lv"+rec.lv+"（"+rec.exp+"/"+petExpNeed(rec.lv)+"）"+(kills>=1000?" ✨異色":"")+(kills>=5000?" 🌟金光":"")+(kills>=10000?" 👑皇冠":"")+"・傷害+"+(codexTierBonus(kills)*100).toFixed(1)+"%";
    petLine.appendChild(lv);
   }else petLine.textContent="打滿 100 解鎖寵物";
   cell.appendChild(petLine);
@@ -1566,6 +1589,18 @@ function drawPetUnit(g,h,p){
  }
  try{g.filter="none";}catch(e){}
  g.restore();
+ if(p.glow){ /* 2.15 5000殺金光 */
+  const pul=0.75+0.25*Math.sin(performance.now()/280+p.x);
+  const rg=g.createRadialGradient(p.x,p.y-12,2,p.x,p.y-12,p.r*1.9);
+  rg.addColorStop(0,"rgba(255,220,90,"+(0.5*pul)+")");rg.addColorStop(1,"rgba(255,220,90,0)");
+  g.save();g.fillStyle=rg;g.beginPath();g.arc(p.x,p.y-12,p.r*1.9,0,7);g.fill();g.restore();
+ }
+ if(p.crown){ /* 2.15 10000殺小皇冠 */
+  g.save();g.translate(p.x,p.y-p.r*1.55-6);
+  g.fillStyle="#ffd23e";g.strokeStyle="#a8741a";g.lineWidth=1.2;
+  g.beginPath();g.moveTo(-8,3);g.lineTo(-8,-4);g.lineTo(-4,0);g.lineTo(0,-7);g.lineTo(4,0);g.lineTo(8,-4);g.lineTo(8,3);g.closePath();g.fill();g.stroke();
+  g.fillStyle="#ff5a7a";g.beginPath();g.arc(0,0.5,1.8,0,7);g.fill();g.restore();
+ }
  if(p.shiny){ /* 異色金色光暈 */
   g.save();g.strokeStyle="rgba(255,210,62,0.85)";g.lineWidth=2;
   g.beginPath();g.ellipse(p.x,p.y+2,p.r*0.95,p.r*0.4,0,0,7);g.stroke();g.restore();
@@ -1846,7 +1881,7 @@ function capEquipBonus(b){ /* v75 圖鑑加成併入後再套既有總量封頂 
 function myEquipBonus(){
  ensureEquip();
  const b=equipBonusOfWorn(G.equip.worn),cb=myEquipCodexBonus(),kb=myCampBonus();
- b.dmg+=cb.dmg+kb.dmg;b.hp+=cb.hp+kb.hp;b.cdr+=cb.cdr+kb.cdr;b.collector=cb.collector;
+ b.dmg+=cb.dmg+kb.dmg+myCodexDmgBonus(); /* 2.15 怪物圖鑑收藏傷害 */b.hp+=cb.hp+kb.hp;b.cdr+=cb.cdr+kb.cdr;b.collector=cb.collector;
  b.fireRegen+=kb.fireRegen;b.drop=kb.drop;b.petExp=kb.petExp;b.spd+=kb.spd;b.crit+=kb.crit;
  b.cozy=kb.cozy; /* v76 佈置加成跟個人走，併入總量封頂 */
  return capEquipBonus(b);
@@ -9620,7 +9655,7 @@ function mpSanitizeProfile(m){
    for(const q of src){
     if(out.length>=3)break;
     if(q&&enemyDefByType(q.t)&&!out.some(x=>x.t===q.t))
-     out.push({t:q.t,lv:cl(q.lv,1,999),sh:q.sh?1:0});
+     out.push({t:q.t,lv:cl(q.lv,1,999),sh:q.sh?1:0,gl:q.gl?1:0,cr:q.cr?1:0});
    }
    return out;})()};
 }
@@ -9645,7 +9680,7 @@ function mpMakeHero(prof,idx){
  }
  const d=heroDerived(h); h.hp=d.maxHp; h.mp=d.maxMp;
  h.pets=(prof.pets||[]).map((q,i)=>{const p=makePet(q.t,q.lv,!!q.sh,
-  h.x+PET_OFFSETS[i][0],h.y+PET_OFFSETS[i][1]);p.slot=i;return p;});
+  h.x+PET_OFFSETS[i][0],h.y+PET_OFFSETS[i][1]); p.glow=!!q.gl; p.crown=!!q.cr;p.slot=i;return p;});
  h.pet=h.pets[0]||null; /* v66 每人最多帶3隻 */
  return h;
 }
@@ -10175,7 +10210,7 @@ window.__game={
  MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpGuestApplySnapshot,mpProfile,
  mpReturnToLobby,mpGuestLeaveBattle,mpRemovePlayer,castSkillHero,heroDerived,chatPresenceMembers,chatBroadcast,
  PET_TRAITS,CODEX_GOALS,freshCodex,sanitizeCodex,ensureCodex,recordCodexKill,addPetExp,petDamage,petExpNeed,
- petUnlocked,petShiny,setActivePet,syncLocalPet,syncLocalPets,refreshCodexPanel,updatePets,drawPetUnit,drawMonster,markSeen,
+ petUnlocked,petShiny,petGlow,petCrown,myCodexDmgBonus,codexTierBonus,myEquipBonus,setActivePet,syncLocalPet,syncLocalPets,refreshCodexPanel,updatePets,drawPetUnit,drawMonster,markSeen,
  petSlotCount,petSlotCountFor,petKindsUnlocked,checkPetSlotUnlocks,myPetsProfile,awardPetExp,awardAllPetsExp,
  get displayPets(){return displayPets;},PET_DMG_RATIO,PET_OFFSETS,
  EQ_RAR,EQ_SLOTS,EQ_EFF,EQ_DROP_SLOT,EQ_BAG_MAX,freshEquip,sanitizeEquip,ensureEquip,
