@@ -18,28 +18,28 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;overflow:hidden;}
 #app{position:relative;width:100vw;height:100dvh;max-width:1180px;margin:0 auto;background:#0d0a14;overflow:hidden;}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
-#topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:8px;
+#topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
   transform-origin:top left;will-change:transform;
   padding:calc(6px + env(safe-area-inset-top)) 10px 4px;pointer-events:none;z-index:20;
   background:linear-gradient(180deg,rgba(5,3,10,.82),rgba(5,3,10,0));}
 #verTag{display:inline-block;background:linear-gradient(180deg,#3a2a12,#241a08);border:1.5px solid var(--gold);
   color:var(--gold2);font-weight:800;font-size:13px;border-radius:8px;padding:2px 8px;}
 #whoBox{flex:1 1 auto;min-width:0;}
-#whoLine{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden;}
-#charName{font-weight:800;font-size:16px;color:#fff;text-shadow:0 2px 4px #000;}
-#charBest{font-size:13px;color:var(--gold2);font-weight:700;}
+#whoLine{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;height:38px;}
+#charName{font-weight:900;font-size:21px;line-height:1;color:#fff;text-shadow:0 2px 4px #000;}
+#charBest{font-size:16px;line-height:1;color:var(--gold2);font-weight:700;}
 #resBox{flex:0 0 auto;display:flex;gap:6px;align-items:center;pointer-events:auto;}
 .resChip{background:rgba(10,6,18,.8);border:1.5px solid rgba(232,182,76,.7);border-radius:9px;
   padding:4px 9px;font-size:13px;font-weight:800;color:var(--gold2);}
 .iconBtn{pointer-events:auto;background:rgba(10,6,18,.85);border:1.5px solid rgba(232,182,76,.7);
   color:var(--txt);border-radius:10px;width:42px;height:38px;font-size:19px;cursor:pointer;}
 .iconBtn:active{transform:scale(.94);}
-@media(max-width:560px){#charName{font-size:17px}#charBest{font-size:12.5px}
+@media(max-width:560px){#charName{font-size:21px}#charBest{font-size:15.5px}#whoLine{height:37px}
  .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:34px;height:37px;font-size:16px}
  #resBox{gap:5px}}
 /* v88 小手機：上方選項列自動縮小，不太長、不遮營地 */
 @media(max-width:400px){#topbar{gap:5px;padding-left:7px;padding-right:7px}
- #charName{font-size:15px}#charBest{font-size:11px}
+ #charName{font-size:19px}#charBest{font-size:14px}#whoLine{height:34px}
  #whoLine{gap:5px}.iconBtn{width:31px;height:34px;font-size:15px;border-radius:9px}#resBox{gap:4px}}
 @media(max-width:340px){#charBest{display:none}.iconBtn{width:28px;height:31px;font-size:13px}}
 /* v92 上排收合：全部變成一個按鈕，再按一下變回全部 */
@@ -47,6 +47,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #topbar.collapsed #whoBox{display:none}
 #topbar.collapsed .iconBtn{display:none}
 #topbar.collapsed #btnTopScale{display:flex}
+#btnTopScale{display:flex;align-items:center;justify-content:center;padding:0;line-height:0;}
+#btnTopScale svg{display:block;}
 /* 狀態列：戰鬥中只顯示第幾晚 */
 #statusBar{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:10px;z-index:19; /* v41 第幾晚移左下 */
   display:flex;align-items:center;gap:8px;pointer-events:none;}
@@ -521,7 +523,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
       <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
       <button class="iconBtn" id="btnMute" title="音效開關">🔊</button>
-      <button class="iconBtn" id="btnTopScale" title="上排選項收合/展開" style="font-size:13px;font-weight:800">收</button>
+      <button class="iconBtn" id="btnTopScale" title="上排選項收合/展開"></button>
     </div>
   </div>
   <button id="updateBanner" type="button"></button>
@@ -576,7 +578,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.02</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.03</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -748,7 +750,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=202; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=203; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8408,7 +8410,14 @@ function bindUI(){
  const syncTopCollapse=()=>{
   const collapsed=localStorage.getItem("flameTopCollapsed")==="1";
   $("topbar").classList.toggle("collapsed",collapsed);
-  $("btnTopScale").textContent=collapsed?"☰":"收";
+  /* 2.03 漢堡三線＋箭頭、置中：展開時箭頭朝右（收起），收合時朝左（展開） */
+  const lines='<svg width="22" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true">'
+   +'<path d="M3 3.5h13M3 9h13M3 14.5h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+   +(collapsed
+     ?'<path d="M19.5 5.5 16 9l3.5 3.5" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+     :'<path d="M16 5.5 19.5 9 16 12.5" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
+   +'</svg>';
+  $("btnTopScale").innerHTML=lines;
  };
  syncTopCollapse();
  $("btnTopScale").addEventListener("click",()=>{
