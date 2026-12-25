@@ -276,6 +276,16 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   border:1.5px solid rgba(232,182,76,.4);border-radius:12px;padding:8px;}
 .chatMsg{font-size:14px;line-height:1.45;margin:0 0 6px;word-break:break-word;color:var(--txt);}
 .chatMsg .who{font-weight:900;color:var(--gold2);margin-right:6px;}
+#friendBox{margin-top:10px;}
+#friendAddRow{display:flex;gap:8px;margin:6px 0;}
+#friendNameInput{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:15px;}
+.friendRow{display:flex;align-items:center;gap:8px;padding:5px 2px;}
+.friendName{flex:1;font-weight:800;}
+.friendBtn{padding:6px 10px;}
+.friendBtn:disabled{opacity:.4;}
+.friendEmpty{color:var(--mut);font-size:13px;padding:4px 2px;}
+#visitBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center;background:rgba(20,14,34,.88);border:1px solid var(--gold);border-radius:999px;padding:7px 8px 7px 16px;font-weight:900;color:var(--gold2);}
+#btnLeaveVisit{border:0;border-radius:999px;padding:7px 14px;font-weight:900;background:linear-gradient(180deg,#ffd98a,#e8a83e);color:#3a2408;}
 .chatMsg.me .who{color:#7dff8a;}
 .chatMsg.sys{color:var(--mut);font-size:12.5px;text-align:center;font-weight:800;}
 #chatNote{font-size:11.5px;color:var(--mut);margin:5px 2px 0;}
@@ -550,6 +560,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 
   <div id="nightCtl">
     <button class="sideBtn" id="btnPause">⏸ 暫停</button>
+    <div id="visitBar" style="display:none;"><span id="visitTxt"></span><button id="btnLeaveVisit">🏠 回自己營地</button></div>
     <div id="joy"><div id="joyKnob"></div></div>
     <div id="skillArea"></div>
   </div>
@@ -565,7 +576,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.01</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.02</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -600,6 +611,14 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div id="chatInputRow">
       <input id="chatInput" maxlength="80" placeholder="輸入訊息…" autocomplete="off">
       <button id="btnChatSend">送出</button>
+    </div>
+    <div id="friendBox">
+      <div class="roomTitle">👥 好友</div>
+      <div id="friendAddRow">
+        <input id="friendNameInput" maxlength="10" placeholder="輸入好友名稱" autocomplete="off">
+        <button class="roomBtn" id="btnFriendAdd">加好友</button>
+      </div>
+      <div id="friendList"></div>
     </div>
     <div id="roomBox">
       <div class="roomTitle">🏠 朋友房間（最多 4 人）</div>
@@ -729,7 +748,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=201; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=202; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2701,6 +2720,8 @@ function mergeCampData(local,cloud,preferCloud){
 }
 function campLayoutForView(){ /* 預覽看預覽佈局＋基本佈置；房間套用選定成員佈置（含其基本佈置）；單機看自己 */
  if(campPreview)return [...basicsVisible(),...campPreview.layout];
+ if(typeof visitCamp!=="undefined"&&visitCamp&&phase==="day")
+  return sanitizeCampPlaced(visitCamp.layout,null); /* 2.02 參觀好友營地 */
  if(typeof CHAT!=="undefined"&&CHAT.room&&Array.isArray(CHAT.campLayout))
   return sanitizeCampPlaced(CHAT.campLayout,null);
  if(MP.active&&Array.isArray(MP.campLayout))
@@ -3979,7 +4000,7 @@ function defaultState(){
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
   kills:0,deaths:0,version:GAME_VER,codex:freshCodex(),equip:freshEquip(),
-  equipCodex:freshEquipCodex(),camp:freshCamp(),v15Migrated:true,v16Migrated:true};
+  equipCodex:freshEquipCodex(),camp:freshCamp(),friends:[],v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -4700,6 +4721,14 @@ function mergeProgressData(local,cloud){
  out.equip=mergeEquipData(local.equip,cloud.equip,preferCloud); /* v70 裝備聯集合併不遺失 */
  out.equipCodex=mergeEquipCodexData(local.equipCodex,cloud.equipCodex); /* v75 圖鑑取高/聯集 */
  out.camp=mergeCampData(local.camp,cloud.camp,preferCloud); /* v76 已購聯集/佈置取高側/幣防複製 */
+ { /* 2.02 好友聯集：同名取 seenAt 較新佈置 */
+  const map=new Map();
+  for(const f of [...sanitizeFriends(local.friends),...sanitizeFriends(cloud.friends)]){
+   const old=map.get(f.name);
+   if(!old||f.seenAt>old.seenAt)map.set(f.name,f);
+  }
+  out.friends=[...map.values()].slice(0,50);
+ }
  seedEquipCodexFromEquip(out.equip,out.equipCodex);
  out.created=true;
  /* v78 改名時間較新者勝，避免改名被舊雲端名字蓋回 */
@@ -5243,6 +5272,8 @@ function beginNight(){
  return true;
 }
 function startNight(){
+ if(typeof visitCamp!=="undefined"&&visitCamp){visitCamp=null;refreshVisitBar();} /* 2.02 入夜回自己營地 */
+ placeHeroesAtGuard();
  setCampArrange(false); /* v77 入夜退出佈置模式，戰鬥中不可拖 */
  if(MP.active)return false;
  if(phase!=="day"||!G.created) return false;
@@ -5575,6 +5606,11 @@ function fireThreatTier(e){
 /* v30 人物不出營火圈：位置硬性 clamp 在 CAMP_R 內 */
 function clampHeroToCamp(h){
  const dx=h.x-fire.x,dy=h.y-fire.y,d=Math.hypot(dx,dy);
+ if(phase==="day"){ /* 2.02 白天可逛到佈置外圍 */
+  const nd=Math.hypot(dx,dy/0.92);
+  if(nd>480&&nd>0.01){h.x=fire.x+dx/nd*480;h.y=fire.y+dy/nd*480;}
+  return;
+ }
  if(d>CAMP_R&&d>0.01){h.x=fire.x+dx/d*CAMP_R;h.y=fire.y+dy/d*CAMP_R;}
 }
 /* v30 自動相互鎖定：一對一。怪進到未鎖定角色 LOCK_R 內就鎖定；
@@ -5974,7 +6010,7 @@ function update(dt){
  for(const h of activeHeroes()){
   const hIn=(MP.active&&h.mpOwner&&h.mpOwner!==CHAT_PID)?(h.mpInput||{x:0,y:0}):{x:mx,y:my};
   const hMm=Math.hypot(hIn.x,hIn.y);
-  const hManual=hMm>0.15&&phase==="night";
+  const hManual=hMm>0.15&&(phase==="night"||(phase==="day"&&h===heroes[0]&&!MP.active)); /* 2.02 白天任意移動 */
   const d=heroDerived(h);
   h.invuln=Math.max(0,h.invuln-dt);
   h.atkTimer-=dt;
@@ -6006,6 +6042,8 @@ function update(dt){
    goalX=h.x; goalY=h.y; /* 手動移動在下方直接套用 */
   }else if(MP.active&&h.guardX!==undefined){
    goalX=h.guardX; goalY=h.guardY;
+  }else if(phase==="day"&&h===heroes[0]&&!MP.active){
+   goalX=h.x; goalY=h.y; /* 2.02 白天自由逛，不自動回站位 */
   }else{
    goalX=fire.x; goalY=fire.y+95;
   }
@@ -6027,8 +6065,9 @@ function update(dt){
   /* v29 期望速度封頂在移速內，分離推力不能把人推快過快怪 */
   const dmH=Math.hypot(desX,desY);
   if(dmH>d.moveSpeed){desX=desX/dmH*d.moveSpeed;desY=desY/dmH*d.moveSpeed;}
-  if(hManual&&phase==="night"){ /* 搖桿/WASD 優先（客人向量由房主套用），普攻仍自動 */
-   const sp=d.moveSpeed*Math.min(1,hMm); desX=hIn.x/hMm*sp; desY=hIn.y/hMm*sp;
+  if(hManual){ /* 搖桿/WASD 優先（客人向量由房主套用），普攻仍自動；白天移速大 */
+   const sp=(phase==="day"?300:d.moveSpeed)*Math.min(1,hMm);
+   desX=hIn.x/hMm*sp; desY=hIn.y/hMm*sp;
   }
   if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 弓/法出手硬直站定，搖桿也推不動 */
   moveUnit(h,desX,desY,dt,7.5);
@@ -8481,6 +8520,112 @@ function init(){
 }
 init();
 
+/* ================= 2.02 好友＋參觀營地 =================
+   好友以名字加入（輸入名稱或點大廳發言名字）；對方在線時自動記住其營火佈置，
+   白天可參觀閒逛（離線也能看上次記住的佈置）。好友存存檔、雲端聯集合併。 */
+let visitCamp=null; /* {name,layout} 參觀中 */
+function sanitizeFriends(raw){
+ const out=[],seen=new Set();
+ if(Array.isArray(raw))for(const f of raw){
+  const name=String((f&&f.name)||"").trim().slice(0,10);
+  if(!name||seen.has(name))continue; seen.add(name);
+  out.push({name:name,layout:Array.isArray(f.layout)?sanitizeCampLayout(f.layout):null,
+   seenAt:Math.max(0,Math.round(+f.seenAt)||0)});
+  if(out.length>=50)break;
+ }
+ return out;
+}
+function ensureFriends(){if(!Array.isArray(G.friends))G.friends=[];return G.friends;}
+function friendOnlineMember(name){
+ if(typeof CHAT==="undefined")return null;
+ return chatPresenceMembers("lobby").find(m=>m.pid!==CHAT_PID&&String(m.name||"").slice(0,10)===name)
+  ||chatPresenceMembers("room").find(m=>m.pid!==CHAT_PID&&String(m.name||"").slice(0,10)===name)||null;
+}
+function syncFriendLayouts(){ /* 在線好友佈置自動更新記住 */
+ let changed=false;
+ for(const f of ensureFriends()){
+  const m=friendOnlineMember(f.name);
+  if(m&&Array.isArray(m.camp)){
+   const lay=sanitizeCampLayout(m.camp);
+   if(JSON.stringify(lay)!==JSON.stringify(f.layout)){f.layout=lay;f.seenAt=Date.now();changed=true;}
+  }
+ }
+ if(changed)save();
+ refreshFriendsUI();
+}
+function addFriend(rawName){
+ const name=String(rawName||"").trim().slice(0,10);
+ if(!name){toast("輸入好友名稱",2500);return false;}
+ if(name===(G.name||"").slice(0,10)){toast("不能加自己為好友",2500);return false;}
+ const list=ensureFriends();
+ const m=friendOnlineMember(name);
+ let f=list.find(x=>x.name===name);
+ if(f){
+  if(m&&Array.isArray(m.camp)){f.layout=sanitizeCampLayout(m.camp);f.seenAt=Date.now();}
+  toast("👥 "+name+" 已在好友名單",2800);
+ }else{
+  f={name:name,layout:m&&Array.isArray(m.camp)?sanitizeCampLayout(m.camp):null,
+   seenAt:m?Date.now():0};
+  list.push(f);
+  toast("👥 已加入好友 "+name+(m?"（在線）":"（目前離線，上線後自動記住佈置）"),3600);
+ }
+ save(); refreshFriendsUI();
+ return true;
+}
+function removeFriend(name){
+ G.friends=ensureFriends().filter(f=>f.name!==name);
+ if(visitCamp&&visitCamp.name===name)leaveVisit();
+ save(); refreshFriendsUI();
+ toast("已移除好友 "+name,2500);
+}
+function visitFriend(name){
+ if(phase!=="day"){toast("🌙 戰鬥中不能參觀，回大廳再去",3000);return false;}
+ const f=ensureFriends().find(x=>x.name===name); if(!f)return false;
+ const m=friendOnlineMember(name);
+ if(m&&Array.isArray(m.camp)){f.layout=sanitizeCampLayout(m.camp);f.seenAt=Date.now();save();}
+ if(!f.layout){toast("🏕️ 還沒看過 "+name+" 的營地，等他上線一次就能參觀",4200);return false;}
+ visitCamp={name:name,layout:f.layout};
+ closeAllPanels();
+ placeHeroesAtGuard();
+ refreshVisitBar();
+ toast("🏕️ 正在參觀 "+name+" 的營地，用左下搖桿逛逛",3800);
+ return true;
+}
+function leaveVisit(){
+ if(!visitCamp)return;
+ visitCamp=null; refreshVisitBar();
+ placeHeroesAtGuard();
+ toast("🏠 回到自己的營地",2600);
+}
+function refreshVisitBar(){
+ const b=$("visitBar"); if(!b)return;
+ b.style.display=visitCamp?"flex":"none";
+ const t=$("visitTxt"); if(t&&visitCamp)t.textContent="🏕️ 參觀 "+visitCamp.name+" 的營地";
+}
+function refreshFriendsUI(){
+ const box=$("friendList"); if(!box)return;
+ box.innerHTML="";
+ const list=ensureFriends();
+ if(!list.length){
+  const d=document.createElement("div");d.className="friendEmpty";
+  d.textContent="還沒有好友：輸入名稱加入，或點大廳發言的名字";
+  box.appendChild(d);return;
+ }
+ for(const f of list){
+  const row=document.createElement("div");row.className="friendRow";
+  const on=!!friendOnlineMember(f.name);
+  const nm=document.createElement("span");nm.className="friendName";
+  nm.textContent=(on?"🟢 ":"⚪ ")+f.name;
+  const vb=document.createElement("button");vb.className="roomBtn friendBtn";
+  vb.textContent="🏕️ 參觀";vb.disabled=!f.layout;
+  vb.addEventListener("click",()=>{audio();visitFriend(f.name);});
+  const db=document.createElement("button");db.className="roomBtn friendBtn";
+  db.textContent="✕";
+  db.addEventListener("click",()=>{audio();removeFriend(f.name);});
+  row.appendChild(nm);row.appendChild(vb);row.appendChild(db);
+  box.appendChild(row);
+ }
+}
 /* ================= v63 聊天大廳＋朋友房間（Supabase Realtime broadcast＋presence） =================
    只做聊天與房間成員/準備，多人戰鬥同步是下一步。不動存檔與雲端帳號邏輯；
    連不上只影響聊天，單機照常玩。 */
@@ -8570,6 +8715,10 @@ function chatAppendMsg(scope,msg,sys){
   const who=document.createElement("span"); who.className="who";
   const ic=(CLASS_BY_ID[msg.cls]||{}).ic||"";
   who.textContent=(ic?ic+" ":"")+String(msg.name||"勇者").slice(0,10);
+  if(msg.pid&&msg.pid!==CHAT_PID){ /* 2.02 點名字加好友 */
+   who.style.cursor="pointer"; who.title="點名字加好友";
+   who.addEventListener("click",()=>{audio();addFriend(msg.name);});
+  }
   const body=document.createElement("span");
   body.textContent=String(msg.text||"").slice(0,CHAT_MAX_LEN);
   row.appendChild(who); row.appendChild(body);
@@ -8743,7 +8892,7 @@ function chatSwitchTab(tab){
  if(list)list.scrollTop=list.scrollHeight;
 }
 function refreshChatPanel(){
- chatSetStatus(); refreshRoomUI(); chatSwitchTab(CHAT.tab);
+ chatSetStatus(); refreshRoomUI(); chatSwitchTab(CHAT.tab); refreshFriendsUI();
  if(!chatConnected())chatConnect();
  else{chatTrack("lobby"); if(CHAT.room)chatTrack("room");}
  if(!G.created)toast("先創角才能傳訊和進房間",3000);
@@ -8760,7 +8909,7 @@ function chatApplyPresenceDiff(scope,payload){
  chatAfterPresence(scope);
 }
 function chatAfterPresence(scope){
- if(scope==="lobby"){chatSetStatus();return;}
+ if(scope==="lobby"){chatSetStatus();syncFriendLayouts();return;}
  if(CHAT.room&&!CHAT.isHost){
   const host=chatPresenceMembers("room").find(m=>m.host);
   if(host)CHAT.settings=sanitizeRoomSettings(host.rs); /* 舊版房主無 rs → 預設大家都可以 */
@@ -8967,6 +9116,10 @@ function initChat(){
   $("tabRoom").addEventListener("click",()=>chatSwitchTab("room"));
   $("btnChatSend").addEventListener("click",sendChat);
   $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat();});
+  $("btnFriendAdd").addEventListener("click",()=>{audio();
+   if(addFriend($("friendNameInput").value))$("friendNameInput").value="";});
+  $("friendNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnFriendAdd").click();});
+  $("btnLeaveVisit").addEventListener("click",()=>{audio();leaveVisit();});
   $("btnRoomCreate").addEventListener("click",()=>{audio();createRoom();});
   $("btnRoomJoin").addEventListener("click",()=>{audio();joinRoom();});
   $("roomCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")joinRoom();});
@@ -9588,6 +9741,8 @@ window.__game={
  BASIC_CAMP_ITEMS,isBasicId,defaultBasics,sanitizeBasics,basicsVisible,campBasicEntry,campMoveBasic,campToggleBasic,campResetBasics,drawBasicItem,drawOuterShade,drawNightFog,
  isChristmasSale,campItemPrice,claimChristmasSnowman,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
+ addFriend,removeFriend,visitFriend,leaveVisit,sanitizeFriends,refreshFriendsUI,get visitCamp(){return visitCamp;},
+ input,
  get campArrange(){return campArrange;},get campDrag(){return campDrag;},
  get campTab(){return campTab;},set campTab(v){campTab=v;},get campRandomArm(){return campRandomArm;},
  get campPreview(){return campPreview;},get campPreviewCam(){return campPreviewCam;},
