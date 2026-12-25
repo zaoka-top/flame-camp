@@ -496,7 +496,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v90</div>
+    <div id="verTag">v91</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -507,6 +507,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
       <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
       <button class="iconBtn" id="btnMute" title="音效開關">🔊</button>
+      <button class="iconBtn" id="btnTopScale" title="上排選項縮放" style="font-size:12px;font-weight:700">縮</button>
     </div>
   </div>
   <button id="updateBanner" type="button"></button>
@@ -723,7 +724,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=90; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=91; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -7160,7 +7161,7 @@ function applyTopbarScale(){ /* v88 白天上方選項跟著鏡頭縮放，不�
  const day=typeof phase==="undefined"||phase==="day";
  /* 小手機自動縮小上方列（寬度<430等比縮，最小0.78），不太長不遮營地 */
  const fit=clamp(((typeof viewW!=="undefined"&&viewW)||window.innerWidth||430)/430,0.78,1);
- const sc=(day?clamp(0.78+0.22*camUser.scale,0.89,1.1):1)*fit;
+ const sc=(day?clamp(0.78+0.22*camUser.scale,0.89,1.1):1)*fit*(window.__topScale||1); /* v91 上排縮放按鈕 */
  if(Math.abs(sc-lastTopScale)<0.005)return;
  lastTopScale=sc;
  bar.style.transform="scale("+sc.toFixed(3)+")";
@@ -7488,6 +7489,15 @@ function pineSprite(night){ /* 預繪松樹 sprite，延伸森林大量貼圖不
  drawPine(g,70,160,2,night);
  pineSpriteCache[key]=c;return c;
 }
+function softPatch(g,x,y,rx,ry,rot,rgb,alpha){
+ /* v91 柔邊色斑：徑向漸層淡出，沒有硬邊切痕 */
+ g.save();g.translate(x,y);g.rotate(rot);g.scale(1,ry/rx);
+ const gr=g.createRadialGradient(0,0,0,0,0,rx);
+ gr.addColorStop(0,"rgba("+rgb+","+alpha+")");
+ gr.addColorStop(0.65,"rgba("+rgb+","+(alpha*0.45)+")");
+ gr.addColorStop(1,"rgba("+rgb+",0)");
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore();
+}
 function drawExtendedGround(g,night,vx0,vy0,vx1,vy1,mode){
  /* v88 無邊界：漸層草地＋世界外圍無限延伸森林（松樹/草簇/花朵/石子散布），
     縮到最小也看不到邊界、方形斷層或空草地，營地像在森林深處。
@@ -7505,15 +7515,14 @@ function drawExtendedGround(g,night,vx0,vy0,vx1,vy1,mode){
   const h1=hash2(cx*3+11,cy*5+7),h2=hash2(cx*7+3,cy*11+13),h3=hash2(cx*13+5,cy*17+19);
   const x=cx*CELL+h1*CELL,y=cy*CELL+h2*CELL;
   const r=Math.hypot(x-CX,y-CY);
-  if(r<430)continue; /* v90 草簇色斑430起跨邊界銜接，松樹500起（見pineP） */
-  if(h3<0.55){ /* 草地色斑（淡一點，不形成亮斑切邊） */
-   g.fillStyle=night?(h1<0.5?"rgba(80,150,100,0.06)":"rgba(6,20,14,0.14)")
-                    :(h1<0.5?"rgba(200,240,160,0.09)":"rgba(40,100,46,0.10)");
-   g.beginPath();g.ellipse(x,y,30+h2*44,10+h3*14,h1*3,0,7);g.fill();
+  if(r<300)continue; /* v91 土圈外草環也散布填滿，松樹500起（見pineP） */
+  if(h3<0.55){ /* v91 柔邊草地色斑 */
+   if(night)softPatch(g,x,y,34+h2*48,12+h3*15,h1*3,h1<0.5?"80,150,100":"6,20,14",h1<0.5?0.10:0.20);
+   else softPatch(g,x,y,34+h2*48,12+h3*15,h1*3,h1<0.5?"200,240,160":"40,100,46",h1<0.5?0.13:0.15);
   }
   const pineP=r<500?0:(r<720?0.58:0.48); /* v89 樹林圈外加密填空帶；500內只草簇不種樹 */
   if(h1<pineP)items.push({kind:"pine",x:x,y:y,s:0.85+h2*0.8,r:r});
-  else if(h1<pineP+0.34)items.push({kind:"tuft",x:x,y:y,h:h2,r:r});
+  else if(h1<pineP+(r<500?0.52:0.34))items.push({kind:"tuft",x:x,y:y,h:h2,r:r});
   else if(h1<pineP+0.47)items.push({kind:"stone",x:x,y:y,h:h2,r:r});
  }
  items.sort((a,b)=>a.y-b.y);
@@ -7627,9 +7636,8 @@ function drawStaticBG(g,night){
  for(let i=0;i<70;i++){
   const gx=hash2(i,51)*WORLD,gy=hash2(i,53)*WORLD;
   if(Math.hypot(gx-CX,gy-CY)<CAMP_R+16)continue;
-  g.fillStyle=night?(i%2?"rgba(80,150,100,0.07)":"rgba(6,20,14,0.15)")
-                   :(i%2?"rgba(200,240,160,0.10)":"rgba(40,100,46,0.11)");
-  g.beginPath();g.ellipse(gx,gy,26+hash2(i,57)*46,9+hash2(i,59)*13,hash2(i,61)*3,0,7);g.fill();
+  if(night)softPatch(g,gx,gy,30+hash2(i,57)*50,11+hash2(i,59)*14,hash2(i,61)*3,i%2?"80,150,100":"6,20,14",i%2?0.11:0.20);
+  else softPatch(g,gx,gy,30+hash2(i,57)*50,11+hash2(i,59)*14,hash2(i,61)*3,i%2?"200,240,160":"40,100,46",i%2?0.14:0.15);
  }
  for(let i=0;i<130;i++){
   const a=hash2(i,67)*Math.PI*2,r=Math.sqrt(hash2(i,71))*CAMP_R*0.96;
@@ -7977,6 +7985,15 @@ function bindUI(){
  })();
  $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
+ /* v91 上排選項縮放按鈕：縮小/還原，記住選擇 */
+ window.__topScale=parseFloat(localStorage.getItem("flameTopScale")||"1")||1;
+ const syncTopScaleBtn=()=>{const b=$("btnTopScale");if(b)b.textContent=window.__topScale<1?"放":"縮";};
+ syncTopScaleBtn();lastTopScale=-1;applyTopbarScale();
+ $("btnTopScale").addEventListener("click",()=>{
+  window.__topScale=window.__topScale<1?1:0.72;
+  try{localStorage.setItem("flameTopScale",String(window.__topScale));}catch(e){}
+  syncTopScaleBtn();lastTopScale=-1;applyTopbarScale();
+ });
  $("btnMute").addEventListener("click",()=>{
   G.muted=!G.muted; refreshHUD(); save();
   toast(G.muted?"🔇 音效已關閉":"🔊 音效已開啟",1200);
