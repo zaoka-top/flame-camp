@@ -616,7 +616,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.32</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.33</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -751,6 +751,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div id="equipHead"><span id="equipIron">🔩 鐵片 0</span><span id="equipPower">⚡ 戰力 0</span>
       <button class="roomBtn" id="btnSynthAll">🧩 一鍵合成</button><button class="roomBtn" id="btnSalvageAll">一鍵分解白綠</button></div>
     <div id="equipSetLine"></div>
+    <div id="equipIronLog" style="font-size:11px;opacity:.75"></div>
     <div id="equipWorn"></div>
     <div id="equipBag"></div>
     <div id="equipDetail">點一件裝備看數值</div>
@@ -1007,7 +1008,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=232; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=233; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1861,7 +1862,28 @@ function mergeEquipCodexData(local,cloud){
    maxLv:Math.max(L.uniq[id].maxLv,C.uniq[id].maxLv)};
  return out;
 }
-function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true};}
+function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true,foldHash:"",ironLog:[]};}
+function matsFoldHash(mats){ /* 2.33 折算指紋：同一批材料只折一次，舊版裝置把 mats 寫回雲端也認得 */
+ if(!mats||typeof mats!=="object")return "";
+ const keys=Object.keys(mats).filter(k=>/^(\d{1,2})_(weapon|armor|acc)$/.test(k)&&+k.split("_")[0]<20&&(+mats[k]>0)).sort();
+ if(!keys.length)return "";
+ let h=2166136261;const str=keys.map(k=>k+"="+Math.round(+mats[k])).join(",");
+ for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+ return "f"+(h>>>0).toString(36)+"_"+str.length;}
+function sanitizeIronLog(raw){const out=[];
+ if(Array.isArray(raw))for(const e of raw){if(!e||typeof e!=="object")continue;
+  const d=Math.round(+e.d)||0;if(!d)continue;
+  out.push({t:clamp(Math.round(+e.t)||0,0,9999999999999),d:clamp(d,-999999,999999),
+   why:String(e.why||"").slice(0,24)});}
+ return out.slice(-20);}
+function addIron(delta,why){ /* 2.33 鐵片唯一增減入口：蓋時間戳＋來源紀錄（裝備面板可查） */
+ ensureEquip();delta=Math.round(+delta)||0;if(!delta)return G.equip.iron;
+ G.equip.iron=clamp(G.equip.iron+delta,0,999999);
+ G.equip.ironAt=Date.now();
+ if(!Array.isArray(G.equip.ironLog))G.equip.ironLog=[];
+ G.equip.ironLog.push({t:G.equip.ironAt,d:delta,why:String(why||"").slice(0,24)});
+ G.equip.ironLog=G.equip.ironLog.slice(-20);
+ return G.equip.iron;}
 function eqSeedRand(seed){ /* 2.32 遷移詞條/獨特以裝備id固定隨機，重複遷移結果不變 */
  let h=2166136261;const str=String(seed);
  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
@@ -1908,6 +1930,10 @@ function sanitizeEquip(raw,opts){
  /* 2.32 遷移冪等：已遷移(migrated227)或合併時另一邊已遷移(ignoreSet)，
     套裝格式零件與 mats 一律忽略，不再重複折算鐵片/重抽詞條 */
  const ignoreSet=!!raw.migrated227||!!(opts&&opts.ignoreSet);
+ /* 2.33：mats 折算只允許真套裝版存檔（呼叫端以 root version<227 或本機讀檔判定 allowFold），
+    合併/計分等路徑預設不折——老婆路徑：本機2.31存檔無migrated227＋雲端殘留mats，
+    舊邏輯兩邊都未標記→合併時再折一次4037。新邏輯一律忽略殘留mats。 */
+ const allowFold=!!(opts&&opts.allowFold)&&!ignoreSet;
  const isSetItem=r=>r&&typeof r==="object"&&r.set!==undefined&&r.set!==null&&isFinite(+r.set)&&r.rar===undefined;
  const seen=new Set();
  for(const slot of EQ_SLOTS){
@@ -1922,11 +1948,16 @@ function sanitizeEquip(raw,opts){
   if(it&&!seen.has(it.id)&&eq.bag.length<60){eq.bag.push(it);seen.add(it.id);}
  }
  eq.iron=clamp(Math.round(+raw.iron)||0,0,999999);
- if(!ignoreSet&&raw.mats&&typeof raw.mats==="object"){ /* 2.27反向遷移：套裝材料折算鐵片（每件1+套裝序號），只折一次 */
+ eq.foldHash=typeof raw.foldHash==="string"?raw.foldHash.slice(0,32):"";
+ eq.ironLog=sanitizeIronLog(raw.ironLog);
+ const fh=matsFoldHash(raw.mats);
+ if(allowFold&&fh&&fh!==eq.foldHash){ /* 2.27反向遷移：套裝材料折算鐵片（每件1+套裝序號），只折一次 */
+  let gain=0;
   for(const k of Object.keys(raw.mats)){
    const m=/^(\d{1,2})_(weapon|armor|acc)$/.exec(k);
-   if(m&&+m[1]<20)eq.iron+=clamp(Math.round(+raw.mats[k])||0,0,999999)*(1+ +m[1]);}
-  eq.iron=clamp(eq.iron,0,999999);
+   if(m&&+m[1]<20)gain+=clamp(Math.round(+raw.mats[k])||0,0,999999)*(1+ +m[1]);}
+  eq.iron=clamp(eq.iron+gain,0,999999);
+  eq.foldHash=fh; eq._foldGain=gain; /* 讀檔端據此蓋ironAt+紀錄+強制上傳清除版 */
  }
  eq.ironAt=clamp(Math.round(+raw.ironAt)||0,0,9999999999999);
  eq.pity=clamp(Math.round(+raw.pity)||0,0,99);
@@ -2113,7 +2144,7 @@ function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回�
   let weak=null;
   for(const x of G.equip.bag)if(!weak||score(x)<score(weak))weak=x;
   if(weak&&score(it)>score(weak)){
-   const iron=EQ_RAR[weak.rar].iron; G.equip.iron+=iron;
+   const iron=EQ_RAR[weak.rar].iron; addIron(iron,"背包滿自動分解");
    G.equip.bag=G.equip.bag.filter(x=>x.id!==weak.id);
    G.equip.bag.push(it);
    if(!(opts&&opts.quiet)){
@@ -2124,7 +2155,7 @@ function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回�
    }
    return "bag";
   }
-  const iron=EQ_RAR[it.rar].iron; G.equip.iron+=iron;
+  const iron=EQ_RAR[it.rar].iron; addIron(iron,"背包滿自動分解");
   if(!(opts&&opts.quiet)){
    toast("🎒 背包滿了，"+equipItemName(it)+" 自動分解成 🔩"+iron+" 鐵片"
     +(newLabels.length?"・"+equipCodexNewText(newLabels):""),4200);
@@ -2261,7 +2292,7 @@ function equipReroll(id){ /* 花鐵片重洗全部詞條，必定換新不重複
  if(!it.affixes||!it.affixes.length){toast("🎲 這件裝備沒有詞條可重洗（藍裝以上才有）",3000);return false;}
  const cost=equipRerollCost(it);
  if(G.equip.iron<cost){toast("🔩 鐵片不足：重洗需要 "+cost+"，目前 "+G.equip.iron,3200);return false;}
- G.equip.iron-=cost;
+ addIron(-cost,"重洗詞條");
  it.affixes=rollAffixes(it.rar,it.affixes); /* 排除舊詞條，保證換新 */
  it.rr=(it.rr||0)+1;
  clampHeroStats(heroes[0]);
@@ -2307,7 +2338,7 @@ function equipSalvage(id){
  ensureEquip();
  const f=findEquipItem(id); if(!f||f.where!=="bag")return false;
  G.equip.bag=G.equip.bag.filter(x=>x.id!==id);
- const iron=EQ_RAR[f.item.rar].iron; G.equip.iron+=iron;
+ const iron=EQ_RAR[f.item.rar].iron; addIron(iron,"分解裝備");
  if(equipSelId===id)equipSelId=null;
  toast("🔩 分解 "+equipItemName(f.item)+"，獲得 "+iron+" 鐵片",2600);
  SFX.click(); save(); refreshEquipPanel();
@@ -2366,7 +2397,7 @@ function equipSalvageAll(){ /* 一鍵分解白綠（不動穿戴中與藍以上�
  G.equip.bag=G.equip.bag.filter(it=>{
   if(it.rar<=1){n++;iron+=EQ_RAR[it.rar].iron;return false;}
   return true;});
- G.equip.iron+=iron; equipSelId=null;
+ if(iron)addIron(iron,"一鍵分解白綠"); equipSelId=null;
  toast(n?("🔩 一鍵分解 "+n+" 件白綠裝，獲得 "+iron+" 鐵片"):"🎒 沒有白綠裝可分解",3000);
  SFX.click(); save(); refreshEquipPanel();
  return n;
@@ -2379,7 +2410,7 @@ function equipEnhance(id){ /* 必定成功、上限+15，+5/+10/+15 里程碑特
  if(it.plus>=EQ_PLUS_MAX){toast("⭐ 已強化到上限 +"+EQ_PLUS_MAX,2600);return false;}
  const cost=equipEnhanceCost(it);
  if(G.equip.iron<cost){toast("🔩 鐵片不足：強化需要 "+cost+"，目前 "+G.equip.iron,3200);return false;}
- G.equip.iron-=cost; it.plus++;
+ addIron(-cost,"強化"); it.plus++;
  clampHeroStats(heroes[0]);
  const mile=it.plus===5?"（里程碑：加成額外+5%）":it.plus===10?"（里程碑：詞條數值+20%）":
   it.plus===15?"（里程碑：獨特/套裝強化）":"";
@@ -2392,6 +2423,8 @@ function refreshEquipPanel(){
  if(!wornEl||!bagEl||!detEl)return;
  ensureEquip();
  $("equipIron").textContent="🔩 鐵片 "+G.equip.iron;
+ {const lg=$("equipIronLog");if(lg){const logs=(G.equip.ironLog||[]).slice(-3).reverse();
+  lg.textContent=logs.length?("鐵片紀錄："+logs.map(e=>(e.d>0?"+":"")+e.d+" "+e.why).join("・")):"";}}
  const saBtn=$("btnSynthAll");
  if(saBtn){const plan=synthAllPlan();
   saBtn.textContent=synthAllArm?("確認一鍵合成（"+plan+"次）"):("🧩 一鍵合成"+(plan?"（"+plan+"）":""));
@@ -4421,13 +4454,18 @@ function drawCampDecor(g,night){
  }
 }
 
-function mergeEquipData(local,cloud,preferCloud){
+function mergeEquipData(local,cloud,preferCloud,localVer,cloudVer){
  /* 2.32：任一邊已遷移→另一邊套裝格式/mats忽略（防鐵片重複折算）；
     穿戴優先本機（雲端穿戴進背包不遺失）；同id優先本機版本（詞條不被換）；
     鐵片：兩邊都有ironAt取較新（花掉不復活），否則取高（舊存檔相容） */
  const lMig=!!(local&&local.migrated227),cMig=!!(cloud&&cloud.migrated227);
- const L=sanitizeEquip(local,{ignoreSet:cMig&&!lMig});
- const C=sanitizeEquip(cloud,{ignoreSet:lMig&&!cMig});
+ /* 2.33 合併永不折算 mats（折算只在真套裝版本機讀檔發生一次）；殘留 mats/set 零件直接忽略，
+    合併結果不含 mats，寫回雲端即清除。任一邊 root>=227 或已標記→另一邊套裝格式忽略。 */
+ const lOld=(+localVer||0)>0&&(+localVer)<227,cOld=(+cloudVer||0)>0&&(+cloudVer)<227;
+ const lEra=lMig||(+localVer||0)>=227,cEra=cMig||(+cloudVer||0)>=227;
+ const bothOld=lOld&&cOld&&!lMig&&!cMig; /* 兩邊都真套裝版：只折雲端一次 */
+ const L=sanitizeEquip(local,{ignoreSet:cEra});
+ const C=sanitizeEquip(cloud,{ignoreSet:lEra,allowFold:bothOld});
  const out=freshEquip();
  const seen=new Set();
  for(const slot of EQ_SLOTS){
@@ -4441,8 +4479,17 @@ function mergeEquipData(local,cloud,preferCloud){
   }
   for(const it of src.bag)if(!seen.has(it.id)){out.bag.push(it);seen.add(it.id);}
  }
- if(L.ironAt>0&&C.ironAt>0){const w=C.ironAt>L.ironAt?C:L;out.iron=w.iron;out.ironAt=w.ironAt;}
- else{out.iron=Math.max(L.iron,C.iron);out.ironAt=Math.max(L.ironAt,C.ironAt);}
+ /* 2.33 鐵片合併：有時間戳者以較新為準（花掉不復活）；一邊有戳一邊無戳→有戳勝
+    （舊邏輯此情況取高，老婆花掉的鐵片被舊雲端高值復活）；兩邊皆無戳才取高並蓋戳定案 */
+ if(L.ironAt>0||C.ironAt>0){const w=C.ironAt>L.ironAt?C:L;out.iron=w.iron;out.ironAt=w.ironAt;}
+ else{out.iron=Math.max(L.iron,C.iron);out.ironAt=out.iron>0?Date.now():0;}
+ out.foldHash=L.foldHash||C.foldHash||"";
+ if(C._foldGain){out.ironAt=Date.now();
+  C.ironLog.push({t:out.ironAt,d:C._foldGain,why:"套裝材料折算"});}
+ {const seenLog=new Set(),logs=[];
+  for(const e of [...L.ironLog,...C.ironLog]){const k=e.t+"|"+e.d+"|"+e.why;
+   if(!seenLog.has(k)){seenLog.add(k);logs.push(e);}}
+  out.ironLog=logs.sort((a,b)=>a.t-b.t).slice(-20);}
  out.pity=Math.max(L.pity,C.pity);
  out.seq=Math.max(L.seq,C.seq);
  out.migrated227=true;
@@ -4680,7 +4727,7 @@ function save(){
   try{ /* v52 Cookie 鏡像：某些 App 內建瀏覽器會清 localStorage，Cookie 再保一份 */
    if(txt.length<3500) document.cookie="flameCampSave="+encodeURIComponent(txt)+";max-age=31536000;path=/;SameSite=Lax";
   }catch(e3){}
-  scheduleCloudUpload();
+  if(!cloudBusy)scheduleCloudUpload();
  }catch(e){}
 }
 function sanitizeAttrs(raw){
@@ -4720,7 +4767,11 @@ function load(){
   G.gender=sanitizeGender(sv.gender); /* 2.29 舊存檔無 gender→男生 */
   G.genderAt=Math.max(0,Math.round(+sv.genderAt)||0);
   G.codex=sanitizeCodex(sv.codex); /* v65 舊存檔無圖鑑欄位→全新圖鑑 */
-  G.equip=sanitizeEquip(sv.equip); save._ironVal=G.equip.iron; /* v70 舊存檔無裝備欄位→空背包 */
+  G.equip=sanitizeEquip(sv.equip,{allowFold:(+sv.version||0)<227}); /* 2.33 只有真套裝版(2.25/2.26)本機存檔可折算 */
+  if(G.equip._foldGain){const g=G.equip._foldGain;delete G.equip._foldGain;
+   G.equip.ironAt=Date.now();
+   G.equip.ironLog.push({t:G.equip.ironAt,d:g,why:"套裝材料折算"});G.equip.ironLog=G.equip.ironLog.slice(-20);}
+  save._ironVal=G.equip.iron; /* v70 舊存檔無裝備欄位→空背包 */
   G.equipCodex=sanitizeEquipCodex(sv.equipCodex); /* v75 舊存檔無裝備圖鑑→現有裝備自動點亮 */
   G.camp=sanitizeCamp(sv.camp); ensureCamp(); /* v76 舊存檔無佈置→光禿禿從零（不補發） */
   seedEquipCodexFromEquip(G.equip,G.equipCodex);
@@ -5245,7 +5296,7 @@ function mergeProgressData(local,cloud){
  }
  mcx.activePet=mcx.activePets[0]||null;
  out.codex=mcx;
- out.equip=mergeEquipData(local.equip,cloud.equip,preferCloud); /* v70 裝備聯集合併不遺失 */
+ out.equip=mergeEquipData(local.equip,cloud.equip,preferCloud,local.version,cloud.version); /* v70 裝備聯集合併不遺失 */
  out.equipCodex=mergeEquipCodexData(local.equipCodex,cloud.equipCodex); /* v75 圖鑑取高/聯集 */
  out.camp=mergeCampData(local.camp,cloud.camp,preferCloud); /* v76 已購聯集/佈置取高側/幣防複製 */
  { /* 2.02 好友聯集：同名取 seenAt 較新佈置 */
@@ -5365,6 +5416,7 @@ function loadCloudAccount(){
    toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
   if(!res||res.status!=="ok"){toast("⚠️ 讀取失敗，進度未更動",4500);return false;}
   const session=newCloudSession(); /* 新裝置登入：換 session，踢掉舊裝置 */
+  if(G.created)save(); /* 2.33 本機先遷移/清除再合併 */
   const merged=mergeProgressData(localSaveData(),res.data);
   const payload=Object.assign({},merged); payload._session=session;
   /* 先把新 session 寫上雲端再套用，避免自己排程上傳時誤判被踢 */
@@ -5389,6 +5441,7 @@ function cloudSyncOnStart(){
    const cs=res.data._session;
    if(cs&&acct.session&&cs!==acct.session){cloudKicked();return;}
    if(cs&&!acct.session){cloudKicked();return;} /* 舊版裝置已被 v62 新裝置登入取代 */
+   if(G.created)save(); /* 2.33 先把本機遷移標記/清除版寫好，避免拿舊JSON合併 */
    const merged=mergeProgressData(localSaveData(),res.data);
    if(!acct.session){ /* 舊版已連結裝置升級 v62：認領 session，維持登入 */
     acct.session=newCloudSession();setCloudAcct(acct);
@@ -11239,7 +11292,7 @@ window.__game={
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
  createCloudAccount,loadCloudAccount,switchCloudAccount,cloudUploadNow,checkCloudSession,
- cloudSyncOnStart,mergeProgressData,refreshCloudUI,
+ cloudSyncOnStart,mergeProgressData,refreshCloudUI,applyCloudData,addIron,matsFoldHash,
  get cloudAcct(){return cloudAcct;},setCloudAcct,
  setCloudRpc:fn=>{cloudRpcImpl=fn;},
  chat:CHAT,chatConnect,chatHandleMessage,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
