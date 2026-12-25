@@ -378,7 +378,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v73</div>
+    <div id="verTag">v74</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -492,7 +492,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="codexWrap"><div class="panel" id="codexPanel">
     <button class="closeX" data-close="codexWrap">✕</button>
     <h2>📖 怪物圖鑑</h2>
-    <div class="sub">打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・1000 隻稱號金框・10000 隻異色</div>
+    <div class="sub">打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色</div>
     <div id="petSlots"></div>
     <div id="petDmgNote"></div>
     <div id="codexGrid"></div>
@@ -557,7 +557,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=73; /* v73 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=74; /* v74 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -656,12 +656,12 @@ function enemyPoolForNight(night){
 function newMonsterForNight(night){const pool=enemyPoolForNight(night);return pool[pool.length-1];}
 
 /* ================= v65 怪物圖鑑＋寵物／v66 最多帶 3 隻 =================
-   圖鑑擊殺從 v65 起分種類累計（強化變體歸原種類）；100 解鎖寵物、1000 稱號金框、10000 異色。
+   圖鑑擊殺從 v65 起分種類累計（強化變體歸原種類）；v74 門檻 100 解鎖寵物、500 稱號金框、1000 異色（既有擊殺自動追溯）。
    出戰格：第1格解鎖第一隻寵物、第2格收集滿4種、第3格收集滿8種或最高第10晚。
    寵物傷害依出戰數量：1隻25%、2隻各18%、3隻各15%（合計25/36/45%）×特色×1.1^(等級-1)，
    單隻上限＝主人普攻×該比例×6（1隻1.5倍、2隻1.08倍、3隻0.9倍）。
    寵物經驗：命中 +2（該隻）、主人擊殺 +5（出戰全員）；升級門檻 30×1.35^(等級-1)。 */
-const CODEX_GOALS=[100,1000,10000];
+const CODEX_GOALS=[100,500,1000]; /* v74 寵物/稱號/異色門檻 */
 const PET_TRAITS={
  slime:{cd:1.2,mult:1,range:72,desc:"平衡型，穩定幫打"},
  bat:{cd:0.65,mult:0.7,range:92,desc:"攻速快，連續啄擊"},
@@ -713,7 +713,7 @@ function ensureCodex(){
 }
 function codexKills(type){return (G.codex&&G.codex.kills[type])||0;}
 function petUnlocked(type){return codexKills(type)>=100;}
-function petShiny(type){return codexKills(type)>=10000;}
+function petShiny(type){return codexKills(type)>=1000;} /* v74 異色門檻 */
 function petExpNeed(lv){return Math.round(30*Math.pow(1.35,Math.max(1,lv)-1));}
 const PET_DMG_RATIO=[0,0.25,0.18,0.15]; /* v66 依出戰數量：合計 25/36/45% */
 const PET_OFFSETS=[[-38,10],[38,14],[-4,40]]; /* v66 三隻跟隨偏移，不重疊 */
@@ -757,12 +757,12 @@ function recordCodexKill(type,count){
  for(const goal of CODEX_GOALS){
   if(before<goal&&after>=goal){
    if(goal===100)toast("🐾 圖鑑成就："+def.name+" 打滿 100 隻，解鎖寵物！到 📖 圖鑑點它出戰",5200);
-   else if(goal===1000)toast("🏆 圖鑑成就："+def.name+" 打滿 1000 隻，獲得稱號「"+def.name+"殺手」！",5200);
-   else toast("✨ 圖鑑成就："+def.name+" 打滿 10000 隻，寵物變異色！",5200);
+   else if(goal===500)toast("🏆 圖鑑成就："+def.name+" 打滿 500 隻，獲得稱號「"+def.name+"殺手」！",5200);
+   else toast("✨ 圖鑑成就："+def.name+" 打滿 1000 隻，寵物變異色！",5200);
    SFX.fanfare();
   }
  }
- if(G.codex.activePets.includes(type))syncLocalPets(); /* 10000 異色即時套用 */
+ if(G.codex.activePets.includes(type))syncLocalPets(); /* v74 1000 異色即時套用 */
  checkPetSlotUnlocks(); /* v66 收集種類達標解鎖第2/3格 */
  if($("codexWrap")&&$("codexWrap").classList.contains("open"))refreshCodexPanel();
 }
@@ -892,7 +892,7 @@ function refreshCodexPanel(){
   const type=def.type,kills=G.codex.kills[type],seen=!!G.codex.seen[type];
   const unlocked=kills>=100,rec=G.codex.pets[type];
   const cell=document.createElement("div");
-  cell.className="codexCell"+(kills>=1000?" gold":"")+(unlocked?" unlocked":"")
+  cell.className="codexCell"+(kills>=500?" gold":"")+(unlocked?" unlocked":"")
    +(G.codex.activePets.includes(type)?" active":"");
   cell.dataset.type=type;
   const cv=document.createElement("canvas"); cv.width=144; cv.height=112; /* v68 圖鑑小圖2倍解析度 */
@@ -905,7 +905,7 @@ function refreshCodexPanel(){
   cell.appendChild(kl);
   const bar=document.createElement("div"); bar.className="codexBar";
   const fill=document.createElement("i");
-  const prev=next===100?0:(next===1000?100:(next===10000?1000:10000));
+  const prev=next?(CODEX_GOALS[CODEX_GOALS.indexOf(next)-1]||0):1000;
   fill.style.width=(next?clamp((kills-prev)/(next-prev)*100,0,100):100)+"%";
   bar.appendChild(fill); cell.appendChild(bar);
   const badges=document.createElement("div"); badges.className="codexBadges";
@@ -913,7 +913,7 @@ function refreshCodexPanel(){
    '<span class="'+(kills>=g?"":"off")+'">'+["🐾","🏆","✨"][i]+"</span>").join("");
   cell.appendChild(badges);
   const title=document.createElement("div"); title.className="codexTitle";
-  title.textContent=kills>=1000?(def.name+"殺手"):""; cell.appendChild(title);
+  title.textContent=kills>=500?(def.name+"殺手"):""; cell.appendChild(title);
   const trait=document.createElement("div"); trait.className="codexTrait";
   trait.textContent=seen?petTrait(type).desc:"尚未遇見"; cell.appendChild(trait);
   const dropLine=document.createElement("div"); dropLine.className="codexDrop";
@@ -922,7 +922,7 @@ function refreshCodexPanel(){
   if(unlocked){
    petLine.textContent=(G.codex.activePets.includes(type)
      ?("✅ 出戰中（格"+(G.codex.activePets.indexOf(type)+1)+"）・"):"🐾 點我出戰・")
-    +"Lv"+rec.lv+"（"+rec.exp+"/"+petExpNeed(rec.lv)+"）"+(kills>=10000?" ✨異色":"");
+    +"Lv"+rec.lv+"（"+rec.exp+"/"+petExpNeed(rec.lv)+"）"+(kills>=1000?" ✨異色":"");
   }else petLine.textContent="打滿 100 解鎖寵物";
   cell.appendChild(petLine);
   if(unlocked)cell.addEventListener("click",()=>{audio();setActivePet(type);});
@@ -930,10 +930,10 @@ function refreshCodexPanel(){
   /* 用既有怪物繪製函式畫小圖；未遇見剪影、異色色相偏移＋金圈 */
   try{
    const g=cv.getContext("2d");
-   const fake=makePet(type,rec.lv,kills>=10000,36,50);
+   const fake=makePet(type,rec.lv,kills>=1000,36,50);
    fake.walkPhase=1.3;
    if(!seen){try{g.filter="brightness(0) opacity(0.5)";}catch(e){}}
-   else if(kills>=10000){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
+   else if(kills>=1000){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
    g.save(); g.scale(2,2); g.translate(36,50); g.scale(0.62,0.62); g.translate(-36,-50);
    drawMonster(g,fake);
    g.restore();
