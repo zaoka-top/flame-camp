@@ -616,7 +616,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.35</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.36</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -628,7 +628,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <div style="display:flex;gap:6px;margin-top:6px;"><input id="cloudName" placeholder="帳號" maxlength="20" autocomplete="username" style="flex:1;min-width:0;border-radius:8px;padding:8px;font-size:14px;user-select:text;-webkit-user-select:text;"><input id="cloudPass" type="password" placeholder="密碼" maxlength="30" autocomplete="current-password" style="flex:1;min-width:0;border-radius:8px;padding:8px;font-size:14px;user-select:text;-webkit-user-select:text;"></div>
       <div class="cloudBtns"><button class="buyBtn" id="btnCloudCreate">創新帳號</button><button class="buyBtn" id="btnCloudLoad">讀取雲端</button></div>
       </div>
-      <div class="cloudBtns" id="cloudLoggedRow" style="display:none;"><button class="buyBtn" id="btnCloudSwitch">切換帳號</button></div>
+      <div class="cloudBtns" id="cloudLoggedRow" style="display:none;"><button class="buyBtn" id="btnCloudSync">立即同步</button><button class="buyBtn" id="btnCloudSwitch">切換帳號</button></div>
       </div></div>
     <div class="shopRow"><div class="shopIc">🔊</div>
       <div class="shopMain"><b>音效</b><div>遊戲音效開關。</div></div>
@@ -839,6 +839,7 @@ const I18N_ID={
 "屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.1、血量 +10。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,1, HP +10 per level.",
 "雲端存檔":"Simpan awan","創新帳號或讀取雲端後，進度自動儲存。":"Setelah buat akun / muat awan, progres tersimpan otomatis.",
 "帳號":"Akun","密碼":"Kata sandi","創新帳號":"Buat akun","讀取雲端":"Muat awan","切換帳號":"Ganti akun",
+"立即同步":"Sinkron sekarang","重試同步":"Coba sinkron lagi","重新登入同步":"Login & sinkron lagi","同步中…":"Menyinkronkan…","已同步":"Tersinkron","同步失敗・點此重試":"Sinkron gagal・ketuk coba lagi","帳號已在其他裝置登入":"Akun login di perangkat lain","這台進度未同步":"Progres perangkat ini belum tersinkron","已登入":"Sudah login","進度自動儲存":"progres tersimpan otomatis",
 "刪除存檔・重新創角":"Hapus simpanan・karakter baru",
 "只刪這台裝置並解除登入，雲端進度保留。點兩次確認。":"Hanya hapus di perangkat ini dan logout; progres awan tetap. Ketuk dua kali.",
 "刪除存檔":"Hapus simpanan","語言":"Bahasa",
@@ -1008,7 +1009,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=235; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=236; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -5211,6 +5212,7 @@ const CLOUD_URL="https://uqnzosjcpfvsbahrwzvp.supabase.co";
 const CLOUD_KEY="sb_publishable_854pv37OelxpmLiw_2unFw_72-VNvfW";
 const CLOUD_ACCT_KEY="flameCampCloudAcct";
 let lastSaveTxt=null,lastCloudUp=0,cloudTimer=null,cloudAcct=null,cloudBusy=false;
+let cloudSyncState="idle",cloudSyncAt=0,cloudRetryTimer=null,pendingCloudApply=null,applyingCloud=false; /* 2.36 同步狀態/戰鬥中延後套用 */
 try{cloudAcct=JSON.parse(localStorage.getItem(CLOUD_ACCT_KEY)||"null");}catch(e){}
 if(!cloudAcct){try{const m=document.cookie.match(/(?:^|; )flameCampCloud=([^;]*)/);
  if(m)cloudAcct=JSON.parse(decodeURIComponent(m[1]));}catch(e){}}
@@ -5220,6 +5222,29 @@ function setCloudAcct(a){cloudAcct=a;
  try{document.cookie=a?"flameCampCloud="+encodeURIComponent(JSON.stringify(a))+
   ";max-age=31536000;path=/;SameSite=Lax":"flameCampCloud=;max-age=0;path=/;SameSite=Lax";}catch(e){}
  refreshCloudUI();}
+function setCloudSync(state){cloudSyncState=state;
+ if(state==="ok")cloudSyncAt=Date.now();
+ refreshCloudUI();}
+function cloudSyncTimeTxt(){if(!cloudSyncAt)return "";
+ const d=new Date(cloudSyncAt);
+ return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function scheduleCloudRetry(){if(cloudRetryTimer||!cloudAcct||cloudAcct.kicked)return;
+ cloudRetryTimer=setTimeout(()=>{cloudRetryTimer=null;
+  if(cloudAcct&&!cloudAcct.kicked)cloudSyncOnStart();},20000);}
+function cloudDataDiffers(a,b){try{
+ const norm=d=>{const o=Object.assign({},d);delete o.savedAt;delete o._session;delete o.version;return JSON.stringify(o);};
+ return norm(a)!==norm(b);}catch(e){return true;}}
+function maybeApplyMerged(merged,force){
+ if(!merged||!merged.created)return false;
+ if(!force&&progressScore(merged)<=progressScore(G)&&!cloudDataDiffers(merged,localSaveData()))return false;
+ if(phase!=="day"){pendingCloudApply=merged;return false;}
+ pendingCloudApply=null;
+ return applyCloudData(merged);}
+function applyPendingCloud(){if(!pendingCloudApply||phase!=="day"||applyingCloud)return false;
+ const m=mergeProgressData(localSaveData(),pendingCloudApply);pendingCloudApply=null;
+ const ok=applyCloudData(m);
+ if(ok)toast("☁️ 已同步雲端進度",3500);
+ return ok;}
 function newCloudSession(){
  try{const b=new Uint8Array(12);crypto.getRandomValues(b);
   return Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");}catch(e){}
@@ -5331,19 +5356,24 @@ function localSaveData(){
  return JSON.parse(JSON.stringify(G));}
 function cloudKicked(){
  if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
- setCloudAcct(null);
- toast("⚠️ 帳號已在其他裝置登入，這台已解除登入，本機進度保留",5000);
+ if(cloudRetryTimer){clearTimeout(cloudRetryTimer);cloudRetryTimer=null;}
+ if(cloudAcct){cloudAcct.kicked=true;delete cloudAcct.session;setCloudAcct(cloudAcct);}
+ setCloudSync("kicked");
+ toast("⚠️ 帳號已在其他裝置登入，這台進度未同步，請重新登入同步",6000);
  refreshInfo();}
+function reloginCloudSync(){
+ if(!cloudAcct)return Promise.resolve(false);
+ return loadCloudAccount({name:cloudAcct.name,pass:cloudAcct.pass});}
 function cloudUploadNow(){
- if(!cloudAcct||!lastSaveTxt||cloudBusy)return Promise.resolve(false);
+ if(!cloudAcct||cloudAcct.kicked||!lastSaveTxt||cloudBusy)return Promise.resolve(false);
  const acct=cloudAcct;
  if(!acct.session){acct.session=newCloudSession();setCloudAcct(acct);} /* 舊版連結升級：首次同步認領 */
- cloudBusy=true; lastCloudUp=Date.now();
+ cloudBusy=true; lastCloudUp=Date.now(); setCloudSync("syncing");
  const local=localSaveData();
  return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
   if(cloudAcct!==acct)return false; /* 期間已切換/被踢，舊回應忽略 */
   if(res&&res.status==="bad_password"){
-   toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return false;}
+   setCloudSync("fail");toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return false;}
   let payload=local;
   if(res&&res.status==="ok"&&res.data){
    const cs=res.data._session;
@@ -5352,31 +5382,42 @@ function cloudUploadNow(){
   }
   payload._session=acct.session;
   return cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload})
-   .then(r2=>{if(r2==="bad_password"&&cloudAcct===acct)
-     toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return true;});
- }).catch(()=>false) /* 離線就先存本機，下次再傳 */
+   .then(r2=>{if(r2==="bad_password"&&cloudAcct===acct){
+     setCloudSync("fail");toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return false;}
+    if(cloudAcct===acct){setCloudSync("ok");
+     /* 2.36 合併結果也要套回本機，不能只上傳、本機停在舊進度 */
+     if(progressScore(payload)>progressScore(G))maybeApplyMerged(payload,false);}
+    return true;});
+ }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}return false;})
   .then(r=>{cloudBusy=false;return r;});}
 function scheduleCloudUpload(){
- if(!cloudAcct)return;
+ if(!cloudAcct||cloudAcct.kicked)return;
  const wait=8000-(Date.now()-lastCloudUp);
  if(wait<=0){cloudUploadNow();return;}
  if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;cloudUploadNow();},wait);}
 /* 定期/回前景檢查是否已被新裝置踢掉 */
 function checkCloudSession(){
- if(!cloudAcct||cloudBusy)return Promise.resolve(false);
+ if(!cloudAcct||cloudAcct.kicked||cloudBusy)return Promise.resolve(false);
  const acct=cloudAcct;
  if(!acct.session)return cloudUploadNow(); /* 舊版連結：認領 session */
  return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
   if(cloudAcct!==acct)return false;
-  if(res&&res.status==="ok"&&res.data&&res.data._session&&
-     res.data._session!==acct.session){cloudKicked();return true;}
+  if(res&&res.status==="ok"&&res.data){
+   if(res.data._session&&res.data._session!==acct.session){cloudKicked();return true;}
+   setCloudSync("ok");
+   if(G.created){const merged=mergeProgressData(localSaveData(),res.data);
+    if(progressScore(merged)>progressScore(G))maybeApplyMerged(merged,false);}
+  }else if(res&&res.status==="bad_password")setCloudSync("fail");
   return false;
- }).catch(()=>false);}
+ }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}return false;});}
 function applyCloudData(data){
+ if(applyingCloud)return false; applyingCloud=true;
+ try{return applyCloudDataInner(data);}finally{applyingCloud=false;}}
+function applyCloudDataInner(data){
  try{const cur=localStorage.getItem(SAVE_KEY);
   if(cur)localStorage.setItem(SAVE_KEY+"_hist",JSON.stringify({at:Date.now(),txt:cur}));}catch(e){}
  const clean=Object.assign({},data); delete clean._session;
- const raw=JSON.stringify(clean);
+ const raw=JSON.stringify(clean); lastSaveTxt=raw; /* 2.36 本機快照同步更新，避免拿舊JSON再合併 */
  try{localStorage.setItem(SAVE_KEY,raw);localStorage.setItem(SAVE_BAK_KEY,raw);}catch(e){}
  if(!load())return false;
  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
@@ -5403,12 +5444,13 @@ function createCloudAccount(){
   return cloudRpc("save_game",{p_name:v.name,p_pass:v.pass,p_data:payload}).then(r2=>{
    if(r2==="bad_password"){toast("⚠️ 帳號已存在，請按讀取雲端",4500);return false;}
    setCloudAcct({name:v.name,pass:v.pass,session:session});
-   if(G.created)save();
+   if(G.created)save(); setCloudSync("ok");
    toast("☁️ 創新帳號完成，進度自動儲存："+v.name,4000);refreshInfo();
    return true;});
  }).catch(()=>{toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;});}
-function loadCloudAccount(){
- const v=cloudFormValues(); if(!v)return Promise.resolve(false);
+function loadCloudAccount(creds){
+ const v=creds||cloudFormValues(); if(!v)return Promise.resolve(false);
+ setCloudSync("syncing");
  toast("☁️ 讀取雲端中…",2500);
  return cloudRpc("load_game",{p_name:v.name,p_pass:v.pass}).then(res=>{
   if(res&&res.status==="not_found"){
@@ -5426,42 +5468,59 @@ function loadCloudAccount(){
    setCloudAcct({name:v.name,pass:v.pass,session:session});
    if(merged&&merged.created)applyCloudData(merged);
    if(G.created)save();
+   setCloudSync("ok");
    toast("☁️ 已讀取雲端進度，之後自動儲存："+v.name,4000);refreshInfo();
    return true;});
- }).catch(()=>{toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;});}
+ }).catch(()=>{setCloudSync("fail");toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;});}
 function switchCloudAccount(){
  if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
  setCloudAcct(null);
  toast("已解除這台的登入，雲端進度保留",3500);refreshInfo();}
 function cloudSyncOnStart(){
- if(!cloudAcct)return;
- const acct=cloudAcct;
- cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
-  if(cloudAcct!==acct)return;
+ if(!cloudAcct)return Promise.resolve(false);
+ if(cloudAcct.kicked){setCloudSync("kicked");return Promise.resolve(false);}
+ const acct=cloudAcct; setCloudSync("syncing");
+ return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
+  if(cloudAcct!==acct)return false;
+  if(res&&res.status==="bad_password"){setCloudSync("fail");
+   toast("⚠️ 雲端密碼不對，進度只存在本機",4000);return false;}
   if(res&&res.status==="ok"&&res.data){
    const cs=res.data._session;
-   if(cs&&acct.session&&cs!==acct.session){cloudKicked();return;}
-   if(cs&&!acct.session){cloudKicked();return;} /* 舊版裝置已被 v62 新裝置登入取代 */
-   if(G.created)save(); /* 2.33 先把本機遷移標記/清除版寫好，避免拿舊JSON合併 */
+   if(cs&&acct.session&&cs!==acct.session){cloudKicked();return false;}
+   if(cs&&!acct.session){cloudKicked();return false;}
+   if(G.created)save();
    const merged=mergeProgressData(localSaveData(),res.data);
-   if(!acct.session){ /* 舊版已連結裝置升級 v62：認領 session，維持登入 */
-    acct.session=newCloudSession();setCloudAcct(acct);
-    const payload=Object.assign({},merged);payload._session=acct.session;
-    cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload}).catch(()=>{});
-   }
-   if(merged&&merged.created&&phase==="day"&&
-      progressScore(merged)>progressScore(G)){
-    if(applyCloudData(merged))toast("☁️ 已同步雲端進度："+acct.name,3500);
-   }else if(G.created){save();cloudUploadNow();}
-  }else if(res&&res.status==="not_found"&&G.created){save();cloudUploadNow();}
- }).catch(()=>{});}
+   if(!acct.session){acct.session=newCloudSession();setCloudAcct(acct);}
+   /* 2.36 合併結果先套回本機（戰鬥中延後），再寫回雲端清殘留 */
+   const applied=maybeApplyMerged(merged,true);
+   const payload=Object.assign({},merged);payload._session=acct.session;
+   return cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload})
+    .then(r2=>{if(cloudAcct!==acct)return false;
+     if(r2==="bad_password"){setCloudSync("fail");return false;}
+     setCloudSync("ok");
+     if(applied)toast("☁️ 已同步雲端進度："+acct.name,3500);
+     return true;});
+  }else if(res&&res.status==="not_found"&&G.created){save();return cloudUploadNow();}
+  setCloudSync("fail");scheduleCloudRetry();return false;
+ }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}
+  return false;});}
 function refreshCloudUI(){
- const cs=$("cloudState"),form=$("cloudForm"),row=$("cloudLoggedRow");
+ const cs=$("cloudState"),form=$("cloudForm"),row=$("cloudLoggedRow"),syncBtn=$("btnCloudSync");
  if(!cs)return;
  if(cloudAcct){
-  cs.textContent="✅ 已登入："+cloudAcct.name+"・進度自動儲存";
   if(form)form.style.display="none";
   if(row)row.style.display="flex";
+  if(cloudAcct.kicked||cloudSyncState==="kicked"){
+   cs.textContent="⚠️ 帳號已在其他裝置登入："+cloudAcct.name+"・這台進度未同步";
+   if(syncBtn)syncBtn.textContent="重新登入同步";
+  }else{
+   let st="進度自動儲存";
+   if(cloudSyncState==="syncing")st="同步中…";
+   else if(cloudSyncState==="ok")st="已同步 "+cloudSyncTimeTxt();
+   else if(cloudSyncState==="fail")st="同步失敗・點此重試";
+   cs.textContent="✅ 已登入："+cloudAcct.name+"・"+st;
+   if(syncBtn)syncBtn.textContent=cloudSyncState==="fail"?"重試同步":"立即同步";
+  }
  }else{
   cs.textContent="創新帳號或讀取雲端後，進度自動儲存。";
   if(form)form.style.display="block";
@@ -5734,6 +5793,7 @@ function canFastNight(){const best=MP.active?Math.max(G.bestNightTeam||0,MP.host
  return phase==="night"&&dawnTimer<=0&&!paused&&!(MP.active&&MP.teamPaused)&&G.night<best;}
 function refreshFastBtn(){const b=$("btnFastNight"); if(b) b.style.display=canFastNight()?"block":"none";}
 function refreshPhaseUI(){
+ if(phase==="day"&&pendingCloudApply&&!applyingCloud)setTimeout(applyPendingCloud,0);
  refreshAutoCastBtn(); refreshUpdateBanner(); /* v71 回大廳顯示新版本橫幅 */
  $("dayBar").style.display=phase==="day"?"block":"none";
  $("nightCtl").style.display=phase==="night"?"block":"none";
@@ -9843,6 +9903,7 @@ function bindUI(){
  if($("whoLine"))$("whoLine").addEventListener("click",()=>{audio();refreshProfilePanel();openPanel("profileWrap");});
  $("btnCloudLoad").addEventListener("click",()=>{audio();loadCloudAccount();});
  $("btnCloudSwitch").addEventListener("click",()=>{audio();switchCloudAccount();});
+ $("btnCloudSync").addEventListener("click",()=>{audio();if(cloudAcct&&cloudAcct.kicked)reloginCloudSync();else cloudSyncOnStart();});
  $("btnNewGame").addEventListener("click",()=>{
   if(!deleteArmed){
    armDeleteConfirm();
@@ -11331,7 +11392,8 @@ window.__game={
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
  createCloudAccount,loadCloudAccount,switchCloudAccount,cloudUploadNow,checkCloudSession,
- cloudSyncOnStart,mergeProgressData,refreshCloudUI,applyCloudData,addIron,matsFoldHash,
+ cloudSyncOnStart,mergeProgressData,refreshCloudUI,applyCloudData,addIron,matsFoldHash,reloginCloudSync,cloudKicked,applyPendingCloud,
+ get cloudSyncState(){return cloudSyncState;},get pendingCloudApply(){return pendingCloudApply;},
  get cloudAcct(){return cloudAcct;},setCloudAcct,
  setCloudRpc:fn=>{cloudRpcImpl=fn;},
  chat:CHAT,chatConnect,chatHandleMessage,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
