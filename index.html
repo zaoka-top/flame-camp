@@ -391,6 +391,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  border:1.5px solid rgba(232,182,76,.6);border-radius:9px;padding:5px 10px;}
 #equipPower{font-size:14px;font-weight:900;color:#7dff8a;background:rgba(0,0,0,.4);
  border:1.5px solid rgba(87,201,107,.55);border-radius:9px;padding:5px 10px;}
+#equipBagCount{font-size:14px;font-weight:900;color:#9fd8ff;background:rgba(0,0,0,.4);border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:4px 10px;}
+#equipBagCount.over{color:#ff9a8a;border-color:rgba(255,154,138,.7);}
 #btnSalvageAll{margin-left:auto;}
 #equipWorn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px;}
 .eqSlot{background:rgba(0,0,0,.35);border:2px dashed rgba(232,182,76,.45);border-radius:12px;
@@ -616,7 +618,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.37</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.38</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -748,7 +750,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <button class="closeX" data-close="equipWrap">✕</button>
     <h2>🎒 裝備</h2>
     <div class="sub">打怪掉裝備（普通 3%・精英 15%・首領 30%）・3 件同部位同品質可合成升階</div>
-    <div id="equipHead"><span id="equipIron">🔩 鐵片 0</span><span id="equipPower">⚡ 戰力 0</span>
+    <div id="equipHead"><span id="equipIron">🔩 鐵片 0</span><span id="equipPower">⚡ 戰力 0</span><span id="equipBagCount">🎒 背包 0/40</span>
       <button class="roomBtn" id="btnSynthAll">🧩 一鍵合成</button><button class="roomBtn" id="btnSalvageAll">一鍵分解白綠</button></div>
     <div id="equipSetLine"></div>
     <div id="equipIronLog" style="font-size:11px;opacity:.75"></div>
@@ -828,7 +830,7 @@ const I18N_ID={
 "白天準備":"Siang: persiapan","快速過夜":"Lewati malam","入夜迎戰":"Malam: bertarung",
 "連續守夜・第 1 晚":"Bertahan terus・Malam 1","角色栽培":"Karakter","選職業・看屬性":"Pilih kelas・atribut",
 "暫停":"Jeda","回自己營地":"Kembali ke kemahku","鏡頭":"Kamera","回到預設鏡頭":"Reset kamera",
-"營地佈置":"Dekorasi kemah","裝備背包":"Tas perlengkapan","怪物圖鑑":"Ensiklopedia monster",
+"營地佈置":"Dekorasi kemah","裝備背包":"Tas perlengkapan","超出上限":"Melebihi batas","怪物圖鑑":"Ensiklopedia monster",
 "聊天大廳":"Lobi obrolan","玩法說明":"Cara bermain","音效開關":"Suara","音效":"Suara","震動":"Getaran","開啟中":"Aktif","已關閉":"Mati","上排選項收合/展開":"Sembunyikan/tampilkan menu",
 "角色名字":"Nama karakter","改名 🪙100":"Ganti nama 🪙100",
 "角色顯示名（聊天／房間同步）・登入帳號不變":"Nama tampil (obrolan/ruangan)・akun login tetap",
@@ -1009,7 +1011,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=237; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=238; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1960,7 +1962,7 @@ function sanitizeEquip(raw,opts){
  if(Array.isArray(raw.bag))for(const r of raw.bag){
   if(ignoreSet&&isSetItem(r))continue;
   const it=sanitizeEquipItem(r);
-  if(it&&!seen.has(it.id)&&!goneSet.has(it.id)&&eq.bag.length<60){eq.bag.push(it);seen.add(it.id);}
+  if(it&&!seen.has(it.id)&&!goneSet.has(it.id)&&eq.bag.length<200){eq.bag.push(it);seen.add(it.id);}
  }
  eq.iron=clamp(Math.round(+raw.iron)||0,0,999999);
  eq.foldHash=typeof raw.foldHash==="string"?raw.foldHash.slice(0,32):"";
@@ -2469,6 +2471,9 @@ function refreshEquipPanel(){
    +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
    +(cb.collector?"・🏅收藏家":"")+"）"+synthHint;}
  $("equipPower").textContent="⚡ 戰力 "+equipPower();
+ {const bc=$("equipBagCount");if(bc){const n=G.equip.bag.length;
+  bc.textContent="🎒 背包 "+n+"/"+EQ_BAG_MAX+(n>EQ_BAG_MAX?"（超出上限）":"");
+  bc.className=n>EQ_BAG_MAX?"over":"";}}
  wornEl.textContent="";
  for(const slot of EQ_SLOTS){
   const it=G.equip.worn[slot];
@@ -2486,7 +2491,7 @@ function refreshEquipPanel(){
  }
  bagEl.textContent="";
  const sorted=G.equip.bag.slice().sort((a,b)=>b.rar-a.rar||(b.lv||1)-(a.lv||1)||b.plus-a.plus);
- for(let i=0;i<EQ_BAG_MAX;i++){
+ for(let i=0;i<Math.max(EQ_BAG_MAX,sorted.length);i++){ /* 2.38 超出上限全顯示，不隱藏遞補 */
   const it=sorted[i];
   const c=document.createElement("button");
   if(!it){c.className="eqCell eqEmpty";c.disabled=true;
