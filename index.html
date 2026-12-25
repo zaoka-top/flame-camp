@@ -16,7 +16,7 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;}
 html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;overflow:hidden;}
-#app{position:relative;width:100vw;height:100dvh;max-width:1180px;margin:0 auto;background:#0d0a14;overflow:hidden;}
+#app{touch-action:none;position:relative;width:100vw;height:100dvh;max-width:1180px;margin:0 auto;background:#0d0a14;overflow:hidden;}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 #topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
   transform-origin:top left;will-change:transform;
@@ -585,7 +585,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.04</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.05</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -771,7 +771,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=204; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=205; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -7615,7 +7615,8 @@ function setupCamZoom(){
   if(pts.size===2){
    if(campDrag)campDragEnd(false); /* 第二指落下：取消佈置拖曳，改縮放 */
    const a=[...pts.values()];
-   camPinch={d0:Math.max(10,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),
+   camPinch={d0:Math.max(48,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),
+    t0:performance.now(),panX0:camUser.panX,panY0:camUser.panY,
     scale0:camUser.scale,
     mid0:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},
     world0:screenToWorldPoint((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2)};
@@ -7630,7 +7631,7 @@ function setupCamZoom(){
   if(camPinch&&pts.size>=2){
    e.preventDefault();
    const a=[...pts.values()].slice(0,2);
-   const d=Math.max(10,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));
+   const d=Math.max(48,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));
    const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
    /* 起始中點下的世界座標為錨點：雙指拖動＝平移、捏合＝縮放 */
    setCamZoomAt(camPinch.scale0*d/camPinch.d0,mid.x,mid.y,camPinch.world0);
@@ -7646,6 +7647,11 @@ function setupCamZoom(){
  });
  const up=e=>{
   const wasPinch=!!camPinch;
+  /* 2.05 iPhone 點太快：第二指短暫碰到就放開（<220ms）視為誤觸，鏡頭還原不跑掉 */
+  if(camPinch&&performance.now()-camPinch.t0<220){
+   camUser.scale=camPinch.scale0;camUser.panX=camPinch.panX0;camUser.panY=camPinch.panY0;
+   clampCamPan();
+  }
   pts.delete(e.pointerId);
   if(pts.size<2)camPinch=null;
   if(camMousePan&&camMousePan.pid===e.pointerId)camMousePan=null;
@@ -7667,6 +7673,10 @@ function setupCamZoom(){
  },{passive:false});
  const rb=$("btnCamReset");
  if(rb)rb.addEventListener("click",()=>{audio();resetCamUser();SFX.click();});
+ /* 2.05 iOS Safari 雙指/雙擊頁面縮放擋下，畫面不再被瀏覽器放大跑掉 */
+ document.addEventListener("gesturestart",e=>e.preventDefault());
+ document.addEventListener("gesturechange",e=>e.preventDefault());
+ el.addEventListener("dblclick",e=>e.preventDefault());
 }
 
 let viewW=0,viewH=0;
