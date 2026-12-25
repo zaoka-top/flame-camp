@@ -607,7 +607,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.18</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.19</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -851,7 +851,7 @@ const I18N_ID={
 "寵物解鎖":"Hewan terbuka","解鎖寵物（100殺）":"Hewan terbuka (100 kill)","稱號金框（500殺）":"Gelar+bingkai emas (500 kill)",
 "異色（1000殺）":"Warna langka (1000 kill)","金光剋星（5000殺）":"Cahaya emas (5000 kill)","皇冠傳說（10000殺）":"Mahkota legenda (10000 kill)",
 "圖鑑收藏加成":"Bonus koleksi","已擁有佈置":"Dekorasi dimiliki","好友":"Teman","稱號":"Gelar","尚無":"Belum ada","點我看紀錄":"Ketuk untuk rekor",
-"穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
+"紅花叢":"Bunga merah","黃花叢":"Bunga kuning","紫花叢":"Bunga ungu","穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
 "分解":"Bongkar","已滿 +15":"Maks +15","確認合成（消耗3件）":"Konfirmasi gabung (pakai 3)",
 "武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas","紅色":"Merah",
 "參觀":"Kunjungi","參觀營地":"Kunjungi kemah","私密訊息":"Pesan pribadi","刪除好友":"Hapus teman","我的好友":"Temanku","好友名單":"Daftar teman","在線":"Online","刪除":"Hapus","確認刪除？":"Hapus?","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
@@ -889,6 +889,7 @@ const I18N_PATTERNS_ID=[
  [/最高第 (\d+) 晚/g,"Malam terbaik $1"],
  [/👤個人最高 第 (\d+) 晚・👥團體最高 第 (\d+) 晚/g,"👤Solo terbaik Malam $1・👥Tim terbaik Malam $2"],
  [/個人最高/g,"Solo terbaik"],[/團體最高/g,"Tim terbaik"],
+ [/已擁有 (\d+)・再買/g,"Punya $1・beli lagi"],[/已買滿/g,"Sudah maks"],[/已佈置/g,"Terpasang"],[/點再放一件/g,"ketuk pasang lagi"],[/點收起一件/g,"ketuk ambil satu"],
  [/第 (\d+) 晚/g,"Malam $1"],[/(\d+) 隻/g,"$1"],[/(\d+) 次/g,"$1x"],[/(\d+) 件/g,"$1 item"],[/(\d+) 人/g,"$1 orang"],
  [/傷害 \+([0-9.]+)%/g,"damage +$1%"],
  [/圖鑑收藏加成：傷害 \+([0-9.]+)%/g,"Bonus koleksi: damage +$1%"],
@@ -993,7 +994,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=218; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=219; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2435,7 +2436,8 @@ const CAMP_ITEMS=[
  ["footprintPath","腳印小徑","nature",15,"none",0],["pebblePile","碎石堆","nature",15,"none",0],
  ["stump","樹樁","nature",20,"none",0],["flowerPatch","草地花叢","nature",25,"none",0],
  ["logPile","木柴堆","nature",30,"none",0],["stoneRing","石頭圈","nature",40,"none",0],
- ["slabPath","石板路","nature",50,"none",0],["pineS","小松樹","nature",60,"none",0]
+ ["slabPath","石板路","nature",50,"none",0],["pineS","小松樹","nature",60,"none",0],
+ ["flowerRed","紅花叢","nature",25,"none",0],["flowerYellow","黃花叢","nature",25,"none",0],["flowerPurple","紫花叢","nature",25,"none",0]
 ].map(a=>({id:a[0],name:a[1],cat:a[2],price:a[3],bk:a[4],bv:a[5],small:a[4]==="none"}));
 function campIsSmall(id){const it=CAMP_BY_ID[id];return !!(it&&it.small);}
 const CAMP_BY_ID={}; for(const it of CAMP_ITEMS)CAMP_BY_ID[it.id]=it;
@@ -2478,7 +2480,7 @@ function campMoveBasic(id,x,y){
  ensureCamp();
  const q=campBasicEntry(id); if(!q||q.hidden)return false;
  x=Math.round(+x); y=Math.round(+y);
- if(!campPosValid(x,y,id))return false;
+ if(!campPosValid(x,y,id,id))return false;
  q.x=x; q.y=y; campTouchBasics();
  save(); syncCampPresence();
  return true;
@@ -2517,15 +2519,20 @@ for(let i=0;i<12;i++){
 /* v77 自由拖曳、v85 放寬到營火邊：可放範圍（橢圓正規化半徑，y 軸 ×0.92 與場景透視一致）
    內半徑 90（只避開營火本體石圈與火焰，角色活動圈內、靠近營火也能放，不再限制第二圈）
    ～外半徑 480（場景邊緣內）；裝飾中心間距至少 56，允許視覺輕微重疊但不能全疊在同一點。 */
-const CAMP_PLACE_R_MIN=90,CAMP_PLACE_R_MAX=480,CAMP_PLACE_GAP=56,CAMP_PLACE_MAX=12,CAMP_SMALL_MAX=10;
+const CAMP_PLACE_R_MIN=90,CAMP_PLACE_R_MAX=480,CAMP_PLACE_GAP=56,CAMP_PLACE_MAX=12,CAMP_SMALL_MAX=40;
+const CAMP_BUY_MAX_BIG=5,CAMP_BUY_MAX_SMALL=20; /* 2.19 每種可重複買：大件5、小件20（做花園） */
+function campBuyMax(id){return campIsSmall(id)?CAMP_BUY_MAX_SMALL:CAMP_BUY_MAX_BIG;}
+function campOwnedCount(id){return ensureCamp().owned.filter(x=>x===id).length;}
+function campPlacedCountId(id){return ensureCamp().placed.filter(q=>q.id===id).length;}
 function campNormR(x,y){return Math.hypot(x-CX,(y-CY)/0.92);}
-function campPosValid(x,y,ignoreId,placed){
+function campPosValid(x,y,ignore,sizeId,placed){
  if(!isFinite(x)||!isFinite(y))return false;
  if(x<70||x>WORLD-70||y<90||y>WORLD-70)return false;
  const r=campNormR(x,y);
  if(r<CAMP_PLACE_R_MIN||r>CAMP_PLACE_R_MAX)return false;
+ const ignoreId=typeof ignore==="string"?ignore:(sizeId||null);
  for(const q of (placed||[...ensureCamp().placed,...basicsVisible()])){
-  if(!q||q.id===ignoreId)continue;
+  if(!q||q===ignore||(typeof ignore==="string"&&q.id===ignore))continue;
   /* v79 小件間距較小（石頭雜草可密一點），大件維持56；
      v86 基本小物（木柴/木樁/木箱/木桶）間距40，基本帳篷旗幟維持56 */
   const basicSmall=id=>isBasicId(id)&&BASIC_BY_ID[id].kind!=="tent"&&BASIC_BY_ID[id].kind!=="flag";
@@ -2545,23 +2552,23 @@ function campClampPos(x,y){ /* 非法座標拉回可放範圍內（舊存檔/同
  const rr=clamp(r,CAMP_PLACE_R_MIN,CAMP_PLACE_R_MAX);
  return {x:Math.round(CX+dx/r*rr),y:Math.round(CY+dy/r*rr*0.92)};
 }
-function sanitizeCampPlaced(raw,ownedSet){
- const out=[],used=new Set(); let bigN=0,smallN=0;
+function sanitizeCampPlaced(raw,ownedCounts){
+ const out=[],usedBasic=new Set(),perId={}; let bigN=0,smallN=0;
  if(!Array.isArray(raw))return out;
  for(let i=0;i<raw.length;i++){
   const e=raw[i]; if(!e)continue;
   /* 舊版 v76：placed 是 12 格 id 陣列 → 轉固定點座標；新版 {id,x,y} 直接用 */
   const id=typeof e==="string"?e:e.id;
   const basic=isBasicId(id);
-  if(!id||(!basic&&!CAMP_BY_ID[id])||used.has(id))continue;
-  if(basic&&ownedSet)continue; /* 基本佈置不進存檔套裝（另外存 basics），只出現在房間同步佈局 */
-  if(!basic&&!campIsSmall(id)&&bigN>=CAMP_PLACE_MAX)continue; /* v79 大件上限12，小件不佔大格 */
-  if(!basic&&campIsSmall(id)&&smallN>=CAMP_SMALL_MAX)continue; /* v82 小件最多10（雪人佔小件名額） */
-  if(ownedSet&&!ownedSet.has(id))continue;
+  if(!id||(!basic&&!CAMP_BY_ID[id])||(basic&&usedBasic.has(id)))continue;
+  if(basic&&ownedCounts)continue; /* 基本佈置不進存檔套裝（另外存 basics），只出現在房間同步佈局 */
+  if(!basic&&!campIsSmall(id)&&bigN>=CAMP_PLACE_MAX)continue; /* 大件上限12 */
+  if(!basic&&campIsSmall(id)&&smallN>=CAMP_SMALL_MAX)continue; /* 2.19 小件上限40（做花園） */
+  if(!basic&&ownedCounts&&(perId[id]||0)>=(ownedCounts[id]||0))continue; /* 擺放不超過擁有數量 */
   const def=CAMP_SPOTS[Math.min(i,11)];
   const pos=(typeof e==="object"&&isFinite(+e.x)&&isFinite(+e.y))
    ?campClampPos(+e.x,+e.y):{x:def.x,y:def.y};
-  used.add(id); if(!basic){if(campIsSmall(id))smallN++; else bigN++;}
+  if(basic)usedBasic.add(id); else{perId[id]=(perId[id]||0)+1; if(campIsSmall(id))smallN++; else bigN++;}
   out.push(basic?{id:id,x:pos.x,y:pos.y,basic:true}:{id:id,x:pos.x,y:pos.y});
  }
  return out;
@@ -2577,9 +2584,9 @@ function sanitizeCamp(raw){
  c.coins=clamp(Math.round(+raw.coins)||0,0,999999);
  c.seeded=!!raw.seeded;
  c.snowmanGift=!!raw.snowmanGift;
- const seen=new Set();
+ const seen={};
  if(Array.isArray(raw.owned))for(const id of raw.owned)
-  if(CAMP_BY_ID[id]&&!seen.has(id)){seen.add(id);c.owned.push(id);}
+  if(CAMP_BY_ID[id]&&(seen[id]||0)<campBuyMax(id)){seen[id]=(seen[id]||0)+1;c.owned.push(id);}
  /* v80 三套佈置：舊存檔 placed 自動成為套1，套2/3 空白 */
  c.curSet=clamp(Math.round(+raw.curSet)||0,0,2);
  const rawSets=Array.isArray(raw.sets)?raw.sets:[raw.placed,[],[]];
@@ -2602,7 +2609,7 @@ function claimChristmasSnowman(now){
  if(!c.owned.includes("snowman")){
   c.owned.push("snowman");
   const smallN=c.placed.filter(q=>campIsSmall(q.id)).length;
-  const pos=smallN<10?campDefaultPos("snowman"):null;
+  const pos=smallN<CAMP_SMALL_MAX?campDefaultPos("snowman"):null;
   if(pos){c.placed.push({id:"snowman",x:pos.x,y:pos.y});campTouchSet();placed=true;}
  }
  setTimeout(()=>{
@@ -2662,7 +2669,8 @@ function campBuy(id){
  ensureCamp();
  const it=CAMP_BY_ID[id]; if(!it)return false;
  if(phase!=="day"){toast("🌙 戰鬥中不能買裝飾，回大廳再來",2600);return false;}
- if(G.camp.owned.includes(id)){toast("已經買過「"+it.name+"」了，到佈置分頁放上去",3000);return false;}
+ const ownedN=campOwnedCount(id);
+ if(ownedN>=campBuyMax(id)){toast("「"+it.name+"」最多買 "+campBuyMax(id)+" 個，已經買滿了",3000);return false;}
  const price=campItemPrice(it);
  if(G.camp.coins<price){toast("🪙 營火幣不足：「"+it.name+"」需要 "+price+"，目前 "+G.camp.coins+"（守夜結算可獲得）",3600);campBuyArm=null;return false;}
  if(campBuyArm!==id){campBuyArm=id;refreshCampPanel();
@@ -2672,36 +2680,37 @@ function campBuy(id){
  /* 未滿 12 件自動放預設環帶位置，立刻看得到，之後可自由拖曳 */
  const autoPos=campCanPlaceMore(id)?campDefaultPos(id):null;
  if(autoPos){G.camp.placed.push({id:id,x:autoPos.x,y:autoPos.y});campTouchSet();}
- toast("🏕️ 買下「"+it.name+"」"+(autoPos?"，已放到營地！到佈置分頁可拖曳位置":"，到佈置分頁放上去"),4200);
+ toast("🏕️ 買下「"+it.name+"」（第 "+(ownedN+1)+" 個）"+(autoPos?"，已放到營地！到佈置分頁可拖曳位置":"，到佈置分頁放上去"),4200);
  SFX.fanfare(); save(); refreshCampPanel(); refreshHUD();
  return true;
 }
 function campDefaultPos(id){ /* 預設位置：先找不擠的固定點，再不行由近營火到外圍掃角度 */
  ensureCamp();
- for(const sp of CAMP_SPOTS)if(campPosValid(sp.x,sp.y,id||null))return {x:sp.x,y:sp.y};
+ for(const sp of CAMP_SPOTS)if(campPosValid(sp.x,sp.y,null,id||null))return {x:sp.x,y:sp.y};
  for(let i=0;i<288;i++){
   const a=i/288*Math.PI*2,r=120+(i%6)*58;
   const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
-  if(campPosValid(x,y,id||null))return {x:x,y:y};
+  if(campPosValid(x,y,null,id||null))return {x:x,y:y};
  }
  return null;
 }
 function campPlacedEntry(id){return ensureCamp().placed.find(q=>q.id===id)||null;}
 function campRemove(id){
  ensureCamp();
- const n=G.camp.placed.length;
- campAssignPlaced(G.camp,G.camp.placed.filter(q=>q.id!==id));
- if(G.camp.placed.length===n)return false;
+ const idx=G.camp.placed.map(q=>q.id).lastIndexOf(id);
+ if(idx<0)return false;
+ const arr=G.camp.placed.slice(); arr.splice(idx,1);
+ campAssignPlaced(G.camp,arr);
  campTouchSet();
  save(); refreshCampPanel(); syncCampPresence();
  return true;
 }
-function campTogglePlace(id){ /* 已佈置→收起；未佈置→放預設位置 */
+function campTogglePlace(id){ /* 還有未放的→再放一件；全部已放上→收起一件 */
  ensureCamp();
  if(!G.camp.owned.includes(id))return false;
- if(campPlacedEntry(id))return campRemove(id);
+ if(campPlacedCountId(id)>=campOwnedCount(id))return campRemove(id);
  if(!campCanPlaceMore(id)){
-  toast(campIsSmall(id)?"🏕️ 小件佈置最多 10 件，先收起一件再放":"🏕️ 大型佈置最多 12 件，先收起一件再放",3400);return false;}
+  toast(campIsSmall(id)?"🏕️ 小件佈置最多 40 件，先收起一件再放":"🏕️ 大型佈置最多 12 件，先收起一件再放",3400);return false;}
  const pos=campDefaultPos(id);
  if(!pos){toast("🏕️ 營地太擠了，先拖開其他裝飾",3200);return false;}
  G.camp.placed.push({id:id,x:pos.x,y:pos.y});
@@ -2720,16 +2729,16 @@ function campPlace(spot,id){ /* 相容舊呼叫：spot 為預設點序號，id=n
  const def=CAMP_SPOTS[clamp(Math.round(+spot)||0,0,11)];
  return campMove(id,def.x,def.y,true)||campTogglePlace(id);
 }
-function campMove(id,x,y,force){
+function campMove(id,x,y,force,entry){
  ensureCamp();
  if(!G.camp.owned.includes(id))return false;
  x=Math.round(+x); y=Math.round(+y);
- if(!campPosValid(x,y,id)){
+ if(!campPosValid(x,y,entry||id,id)){
   if(!force)return false;
   const c=campClampPos(x,y); x=c.x; y=c.y;
-  if(!campPosValid(x,y,id))return false;
+  if(!campPosValid(x,y,entry||id,id))return false;
  }
- const q=campPlacedEntry(id);
+ const q=entry&&G.camp.placed.includes(entry)?entry:campPlacedEntry(id);
  if(q){q.x=x;q.y=y;}
  else{
   if(!campCanPlaceMore(id))return false;
@@ -2852,7 +2861,7 @@ function campRandomLayout(targetSet){ /* 🎲產生預覽佈局：不立即存�
   ?(campPreview?campPreview.targetSet:G.camp.curSet)
   :clamp(Math.round(+targetSet)||0,0,2);
  const big=campShuffle(G.camp.owned.filter(id=>!campIsSmall(id))).slice(0,CAMP_PLACE_MAX);
- const small=campShuffle(G.camp.owned.filter(id=>campIsSmall(id))).slice(0,10);
+ const small=campShuffle(G.camp.owned.filter(id=>campIsSmall(id))).slice(0,16);
  const picks=[...big,...small];
  const out=[];
  const blockers=basicsVisible(); /* v86 隨機不疊上基本佈置 */
@@ -2868,13 +2877,13 @@ function campRandomLayout(targetSet){ /* 🎲產生預覽佈局：不立即存�
    const rMin=smallItem?95:115,rMax=smallItem?438:466;
    const r=Math.sqrt(rnd(rMin*rMin,rMax*rMax));
    const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
-   if(campPosValid(x,y,id,[...blockers,...out]))placedPos={x:x,y:y};
+   if(campPosValid(x,y,null,id,[...blockers,...out]))placedPos={x:x,y:y};
   }
   for(let t=0;t<288&&!placedPos;t++){
    const a=startA+t/288*Math.PI*2+(idx%5)*0.11;
    const r=smallItem?100+(t%7)*52:120+(t%6)*58;
    const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
-   if(campPosValid(x,y,id,[...blockers,...out]))placedPos={x:x,y:y};
+   if(campPosValid(x,y,null,id,[...blockers,...out]))placedPos={x:x,y:y};
   }
   if(placedPos)out.push({id:id,x:placedPos.x,y:placedPos.y});
  });
@@ -2929,7 +2938,7 @@ function campDragStart(clientX,clientY,pointerId){
   if(d<bd){bd=d;best=q;}
  }
  if(!best||bd>(best.id==="snowman"?52:62))return false; /* v83 雪人縮小，命中半徑同步但仍好抓 */
- campDrag={id:best.id,pid:pointerId,dx:w.x-best.x,dy:w.y-best.y,
+ campDrag={id:best.id,entry:best,pid:pointerId,dx:w.x-best.x,dy:w.y-best.y,
   x:best.x,y:best.y,origX:best.x,origY:best.y,valid:true};
  const bar=$("campArrangeBar"); if(bar)bar.classList.add("hintDone"); /* v81 一開始拖就淡出提示 */
  return true;
@@ -2939,19 +2948,19 @@ function campDragMove(clientX,clientY){
  const w=screenToWorld(clientX,clientY);
  campDrag.x=Math.round(w.x-campDrag.dx);
  campDrag.y=Math.round(w.y-campDrag.dy);
- campDrag.valid=campPosValid(campDrag.x,campDrag.y,campDrag.id,campPreview?[...basicsVisible(),...campPreview.layout]:undefined);
+ campDrag.valid=campPosValid(campDrag.x,campDrag.y,campDrag.entry,campDrag.id,campPreview?[...basicsVisible(),...campPreview.layout]:undefined);
  return true;
 }
 function campDragEnd(commit){
  if(!campDrag)return false;
  const d=campDrag; campDrag=null;
  if(commit&&d.valid&&campPreview){ /* 預覽微調：只改預覽座標，不存檔不同步 */
-  const q=campPreview.layout.find(e=>e.id===d.id);
+  const q=campPreview.layout.includes(d.entry)?d.entry:campPreview.layout.find(e=>e.id===d.id);
   if(q){q.x=d.x;q.y=d.y;campPreview.dirty=true;refreshCampPreviewBar();SFX.click();return true;}
   return false;
  }
  if(commit&&d.valid){
-  if(isBasicId(d.id)?campMoveBasic(d.id,d.x,d.y):campMove(d.id,d.x,d.y)){SFX.click();return true;}
+  if(isBasicId(d.id)?campMoveBasic(d.id,d.x,d.y):campMove(d.id,d.x,d.y,false,d.entry)){SFX.click();return true;}
  }
  if(commit&&!d.valid)toast("🏕️ 這裡不能放（太靠近營火／太擠／超出範圍），已彈回原位",3400);
  return false;
@@ -2977,7 +2986,10 @@ function setupCampDrag(){
 }
 function mergeCampData(local,cloud,preferCloud){
  const L=sanitizeCamp(local),C=sanitizeCamp(cloud);
- const owned=[...new Set([...L.owned,...C.owned])];
+ const owned=[];{const cnt=a=>{const m={};for(const id of a)m[id]=(m[id]||0)+1;return m;};
+ const lm=cnt(L.owned),cm=cnt(C.owned);
+ for(const id of new Set([...Object.keys(lm),...Object.keys(cm)]))
+  for(let i=0;i<Math.max(lm[id]||0,cm[id]||0);i++)owned.push(id);}
  const spent=c=>c.owned.reduce((s,id)=>s+(CAMP_BY_ID[id]?CAMP_BY_ID[id].price:0),0);
  /* 防複製：以「已花+餘額」總財富較高側的餘額為準，已購聯集不遺失 */
  const rich=(spent(L)+L.coins)>=(spent(C)+C.coins)?L:C;
@@ -3017,7 +3029,7 @@ function refreshCampPanel(){
  const head=$("campHead"),grid=$("campGrid"),bonusEl=$("campBonusLine");
  if(!head||!grid)return;
  const b=myCampBonus(),placed=campBigPlacedCount(),smallN=campPlacedCount()-placed;
- head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・套 "+(G.camp.curSet+1)+" 大型 "+placed+"/12"+(smallN?"・小件 "+smallN:"")+
+ head.innerHTML="🪙 營火幣 <b>"+G.camp.coins+"</b>・套 "+(G.camp.curSet+1)+" 大型 "+placed+"/12・小件 "+smallN+"/40"+
   (b.cozy?"・🏡 溫馨營地":"");
  const parts=[];
  for(const k of Object.keys(CAMP_BONUS_NAME))if(b[k]>0)
@@ -3073,7 +3085,7 @@ function refreshCampPanel(){
   rndBtn.addEventListener("click",()=>{audio();campRandomLayout();});
   grid.appendChild(rndBtn);
   const hint=document.createElement("div");hint.className="campHint";
-  hint.textContent="點套 1/2/3 或 🎲 先看預覽（可拖曳微調），喜歡按確認才保存；點下方裝飾放上／收起目前套（大型最多 12 件，小件不佔格）";
+  hint.textContent="點套 1/2/3 或 🎲 先看預覽（可拖曳微調），喜歡按確認才保存；點下方裝飾放上／收起（大型最多 12 件、小件最多 40 件，同款可放多件）";
   grid.appendChild(hint);
   const dragBtn=document.createElement("button");
   dragBtn.className="campArrangeBtn";dragBtn.id="btnCampArrange";
@@ -3086,12 +3098,12 @@ function refreshCampPanel(){
    d.textContent="還沒有裝飾，先到商店買幾件吧";grid.appendChild(d);
   }
   const list=document.createElement("div");list.className="campGridInner";
-  for(const id of owned){
-   const it=CAMP_BY_ID[id],at=!!campPlacedEntry(id);
+  for(const id of [...new Set(owned)]){
+   const it=CAMP_BY_ID[id],ownN=campOwnedCount(id),atN=campPlacedCountId(id),at=atN>0;
    const cell=document.createElement("button");
    cell.className="campCell"+(at?" owned":"");
-   cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+"</b><small>"+
-    (at?"✅ 已佈置・點收起":"點放上營地")+"</small>";
+   cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+(ownN>1?" ×"+ownN:"")+"</b><small>"+
+    (atN<ownN?("已佈置 "+atN+"/"+ownN+"・點再放一件"):("✅ 已佈置 "+atN+"/"+ownN+"・點收起一件"))+"</small>";
    drawCampPreview(cell.querySelector("canvas"),id);
    cell.addEventListener("click",()=>{audio();campTogglePlace(id);SFX.click();});
    list.appendChild(cell);
@@ -3102,16 +3114,16 @@ function refreshCampPanel(){
  const list=document.createElement("div");list.className="campGridInner";
  for(const it of CAMP_ITEMS){
   if(campCat!=="all"&&it.cat!==campCat)continue;
-  const owned=G.camp.owned.includes(it.id),at=campPlacedEntry(it.id)?0:-1;
+  const ownN=campOwnedCount(it.id),owned=ownN>0,full=ownN>=campBuyMax(it.id);
   const cell=document.createElement("button");
   cell.className="campCell"+(owned?" owned":"")+(campBuyArm===it.id?" arm":"");
   const price=campItemPrice(it),sale=price!==it.price;
-  cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+"</b><small>"+
+  cell.innerHTML="<canvas width='96' height='80'></canvas><b>"+it.name+(ownN>1?" ×"+ownN:"")+"</b><small>"+
    (sale?"🎄聖誕特價・":"")+campBonusText(it)+"</small><span class='campPrice"+(sale?" campSale":"")+"'>"+
-   (owned?(at>=0?"✅ 已佈置":"✅ 已購買"):(campBuyArm===it.id?"再點確認 🪙"+price:(sale?"<s>🪙"+it.price+"</s>🪙 "+price:"🪙 "+price)))+"</span>";
+   (full?"✅ 已買滿 "+ownN+"/"+campBuyMax(it.id):(campBuyArm===it.id?"再點確認 🪙"+price:((owned?"已擁有 "+ownN+"・再買 ":"")+(sale?"<s>🪙"+it.price+"</s>🪙 "+price:"🪙 "+price))))+"</span>";
   drawCampPreview(cell.querySelector("canvas"),it.id);
   cell.addEventListener("click",()=>{audio();
-   if(owned){campTab="place";refreshCampPanel();}
+   if(full){campTab="place";refreshCampPanel();}
    else campBuy(it.id);});
   list.appendChild(cell);
  }
@@ -4073,14 +4085,14 @@ function drawCampItem(g,id,x,y,s,night,t){
   g.fillStyle=leaf(20,-44,34,-34);
   g.beginPath();g.ellipse(28,-39,7,4,-0.5,0,7);g.fill();g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();
   break;}
- case "flowerPatch":{
+ case "flowerPatch":case "flowerRed":case "flowerYellow":case "flowerPurple":{
   for(let i=0;i<9;i++){
    const gx=-32+i*8,gh=15+((i*31)%10);
    g.strokeStyle=night?"#2e6b45":"#3d9e57";g.lineWidth=2.6;
    g.beginPath();g.moveTo(gx,1);
    g.quadraticCurveTo(gx+sway*0.4,-gh*0.6,gx+sway*0.6,-gh);g.stroke();
   }
-  const cols=["#ff8ab5","#ffd23e","#ffffff","#c9b8ff","#ff8a7a"];
+  const cols=id==="flowerRed"?["#ff5a5a","#ff8a7a","#e5484d","#ffb3ab","#ff5a5a"]:id==="flowerYellow"?["#ffd23e","#ffe98a","#ffb84d","#fff3b0","#ffd23e"]:id==="flowerPurple"?["#b84dff","#c9b8ff","#9d6bff","#e3d4ff","#b84dff"]:["#ff8ab5","#ffd23e","#ffffff","#c9b8ff","#ff8a7a"];
   for(let i=0;i<7;i++){
    const fx=-27+i*9,fy=-17-((i*23)%11);
    g.fillStyle=cols[i%5];
@@ -10319,7 +10331,7 @@ window.__game={
  CAMP_PLACE_R_MIN,CAMP_PLACE_R_MAX,CAMP_PLACE_GAP,campPosValid,campClampPos,campDefaultPos,
  campPlacedEntry,campRemove,campTogglePlace,campMove,setCampArrange,screenToWorld,campSwitchSet,campRandomLayout,campSetScore,
  campPreviewSet,campPreviewConfirm,campPreviewCancel,campPreviewReroll,campPreviewActive,refreshCampPreviewBar,setupCampPreview,CAMP_PREVIEW_ANIM_MS,
- campIsSmall,campBigPlacedCount,campSmallPlacedCount,campCanPlaceMore,CAMP_SMALL_MAX,campBonusText,drawStaticBG,drawExtendedGround,groundGradient,
+ campIsSmall,campOwnedCount,campPlacedCountId,campBuyMax,campBigPlacedCount,campSmallPlacedCount,campCanPlaceMore,CAMP_SMALL_MAX,campBonusText,drawStaticBG,drawExtendedGround,groundGradient,
  BASIC_CAMP_ITEMS,isBasicId,defaultBasics,sanitizeBasics,basicsVisible,campBasicEntry,campMoveBasic,campToggleBasic,campResetBasics,drawBasicItem,drawOuterShade,drawNightFog,
  isChristmasSale,campItemPrice,claimChristmasSnowman,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
