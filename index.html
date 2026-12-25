@@ -496,7 +496,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v88</div>
+    <div id="verTag">v89</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -723,7 +723,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=88; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=89; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -7466,13 +7466,16 @@ function drawHeroUnit(g,h){
    之後每幀貼圖即可（草與旗幟不再搖曳，換取手機不發燙） */
 let bgCache=null,bgCacheNight=null;
 function groundGradient(g,night){ /* v79 素面草地漸層（延伸背景共用同一漸層，邊界無斷層） */
- const ground=g.createRadialGradient(CX,CY,80,CX,CY,620);
+ /* v89 漸層半徑拉長到1050並平滑分段，避免620處變純色形成一圈切邊 */
+ const ground=g.createRadialGradient(CX,CY,80,CX,CY,1050);
  if(night){
-  ground.addColorStop(0,"#3d4f36");ground.addColorStop(0.45,"#2c4030");
-  ground.addColorStop(0.8,"#1e3024");ground.addColorStop(1,"#14241a");
+  ground.addColorStop(0,"#3d4f36");ground.addColorStop(0.32,"#304631");
+  ground.addColorStop(0.58,"#243a2a");ground.addColorStop(0.82,"#1a2c20");
+  ground.addColorStop(1,"#14241a");
  }else{
-  ground.addColorStop(0,"#5d8a4a");ground.addColorStop(0.45,"#4a7a3e");
-  ground.addColorStop(0.8,"#356030");ground.addColorStop(1,"#264a28");
+  ground.addColorStop(0,"#5d8a4a");ground.addColorStop(0.32,"#4f8042");
+  ground.addColorStop(0.58,"#3f6d37");ground.addColorStop(0.82,"#2f552e");
+  ground.addColorStop(1,"#264a28");
  }
  return ground;
 }
@@ -7490,20 +7493,20 @@ function drawExtendedGround(g,night,vx0,vy0,vx1,vy1){
     縮到最小也看不到邊界、方形斷層或空草地，營地像在森林深處。 */
  g.fillStyle=groundGradient(g,night);
  g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
- const CELL=84,spr=pineSprite(night),items=[];
+ const CELL=76,spr=pineSprite(night),items=[];
  const cx0=Math.floor(vx0/CELL)-1,cx1=Math.floor(vx1/CELL)+1;
  const cy0=Math.floor(vy0/CELL)-1,cy1=Math.floor(vy1/CELL)+1;
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){
   const h1=hash2(cx*3+11,cy*5+7),h2=hash2(cx*7+3,cy*11+13),h3=hash2(cx*13+5,cy*17+19);
   const x=cx*CELL+h1*CELL,y=cy*CELL+h2*CELL;
   const r=Math.hypot(x-CX,y-CY);
-  if(r<545)continue; /* 營地與樹林圈內不散布（靜態背景負責） */
-  if(h3<0.55){ /* 草地色斑 */
-   g.fillStyle=night?(h1<0.5?"rgba(80,150,100,0.08)":"rgba(6,20,14,0.18)")
-                    :(h1<0.5?"rgba(200,240,160,0.13)":"rgba(40,100,46,0.14)");
+  if(r<520)continue; /* 營地與樹林圈內不散布（靜態背景負責）；520起與樹林圈重疊銜接 */
+  if(h3<0.55){ /* 草地色斑（淡一點，不形成亮斑切邊） */
+   g.fillStyle=night?(h1<0.5?"rgba(80,150,100,0.06)":"rgba(6,20,14,0.14)")
+                    :(h1<0.5?"rgba(200,240,160,0.09)":"rgba(40,100,46,0.10)");
    g.beginPath();g.ellipse(x,y,30+h2*44,10+h3*14,h1*3,0,7);g.fill();
   }
-  const pineP=r<620?0.30:0.48; /* 靠近樹林圈漸密，銜接不突兀 */
+  const pineP=r<720?0.58:0.48; /* v89 樹林圈外一帶加密，填掉切邊空帶、銜接不突兀 */
   if(h1<pineP)items.push({kind:"pine",x:x,y:y,s:0.85+h2*0.8,r:r});
   else if(h1<pineP+0.34)items.push({kind:"tuft",x:x,y:y,h:h2,r:r});
   else if(h1<pineP+0.47)items.push({kind:"stone",x:x,y:y,h:h2,r:r});
@@ -7531,6 +7534,19 @@ function drawExtendedGround(g,night,vx0,vy0,vx1,vy1){
    g.beginPath();g.ellipse(it.x,it.y,4+it.h*5,3+it.h*3,it.h*3,0,7);g.fill();
   }
  }
+}
+function drawOuterShade(g,night,vx0,vy0,vx1,vy1){
+ /* v89 越外圍漸漸暗：營地中心明亮，往外平滑壓暗（取代切邊），森林深處自然變暗 */
+ const gr=g.createRadialGradient(CX,CY,300,CX,CY,1250);
+ if(night){
+  gr.addColorStop(0,"rgba(2,6,10,0)");gr.addColorStop(0.38,"rgba(2,6,10,0.10)");
+  gr.addColorStop(0.68,"rgba(2,6,10,0.34)");gr.addColorStop(1,"rgba(2,6,10,0.62)");
+ }else{
+  gr.addColorStop(0,"rgba(6,18,10,0)");gr.addColorStop(0.38,"rgba(6,18,10,0.08)");
+  gr.addColorStop(0.68,"rgba(6,18,10,0.28)");gr.addColorStop(1,"rgba(6,18,10,0.52)");
+ }
+ g.fillStyle=gr;
+ g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
 }
 function drawStaticBG(g,night){
  /* v86 基本營地：松樹林/石頭邊/石板路/地毯圈/草簇花朵是固定基本場景；
@@ -7606,8 +7622,8 @@ function drawStaticBG(g,night){
  for(let i=0;i<70;i++){
   const gx=hash2(i,51)*WORLD,gy=hash2(i,53)*WORLD;
   if(Math.hypot(gx-CX,gy-CY)<CAMP_R+16)continue;
-  g.fillStyle=night?(i%2?"rgba(80,150,100,0.10)":"rgba(6,20,14,0.20)")
-                   :(i%2?"rgba(200,240,160,0.16)":"rgba(40,100,46,0.16)");
+  g.fillStyle=night?(i%2?"rgba(80,150,100,0.07)":"rgba(6,20,14,0.15)")
+                   :(i%2?"rgba(200,240,160,0.10)":"rgba(40,100,46,0.11)");
   g.beginPath();g.ellipse(gx,gy,26+hash2(i,57)*46,9+hash2(i,59)*13,hash2(i,61)*3,0,7);g.fill();
  }
  for(let i=0;i<130;i++){
@@ -7672,6 +7688,7 @@ function drawWorld(g,w,h){
  const vx0=cam.x-vw/2,vy0=cam.y-vh/2,vx1=cam.x+vw/2,vy1=cam.y+vh/2;
  drawExtendedGround(g,night,vx0,vy0,vx1,vy1); /* v88 無邊界延伸森林，縮到最小也沒邊 */
  g.drawImage(bgCanvas(night),0,0,WORLD,WORLD); /* v68 背景快取2倍解析度貼圖 */
+ drawOuterShade(g,night,vx0,vy0,vx1,vy1); /* v89 越外圍漸漸暗 */
  drawCampDecor(g,night); /* 佈置裝飾（近營火～外圍，疊在基本營地之上） */
  /* 單位依 y 排序（火焰一起排） */
  const drawList=[];
@@ -9162,7 +9179,7 @@ window.__game={
  campPlacedEntry,campRemove,campTogglePlace,campMove,setCampArrange,screenToWorld,campSwitchSet,campRandomLayout,campSetScore,
  campPreviewSet,campPreviewConfirm,campPreviewCancel,campPreviewReroll,campPreviewActive,refreshCampPreviewBar,setupCampPreview,CAMP_PREVIEW_ANIM_MS,
  campIsSmall,campBigPlacedCount,campSmallPlacedCount,campCanPlaceMore,CAMP_SMALL_MAX,campBonusText,drawStaticBG,drawExtendedGround,groundGradient,
- BASIC_CAMP_ITEMS,isBasicId,defaultBasics,sanitizeBasics,basicsVisible,campBasicEntry,campMoveBasic,campToggleBasic,campResetBasics,drawBasicItem,
+ BASIC_CAMP_ITEMS,isBasicId,defaultBasics,sanitizeBasics,basicsVisible,campBasicEntry,campMoveBasic,campToggleBasic,campResetBasics,drawBasicItem,drawOuterShade,
  isChristmasSale,campItemPrice,claimChristmasSnowman,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
  get campArrange(){return campArrange;},get campDrag(){return campDrag;},
