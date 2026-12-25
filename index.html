@@ -194,6 +194,58 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
 #banner .bT{font-size:38px;font-weight:900;color:var(--gold2);text-shadow:0 0 24px rgba(232,150,30,.9),0 4px 6px #000;letter-spacing:2px;}
 #banner .bS{font-size:16px;font-weight:800;color:#fff;text-shadow:0 2px 5px #000;margin-top:5px;}
+
+/* v63 聊天大廳＋朋友房間 */
+#btnChat{position:relative;}
+#chatBadge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:10.5px;font-weight:900;line-height:17px;text-align:center;display:none;
+  border:1.5px solid #fff;pointer-events:none;}
+#chatBadge.show{display:block;}
+#chatPanel{display:flex;flex-direction:column;height:min(88dvh,720px);max-height:94dvh;overflow:hidden;
+  padding:12px 12px calc(12px + env(safe-area-inset-bottom));}
+#chatPanel h2{font-size:19px;}
+#chatStatus{font-size:12px;color:var(--mut);font-weight:800;margin:2px 0 8px;}
+.chatTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.chatTab{border-radius:10px;border:2px solid rgba(232,182,76,.5);background:rgba(0,0,0,.35);color:var(--mut);
+  padding:8px 4px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;}
+.chatTab.sel{border-color:#7dff8a;color:#eaffea;background:linear-gradient(180deg,rgba(47,120,70,.9),rgba(20,60,35,.9));}
+.chatTab:disabled{opacity:.38;cursor:default;}
+.chatMsgs{flex:1 1 auto;min-height:90px;overflow-y:auto;background:rgba(0,0,0,.38);
+  border:1.5px solid rgba(232,182,76,.4);border-radius:12px;padding:8px;}
+.chatMsg{font-size:14px;line-height:1.45;margin:0 0 6px;word-break:break-word;color:var(--txt);}
+.chatMsg .who{font-weight:900;color:var(--gold2);margin-right:6px;}
+.chatMsg.me .who{color:#7dff8a;}
+.chatMsg.sys{color:var(--mut);font-size:12.5px;text-align:center;font-weight:800;}
+#chatNote{font-size:11.5px;color:var(--mut);margin:5px 2px 0;}
+#chatInputRow{display:flex;gap:6px;margin-top:7px;}
+#chatInput{flex:1;min-width:0;border-radius:10px;border:1.5px solid var(--gold);background:rgba(0,0,0,.5);
+  color:#fff;padding:10px;font-size:15px;font-family:inherit;outline:none;user-select:text;-webkit-user-select:text;}
+#btnChatSend{flex:0 0 auto;border-radius:10px;border:2px solid var(--gold);cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#b45309,#7c2d12);font-weight:900;padding:10px 16px;font-family:inherit;font-size:14px;}
+#roomBox{margin-top:9px;background:var(--panel2);border:1.5px solid rgba(232,182,76,.5);
+  border-radius:12px;padding:9px 10px;}
+#roomBox .roomTitle{font-size:14px;font-weight:900;color:var(--gold2);}
+#roomJoinRow{display:flex;gap:6px;margin-top:7px;}
+#roomCodeInput{flex:1;min-width:0;border-radius:10px;border:1.5px solid rgba(232,182,76,.7);background:rgba(0,0,0,.5);
+  color:#fff;padding:9px;font-size:16px;font-weight:900;text-align:center;letter-spacing:3px;font-family:inherit;
+  outline:none;user-select:text;-webkit-user-select:text;}
+.roomBtn{border-radius:10px;border:2px solid var(--gold);background:linear-gradient(180deg,#4a3566,#2a1d40);
+  color:#fff;font-weight:900;padding:9px 12px;cursor:pointer;font-family:inherit;font-size:13.5px;}
+.roomBtn:active{transform:scale(.97);}
+.roomBtn:disabled{opacity:.42;cursor:default;}
+#roomCodeShow{font-size:24px;font-weight:900;letter-spacing:6px;color:#fff;text-align:center;margin:2px 0;}
+#roomMembers{max-height:118px;overflow-y:auto;margin:6px 0;}
+.roomMember{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;padding:4px 2px;
+  border-bottom:1px solid rgba(232,182,76,.18);}
+.roomMember:last-child{border-bottom:none;}
+.roomMember .rmName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.roomMember .rmBest{color:var(--mut);font-size:12px;}
+.roomMember .rmReady{font-size:12px;font-weight:900;color:#7dff8a;}
+.roomMember .rmReady.no{color:var(--mut);}
+#roomBtns{display:flex;gap:6px;flex-wrap:wrap;}
+#roomBtns .roomBtn{flex:1;}
+@media(max-width:560px){.roomBtn{padding:9px 8px;font-size:12.5px;white-space:nowrap;}
+ #roomCodeInput{letter-spacing:2px;font-size:15px;}#chatPanel{padding:10px 10px calc(10px + env(safe-area-inset-bottom));}}
 #errBox{position:absolute;left:10px;right:10px;top:calc(150px + env(safe-area-inset-top));z-index:99;display:none;
   background:rgba(120,10,10,.96);border:2px solid #ff6b6b;border-radius:12px;padding:12px;font-size:13px;
   font-weight:700;line-height:1.5;word-break:break-all;}
@@ -203,11 +255,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v62</div>
+    <div id="verTag">v64</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
     <div id="resBox">
+      <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
       <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
       <button class="iconBtn" id="btnMute" title="音效開關">🔊</button>
     </div>
@@ -256,6 +309,43 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <div class="shopMain"><b>刪除存檔・重新創角</b><div>只刪這台裝置並解除登入，雲端進度保留。點兩次確認。</div></div>
       <button class="buyBtn" id="btnNewGame" style="border-color:#ff8a7a;">刪除存檔</button></div>
     <div class="sub" id="saveState" style="margin-top:10px;"></div>
+  </div></div>
+
+
+  <div class="panelWrap" id="chatWrap"><div class="panel" id="chatPanel">
+    <div><button class="closeX" data-close="chatWrap">✕</button>
+    <h2>💬 聊天大廳</h2>
+    <div id="chatStatus">連線中…</div></div>
+    <div class="chatTabs">
+      <button class="chatTab sel" id="tabLobby">大廳聊天</button>
+      <button class="chatTab" id="tabRoom" disabled>房間聊天</button>
+    </div>
+    <div class="chatMsgs" id="msgsLobby"></div>
+    <div class="chatMsgs" id="msgsRoom" style="display:none;"></div>
+    <div id="chatNote">只顯示上線後收到的訊息</div>
+    <div id="chatInputRow">
+      <input id="chatInput" maxlength="80" placeholder="輸入訊息…" autocomplete="off">
+      <button id="btnChatSend">送出</button>
+    </div>
+    <div id="roomBox">
+      <div class="roomTitle">🏠 朋友房間（最多 4 人）</div>
+      <div id="roomLobby">
+        <div id="roomJoinRow">
+          <button class="roomBtn" id="btnRoomCreate">建立房間</button>
+          <input id="roomCodeInput" maxlength="6" inputmode="numeric" placeholder="房間碼">
+          <button class="roomBtn" id="btnRoomJoin">加入房間</button>
+        </div>
+      </div>
+      <div id="roomInside" style="display:none;">
+        <div id="roomCodeShow"></div>
+        <div id="roomMembers"></div>
+        <div id="roomBtns">
+          <button class="roomBtn" id="btnRoomReady">準備</button>
+          <button class="roomBtn" id="btnRoomStart" disabled style="display:none;">開始戰鬥</button>
+          <button class="roomBtn" id="btnRoomLeave">離開房間</button>
+        </div>
+      </div>
+    </div>
   </div></div>
 
   <div class="panelWrap" id="pauseWrap"><div class="panel" id="pauseCard">
@@ -411,7 +501,7 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:62,v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:64,v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -423,6 +513,7 @@ let timeNow=0;
 const fire={x:CX,y:CY,hp:40,hurtFlash:0}; /* v33 火焰血量小數字尺度 */
 const teamCenter={x:CX,y:CY+70};
 let enemies=[],projectiles=[],particles=[],floats=[],drops=[],arcs=[];
+let enemySeq=0;
 let spawnQueue=[],spawnTimer=0,nightTotal=0,nightKills=0,runKills=0; /* v38 runKills=本輪擊殺，入夜歸零、連續守夜累加到失敗 */
 const heroes=SLOT_IDS.map((key,i)=>({
  idx:i,key,slotName:SLOT_NAMES[i],cls:DEFAULT_CLASSES[key],def:classDef(DEFAULT_CLASSES[key]),
@@ -432,9 +523,15 @@ const heroes=SLOT_IDS.map((key,i)=>({
  downed:false,target:null,r:15,
 }));
 function heroByKey(key){return heroes.find(h=>h.key===key)||heroes[0];}
-/* v60 起永遠單人：一隻角色守營火（內部保留三槽位存檔格式供舊檔/雲端相容） */
-function isSolo(){return true;}
-function activeHeroes(){return [heroes[0]];}
+/* v64 多人戰鬥（房主權威）：MP.active 時 activeHeroes 為全隊；單機永遠只有 heroes[0]。
+   遠端角色帶 mpAttrs/mpProg（房主端模擬用），絕不寫入自己的 G 存檔。 */
+const MP={active:false,isHost:false,session:null,heroes:[],playerCount:1,teamKills:0,myKills:0,
+ growthQ:{},killQ:{},snapT:null,growthT:null,inputT:0,lastInputSig:"",hostPaused:false,
+ pendingStart:null,profiles:{},ended:false,guestOverShown:false,lastSnapAt:0};
+function isSolo(){return !MP.active;}
+function activeHeroes(){return MP.active&&MP.heroes.length?MP.heroes:[heroes[0]];}
+function heroDerived(h){return derivedFor(h.cls,h.mpAttrs||null,h.key);}
+function mpCount(){return MP.active?Math.max(1,MP.playerCount):1;}
 /* 舊三人存檔合併：每項屬性取三隻最高、進度取該最高者（同級取進度最高），再鏡像回 c2/c3
    讓雲端進度分數不倒退、舊版讀到也不吃虧 */
 function mergeSoloAttrs(){
@@ -467,11 +564,11 @@ function setHeroClass(idx,clsId){
   toast("🔒 連續守夜整輪鎖定，失敗或投降回大廳才能換職業",2400); return false;
  }
  if(h.cls===clsId) return true;
- const oldD=derivedFor(h.cls,null,h.key);
+ const oldD=heroDerived(h);
  const hpP=h.hp===null?1:clamp(h.hp/oldD.maxHp,0,1);
  const mpP=h.mp===null?1:clamp(h.mp/oldD.maxMp,0,1);
  G.classesBy[h.key]=clsId; h.cls=clsId; h.def=classDef(clsId);
- const newD=derivedFor(h.cls,null,h.key);
+ const newD=heroDerived(h);
  h.hp=Math.max(1,Math.round(newD.maxHp*hpP));
  h.mp=Math.round(newD.maxMp*mpP);
  h.cds=[0,0]; h.target=null; h.shield=0; h.downed=false;
@@ -512,6 +609,22 @@ function growthNeed(key,value){
 }
 function addGrowth(hero,key,amount,opts){
  if(!hero||!(amount>0)) return 0;
+ if(hero.mpAttrs){ /* v64 遠端角色：房主端只更新其模擬屬性，成長彙總後送回本人套用存檔 */
+  if(!hero.mpProg)hero.mpProg=freshProgress();
+  hero.mpProg[key]=(hero.mpProg[key]||0)+amount;
+  let ups2=0;
+  while(hero.mpProg[key]>=growthNeed(key,hero.mpAttrs[key])){
+   hero.mpProg[key]-=growthNeed(key,hero.mpAttrs[key]); hero.mpAttrs[key]++; ups2++;
+   if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
+    hero.hp=clamp(hero.hp+10,0,heroDerived(hero).maxHp);
+   addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+hero.mpAttrs[key],"#ffd23e",19);
+  }
+  if(MP.active&&MP.isHost&&hero.mpOwner){
+   if(!MP.growthQ[hero.mpOwner])MP.growthQ[hero.mpOwner]={};
+   MP.growthQ[hero.mpOwner][key]=(MP.growthQ[hero.mpOwner][key]||0)+amount;
+  }
+  return ups2;
+ }
  if(!G.progBy) G.progBy={c1:freshProgress(),c2:freshProgress(),c3:freshProgress()};
  if(!G.progBy[hero.key]) G.progBy[hero.key]=freshProgress();
  const prog=G.progBy[hero.key], attrs=G.attrsBy[hero.key];
@@ -520,7 +633,7 @@ function addGrowth(hero,key,amount,opts){
  while(prog[key]>=growthNeed(key,attrs[key])){
   prog[key]-=growthNeed(key,attrs[key]);
   attrs[key]++; ups++;
-  const d=derivedFor(hero.cls,null,hero.key);
+  const d=heroDerived(hero);
   if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
    hero.hp=clamp(hero.hp+10,0,d.maxHp); /* v33 防禦升級血量上限+10，升級當下回+10 */
   if(!(opts&&opts.silent)){
@@ -541,10 +654,10 @@ function recordDefenseHit(hero){ addGrowth(hero,"def",3); }
 function skillCdMax(hero,sk){return sk.cd;} /* v33 冷卻固定，無縮減 */
 function skillDamage(hero,sk){
  /* v33 技能傷害＝該角色普攻傷害×技能倍率 */
- return derivedFor(hero.cls,null,hero.key).atk*sk.mult;
+ return heroDerived(hero).atk*sk.mult;
 }
 function clampHeroStats(h){
- const d=derivedFor(h.cls,null,h.key);
+ const d=heroDerived(h);
  if(h.hp===null||!isFinite(h.hp)) h.hp=d.maxHp;
  if(h.mp===null||!isFinite(h.mp)) h.mp=d.maxMp;
  h.hp=clamp(h.hp,0,d.maxHp); h.mp=clamp(h.mp,0,d.maxMp);
@@ -553,11 +666,16 @@ function clampHeroStats(h){
  return d;
 }
 function placeHeroesAtGuard(){
- for(const h of activeHeroes()){
-  h.x=fire.x; h.y=fire.y+95; /* v60 單人站在營火下方守衛 */
+ const list=activeHeroes();
+ list.forEach((h,i)=>{
+  if(MP.active&&list.length>1){
+   const a=Math.PI/2+(i-(list.length-1)/2)*0.85; /* 多人沿營火下方弧線分散站位 */
+   h.x=fire.x+Math.cos(a)*105; h.y=fire.y+Math.sin(a)*105;
+  }else{h.x=fire.x; h.y=fire.y+95;}
+  h.tx=h.x; h.ty=h.y;
   h.vx=h.vy=0; h.target=null;
   h.face=h.x>=fire.x?1:-1;
- }
+ });
  teamCenter.x=heroes[0].x; teamCenter.y=heroes[0].y;
 }
 
@@ -569,7 +687,7 @@ function save(){
   mergeSoloAttrs(); /* v60 單人成長鏡像回三槽位，雲端分數不倒退 */
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
-  G.version=62; G.v15Migrated=true; G.v16Migrated=true;
+  G.version=64; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
@@ -693,12 +811,12 @@ function load(){
   delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
   delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
   delete G.skillsOwned; delete G.skillsEquipped;
-  G.version=62; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  G.version=63; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
   /* 每次載入都是新的一輪：第 1 晚白天、角色與火焰全滿 */
   G.night=1; phase="day"; dawnTimer=0;
   fire.hp=fireMax();
   for(const h of activeHeroes()){
-   const dv=derivedFor(h.cls,null,h.key);
+   const dv=heroDerived(h);
    h.hp=dv.maxHp; h.mp=dv.maxMp; h.shield=0; h.cds=[0,0]; h.downed=false; h.target=null;
   }
   placeHeroesAtGuard();
@@ -812,7 +930,7 @@ function refreshCultivatePanel(){
  for(const h of activeHeroes()){
   const el=cultivateCardEls[h.key]; if(!el) continue;
   el.clsEl.textContent=h.def.ic+h.def.name;
-  if(el.dmgEl){const dv=derivedFor(h.cls,null,h.key);
+  if(el.dmgEl){const dv=heroDerived(h);
    el.dmgEl.textContent="普攻傷害 "+dv.atk.toFixed(2)+"・血量 "+dv.maxHp+"・防禦值 "+dv.defVal.toFixed(2);}
   for(const c of CLASSES){
    el.btnEls[c.id].classList.toggle("sel",h.cls===c.id);
@@ -954,7 +1072,7 @@ function applyCloudData(data){
  if(!load())return false;
  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
  spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
- for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];h.downed=false;}
+ for(const h of activeHeroes()){const d=heroDerived(h);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];h.downed=false;}
  placeHeroesAtGuard();buildHUD();
  $("createOverlay").classList.remove("open");
  closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
@@ -1085,8 +1203,11 @@ function buildHUD(){
  }
  refreshAutoCastBtn();
 }
-function nightEnemyTotal(n){const base=n%5===0?12+n*2:16+n*5;return Math.max(6,Math.round(base*0.45));} /* v60 單人怪物數量約減半 */
-function canFastNight(){return phase==="night"&&dawnTimer<=0&&!paused&&G.night<G.bestNight;}
+function nightEnemyTotal(n){const base=n%5===0?12+n*2:16+n*5;
+ const solo=Math.max(6,Math.round(base*0.45));
+ /* v64 多人縮放：每多1人怪物數量+60%（血量見 makeEnemy +40%/人，攻擊不變） */
+ return MP.active?Math.round(solo*(1+0.6*(mpCount()-1))):solo;}
+function canFastNight(){return phase==="night"&&dawnTimer<=0&&!paused&&G.night<G.bestNight&&(!MP.active||MP.isHost);}
 function refreshFastBtn(){const b=$("btnFastNight"); if(b) b.style.display=canFastNight()?"block":"none";}
 function refreshPhaseUI(){
  refreshAutoCastBtn();
@@ -1134,7 +1255,7 @@ function resetRunToNight1(){
  enemies=[];projectiles=[];drops=[];spawnQueue=[];
  fire.hp=fireMax();
  for(const h of activeHeroes()){
-  const d=derivedFor(h.cls,null,h.key);
+  const d=heroDerived(h);
   h.hp=d.maxHp; h.mp=d.maxMp; h.shield=0; h.downed=false; h.cds=[0,0]; h.target=null; h.lock=null;
  }
  placeHeroesAtGuard();
@@ -1145,9 +1266,9 @@ function resetRunToNight1(){
 function makeEnemy(def,x,y,night,elite,boss){
  /* v33 小數字尺度：怪物血量每晚×1.10、攻擊每晚×1.07（配合傷害每級×1.1）；
     精英血×2.6攻×1.5、Boss血×4攻×1.4 */
- const hpMul=Math.pow(1.10,night-1)*(elite?2.6:1)*(boss?4:1)*0.5; /* v60 單人怪血×0.5 */
+ const hpMul=Math.pow(1.10,night-1)*(elite?2.6:1)*(boss?4:1)*0.5*(MP.active?(1+0.4*(mpCount()-1)):1); /* v64 多人怪血每多1人+40% */
  const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.4:1)*0.75; /* v60 單人怪攻×0.75 */
- const e={type:def.type,name:def.name||def.type,tint:def.tint||null,variant:def.variant||0,x,y,vx:0,vy:0,r:def.r*(elite?1.25:1)*(boss?1.75:1),
+ const e={id:++enemySeq,type:def.type,name:def.name||def.type,tint:def.tint||null,variant:def.variant||0,x,y,vx:0,vy:0,r:def.r*(elite?1.25:1)*(boss?1.75:1),
   maxHp:+(def.hp*hpMul).toFixed(2),atk:+(def.atk*atkMul).toFixed(3),spd:def.spd*1.12*0.6375*rnd(0.88,1.1), /* v35 怪物移速再慢約15%（v28的0.75×0.85） */
   range:def.range,ranged:!!def.ranged,magic:!!def.magic,
   elite:!!elite,boss:!!boss,face:x<CX?1:-1,walkPhase:rnd(0,9),atkCd:rnd(0.4,1),
@@ -1207,9 +1328,10 @@ function beginNight(){
  nightTotal=spawnQueue.length; nightKills=0; spawnTimer=0;
  G.bestNight=Math.max(G.bestNight,G.night);
  for(const h of activeHeroes()){h.target=null;h.lock=null;h.cds=[0,0];h.rootT=0;h.defendTarget=null;}
- const burst=Math.min(2,spawnQueue.length); /* v60 單人開場先出2隻 */
+ const burst=Math.min(MP.active?2*mpCount():2,spawnQueue.length);
  for(let i=0;i<burst;i++) spawnNextEnemy();
  refreshPhaseUI(); refreshHUD();
+ if(MP.active&&MP.isHost)mpBroadcastEvent("night",{night:G.night});
  banner("🌙 第 "+G.night+" 晚",
   "🆕 新怪物："+newMonsterForNight(G.night).name+"！"+
   (G.night>1?"連續守夜——守住營火！":"怪物衝營火——進到角色附近會相互鎖定，守住營火到黎明！"),2600);
@@ -1217,12 +1339,14 @@ function beginNight(){
  return true;
 }
 function startNight(){
+ if(MP.active)return false;
  if(phase!=="day"||!G.created) return false;
  closeAllPanels();
  phase="night"; runKills=0; /* v38 每輪從入夜開始計擊殺 */
  return beginNight();
 }
 function fastSkipNight(){
+ if(MP.active&&!MP.isHost){toast("快速過夜由房主操作",2500);return false;}
  /* v47 快速過夜：不清除場上怪物——上一晚剩下的怪留著，下一晚的怪同時進場累積。
     只能跳到最高紀錄那晚為止；比照黎明回復（存活+10%、陣亡10%復活、火焰+15%），
     角色不傳送、鎖定不中斷，擊殺與成長照常累積 */
@@ -1231,7 +1355,7 @@ function fastSkipNight(){
  lastClearedNight=cleared;
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
  for(const h of activeHeroes()){
-  const d=derivedFor(h.cls,null,h.key);
+  const d=heroDerived(h);
   if(h.downed){h.hp=Math.round(d.maxHp*0.10);h.downed=false;
    addFloat(h.x,h.y-42,"🌅 復活","#ffdf8e",16);}
   else h.hp=clamp(h.hp+d.maxHp*0.10,0,d.maxHp);
@@ -1245,11 +1369,13 @@ function fastSkipNight(){
  spawnQueue.push(...q.slice(4));
  for(const item of burst) spawnEnemyItem(item);
  refreshPhaseUI(); refreshHUD(); refreshFastBtn();
+ if(MP.active&&MP.isHost){mpBroadcastEvent("fast",{night:G.night});mpSendSnapshot();}
  banner("⏩ 快速過夜・第 "+G.night+" 晚","新怪物："+newMonsterForNight(G.night).name+"！場上怪物累積中，守住營火！",2600);
  SFX.night(); save();
  return true;
 }
 function dawn(){
+ if(MP.active&&!MP.isHost)return false; /* 客人等房主 snapshot/event */
  if(phase!=="night"||dawnTimer>0) return false;
  const cleared=G.night;
  lastClearedNight=cleared;
@@ -1259,7 +1385,7 @@ function dawn(){
  phase="night"; dawnTimer=2.6;
  enemies=[];projectiles=[];spawnQueue=[];drops=[];
  for(const h of activeHeroes()){
-  const d=derivedFor(h.cls,null,h.key);
+  const d=heroDerived(h);
   if(h.downed){h.hp=Math.round(d.maxHp*0.10);h.downed=false; /* v31 陣亡黎明只以10%血復活 */
    addFloat(h.x,h.y-42,"🌅 復活","#ffdf8e",16);}
   else h.hp=clamp(h.hp+d.maxHp*0.10,0,d.maxHp); /* v31 黎明只回復10%（原35%） */
@@ -1268,6 +1394,7 @@ function dawn(){
  fire.hp=clamp(fire.hp+fireMax()*0.15,0,fireMax());
  placeHeroesAtGuard();
  refreshPhaseUI(); refreshHUD(); refreshInfo();
+ if(MP.active&&MP.isHost){mpFlushGrowth();mpBroadcastEvent("dawn",{night:G.night,cleared:cleared});mpSendSnapshot();}
  banner("🌅 黎明・守住第 "+cleared+" 晚","血量回復10%後直接接第 "+G.night+" 晚，新怪物："+newMonsterForNight(G.night).name,2600);
  SFX.dawn(); save();
  return true;
@@ -1277,15 +1404,17 @@ function gameOver(reason){
  phase="over"; dawnTimer=0; G.deaths++;
  G.bestNight=Math.max(G.bestNight,G.night);
  spawnQueue=[];
+ if(MP.active&&MP.isHost){mpFlushGrowth();mpBroadcastEvent("over",{reason:reason,night:G.night,teamKills:MP.teamKills});mpSendSnapshot();}
  $("overReason").textContent=reason==="fire"
-  ?"怪物撲滅了營火的最後火光。":"你陣亡了，營火隨之熄滅。";
+  ?"怪物撲滅了營火的最後火光。":(MP.active?"全隊陣亡，營火隨之熄滅。":"你陣亡了，營火隨之熄滅。");
  $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
-" 晚<br>本次擊殺："+runKills+" 隻";
+" 晚<br>"+(MP.active?("全隊本次擊殺："+MP.teamKills+" 隻・自己擊殺："+MP.myKills+" 隻"):("本次擊殺："+runKills+" 隻"));
  $("overWrap").classList.add("open");
  refreshPhaseUI(); refreshHUD();
  SFX.die(); save();
 }
 function relight(){
+ if(MP.active){mpReturnToLobby("🔥 回到房間大廳","房間保留，全員準備後可再開一場");return;}
  resetRunToNight1();
  banner("🔥 營火重新點燃","屬性與成長進度全保留。從第 1 晚重新守夜",2800);
  SFX.dawn(); save();
@@ -1297,19 +1426,28 @@ function resetSurrenderConfirm(){
  confirmSurrenderUntil=0;
  if(confirmSurrenderTimer){clearTimeout(confirmSurrenderTimer);confirmSurrenderTimer=null;}
  const btn=$("btnSurrender");
- if(btn){btn.innerHTML="🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>";
+ if(btn){btn.innerHTML=(typeof MP!=="undefined"&&MP.active&&!MP.isHost)
+  ?"🚪 離開戰鬥<small>退出房間回大廳・成長保留</small>"
+  :"🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>";
   btn.classList.remove("confirmSurrender");}
 }
 function refreshPausePanel(){
  const remain=spawnQueue.length+enemies.filter(e=>!e.dead).length;
  $("pauseInfo").textContent="本輪第 "+G.night+" 晚・剩餘怪物 "+remain+
-  " 隻・火焰值 "+Math.max(0,fire.hp).toFixed(1)+"/"+fireMax();
+  " 隻・火焰值 "+Math.max(0,fire.hp).toFixed(1)+"/"+fireMax()
+  +(MP.active?(MP.isHost?"・多人（你是房主，暫停全場）":"・多人（暫停只開你的面板，戰鬥繼續）"):"");
+ const sb=$("btnSurrender");
+ if(sb&&!confirmSurrenderUntil)sb.innerHTML=MP.active&&!MP.isHost
+  ?"🚪 離開戰鬥<small>退出房間回大廳・成長保留</small>"
+  :"🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small>";
 }
 function openPause(){
  if(phase!=="night"||!G.created) return false;
  resetSurrenderConfirm();
  input.x=0; input.y=0;
  openPanel("pauseWrap");
+ if(MP.active&&MP.isHost){MP.hostPaused=true;paused=true;mpBroadcastEvent("pause",{});mpSendSnapshot();}
+ if(MP.active&&!MP.isHost)paused=false; /* 客人開面板不暫停戰鬥 */
  refreshPausePanel();
  return true;
 }
@@ -1317,6 +1455,7 @@ function resumeBattle(){
  if(phase!=="night") return false;
  resetSurrenderConfirm();
  cultivateReturnToPause=false;
+ if(MP.active&&MP.isHost){MP.hostPaused=false;mpBroadcastEvent("resume",{});}
  closeAllPanels();
  refreshHUD(); refreshPhaseUI();
  return true;
@@ -1336,7 +1475,7 @@ function surrender(){
  if(Date.now()>confirmSurrenderUntil){
   confirmSurrenderUntil=Date.now()+5000;
   const btn=$("btnSurrender");
-  if(btn){btn.innerHTML="⚠️ 再點一次確認投降<small>回到第 1 晚・屬性與進度保留</small>";
+  if(btn){btn.innerHTML=MP.active&&!MP.isHost?"⚠️ 再點一次確認離開<small>退出房間回大廳・成長保留</small>":"⚠️ 再點一次確認投降<small>回到第 1 晚・屬性與進度保留</small>";
    btn.classList.add("confirmSurrender");}
   if(confirmSurrenderTimer) clearTimeout(confirmSurrenderTimer);
   confirmSurrenderTimer=setTimeout(resetSurrenderConfirm,5000);
@@ -1348,6 +1487,9 @@ function surrender(){
  particles=[];floats=[];arcs=[];
  input.x=0; input.y=0;
  closeAllPanels();
+ if(MP.active&&!MP.isHost){mpGuestLeaveBattle();return true;}
+ if(MP.active&&MP.isHost){mpFlushGrowth();mpBroadcastEvent("end",{reason:"surrender",night:G.night,teamKills:MP.teamKills});
+  mpReturnToLobby("🏳️ 房主結束戰鬥","回到房間大廳，成長保留");return true;}
  resetRunToNight1();
  paused=false;
  banner("🏳️ 已投降","回到第 1 晚，屬性與進度保留",2800);
@@ -1378,20 +1520,26 @@ function damageEnemy(e,raw,magic,crit,knock,srcHero,noGrowth){
   e.y=clamp(e.y+Math.sin(a)*knock,30,WORLD-30);
  }
  SFX.hit();
- if(e.hp<=0) killEnemy(e);
+ if(e.hp<=0){e.lastSrc=srcHero;killEnemy(e);}
 }
 function killEnemy(e){
  if(e.dead) return;
- e.dead=true; G.kills++; nightKills++; runKills++;
+ e.dead=true; nightKills++;
+ if(MP.active&&MP.isHost){
+  MP.teamKills++; runKills=MP.teamKills;
+  const owner=e.lastSrc&&e.lastSrc.mpOwner;
+  if(owner===CHAT_PID||!owner){G.kills++;MP.myKills++;}
+  else MP.killQ[owner]=(MP.killQ[owner]||0)+1;
+ }else{G.kills++; runKills++;}
  spawnParticles(e.x,e.y-12,e.boss?"#ffd23e":"#e0653a",e.boss?46:20,210,0.8,4.5);
  SFX.die();
  for(const h of activeHeroes()){if(h.target===e)h.target=null;if(h.lock===e)h.lock=null;} if(e.lockHero)e.lockHero=null; /* v30 怪死解除鎖定 */
  refreshHUD();
 }
 function damageHero(h,raw,magic){
- if(h&&h.idx!==0) return; /* v60 未出場槽位不受傷 */
+ if(h&&h.idx!==0&&!MP.active) return; /* v60 未出場槽位不受傷；v64 多人全隊可受傷 */
  if(!h||h.downed||phase!=="night"||h.invuln>0) return;
- const d=derivedFor(h.cls,null,h.key);
+ const d=heroDerived(h);
  recordDefenseHit(h); /* 被打中累積防禦（護盾擋下也算） */
  let dmg=raw/d.defVal; /* v33 受傷＝怪物攻擊÷防禦值（物理魔法相同，無隨機浮動） */
  if(h.shield>0){
@@ -1410,8 +1558,8 @@ function damageHero(h,raw,magic){
   spawnParticles(h.x,h.y-16,"#e5484d",26,190,0.8,4.5);
   addFloat(h.x,h.y-46,"✖","#ff8a7a",20);
   SFX.die();
-  if(activeHeroes().every(x=>x.downed)){refreshHUD();gameOver("heroes");return;}
-  toast("⚠️ 你陣亡了！",2600);
+  if(activeHeroes().every(x=>x.downed)){refreshHUD();if(!MP.active||MP.isHost)gameOver("heroes");return;}
+  toast(h.mpOwner&&h.mpOwner!==CHAT_PID?("⚠️ "+(h.mpName||"隊友")+" 陣亡了！"):"⚠️ 你陣亡了！",2600);
  }
  refreshHUD();
 }
@@ -1483,7 +1631,7 @@ function heroPickTarget(h){
  return h.lock||null;
 }
 function heroAttack(h,target){
- const d=derivedFor(h.cls,null,h.key), c=h.def;
+ const d=heroDerived(h), c=h.def;
  h.face=target.x>=h.x?1:-1;
  h.atkAnim=0.36; /* v29 攻擊動畫同步放慢 */
  h.atkTimer=1/d.atkSpeed;
@@ -1514,7 +1662,7 @@ function heroAttack(h,target){
 }
 function aoeAround(hero,radius,raw,magic,stun,knock,slowT,cx,cy){
  const ox=cx===undefined?hero.x:cx, oy=cy===undefined?hero.y:cy;
- const d=derivedFor(hero.cls,null,hero.key); let hits=0;
+ const d=heroDerived(hero); let hits=0;
  for(const e of enemies.slice()){
   if(e.dead) continue;
   if(Math.hypot(e.x-ox,e.y-oy)<radius+e.r){
@@ -1545,11 +1693,22 @@ function explode(p){
  }
 }
 function castSkill(heroIdx,slot,opts){
- if(heroIdx!==0) return false; /* v60 單人只有角色自己的技能 */
- const h=heroes[0]; if(!h) return false;
+ if(MP.active&&!MP.isHost){ /* 客人：送操作給房主，本地先扣冷卻/魔力求手感，snapshot 校正 */
+  const h=heroes[0]; if(!h||h.downed||phase!=="night"||dawnTimer>0)return false;
+  const sk0=skillDef(h.def.skills[slot]);
+  if(h.cds[slot]>0||h.mp<sk0.mp)return false;
+  h.cds[slot]=skillCdMax(h,sk0); h.mp-=sk0.mp; h.atkAnim=0.4; SFX.skill();
+  mpSendInput(true);
+  return chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_skill",{pid:CHAT_PID,slot:slot,s:MP.session});
+ }
+ if(heroIdx!==0) return false;
+ return castSkillHero(heroes[0],slot,opts);
+}
+function castSkillHero(h,slot,opts){
+ if(!h) return false;
  const sk=skillDef(h.def.skills[slot]);
  if(phase!=="night"||dawnTimer>0){if(!(opts&&opts.auto))toast("🌙 夜晚迎戰時才能施放「"+sk.name+"」",1500);return false;}
- if(paused) return false;
+ if(paused&&(!MP.active||MP.isHost)) return false;
  if(h.downed){if(!(opts&&opts.auto))toast(h.def.name+"已陣亡，無法施放「"+sk.name+"」",1500);return false;}
  if(h.cds[slot]>0) return false;
  if(h.mp<sk.mp){if(!(opts&&opts.auto))toast(h.def.name+"魔力不足（「"+sk.name+"」需要 "+sk.mp+"）",1700);return false;}
@@ -1562,7 +1721,7 @@ function castSkill(heroIdx,slot,opts){
  h.cds[slot]=skillCdMax(h,sk);
  h.atkAnim=0.4;
  if(h.def.ranged){h.rootT=Math.max(h.rootT||0,0.5);h.vx=0;h.vy=0;} /* v37 弓/法技能施放同樣短硬直站定 */
- const d=derivedFor(h.cls,null,h.key), raw=skillDamage(h,sk);
+ const d=heroDerived(h), raw=skillDamage(h,sk);
  const crit=()=>false;
  SFX.skill();
  if(t) h.face=t.x>=h.x?1:-1;
@@ -1637,6 +1796,7 @@ function toggleAutoCast(){
  refreshAutoCastBtn();
  toast(G.autoCast?"🤖 自動施法：開（技能冷卻完成且有目標時自動施放）":"🤖 自動施法：關（改回手動按技能）",1800);
  SFX.click(); save();
+ if(MP.active&&!MP.isHost)mpSendInput(true);
  return G.autoCast;
 }
 /* 有效目標判斷：範圍技能附近要有怪、遠程技能目標要在射程內，避免空放浪費魔力與冷卻 */
@@ -1656,15 +1816,17 @@ function autoCastTargetOk(h,sk){
  return dist<=360; /* arrows / projectile */
 }
 function autoCastCheck(){
- if(!G.autoCast||!G.created||paused||phase!=="night"||dawnTimer>0) return 0;
+ if(!G.created||paused||phase!=="night"||dawnTimer>0) return 0;
+ if(MP.active&&!MP.isHost) return 0; /* 客人自動施法由房主依其開關執行 */
  let casted=0;
  for(const h of activeHeroes()){
-  if(h.downed) continue;
+  const on=MP.active?(h.mpOwner===CHAT_PID?G.autoCast:!!h.mpAuto):G.autoCast;
+  if(!on||h.downed) continue;
   h.def.skills.forEach((sid,slot)=>{
    const sk=skillDef(sid);
    if(h.cds[slot]>0||h.mp<sk.mp) return;
    if(!autoCastTargetOk(h,sk)) return;
-   if(castSkill(h.idx,slot,{auto:true})){casted++;autoCastCount++;}
+   if(castSkillHero(h,slot,{auto:true})){casted++;autoCastCount++;}
   });
  }
  return casted;
@@ -1754,6 +1916,7 @@ function update(dt){
   h.hurtFlash=Math.max(0,h.hurtFlash-dt);
   h.atkAnim=Math.max(0,h.atkAnim-dt);
  }
+ if(MP.active&&!MP.isHost){mpGuestUpdate(dt);return;}
  if(!G.created||paused||phase==="over") return;
  if(phase==="night"&&dawnTimer>0){
   dawnTimer-=dt;
@@ -1782,7 +1945,7 @@ function update(dt){
  if(phase==="night"&&spawnQueue.length){
   spawnTimer-=dt;
   const alive=enemies.filter(e=>!e.dead).length;
-  const cap=6+Math.min(4,G.night); /* v60 單人同場怪上限降低 */
+  const cap=6+Math.min(4,G.night)+(MP.active?3*(mpCount()-1):0);
   if(spawnTimer<=0&&alive<cap){
    spawnTimer=Math.max(1.0,2.0-G.night*0.06); /* v60 單人出怪放慢 */
    spawnNextEnemy();
@@ -1815,9 +1978,12 @@ function update(dt){
    pr.h.defendTarget=pr.e; taken.add(pr.e);
   }
  }else for(const h of activeHeroes()) h.defendTarget=null;
- /* 英雄（單人） */
+ /* 英雄（單人／多人全隊） */
  for(const h of activeHeroes()){
-  const d=derivedFor(h.cls,null,h.key);
+  const hIn=(MP.active&&h.mpOwner&&h.mpOwner!==CHAT_PID)?(h.mpInput||{x:0,y:0}):{x:mx,y:my};
+  const hMm=Math.hypot(hIn.x,hIn.y);
+  const hManual=hMm>0.15&&phase==="night";
+  const d=heroDerived(h);
   h.invuln=Math.max(0,h.invuln-dt);
   h.atkTimer-=dt;
   h.rootT=Math.max(0,(h.rootT||0)-dt);
@@ -1844,10 +2010,11 @@ function update(dt){
   }else if(h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero){
    /* v37 回防：移動到正在打營火的怪身邊，進 LOCK_R 後由 updateLocks 鎖定攻擊 */
    goalX=h.defendTarget.x; goalY=h.defendTarget.y;
-  }else if(manual){
+  }else if(hManual){
    goalX=h.x; goalY=h.y; /* 手動移動在下方直接套用 */
+  }else if(MP.active&&h.guardX!==undefined){
+   goalX=h.guardX; goalY=h.guardY;
   }else{
-   /* 未鎖定且沒操作：回營火下方守衛站位待命 */
    goalX=fire.x; goalY=fire.y+95;
   }
   /* 目標點不超出營火圈 */
@@ -1868,8 +2035,8 @@ function update(dt){
   /* v29 期望速度封頂在移速內，分離推力不能把人推快過快怪 */
   const dmH=Math.hypot(desX,desY);
   if(dmH>d.moveSpeed){desX=desX/dmH*d.moveSpeed;desY=desY/dmH*d.moveSpeed;}
-  if(manual&&phase==="night"){ /* v60 玩家搖桿/WASD 優先：直接以移速移動，普攻仍自動打鎖定目標 */
-   const sp=d.moveSpeed*Math.min(1,mm); desX=mx/mm*sp; desY=my/mm*sp;
+  if(hManual&&phase==="night"){ /* 搖桿/WASD 優先（客人向量由房主套用），普攻仍自動 */
+   const sp=d.moveSpeed*Math.min(1,hMm); desX=hIn.x/hMm*sp; desY=hIn.y/hMm*sp;
   }
   if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 弓/法出手硬直站定，搖桿也推不動 */
   moveUnit(h,desX,desY,dt,7.5);
@@ -2681,7 +2848,7 @@ function drawFlame(g){
 }
 function drawHeroUnit(g,h){
  if(h.downed) return; /* 死亡立刻消失：不畫身體、不留標籤 */
- const d=derivedFor(h.cls,null,h.key);
+ const d=heroDerived(h);
  /* 守護站位光圈（夜晚無怪時回守營火） */
  drawHero(g,h.x,h.y,0.46, /* v27 場景繪製縮小一半 */h.face,h.walkPhase,h.moving,h.atkAnim,h.hurtFlash,
   h.cls,null,h.def.weapon);
@@ -2701,6 +2868,12 @@ function drawHeroUnit(g,h){
  if(mpP>0){rr(g,h.x-w/2,by+10,w*mpP,4,2);g.fill();}
  g.font="13px sans-serif";g.textAlign="center";
  g.font="bold 11px sans-serif";g.fillText((h.idx+1)+h.def.ic,h.x-w/2-11,by+8);
+ if(MP.active&&h.mpName){ /* v64 多人名字標籤在血條上方，不遮血條；自己綠名＋▼ */
+  const me=h.mpOwner===CHAT_PID;
+  g.font="900 12px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  g.fillStyle="rgba(0,0,0,0.65)";g.fillText((me?"▼ ":"")+h.mpName,h.x+1,by-6);
+  g.fillStyle=me?"#7dff8a":"#ffdf8e";g.fillText((me?"▼ ":"")+h.mpName,h.x,by-7);
+ }
 }
 /* v49 靜態背景快取：地面/泥土/草叢/石子/樹林/帳篷/木箱/營火石圈只畫一次，
    之後每幀貼圖即可（草與旗幟不再搖曳，換取手機不發燙） */
@@ -2818,7 +2991,7 @@ function drawWorld(g,w,h){
  drawList.push({y:fire.y-130,fn:()=>drawFlame(g)});
  /* v30 鎖定提示：角色與鎖定怪之間淡色虛線＋怪腳下金圈 */
  if(phase==="night"){
-  const lockColors=["#ffd23e"];
+  const lockColors=["#ffd23e","#7dff8a","#9fd8ff","#ff9ff3"];
   activeHeroes().forEach((hh,hi)=>{
    const e=hh.lock;
    if(!e||e.dead||hh.downed) return;
@@ -2934,15 +3107,17 @@ function closeAllPanels(){
  document.querySelectorAll(".panelWrap").forEach(p=>{
   if(p.id!=="overWrap") p.classList.remove("open");
  });
- paused=false;
+ paused=MP.active?(MP.isHost&&MP.hostPaused):false;
 }
 function openPanel(id){
  closeAllPanels();
  $(id).classList.add("open");
- paused=true;
+ /* v64 聊天面板不暫停戰鬥；多人客人開任何面板都不暫停，房主靠暫停鍵暫停全場 */
+ paused=id==="chatWrap"?paused:(MP.active?(MP.isHost&&MP.hostPaused):true);
  if(id==="cultivateWrap") refreshCultivatePanel();
  if(id==="infoWrap") refreshInfo();
  if(id==="pauseWrap") refreshPausePanel();
+ if(id==="chatWrap") refreshChatPanel();
 }
 
 /* ---------- 主迴圈（單一 rAF＋看門狗備援＋錯誤浮層） ---------- */
@@ -3027,7 +3202,7 @@ function bindUI(){
   spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
   phase="day"; dawnTimer=0; paused=false; input.x=0; input.y=0;
   fire.hp=fireMax(); fire.hurtFlash=0;
-  for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;
+  for(const h of activeHeroes()){const d=heroDerived(h);h.hp=d.maxHp;h.mp=d.maxMp;
    h.shield=0;h.downed=false;h.cds=[0,0];h.target=null;h.vx=h.vy=0;
    h.atkTimer=0;h.atkAnim=0;h.hurtFlash=0;h.invuln=0;}
   placeHeroesAtGuard();
@@ -3067,7 +3242,7 @@ function startGame(){
  $("deletedNote").classList.remove("show");
  G.night=1;
  fire.hp=fireMax();
- for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;h.downed=false;}
+ for(const h of activeHeroes()){const d=heroDerived(h);h.hp=d.maxHp;h.mp=d.maxMp;h.downed=false;}
  placeHeroesAtGuard();
  phase="day"; dawnTimer=0;
  $("createOverlay").classList.remove("open");
@@ -3088,7 +3263,7 @@ function init(){
   G=defaultState(); syncHeroClasses(); buildHUD();
   $("deletedNote").classList.remove("show");
   fire.hp=fireMax();
-  for(const h of activeHeroes()){const d=derivedFor(h.cls,null,h.key);h.hp=d.maxHp;h.mp=d.maxMp;}
+  for(const h of activeHeroes()){const d=heroDerived(h);h.hp=d.maxHp;h.mp=d.maxMp;}
   placeHeroesAtGuard();
   phase="day"; dawnTimer=0;
   $("createOverlay").classList.add("open");
@@ -3103,6 +3278,785 @@ function init(){
  if(!loopStarted){loopStarted=true;requestAnimationFrame(frame);}
 }
 init();
+
+/* ================= v63 聊天大廳＋朋友房間（Supabase Realtime broadcast＋presence） =================
+   只做聊天與房間成員/準備，多人戰鬥同步是下一步。不動存檔與雲端帳號邏輯；
+   連不上只影響聊天，單機照常玩。 */
+const CHAT_LOBBY_TOPIC="realtime:flame-lobby";
+const CHAT_ROOM_PREFIX="realtime:flame-room-";
+const CHAT_MAX_MSGS=50, CHAT_MAX_LEN=80, CHAT_SEND_GAP_MS=1500, ROOM_MAX=4;
+const CHAT={ws:null,ref:0,joined:{},joinCbs:{},presence:{lobby:{},room:{}},
+ tab:"lobby",unread:0,lastSendAt:0,room:null,isHost:false,ready:false,
+ pendingRoom:null,roomJoinedAt:0,reconnectT:null,hbT:null,backoff:1000,leavingRoom:false,
+ trackSig:{lobby:"",room:""},hostGoneT:null};
+function chatPlayerId(){
+ try{
+  let id=localStorage.getItem("flameCampPlayerId");
+  if(!id){id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+   localStorage.setItem("flameCampPlayerId",id);}
+  return id;
+ }catch(e){return "p"+Math.random().toString(36).slice(2,12);}
+}
+const CHAT_PID=chatPlayerId();
+function chatIdentity(extra){
+ const cls=(G.classesBy&&G.classesBy.c1)||"warrior";
+ const a=(G.attrsBy&&G.attrsBy.c1)||freshAttrs(),pr=(G.progBy&&G.progBy.c1)||freshProgress();
+ return Object.assign({pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:cls,
+  best:Math.max(0,Math.round(+G.bestNight)||0),
+  a:[a.str,a.agi,a.int,a.def],p:[pr.str,pr.agi,pr.int,pr.def],auto:!!G.autoCast},extra||{});
+}
+function chatConnected(){return !!(CHAT.ws&&CHAT.ws.readyState===1);}
+function chatSendRaw(obj){
+ if(!chatConnected())return false;
+ try{CHAT.ws.send(JSON.stringify(obj));return true;}catch(e){return false;}
+}
+function chatJoinChannel(topic,cb){
+ if(CHAT.joined[topic]){if(cb)cb(true);return;}
+ const ref=String(++CHAT.ref);
+ if(cb)CHAT.joinCbs[ref]=cb;
+ chatSendRaw({topic:topic,event:"phx_join",join_ref:ref,ref:ref,
+  payload:{config:{broadcast:{ack:false,self:false},presence:{key:CHAT_PID},private:false},
+   access_token:CLOUD_KEY}});
+}
+function chatLeaveChannel(topic){
+ if(!topic)return;
+ chatSendRaw({topic:topic,event:"phx_leave",ref:String(++CHAT.ref),payload:{}});
+ delete CHAT.joined[topic];
+}
+function chatTrack(scope,force){
+ if(!G.created)return;
+ const topic=scope==="room"?(CHAT.room?CHAT_ROOM_PREFIX+CHAT.room:null):CHAT_LOBBY_TOPIC;
+ if(!topic||!CHAT.joined[topic])return;
+ const payload=chatIdentity(scope==="room"?{host:!!CHAT.isHost,ready:!!CHAT.ready,joinedAt:CHAT.roomJoinedAt||0}:{});
+ const sig=JSON.stringify(payload);
+ if(!force&&CHAT.trackSig[scope]===sig)return; /* 只在加入/狀態變更時送，避免 presence rate limit */
+ CHAT.trackSig[scope]=sig;
+ chatSendRaw({topic:topic,event:"presence",ref:String(++CHAT.ref),
+  payload:{type:"presence",event:"track",payload:payload}});
+}
+function chatBroadcast(topic,event,payload){
+ return chatSendRaw({topic:topic,event:"broadcast",ref:String(++CHAT.ref),
+  payload:{type:"broadcast",event:event,payload:payload}});
+}
+function chatSetStatus(){
+ const el=$("chatStatus"); if(!el)return;
+ const n=Object.keys(CHAT.presence.lobby).length;
+ el.textContent=chatConnected()
+  ?("🟢 已連線・大廳在線 "+Math.max(n,G.created?1:0)+" 人")
+  :"🔴 連不上聊天（單機可正常玩，自動重連中）";
+}
+function chatUpdateBadge(){
+ const b=$("chatBadge"); if(!b)return;
+ b.textContent=CHAT.unread>99?"99+":String(CHAT.unread);
+ b.classList.toggle("show",CHAT.unread>0);
+}
+function chatAppendMsg(scope,msg,sys){
+ const list=$(scope==="room"?"msgsRoom":"msgsLobby"); if(!list)return;
+ const row=document.createElement("div");
+ row.className="chatMsg"+(sys?" sys":"")+(msg&&msg.pid===CHAT_PID?" me":"");
+ if(sys){row.textContent=String(msg||"");}
+ else{
+  const who=document.createElement("span"); who.className="who";
+  const ic=(CLASS_BY_ID[msg.cls]||{}).ic||"";
+  who.textContent=(ic?ic+" ":"")+String(msg.name||"勇者").slice(0,10);
+  const body=document.createElement("span");
+  body.textContent=String(msg.text||"").slice(0,CHAT_MAX_LEN);
+  row.appendChild(who); row.appendChild(body);
+ }
+ list.appendChild(row);
+ while(list.children.length>CHAT_MAX_MSGS)list.removeChild(list.firstChild);
+ list.scrollTop=list.scrollHeight;
+ const panelOpen=$("chatWrap").classList.contains("open");
+ if(!sys&&msg&&msg.pid!==CHAT_PID&&(!panelOpen||CHAT.tab!==scope)){
+  CHAT.unread++; chatUpdateBadge();
+ }
+}
+function chatPresenceMembers(scope){
+ const out=[];
+ const map=CHAT.presence[scope]||{};
+ for(const key of Object.keys(map)){
+  const entry=map[key]||{};
+  const metas=entry.metas||entry;
+  const m=metas[metas.length-1];
+  if(m&&m.pid)out.push(m);
+ }
+ out.sort((a,b)=>((b.host?1:0)-(a.host?1:0))||String(a.name).localeCompare(String(b.name)));
+ return out;
+}
+function renderRoomMembers(){
+ const box=$("roomMembers"); if(!box)return;
+ box.textContent="";
+ for(const m of chatPresenceMembers("room")){
+  const row=document.createElement("div"); row.className="roomMember";
+  const nm=document.createElement("span"); nm.className="rmName";
+  nm.textContent=((CLASS_BY_ID[m.cls]||{}).ic||"")+" "+String(m.name||"勇者").slice(0,10)
+   +(m.host?" 👑房主":"")+(m.pid===CHAT_PID?"（我）":"");
+  const best=document.createElement("span"); best.className="rmBest";
+  best.textContent="最高第 "+(Math.max(0,Math.round(+m.best)||0))+" 晚";
+  const rd=document.createElement("span"); rd.className="rmReady"+(m.ready?"":" no");
+  rd.textContent=m.ready?"✅ 已準備":"未準備";
+  row.appendChild(nm); row.appendChild(best); row.appendChild(rd);
+  box.appendChild(row);
+ }
+}
+function refreshRoomUI(){
+ const inRoom=!!CHAT.room;
+ $("roomLobby").style.display=inRoom?"none":"";
+ $("roomInside").style.display=inRoom?"":"none";
+ $("tabRoom").disabled=!inRoom;
+ if(inRoom){
+  $("roomCodeShow").textContent="房間碼 "+CHAT.room;
+  $("btnRoomReady").textContent=CHAT.ready?"取消準備":"準備";
+  $("btnRoomStart").style.display=CHAT.isHost?"":"none";
+  renderRoomMembers();
+  if(CHAT.isHost){
+   const ms=chatPresenceMembers("room");
+   const btn=$("btnRoomStart");
+   if(MP.active){btn.disabled=true;btn.textContent="戰鬥中…";}
+   else if(ms.length<2){btn.disabled=true;btn.textContent="開始戰鬥（等朋友加入）";}
+   else if(!ms.every(m=>m.ready)){btn.disabled=true;btn.textContent="開始戰鬥（等全員準備）";}
+   else{btn.disabled=false;btn.textContent="⚔️ 開始戰鬥（"+ms.length+" 人）";}
+  }
+ }else if(CHAT.tab==="room"){chatSwitchTab("lobby");}
+}
+function chatSwitchTab(tab){
+ if(tab==="room"&&!CHAT.room)tab="lobby";
+ CHAT.tab=tab;
+ $("tabLobby").classList.toggle("sel",tab==="lobby");
+ $("tabRoom").classList.toggle("sel",tab==="room");
+ $("msgsLobby").style.display=tab==="lobby"?"":"none";
+ $("msgsRoom").style.display=tab==="room"?"":"none";
+ if($("chatWrap").classList.contains("open")){CHAT.unread=0;chatUpdateBadge();}
+ const list=$(tab==="room"?"msgsRoom":"msgsLobby");
+ if(list)list.scrollTop=list.scrollHeight;
+}
+function refreshChatPanel(){
+ chatSetStatus(); refreshRoomUI(); chatSwitchTab(CHAT.tab);
+ if(!chatConnected())chatConnect();
+ else{chatTrack("lobby"); if(CHAT.room)chatTrack("room");}
+ if(!G.created)toast("先創角才能傳訊和進房間",3000);
+}
+function chatApplyPresenceState(scope,payload){
+ for(const k of Object.keys(payload||{}))CHAT.presence[scope][k]=payload[k];
+ chatAfterPresence(scope);
+}
+function chatApplyPresenceDiff(scope,payload){
+ const map=CHAT.presence[scope];
+ const joins=(payload&&payload.joins)||{}, leaves=(payload&&payload.leaves)||{};
+ for(const k of Object.keys(leaves))delete map[k];
+ for(const k of Object.keys(joins))map[k]=joins[k];
+ chatAfterPresence(scope);
+}
+function chatAfterPresence(scope){
+ if(scope==="lobby"){chatSetStatus();return;}
+ renderRoomMembers(); refreshRoomUI(); mpOnRoomPresence();
+ /* 房主消失（離開/斷線）→ 房間結束 */
+ if(CHAT.room&&!CHAT.isHost&&!CHAT.pendingRoom&&!CHAT.leavingRoom){
+  const members=chatPresenceMembers("room");
+  if(members.length&&!members.some(m=>m.host)){
+   clearTimeout(CHAT.hostGoneT);
+   CHAT.hostGoneT=setTimeout(()=>{
+    if(CHAT.room&&!CHAT.isHost&&!chatPresenceMembers("room").some(m=>m.host))
+     closeRoomByHost();
+   },1200);
+  }
+ }
+}
+function closeRoomByHost(){
+ if(!CHAT.room||CHAT.isHost)return;
+ mpOnHostGone();
+ toast("房主已離開，房間結束",4000);
+ chatAppendMsg("room","房主已離開，房間結束",true);
+ leaveRoomLocal();
+}
+function leaveRoomLocal(){
+ const topic=CHAT.room?CHAT_ROOM_PREFIX+CHAT.room:null;
+ CHAT.room=null; CHAT.isHost=false; CHAT.ready=false; CHAT.pendingRoom=null;
+ CHAT.presence.room={}; CHAT.trackSig.room="";
+ if(topic)chatLeaveChannel(topic);
+ refreshRoomUI(); chatSwitchTab("lobby");
+}
+function createRoom(){
+ if(!G.created){toast("先創角才能進房間",3000);return;}
+ if(CHAT.room){toast("已在房間 "+CHAT.room,2500);return;}
+ if(!chatConnected()){toast("聊天連不上，稍後再試",3000);chatConnect();return;}
+ tryCreateRoom(0);
+}
+function tryCreateRoom(attempt){
+ const code=String(Math.floor(100000+Math.random()*900000));
+ CHAT.room=code; CHAT.isHost=true; CHAT.ready=false; CHAT.pendingRoom="create"; CHAT.roomJoinedAt=Date.now();
+ CHAT.presence.room={}; CHAT.trackSig.room="";
+ refreshRoomUI();
+ chatJoinChannel(CHAT_ROOM_PREFIX+code,()=>{
+  chatTrack("room",true); /* 先 track 才收得到 presence_state/diff；presence 延遲可達數秒，輪詢等 */
+  const t0=Date.now();
+  const iv=setInterval(()=>{
+   if(CHAT.room!==code||CHAT.pendingRoom!=="create"){clearInterval(iv);return;}
+   const others=chatPresenceMembers("room").filter(m=>m.pid!==CHAT_PID);
+   if(others.some(m=>m.host)&&attempt<3){ /* 房間碼撞到既有房間，換一個 */
+    clearInterval(iv);
+    chatLeaveChannel(CHAT_ROOM_PREFIX+code); CHAT.room=null; CHAT.presence.room={}; tryCreateRoom(attempt+1); return;
+   }
+   if(Date.now()-t0<2800)return;
+   clearInterval(iv);
+   CHAT.pendingRoom=null;
+   renderRoomMembers();
+   chatAppendMsg("room","房間已建立，把房間碼 "+code+" 念給朋友",true);
+   toast("🏠 房間碼 "+code+"，朋友輸入即可加入",4500);
+  },300);
+ });
+}
+function joinRoom(){
+ if(!G.created){toast("先創角才能進房間",3000);return;}
+ if(CHAT.room){toast("已在房間 "+CHAT.room,2500);return;}
+ if(!chatConnected()){toast("聊天連不上，稍後再試",3000);chatConnect();return;}
+ const code=($("roomCodeInput").value||"").trim();
+ if(!/^\d{6}$/.test(code)){toast("請輸入 6 位數字房間碼",3000);return;}
+ CHAT.room=code; CHAT.isHost=false; CHAT.ready=false; CHAT.pendingRoom="join"; CHAT.roomJoinedAt=Date.now();
+ CHAT.presence.room={}; CHAT.trackSig.room="";
+ refreshRoomUI();
+ toast("加入房間 "+code+" 中…",2500);
+ chatJoinChannel(CHAT_ROOM_PREFIX+code,()=>{
+  chatTrack("room",true); /* 先 track 才收得到成員，驗證不過再離開；presence 延遲可達數秒，輪詢等 */
+  const t0=Date.now(); let hostSeenAt=0;
+  const iv=setInterval(()=>{
+   if(CHAT.room!==code||CHAT.pendingRoom!=="join"){clearInterval(iv);return;}
+   const all=chatPresenceMembers("room");
+   const members=all.filter(m=>m.pid!==CHAT_PID);
+   if(members.some(m=>m.host)&&!hostSeenAt)hostSeenAt=Date.now();
+   if(!hostSeenAt&&Date.now()-t0<6500)return;
+   if(hostSeenAt&&Date.now()-hostSeenAt<900)return; /* 等成員到齊再判滿員 */
+   clearInterval(iv);
+   CHAT.pendingRoom=null;
+   if(!hostSeenAt){
+    leaveRoomLocal(); toast("找不到這個房間（房主不在）",4000); return;
+   }
+   const rank=all.slice().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0))
+    .findIndex(m=>m.pid===CHAT_PID);
+   if(all.length>ROOM_MAX&&rank>=ROOM_MAX){
+    leaveRoomLocal(); toast("房間已滿（4 人）",4000); return;
+   }
+   renderRoomMembers();
+   chatAppendMsg("room","已加入房間 "+code,true);
+   toast("🏠 已加入房間 "+code,3500);
+  },300);
+ });
+}
+function leaveRoom(){
+ if(!CHAT.room)return;
+ if(MP.active&&!CHAT.isHost){mpGuestLeaveBattle();return;}
+ if(MP.active&&CHAT.isHost){mpFlushGrowth();
+  mpBroadcastEvent("end",{reason:"host_left",night:G.night,teamKills:MP.teamKills});
+  mpExitBattleState(); resetRunToNight1(); paused=false;}
+ if(CHAT.isHost){
+  CHAT.leavingRoom=true;
+  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"room_closed",{pid:CHAT_PID});
+  setTimeout(()=>{CHAT.leavingRoom=false;leaveRoomLocal();
+   toast("已離開房間（房間結束）",3000);},200);
+ }else{
+  leaveRoomLocal(); toast("已離開房間",2500);
+ }
+}
+function toggleReady(){
+ if(!CHAT.room||CHAT.pendingRoom)return;
+ CHAT.ready=!CHAT.ready;
+ chatTrack("room",true);
+ $("btnRoomReady").textContent=CHAT.ready?"取消準備":"準備";
+ renderRoomMembers();
+}
+function sendChat(){
+ const input=$("chatInput");
+ const text=(input.value||"").trim().slice(0,CHAT_MAX_LEN);
+ if(!text)return;
+ if(!G.created){toast("先創角才能傳訊",3000);return;}
+ const now=Date.now();
+ if(now-CHAT.lastSendAt<CHAT_SEND_GAP_MS){toast("傳太快了，稍等一下",1500);return;}
+ const scope=CHAT.tab;
+ const topic=scope==="room"?(CHAT.room?CHAT_ROOM_PREFIX+CHAT.room:null):CHAT_LOBBY_TOPIC;
+ if(!topic){toast("還沒進房間",2500);return;}
+ if(!chatConnected()||!CHAT.joined[topic]){toast("聊天連不上，訊息未送出",3000);chatConnect();return;}
+ const msg=chatIdentity({text:text,ts:now});
+ if(!chatBroadcast(topic,"chat",msg)){toast("訊息未送出，檢查網路",3000);return;}
+ CHAT.lastSendAt=now;
+ input.value="";
+ chatAppendMsg(scope,msg,false); /* broadcast self:false，自己本地顯示 */
+}
+function chatHandleMessage(m){
+ try{
+  if(m.event==="phx_reply"&&m.ref&&CHAT.joinCbs[m.ref]){
+   const cb=CHAT.joinCbs[m.ref]; delete CHAT.joinCbs[m.ref];
+   const ok=m.payload&&m.payload.status==="ok";
+   if(ok)CHAT.joined[m.topic]=true;
+   cb(ok); return;
+  }
+  const scope=m.topic===CHAT_LOBBY_TOPIC?"lobby"
+   :(CHAT.room&&m.topic===CHAT_ROOM_PREFIX+CHAT.room?"room":null);
+  if(!scope)return;
+  if(m.event==="presence_state")chatApplyPresenceState(scope,m.payload);
+  else if(m.event==="presence_diff")chatApplyPresenceDiff(scope,m.payload);
+  else if(m.event==="broadcast"&&m.payload){
+   const ev=m.payload.event, data=m.payload.payload||{};
+   if(ev==="chat"&&data.pid&&data.pid!==CHAT_PID)
+    chatAppendMsg(scope,{pid:data.pid,name:data.name,cls:data.cls,text:data.text},false);
+   else if(ev==="room_closed"&&scope==="room"&&!CHAT.isHost)closeRoomByHost();
+   else if(scope==="room"&&ev.indexOf("mp_")===0)mpHandleBroadcast(ev,data);
+  }
+ }catch(e){}
+}
+function chatConnect(){
+ try{
+  if(chatConnected()||(CHAT.ws&&CHAT.ws.readyState===0))return;
+  if(typeof WebSocket==="undefined")return;
+  const url=CLOUD_URL.replace(/^https:/,"wss:").replace(/^http:/,"ws:")
+   +"/realtime/v1/websocket?apikey="+encodeURIComponent(CLOUD_KEY)+"&vsn=1.0.0";
+  const ws=new WebSocket(url);
+  CHAT.ws=ws;
+  ws.onopen=()=>{
+   CHAT.backoff=1000; CHAT.joined={}; CHAT.trackSig={lobby:"",room:""};
+   chatSetStatus();
+   chatJoinChannel(CHAT_LOBBY_TOPIC,()=>chatTrack("lobby",true));
+   if(CHAT.room&&!CHAT.pendingRoom)
+    chatJoinChannel(CHAT_ROOM_PREFIX+CHAT.room,()=>chatTrack("room",true));
+   clearInterval(CHAT.hbT);
+   CHAT.hbT=setInterval(()=>chatSendRaw({topic:"phoenix",event:"heartbeat",
+    ref:String(++CHAT.ref),payload:{}}),25000);
+  };
+  ws.onmessage=ev=>{try{chatHandleMessage(JSON.parse(ev.data));}catch(e){}};
+  ws.onclose=()=>{
+   if(CHAT.ws===ws)CHAT.ws=null;
+   CHAT.joined={}; clearInterval(CHAT.hbT); chatSetStatus();
+   clearTimeout(CHAT.reconnectT);
+   CHAT.reconnectT=setTimeout(chatConnect,CHAT.backoff);
+   CHAT.backoff=Math.min(15000,CHAT.backoff*2);
+  };
+  ws.onerror=()=>{try{ws.close();}catch(e){}};
+ }catch(e){chatSetStatus();}
+}
+function initChat(){
+ try{
+  $("btnChat").addEventListener("click",()=>{audio();openPanel("chatWrap");});
+  $("tabLobby").addEventListener("click",()=>chatSwitchTab("lobby"));
+  $("tabRoom").addEventListener("click",()=>chatSwitchTab("room"));
+  $("btnChatSend").addEventListener("click",sendChat);
+  $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat();});
+  $("btnRoomCreate").addEventListener("click",()=>{audio();createRoom();});
+  $("btnRoomJoin").addEventListener("click",()=>{audio();joinRoom();});
+  $("roomCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")joinRoom();});
+  $("btnRoomReady").addEventListener("click",()=>{audio();toggleReady();});
+  $("btnRoomLeave").addEventListener("click",()=>{audio();leaveRoom();});
+  $("btnRoomStart").addEventListener("click",()=>{audio();mpHostStart();});
+  document.addEventListener("visibilitychange",()=>{
+   if(document.visibilityState==="visible"&&!chatConnected())chatConnect();
+  });
+  chatConnect();
+ }catch(e){}
+}
+
+/* ================= v64 多人戰鬥同步（房主權威） =================
+   房主跑完整模擬，8Hz snapshot；客人送搖桿/技能/自動施法開關。
+   成長按 owner 彙總每秒送回，本人只套用自己的，絕不串檔。 */
+function mpProfile(){
+ const a=G.attrsBy.c1,p=G.progBy.c1;
+ return {pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:G.classesBy.c1,
+  a:[a.str,a.agi,a.int,a.def],p:[p.str,p.agi,p.int,p.def],
+  best:G.bestNight,auto:!!G.autoCast};
+}
+function mpSanitizeProfile(m){
+ if(!m||!m.pid)return null;
+ const a=Array.isArray(m.a)?m.a:[1,1,1,1],p=Array.isArray(m.p)?m.p:[0,0,0,0];
+ const cl=(v,lo,hi)=>clamp(Math.round(+v)||lo,lo,hi);
+ return {pid:String(m.pid).slice(0,40),name:String(m.name||"勇者").slice(0,10),
+  cls:CLASS_BY_ID[m.cls]?m.cls:"warrior",
+  a:[cl(a[0],1,999),cl(a[1],1,999),cl(a[2],1,999),cl(a[3],1,999)],
+  p:[cl(p[0],0,1e7),cl(p[1],0,1e7),cl(p[2],0,1e7),cl(p[3],0,1e7)],
+  best:cl(m.best,0,9999),auto:!!m.auto};
+}
+function mpMakeHero(prof,idx){
+ const mine=prof.pid===CHAT_PID;
+ const h=mine?heroes[0]:{
+  idx:idx,key:"mp_"+prof.pid,slotName:prof.name,cls:prof.cls,def:classDef(prof.cls),
+  guardA:0,guardR:105,formOff:[0,0],x:CX,y:CY+95,vx:0,vy:0,face:1,walkPhase:rnd(0,9),
+  moving:false,atkTimer:0,atkAnim:0,hurtFlash:0,invuln:0,cds:[0,0],hp:null,mp:null,
+  shield:0,rootT:0,defendTarget:null,downed:false,target:null,lock:null,r:15};
+ h.idx=idx; h.cls=prof.cls; h.def=classDef(prof.cls);
+ h.mpOwner=prof.pid; h.mpName=prof.name; h.mpAuto=!!prof.auto;
+ h.mpInput={x:0,y:0}; h.lock=null; h.target=null; h.defendTarget=null;
+ h.cds=[0,0]; h.shield=0; h.downed=false; h.rootT=0; h.invuln=0; h.atkTimer=0;
+ if(mine){h.mpAttrs=null;h.mpProg=null;}
+ else{
+  h.mpAttrs={str:prof.a[0],agi:prof.a[1],int:prof.a[2],def:prof.a[3]};
+  h.mpProg={str:prof.p[0],agi:prof.p[1],int:prof.p[2],def:prof.p[3]};
+ }
+ const d=heroDerived(h); h.hp=d.maxHp; h.mp=d.maxMp;
+ return h;
+}
+function mpEnterBattle(players,isHost,session){
+ const profs=players.map(mpSanitizeProfile).filter(Boolean);
+ if(profs.length<2||!profs.some(p=>p.pid===CHAT_PID))return false;
+ MP.active=true; MP.isHost=!!isHost; MP.session=session; MP.ended=false;
+ MP.guestOverShown=false; MP.hostPaused=false; paused=false;
+ MP.playerCount=profs.length; MP.teamKills=0; MP.myKills=0;
+ MP.growthQ={}; MP.killQ={}; MP.profiles={};
+ MP.heroes=profs.map((p,i)=>mpMakeHero(p,i));
+ /* 守衛站位（弧線分散） */
+ MP.heroes.forEach((h,i)=>{
+  const a=Math.PI/2+(i-(MP.heroes.length-1)/2)*0.85;
+  h.guardX=fire.x+Math.cos(a)*105; h.guardY=fire.y+Math.sin(a)*105;
+ });
+ enemies=[];projectiles=[];particles=[];floats=[];arcs=[];spawnQueue=[];
+ fire.hp=fireMax(); G.night=1; runNightFloor=1; lastClearedNight=0;
+ runKills=0; nightKills=0; dawnTimer=0; phase="night";
+ placeHeroesAtGuard(); buildHUD(); closeAllPanels();
+ $("overWrap").classList.remove("open");
+ refreshPhaseUI(); refreshHUD(); refreshFastBtn();
+ clearInterval(MP.snapT); clearInterval(MP.growthT);
+ if(MP.isHost){
+  beginNight();
+  MP.snapT=setInterval(()=>{if(MP.active&&MP.isHost&&phase==="night")mpSendSnapshot();},125); /* 8Hz */
+  MP.growthT=setInterval(()=>mpFlushGrowth(),1000);
+  mpSendSnapshot();
+ }else{
+  MP.lastSnapAt=Date.now();
+  banner("🌙 多人守夜開始","和隊友一起守住營火！",2600); SFX.night();
+ }
+ save();
+ return true;
+}
+function mpExitBattleState(){
+ clearInterval(MP.snapT); clearInterval(MP.growthT);
+ MP.active=false; MP.isHost=false; MP.session=null; MP.heroes=[];
+ MP.playerCount=1; MP.hostPaused=false; MP.pendingStart=null;
+ heroes[0].idx=0; heroes[0].mpOwner=null; heroes[0].mpName=null;
+ heroes[0].mpAttrs=null; heroes[0].mpProg=null; heroes[0].guardX=undefined;
+ syncHeroClasses(); buildHUD();
+}
+function mpReturnToLobby(title,sub){
+ /* 結算/投降回大廳，房間保留可再開；準備狀態重置 */
+ const wasHost=MP.isHost;
+ mpExitBattleState();
+ CHAT.ready=false; chatTrack("room",true); refreshRoomUI();
+ resetRunToNight1(); paused=false;
+ banner(title||"🔥 回到大廳",sub||"成長保留",2800);
+ SFX.dawn(); save();
+}
+function mpGuestLeaveBattle(){
+ chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_leave",{pid:CHAT_PID,s:MP.session});
+ mpExitBattleState();
+ leaveRoomLocal();
+ resetRunToNight1(); paused=false;
+ banner("🚪 已離開戰鬥","回到大廳，成長保留",2600); save();
+}
+function mpHostStart(){
+ if(!CHAT.room||!CHAT.isHost||MP.active||CHAT.pendingRoom)return false;
+ const members=chatPresenceMembers("room");
+ if(members.length<2){toast("至少 2 人才能多人戰鬥，先等朋友加入（或回大廳單機入夜）",4000);return false;}
+ if(!members.every(m=>m.ready)){toast("等全員準備後才能開始",3000);return false;}
+ const session="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ MP.pendingStart={session:session,members:members.map(m=>m.pid),t0:Date.now()};
+ MP.profiles={}; MP.profiles[CHAT_PID]=mpProfile();
+ chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_collect",{pid:CHAT_PID,s:session});
+ toast("收集隊友角色資料中…",2000);
+ setTimeout(()=>mpHostLaunch(session),1300); /* 逾時用 presence 資料開局 */
+ return true;
+}
+function mpHostLaunch(session){
+ if(!MP.pendingStart||MP.pendingStart.session!==session||MP.active)return;
+ const members=chatPresenceMembers("room");
+ const players=[];
+ for(const m of members){
+  const prof=MP.profiles[m.pid]||mpSanitizeProfile(m);
+  if(prof)players.push(prof);
+ }
+ MP.pendingStart=null;
+ if(players.length<2){toast("隊友離開了，人數不足",3500);return;}
+ const payload={pid:CHAT_PID,s:session,players:players};
+ chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);
+ setTimeout(()=>{if(MP.active&&MP.session===session)
+  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);},700);
+ setTimeout(()=>{if(MP.active&&MP.session===session)
+  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_start",payload);},1600);
+ mpEnterBattle(players,true,session);
+}
+function mpBroadcastEvent(kind,extra){
+ if(!CHAT.room)return false;
+ return chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_event",
+  Object.assign({pid:CHAT_PID,s:MP.session,kind:kind},extra||{}));
+}
+function mpSendSnapshot(){
+ if(!MP.active||!MP.isHost||!CHAT.room)return false;
+ const heroIdx={}; MP.heroes.forEach((h,i)=>heroIdx[h.mpOwner]=i);
+ const snap={pid:CHAT_PID,s:MP.session,n:G.night,ph:phase,dw:dawnTimer>0?1:0,
+  f:Math.round(fire.hp*10),tk:MP.teamKills,pz:MP.hostPaused?1:0,
+  players:MP.heroes.map(h=>({pid:h.mpOwner,name:h.mpName,cls:h.cls,
+   a:h.mpAttrs?[h.mpAttrs.str,h.mpAttrs.agi,h.mpAttrs.int,h.mpAttrs.def]
+     :[G.attrsBy.c1.str,G.attrsBy.c1.agi,G.attrsBy.c1.int,G.attrsBy.c1.def],
+   p:[0,0,0,0],best:G.bestNight,auto:!!h.mpAuto})),
+  h:MP.heroes.map(h=>[h.mpOwner,Math.round(h.x),Math.round(h.y),
+   Math.round(h.hp*10),Math.round(h.mp),h.face,h.moving?1:0,h.downed?1:0,
+   Math.round(h.atkAnim*10),Math.round(h.cds[0]*10),Math.round(h.cds[1]*10),
+   Math.round((h.shield||0)*10),h.lock?h.lock.id:0]),
+  e:enemies.filter(e=>!e.dead).map(e=>[e.id,e.type,Math.round(e.x),Math.round(e.y),
+   Math.round(clamp(e.hp/e.maxHp,0,1)*100),e.face,
+   e.lockHero?heroIdx[e.lockHero.mpOwner]:-1,e.elite?1:0,e.boss?1:0,
+   e.tint||"",e.variant||0,Math.round(e.r),Math.round((e.spawnT||0)*10),
+   Math.round(e.maxHp*10)]),
+  p:projectiles.filter(p=>!(p.delay>0)).slice(0,40).map(p=>
+   [Math.round(p.x),Math.round(p.y),Math.round(p.r),p.color])};
+ return chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_snap",snap);
+}
+function mpFlushGrowth(){
+ if(!MP.active||!MP.isHost)return;
+ const owners=new Set([...Object.keys(MP.growthQ),...Object.keys(MP.killQ)]);
+ if(!owners.size)return;
+ const data={};
+ for(const pid of owners)data[pid]={g:MP.growthQ[pid]||{},k:MP.killQ[pid]||0};
+ MP.growthQ={}; MP.killQ={};
+ chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_growth",
+  {pid:CHAT_PID,s:MP.session,data:data,tk:MP.teamKills,night:G.night});
+}
+function mpApplyGrowth(data){
+ if(!data)return;
+ const mine=data[CHAT_PID];
+ MP.teamKills=Math.max(MP.teamKills,0);
+ if(mine){
+  for(const k of Object.keys(mine.g||{}))
+   if(["str","agi","int","def"].includes(k))addGrowth(heroes[0],k,mine.g[k]);
+  if(mine.k>0){G.kills+=mine.k;MP.myKills+=mine.k;}
+  save(); refreshCultivatePanel();
+ }
+}
+function mpSendInput(force){
+ if(!MP.active||MP.isHost||!CHAT.room)return false;
+ const k=readKeys();
+ let x=input.x,y=input.y;
+ if(k.x||k.y){x=k.x;y=k.y;}
+ const sig=x.toFixed(2)+","+y.toFixed(2)+","+(G.autoCast?1:0);
+ const now=Date.now();
+ if(!force&&sig===MP.lastInputSig&&now-MP.inputT<400)return false;
+ if(!force&&now-MP.inputT<100)return false; /* 約10Hz節流 */
+ MP.lastInputSig=sig; MP.inputT=now;
+ return chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_input",
+  {pid:CHAT_PID,s:MP.session,x:+x.toFixed(2),y:+y.toFixed(2),auto:!!G.autoCast});
+}
+function mpGuestUpdate(dt){
+ /* 客人：不模擬戰鬥，插值渲染房主 snapshot＋自己角色輕量預測 */
+ MP.inputT=MP.inputT||0;
+ mpSendInput(false);
+ const blend=1-Math.exp(-dt*10);
+ const k=readKeys();
+ let mx=input.x,my=input.y;
+ if(k.x||k.y){mx=k.x;my=k.y;}
+ const mm=Math.hypot(mx,my);
+ for(const h of MP.heroes){
+  h.hurtFlash=Math.max(0,h.hurtFlash-dt);
+  h.atkAnim=Math.max(0,h.atkAnim-dt);
+  h.cds[0]=Math.max(0,h.cds[0]-dt); h.cds[1]=Math.max(0,h.cds[1]-dt);
+  if(h.mpOwner===CHAT_PID&&mm>0.15&&!h.downed&&phase==="night"&&dawnTimer<=0){
+   const sp=heroDerived(h).moveSpeed*Math.min(1,mm);
+   h.x+=mx/mm*sp*dt; h.y+=my/mm*sp*dt; /* 本地預測，snapshot 位置再校正 */
+   const fd=Math.hypot(h.x-fire.x,h.y-fire.y);
+   if(fd<46&&fd>0.01){h.x=fire.x+(h.x-fire.x)/fd*46;h.y=fire.y+(h.y-fire.y)/fd*46;}
+   clampHeroToCamp(h);
+   h.face=mx>=0?1:-1; h.moving=true; h.walkPhase+=dt*5;
+   /* 預測位置與房主位置融合，避免拉扯 */
+   if(h.tx!==undefined){h.x=lerp(h.x,h.tx,blend*0.45);h.y=lerp(h.y,h.ty,blend*0.45);}
+  }else if(h.tx!==undefined){
+   const ox=h.x,oy=h.y;
+   h.x=lerp(h.x,h.tx,blend); h.y=lerp(h.y,h.ty,blend);
+   const moved=Math.hypot(h.x-ox,h.y-oy);
+   h.moving=moved>0.4;
+   if(h.moving)h.walkPhase+=dt*5;
+  }
+ }
+ teamCenter.x=heroes[0].x; teamCenter.y=heroes[0].y;
+ for(const e of enemies){
+  e.hurtFlash=Math.max(0,(e.hurtFlash||0)-dt);
+  e.atkAnim=Math.max(0,(e.atkAnim||0)-dt);
+  e.spawnT=Math.max(0,(e.spawnT||0)-dt);
+  if(e.tx!==undefined){
+   const ox=e.x,oy=e.y;
+   e.x=lerp(e.x,e.tx,blend); e.y=lerp(e.y,e.ty,blend);
+   e.moving=Math.hypot(e.x-ox,e.y-oy)>0.3;
+   if(e.moving)e.walkPhase+=dt*4;
+  }
+ }
+ if(dawnTimer>0)dawnTimer=Math.max(0,dawnTimer-dt);
+ hudTimer+=dt; if(hudTimer>0.15){hudTimer=0;refreshHUD();}
+ saveTimer+=dt; if(saveTimer>5){saveTimer=0;save();}
+}
+function mpGuestApplySnapshot(snap){
+ if(!snap||snap.pid===CHAT_PID)return;
+ if(!MP.active){ /* 錯過 mp_start：用 snapshot 的 players 中途同步進場 */
+  if(snap.players&&snap.ph==="night")mpEnterBattle(snap.players,false,snap.s);
+  else return;
+ }
+ if(snap.s!==MP.session)return;
+ MP.lastSnapAt=Date.now();
+ G.night=Math.max(1,Math.round(+snap.n)||1);
+ runNightFloor=G.night;
+ G.bestNight=Math.max(G.bestNight,G.night);
+ fire.hp=clamp((+snap.f||0)/10,0,fireMax());
+ MP.teamKills=Math.max(MP.teamKills,Math.round(+snap.tk)||0);
+ runKills=MP.teamKills;
+ if(snap.dw&&dawnTimer<=0&&phase==="night")dawnTimer=2.6;
+ if(!snap.dw&&dawnTimer>0)dawnTimer=0;
+ const byOwner={};
+ for(const h of MP.heroes)byOwner[h.mpOwner]=h;
+ for(const row of snap.h||[]){
+  const h=byOwner[row[0]]; if(!h)continue;
+  h.tx=row[1]; h.ty=row[2];
+  if(Math.hypot(h.x-h.tx,h.y-h.ty)>260){h.x=h.tx;h.y=h.ty;} /* 太遠直接校正 */
+  const wasDown=h.downed;
+  h.hp=row[3]/10; h.mp=row[4]; h.face=row[5]||1;
+  h.downed=!!row[7];
+  if(row[8]>0)h.atkAnim=Math.max(h.atkAnim,row[8]/10);
+  h.cds[0]=row[9]/10; h.cds[1]=row[10]/10; h.shield=row[11]/10;
+  h.mpLockId=row[12]||0;
+  if(h.downed&&!wasDown)spawnParticles(h.x,h.y-16,"#e5484d",20,180,0.7,4);
+ }
+ /* 怪物同步：以 id 對應，保留物件做插值 */
+ const old={}; for(const e of enemies)old[e.id]=e;
+ const next=[];
+ for(const row of snap.e||[]){
+  let e=old[row[0]];
+  if(!e){
+   const def=ENEMY_TYPES.find(t=>t.type===row[1])||ENEMY_TYPES[0];
+   e={id:row[0],type:row[1],name:def.name,x:row[2],y:row[3],vx:0,vy:0,
+    r:row[11]||def.r,range:def.range,ranged:!!def.ranged,magic:!!def.magic,
+    atk:def.atk,spd:def.spd,face:row[5]||1,walkPhase:rnd(0,9),atkCd:1,atkAnim:0,
+    hurtFlash:0,stun:0,slow:0,dead:false,dotT:0,spawnT:(row[12]||0)/10,
+    targetKind:"fire",targetHero:null,lockHero:null,slotAngle:0,lastFireHitAt:-99,
+    elite:!!row[7],boss:!!row[8],tint:row[9]||null,variant:row[10]||0,
+    maxHp:(row[13]||100)/10,hp:1};
+  }
+  e.tx=row[2]; e.ty=row[3];
+  if(Math.hypot(e.x-e.tx,e.y-e.ty)>320){e.x=e.tx;e.y=e.ty;}
+  const newHp=e.maxHp*clamp((+row[4]||0)/100,0,1);
+  if(newHp<e.hp-0.01)e.hurtFlash=0.14;
+  e.hp=newHp; e.face=row[5]||e.face;
+  e.elite=!!row[7]; e.boss=!!row[8]; e.tint=row[9]||null; e.variant=row[10]||0;
+  e.r=row[11]||e.r;
+  e.lockHero=(row[6]>=0&&MP.heroes[row[6]])?MP.heroes[row[6]]:null;
+  next.push(e);
+ }
+ enemies=next;
+ for(const h of MP.heroes)
+  h.lock=h.mpLockId?enemies.find(e=>e.id===h.mpLockId)||null:null;
+ projectiles=(snap.p||[]).map(r=>({x:r[0],y:r[1],px:r[0],py:r[1],vx:0,vy:0,
+  r:r[2]||6,color:r[3]||"#fff",life:0.2,delay:0,from:"mp"}));
+ if(snap.ph==="over"&&phase!=="over")mpGuestEnd("fire");
+ refreshHUD(); refreshPhaseUI();
+}
+function mpGuestEnd(reason){
+ if(phase==="over"||MP.guestOverShown)return;
+ MP.guestOverShown=true;
+ phase="over"; dawnTimer=0; G.deaths++;
+ G.bestNight=Math.max(G.bestNight,G.night);
+ $("overReason").textContent=reason==="heroes"?"全隊陣亡，營火隨之熄滅。":"怪物撲滅了營火的最後火光。";
+ $("overStats").innerHTML="撐到第 <b>"+G.night+"</b> 晚<br>最高紀錄：第 <b>"+G.bestNight+
+  " 晚<br>全隊本次擊殺："+MP.teamKills+" 隻・自己擊殺："+MP.myKills+" 隻";
+ $("overWrap").classList.add("open");
+ refreshPhaseUI(); refreshHUD(); SFX.die(); save();
+}
+function mpHandleBroadcast(ev,data){
+ if(!data||data.pid===CHAT_PID)return;
+ if(ev==="mp_collect"){
+  if(CHAT.room&&!CHAT.isHost)
+   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_profile",
+    {pid:CHAT_PID,s:data.s,prof:mpProfile()});
+  return;
+ }
+ if(ev==="mp_profile"){
+  if(MP.pendingStart&&data.s===MP.pendingStart.session){
+   const prof=mpSanitizeProfile(data.prof);
+   if(prof)MP.profiles[prof.pid]=prof;
+  }
+  return;
+ }
+ if(ev==="mp_start"){
+  if(!MP.active&&data.players)mpEnterBattle(data.players,false,data.s);
+  return;
+ }
+ if(ev==="mp_snap"){mpGuestApplySnapshot(data);return;}
+ if(ev==="mp_growth"){
+  if(MP.active&&!MP.isHost&&data.s===MP.session){
+   MP.teamKills=Math.max(MP.teamKills,Math.round(+data.tk)||0);
+   runKills=MP.teamKills;
+   mpApplyGrowth(data.data);
+  }
+  return;
+ }
+ if(ev==="mp_input"){
+  if(MP.active&&MP.isHost&&data.s===MP.session){
+   const h=MP.heroes.find(x=>x.mpOwner===data.pid);
+   if(h){h.mpInput={x:clamp(+data.x||0,-1,1),y:clamp(+data.y||0,-1,1)};
+    h.mpAuto=!!data.auto;}
+  }
+  return;
+ }
+ if(ev==="mp_skill"){
+  if(MP.active&&MP.isHost&&data.s===MP.session){
+   const h=MP.heroes.find(x=>x.mpOwner===data.pid);
+   if(h&&!h.downed)castSkillHero(h,clamp(Math.round(+data.slot)||0,0,1),{});
+  }
+  return;
+ }
+ if(ev==="mp_leave"){
+  if(MP.active&&MP.isHost)mpRemovePlayer(data.pid,"隊友離開戰鬥");
+  return;
+ }
+ if(ev==="mp_event"){
+  if(!MP.active||MP.isHost||data.s!==MP.session)return;
+  if(data.kind==="over")mpGuestEnd(data.reason);
+  else if(data.kind==="end")
+   mpReturnToLobby("🏳️ 房主結束戰鬥","回到房間大廳，成長保留");
+  else if(data.kind==="dawn"){
+   G.night=Math.max(G.night,Math.round(+data.night)||G.night);
+   banner("🌅 黎明・守住第 "+(data.cleared||G.night-1)+" 晚","血量回復10%，直接接下一晚",2600);
+   SFX.dawn();
+  }
+  else if(data.kind==="night"){
+   G.night=Math.max(1,Math.round(+data.night)||1);
+   banner("🌙 第 "+G.night+" 晚","新怪物："+newMonsterForNight(G.night).name+"！守住營火",2400);
+   SFX.night();
+  }
+  else if(data.kind==="fast")banner("⏩ 快速過夜・第 "+data.night+" 晚","怪物累積中，守住營火！",2400);
+  else if(data.kind==="pause")toast("⏸ 房主暫停了戰鬥",2500);
+  else if(data.kind==="resume")toast("▶️ 房主繼續戰鬥",2000);
+  refreshPhaseUI(); refreshHUD();
+ }
+}
+function mpRemovePlayer(pid,why){
+ if(!MP.active)return;
+ const h=MP.heroes.find(x=>x.mpOwner===pid);
+ if(!h||pid===CHAT_PID)return;
+ if(h.lock){h.lock.lockHero=null;h.lock=null;}
+ for(const e of enemies)if(e.lockHero===h)e.lockHero=null;
+ MP.heroes=MP.heroes.filter(x=>x!==h);
+ MP.heroes.forEach((x,i)=>x.idx=i);
+ MP.playerCount=Math.max(1,MP.heroes.length);
+ toast("🚪 "+(h.mpName||"隊友")+" "+(why||"離開")+"，其角色已移除",3500);
+ if(MP.isHost)mpSendSnapshot();
+}
+function mpOnRoomPresence(){
+ /* 房主端：戰鬥中客人斷線/離開 → 移除其角色，怪物重新分配 */
+ if(!MP.active||!MP.isHost||!CHAT.room)return;
+ const members=new Set(chatPresenceMembers("room").map(m=>m.pid));
+ for(const h of MP.heroes.slice())
+  if(h.mpOwner!==CHAT_PID&&!members.has(h.mpOwner))
+   mpRemovePlayer(h.mpOwner,"已斷線/離開");
+}
+function mpOnHostGone(){
+ if(!MP.active||MP.isHost)return;
+ /* 房主斷線：已獲得成長已套用存檔，結算回大廳 */
+ save();
+ mpExitBattleState();
+ resetRunToNight1(); paused=false;
+ banner("⚠️ 房主已離開","戰鬥結束，成長保留，回到大廳",3200);
+}
+
+initChat();
+
 /* 供自動化測試驅動核心路徑 */
 window.__game={
  get G(){return G;},set G(v){G=v;},
@@ -3125,13 +4079,16 @@ window.__game={
  cloudSyncOnStart,mergeProgressData,refreshCloudUI,
  get cloudAcct(){return cloudAcct;},setCloudAcct,
  setCloudRpc:fn=>{cloudRpcImpl=fn;},
+ chat:CHAT,chatConnect,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
+ MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpProfile,
+ mpReturnToLobby,mpGuestLeaveBattle,mpRemovePlayer,castSkillHero,heroDerived,chatPresenceMembers,chatBroadcast,
 };
 </script>
 <script>
 /* v57 自動更新檢查：抓最新版比對，有新版自動重新整理一次，避免手機快取卡舊版 */
 (function(){try{
  if(location.protocol.indexOf("http")!==0)return;
- var cur=62,guard="fcUpd"+cur;
+ var cur=64,guard="fcUpd"+cur;
  if(sessionStorage.getItem(guard))return;
  fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
   var m=t.match(/id="verTag">v(\d+)/);
