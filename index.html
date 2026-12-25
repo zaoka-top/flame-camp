@@ -607,7 +607,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.20</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.21</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -994,7 +994,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=220; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=221; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2240,7 +2240,7 @@ function equipEnhance(id){ /* 必定成功、上限+15，+5/+10/+15 里程碑特
  SFX.fanfare(); save(); refreshEquipPanel(); refreshCultivatePanel();
  return true;
 }
-function refreshEquipPanel(){
+function refreshEquipPanel(){ try{restoreEvahope220();}catch(e){}
  const wornEl=$("equipWorn"),bagEl=$("equipBag"),detEl=$("equipDetail");
  if(!wornEl||!bagEl||!detEl)return;
  ensureEquip();
@@ -5179,21 +5179,27 @@ function switchCloudAccount(){
  toast("已解除這台的登入，雲端進度保留",3500);refreshInfo();}
 function restoreEvahope220(){
  try{
-  if(!cloudAcct||cloudAcct.name!=="Evahope"||!G.created||G._evaRestore220)return false;
+  const acctOk=cloudAcct&&String(cloudAcct.name||"").trim().toLowerCase()==="evahope";
+  const nameOk=G.name==="我是你的寶貝"&&(G.bestNight||0)>=8;
+  if((!acctOk&&!nameOk)||!G.created||G._evaRestore220)return false;
   ensureEquip(); ensureCamp();
   const total=G.equip.bag.length+EQ_SLOTS.filter(x=>G.equip.worn[x]).length;
-  if(total>=5)return false; /* 裝備還在就不補，避免重複 */
+  const redN=G.equip.bag.filter(x=>x.rar>=5).length
+   +EQ_SLOTS.filter(x=>G.equip.worn[x]&&G.equip.worn[x].rar>=5).length;
+  if(redN>0&&total>=5)return false; /* 紅裝還在就不補，避免重複 */
   const mk=(slot,rar,lv,plus,uniq,eff)=>{const it=makeEquipItem(slot,rar,"warrior",lv);
    it.lv=lv;it.plus=plus||0;it.uniq=uniq||null;if(eff)it.eff=eff;return it;};
+  for(const slot of EQ_SLOTS)if(G.equip.worn[slot]&&G.equip.worn[slot].rar<5)
+   G.equip.bag.push(G.equip.worn[slot]); /* 原穿戴先收進背包，不遺失 */
   G.equip.worn.weapon=mk("weapon",5,14,1,"darkblade");
   G.equip.worn.armor=mk("armor",5,14,1,"golemheart");
   G.equip.worn.acc=mk("acc",5,14,0,"spiderfang","spd");
   const bag=[["weapon",5,14,0,"wolfclaw"],["armor",5,13,0,"golemheart"],
-   ["acc",5,12,0,"ghosteye"],["armor",5,11,0,"slimecore"],["weapon",5,10,0,"wolfclaw"],
-   ["weapon",4,16,0,"darkblade"],["weapon",4,16,0,"wolfclaw"],["armor",4,15,0,"golemheart"],
+   ["acc",5,12,0,"ghosteye"],["armor",5,11,0,"slimecore"],["weapon",5,10,0,"wolfclaw"]];
+  if(total<5)bag.push(["weapon",4,16,0,"darkblade"],["weapon",4,16,0,"wolfclaw"],["armor",4,15,0,"golemheart"],
    ["acc",4,12,0,"ghosteye"],["acc",4,11,3,"ghosteye"],["weapon",4,6,3,"wolfclaw"],
    ["armor",3,16,0,null],["armor",3,16,0,null],["acc",3,8,0,null],
-   ["acc",2,14,0,null],["acc",2,10,0,null]];
+   ["acc",2,14,0,null],["acc",2,10,0,null]);
   for(const b of bag)G.equip.bag.push(mk(b[0],b[1],b[2],b[3],b[4]));
   G.equip.iron+=500; G.camp.coins+=2000; /* 鐵片與佈置補償 */
   G._evaRestore220=true;
