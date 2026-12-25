@@ -34,7 +34,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   color:var(--txt);border-radius:9px;width:36px;height:32px;font-size:16px;cursor:pointer;}
 .iconBtn:active{transform:scale(.94);}
 @media(max-width:560px){#charName{font-size:15px}#charBest{font-size:11.5px}
- .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:31px;height:30px;font-size:14px}
+ .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:29px;height:30px;font-size:13.5px}
  #resBox{gap:4px}}
 /* 狀態列：戰鬥中只顯示第幾晚 */
 #statusBar{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:10px;z-index:19; /* v41 第幾晚移左下 */
@@ -246,6 +246,25 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #roomBtns .roomBtn{flex:1;}
 @media(max-width:560px){.roomBtn{padding:9px 8px;font-size:12.5px;white-space:nowrap;}
  #roomCodeInput{letter-spacing:2px;font-size:15px;}#chatPanel{padding:10px 10px calc(10px + env(safe-area-inset-bottom));}}
+/* v65 怪物圖鑑＋寵物 */
+#codexPanel{max-height:94dvh;}
+#codexGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.codexCell{background:var(--panel2);border:2px solid rgba(232,182,76,.4);border-radius:12px;
+  padding:6px 4px 7px;text-align:center;min-width:0;}
+.codexCell.gold{border-color:#ffd23e;box-shadow:0 0 10px rgba(255,210,62,.45);}
+.codexCell.active{border-color:#7dff8a;box-shadow:0 0 12px rgba(87,201,107,.7);}
+.codexCell.unlocked{cursor:pointer;}
+.codexCell canvas{display:block;margin:0 auto;width:64px;height:52px;}
+.codexName{font-size:13px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;}
+.codexKills{font-size:11.5px;font-weight:800;color:var(--gold2);}
+.codexBar{height:6px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden;margin:3px 4px;}
+.codexBar>i{display:block;height:100%;background:linear-gradient(90deg,#b45309,#ffd23e);border-radius:3px;}
+.codexBadges{font-size:11px;letter-spacing:2px;min-height:15px;}
+.codexBadges .off{opacity:.22;filter:grayscale(1);}
+.codexTitle{font-size:11px;font-weight:900;color:#ffd23e;min-height:14px;}
+.codexTrait{font-size:10.5px;color:var(--mut);line-height:1.35;min-height:28px;}
+.codexPet{font-size:11px;font-weight:900;color:#7dff8a;min-height:15px;}
+@media(min-width:760px){#codexGrid{grid-template-columns:repeat(4,1fr);}}
 #errBox{position:absolute;left:10px;right:10px;top:calc(150px + env(safe-area-inset-top));z-index:99;display:none;
   background:rgba(120,10,10,.96);border:2px solid #ff6b6b;border-radius:12px;padding:12px;font-size:13px;
   font-weight:700;line-height:1.5;word-break:break-all;}
@@ -255,11 +274,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v64</div>
+    <div id="verTag">v65</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
     <div id="resBox">
+      <button class="iconBtn" id="btnCodex" title="怪物圖鑑">📖</button>
       <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
       <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
       <button class="iconBtn" id="btnMute" title="音效開關">🔊</button>
@@ -346,6 +366,13 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
         </div>
       </div>
     </div>
+  </div></div>
+
+  <div class="panelWrap" id="codexWrap"><div class="panel" id="codexPanel">
+    <button class="closeX" data-close="codexWrap">✕</button>
+    <h2>📖 怪物圖鑑</h2>
+    <div class="sub">打滿 100 隻解鎖寵物（點格子出戰）・1000 隻稱號金框・10000 隻異色寵物</div>
+    <div id="codexGrid"></div>
   </div></div>
 
   <div class="panelWrap" id="pauseWrap"><div class="panel" id="pauseCard">
@@ -492,6 +519,264 @@ function enemyPoolForNight(night){
 }
 function newMonsterForNight(night){const pool=enemyPoolForNight(night);return pool[pool.length-1];}
 
+/* ================= v65 怪物圖鑑＋寵物 =================
+   圖鑑擊殺從 v65 起分種類累計（強化變體歸原種類）；100 解鎖寵物、1000 稱號金框、10000 異色。
+   寵物傷害＝主人普攻×25%×特色倍率×1.1^(寵物等級-1)，單擊上限＝主人普攻×1.5（防後期爆表）。
+   寵物經驗：寵物命中 +2、主人擊殺 +5；升級門檻 30×1.35^(等級-1)。 */
+const CODEX_GOALS=[100,1000,10000];
+const PET_TRAITS={
+ slime:{cd:1.2,mult:1,range:72,desc:"平衡型，穩定幫打"},
+ bat:{cd:0.65,mult:0.7,range:92,desc:"攻速快，連續啄擊"},
+ skeleton:{cd:1.3,mult:1.05,range:76,desc:"骨劍揮砍，傷害略高"},
+ spider:{cd:1.1,mult:0.85,range:96,slow:1.2,desc:"命中緩速怪物"},
+ orc:{cd:1.5,mult:1.3,range:72,desc:"重擊，傷害高"},
+ mage:{cd:1.4,mult:1.1,range:245,ranged:true,desc:"遠程法術攻擊"},
+ wolf:{cd:0.8,mult:0.8,range:92,desc:"快速撲咬"},
+ goblin:{cd:0.9,mult:0.85,range:86,desc:"靈活快攻"},
+ ghost:{cd:1.2,mult:1,range:9999,ranged:true,desc:"無視距離，隔空攻擊"},
+ gargoyle:{cd:2.2,mult:1.9,range:82,desc:"攻速慢，傷害最高"},
+ vampire:{cd:1.0,mult:1.05,range:92,leech:0.1,desc:"吸血回復主人"},
+ darkknight:{cd:1.6,mult:1.45,range:86,desc:"暗黑重劍，高傷害"},
+};
+function petTrait(type){return PET_TRAITS[type]||PET_TRAITS.slime;}
+function enemyDefByType(type){return ENEMY_TYPES.find(t=>t.type===type)||null;}
+function freshCodex(){
+ const cx={kills:{},seen:{},pets:{},activePet:null};
+ for(const t of ENEMY_TYPES){cx.kills[t.type]=0;cx.pets[t.type]={lv:1,exp:0};}
+ return cx;
+}
+function sanitizeCodex(raw){
+ const cx=freshCodex();
+ if(raw&&typeof raw==="object"){
+  for(const t of ENEMY_TYPES){
+   cx.kills[t.type]=clamp(Math.round(+((raw.kills||{})[t.type]))||0,0,99999999);
+   if((raw.seen||{})[t.type]||cx.kills[t.type]>0)cx.seen[t.type]=1;
+   const rp=(raw.pets||{})[t.type]||{};
+   cx.pets[t.type]={lv:clamp(Math.round(+rp.lv)||1,1,999),
+    exp:clamp(Math.round(+rp.exp)||0,0,100000000)};
+  }
+  if(raw.activePet&&cx.kills[raw.activePet]>=100)cx.activePet=raw.activePet;
+ }
+ return cx;
+}
+function ensureCodex(){
+ if(!G.codex||typeof G.codex!=="object")G.codex=freshCodex();
+ else G.codex=sanitizeCodex(G.codex);
+ return G.codex;
+}
+function codexKills(type){return (G.codex&&G.codex.kills[type])||0;}
+function petUnlocked(type){return codexKills(type)>=100;}
+function petShiny(type){return codexKills(type)>=10000;}
+function petExpNeed(lv){return Math.round(30*Math.pow(1.35,Math.max(1,lv)-1));}
+function petDamage(ownerAtk,type,lv){
+ const raw=ownerAtk*0.25*petTrait(type).mult*Math.pow(1.1,Math.max(1,lv)-1);
+ return Math.min(raw,ownerAtk*1.5); /* 上限：單擊不超過主人普攻 1.5 倍 */
+}
+function markSeen(type){
+ if(!enemyDefByType(type))return;
+ ensureCodex();
+ if(!G.codex.seen[type])G.codex.seen[type]=1;
+}
+function recordCodexKill(type,count){
+ const def=enemyDefByType(type); if(!def)return;
+ ensureCodex(); markSeen(type);
+ const before=G.codex.kills[type];
+ G.codex.kills[type]=before+Math.max(1,Math.round(count)||1);
+ const after=G.codex.kills[type];
+ for(const goal of CODEX_GOALS){
+  if(before<goal&&after>=goal){
+   if(goal===100)toast("🐾 圖鑑成就："+def.name+" 打滿 100 隻，解鎖寵物！到 📖 圖鑑點它出戰",5200);
+   else if(goal===1000)toast("🏆 圖鑑成就："+def.name+" 打滿 1000 隻，獲得稱號「"+def.name+"殺手」！",5200);
+   else toast("✨ 圖鑑成就："+def.name+" 打滿 10000 隻，寵物變異色！",5200);
+   SFX.fanfare();
+  }
+ }
+ if(G.codex.activePet===type)syncLocalPet(); /* 10000 異色即時套用到出戰寵物 */
+ if($("codexWrap")&&$("codexWrap").classList.contains("open"))refreshCodexPanel();
+}
+function addPetExp(type,amount){
+ if(!type||!(amount>0))return 0;
+ ensureCodex();
+ const pet=G.codex.pets[type]; if(!pet)return 0;
+ pet.exp+=amount; let ups=0;
+ while(pet.exp>=petExpNeed(pet.lv)){
+  pet.exp-=petExpNeed(pet.lv); pet.lv++; ups++;
+  const def=enemyDefByType(type);
+  toast("🐾 寵物"+(def?def.name:"")+" 升到 Lv"+pet.lv+"！傷害 ×1.1",3600);
+  SFX.fanfare();
+ }
+ if(ups&&heroes[0].pet&&heroes[0].pet.type===type)heroes[0].pet.lv=pet.lv;
+ return ups;
+}
+function makePet(type,lv,shiny,x,y){
+ const def=enemyDefByType(type)||ENEMY_TYPES[0];
+ return {type:type,name:def.name,lv:Math.max(1,Math.round(+lv)||1),exp:0,shiny:!!shiny,
+  x:x||CX,y:y||CY+95,tx:x||CX,ty:y||CY+95,face:1,walkPhase:rnd(0,9),moving:false,
+  atkCd:0.4,atkAnim:0,hurtFlash:0,r:def.r,range:petTrait(type).range,noBar:true,
+  elite:false,boss:false,tint:shiny?"#ffd23e":null,variant:0,hp:1,maxHp:1,dead:false,stun:0,lockHero:null};
+}
+function syncLocalPet(){
+ const h=heroes[0]; if(!h)return null;
+ ensureCodex();
+ const type=G.codex.activePet;
+ if(!type||!petUnlocked(type)){h.pet=null;return null;}
+ const rec=G.codex.pets[type];
+ if(!h.pet||h.pet.type!==type)
+  h.pet=makePet(type,rec.lv,petShiny(type),h.x-34,h.y+10);
+ else{h.pet.lv=rec.lv;h.pet.shiny=petShiny(type);h.pet.tint=h.pet.shiny?"#ffd23e":null;}
+ return h.pet;
+}
+function setActivePet(type){
+ ensureCodex();
+ if(type&&!petUnlocked(type)){toast("還沒解鎖：打滿 100 隻才能當寵物",3000);return false;}
+ G.codex.activePet=(G.codex.activePet===type)?null:type;
+ syncLocalPet(); save(); refreshCodexPanel();
+ const def=type?enemyDefByType(type):null;
+ toast(G.codex.activePet?("🐾 "+def.name+" 出戰！跟在你身邊幫打"):"🐾 已取消出戰寵物",3000);
+ SFX.click();
+ return true;
+}
+function refreshCodexPanel(){
+ const grid=$("codexGrid"); if(!grid)return;
+ ensureCodex();
+ grid.textContent="";
+ for(const def of ENEMY_TYPES){
+  const type=def.type,kills=G.codex.kills[type],seen=!!G.codex.seen[type];
+  const unlocked=kills>=100,rec=G.codex.pets[type];
+  const cell=document.createElement("div");
+  cell.className="codexCell"+(kills>=1000?" gold":"")+(unlocked?" unlocked":"")
+   +(G.codex.activePet===type?" active":"");
+  cell.dataset.type=type;
+  const cv=document.createElement("canvas"); cv.width=72; cv.height=56;
+  cell.appendChild(cv);
+  const nm=document.createElement("div"); nm.className="codexName";
+  nm.textContent=seen?def.name:"？？？"; cell.appendChild(nm);
+  const kl=document.createElement("div"); kl.className="codexKills";
+  const next=CODEX_GOALS.find(g=>kills<g);
+  kl.textContent="擊殺 "+kills+(next?(" / "+next):"・全成就");
+  cell.appendChild(kl);
+  const bar=document.createElement("div"); bar.className="codexBar";
+  const fill=document.createElement("i");
+  const prev=next===100?0:(next===1000?100:(next===10000?1000:10000));
+  fill.style.width=(next?clamp((kills-prev)/(next-prev)*100,0,100):100)+"%";
+  bar.appendChild(fill); cell.appendChild(bar);
+  const badges=document.createElement("div"); badges.className="codexBadges";
+  badges.innerHTML=CODEX_GOALS.map((g,i)=>
+   '<span class="'+(kills>=g?"":"off")+'">'+["🐾","🏆","✨"][i]+"</span>").join("");
+  cell.appendChild(badges);
+  const title=document.createElement("div"); title.className="codexTitle";
+  title.textContent=kills>=1000?(def.name+"殺手"):""; cell.appendChild(title);
+  const trait=document.createElement("div"); trait.className="codexTrait";
+  trait.textContent=seen?petTrait(type).desc:"尚未遇見"; cell.appendChild(trait);
+  const petLine=document.createElement("div"); petLine.className="codexPet";
+  if(unlocked){
+   petLine.textContent=(G.codex.activePet===type?"✅ 出戰中・":"🐾 點我出戰・")
+    +"Lv"+rec.lv+"（"+rec.exp+"/"+petExpNeed(rec.lv)+"）"+(kills>=10000?" ✨異色":"");
+  }else petLine.textContent="打滿 100 解鎖寵物";
+  cell.appendChild(petLine);
+  if(unlocked)cell.addEventListener("click",()=>{audio();setActivePet(type);});
+  grid.appendChild(cell);
+  /* 用既有怪物繪製函式畫小圖；未遇見剪影、異色色相偏移＋金圈 */
+  try{
+   const g=cv.getContext("2d");
+   const fake=makePet(type,rec.lv,kills>=10000,36,50);
+   fake.walkPhase=1.3;
+   if(!seen){try{g.filter="brightness(0) opacity(0.5)";}catch(e){}}
+   else if(kills>=10000){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
+   g.save(); g.translate(36,50); g.scale(0.85,0.85); g.translate(-36,-50);
+   drawMonster(g,fake);
+   g.restore();
+   try{g.filter="none";}catch(e){}
+  }catch(e){}
+ }
+}
+/* 寵物經驗歸屬：自己的直接進存檔；遠端隊友的彙總送回本人（房主端同步其寵物等級） */
+function awardPetExp(hero,amount){
+ if(!hero||!hero.pet||!(amount>0))return;
+ if(MP.active&&MP.isHost&&hero.mpOwner&&hero.mpOwner!==CHAT_PID){
+  if(!MP.codexQ[hero.mpOwner])MP.codexQ[hero.mpOwner]={kills:{},petExp:0};
+  MP.codexQ[hero.mpOwner].petExp+=amount;
+  const p=hero.pet; p.exp=(p.exp||0)+amount;
+  while(p.exp>=petExpNeed(p.lv)){p.exp-=petExpNeed(p.lv);p.lv++;}
+ }else addPetExp(hero.pet.type,amount);
+}
+function updatePets(dt){
+ for(const h of activeHeroes()){
+  const p=h.pet; if(!p)continue;
+  p.atkCd=Math.max(0,(p.atkCd||0)-dt);
+  p.atkAnim=Math.max(0,(p.atkAnim||0)-dt);
+  if(h.downed){p.moving=false;continue;}
+  const trait=petTrait(p.type);
+  /* 目標：主人鎖定的怪優先；否則最近的衝營火未鎖怪；再否則附近未鎖怪 */
+  let target=null;
+  if(phase==="night"&&dawnTimer<=0){
+   if(h.lock&&!h.lock.dead)target=h.lock;
+   else{
+    let bd=1e18;
+    for(const e of enemies){
+     if(e.dead||e.lockHero)continue;
+     const d=Math.hypot(e.x-p.x,e.y-p.y);
+     const score=isHittingFire(e)?d:d+400;
+     if(score<bd){bd=score;target=e;}
+    }
+    if(target&&Math.hypot(target.x-h.x,target.y-h.y)>340&&trait.range<900)target=null;
+   }
+  }
+  /* 移動：戰鬥時靠近目標到射程（不離主人太遠），平時跟在主人身側 */
+  let gx=h.x-h.face*36,gy=h.y+12;
+  if(target&&trait.range<200){
+   const td=Math.hypot(target.x-p.x,target.y-p.y)||1;
+   const want=Math.max(34,trait.range*0.8);
+   if(td>want){gx=target.x-(target.x-p.x)/td*want;gy=target.y-(target.y-p.y)/td*want;}
+   else{gx=p.x;gy=p.y;}
+   const hd=Math.hypot(gx-h.x,gy-h.y);
+   if(hd>200){gx=h.x+(gx-h.x)/hd*200;gy=h.y+(gy-h.y)/hd*200;}
+  }
+  const dx=gx-p.x,dy=gy-p.y,gd=Math.hypot(dx,dy);
+  if(gd>6){
+   const sp=Math.min(185,60+gd*2.2);
+   p.x+=dx/gd*Math.min(gd,sp*dt); p.y+=dy/gd*Math.min(gd,sp*dt);
+   p.moving=true; p.walkPhase+=dt*6;
+   if(Math.abs(dx)>4)p.face=dx>=0?1:-1;
+  }else p.moving=false;
+  if(target)p.face=target.x>=p.x?1:-1;
+  /* 攻擊 */
+  if(target&&phase==="night"&&p.atkCd<=0){
+   const td=Math.hypot(target.x-p.x,target.y-p.y);
+   if(td<=trait.range+target.r){
+    p.atkCd=trait.cd; p.atkAnim=0.3;
+    const dmg=petDamage(heroDerived(h).atk,p.type,p.lv);
+    awardPetExp(h,2); /* 寵物命中 +2 經驗 */
+    if(trait.slow&&!target.dead)target.slow=Math.max(target.slow||0,trait.slow);
+    spawnParticles(target.x,target.y-14,p.shiny?"#ffd23e":"#b7e4a8",5,120,0.35,3);
+    damageEnemy(target,dmg,!!trait.ranged,false,0,h,true); /* 不累積主人屬性成長；擊殺歸主人 */
+    if(trait.leech&&!h.downed){
+     const d=heroDerived(h);
+     h.hp=clamp(h.hp+dmg*trait.leech,0,d.maxHp);
+    }
+   }
+  }
+ }
+}
+function drawPetUnit(g,h){
+ const p=h.pet;
+ if(!p||h.downed)return;
+ const fake=Object.assign({},p,{x:p.x,y:p.y,r:p.r});
+ g.save();
+ g.translate(p.x,p.y); g.scale(0.6,0.6); g.translate(-p.x,-p.y); /* 縮小呈現約怪物 60% */
+ if(p.shiny){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
+ try{drawMonster(g,fake);}catch(e){
+  g.fillStyle="#7dff8a";g.beginPath();g.arc(p.x,p.y-10,7,0,7);g.fill();
+ }
+ try{g.filter="none";}catch(e){}
+ g.restore();
+ if(p.shiny){ /* 異色金色光暈 */
+  g.save();g.strokeStyle="rgba(255,210,62,0.85)";g.lineWidth=2;
+  g.beginPath();g.ellipse(p.x,p.y+2,p.r*0.95,p.r*0.4,0,0,7);g.stroke();g.restore();
+ }
+}
+
+
 /* ---------- 狀態 ---------- */
 function freshAttrs(){return {str:1,agi:1,int:1,def:1};}
 function freshProgress(){return {str:0,agi:0,int:0,def:0};}
@@ -501,7 +786,7 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,
-  kills:0,deaths:0,version:64,v15Migrated:true,v16Migrated:true};
+  kills:0,deaths:0,version:65,codex:freshCodex(),v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -526,7 +811,7 @@ function heroByKey(key){return heroes.find(h=>h.key===key)||heroes[0];}
 /* v64 多人戰鬥（房主權威）：MP.active 時 activeHeroes 為全隊；單機永遠只有 heroes[0]。
    遠端角色帶 mpAttrs/mpProg（房主端模擬用），絕不寫入自己的 G 存檔。 */
 const MP={active:false,isHost:false,session:null,heroes:[],playerCount:1,teamKills:0,myKills:0,
- growthQ:{},killQ:{},snapT:null,growthT:null,inputT:0,lastInputSig:"",hostPaused:false,
+ growthQ:{},killQ:{},codexQ:{},snapT:null,growthT:null,inputT:0,lastInputSig:"",hostPaused:false,
  pendingStart:null,profiles:{},ended:false,guestOverShown:false,lastSnapAt:0};
 function isSolo(){return !MP.active;}
 function activeHeroes(){return MP.active&&MP.heroes.length?MP.heroes:[heroes[0]];}
@@ -676,6 +961,7 @@ function placeHeroesAtGuard(){
   h.vx=h.vy=0; h.target=null;
   h.face=h.x>=fire.x?1:-1;
  });
+ for(const h of list)if(h.pet){h.pet.x=h.x-36;h.pet.y=h.y+12;h.pet.tx=h.pet.x;h.pet.ty=h.pet.y;}
  teamCenter.x=heroes[0].x; teamCenter.y=heroes[0].y;
 }
 
@@ -687,7 +973,8 @@ function save(){
   mergeSoloAttrs(); /* v60 單人成長鏡像回三槽位，雲端分數不倒退 */
   for(const h of heroes){clampHeroStats(h);G.heroHp[h.key]=Math.round(h.hp);G.heroMp[h.key]=Math.round(h.mp);
    G.classesBy[h.key]=h.cls;}
-  G.version=64; G.v15Migrated=true; G.v16Migrated=true;
+  ensureCodex();
+  G.version=65; G.v15Migrated=true; G.v16Migrated=true;
   const out=Object.assign({},G);
   delete out._migrateNote; delete out.level; delete out.exp; delete out.gold;
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
@@ -736,6 +1023,7 @@ function load(){
   const oldGold=Math.max(0,Math.round(+sv.gold)||0);
   delete G.potions; /* v23 起舊存檔欄位忽略 */
   G.autoCast=!!sv.autoCast;
+  G.codex=sanitizeCodex(sv.codex); /* v65 舊存檔無圖鑑欄位→全新圖鑑 */
   G.kills=Math.max(0,Math.round(+G.kills)||0);
   G.deaths=Math.max(0,Math.round(+G.deaths)||0);
   G.bestNight=clamp(Math.round(+G.bestNight)||0,0,9999);
@@ -811,7 +1099,7 @@ function load(){
   delete G.hp; delete G.mp; delete G.level; delete G.exp; delete G.fireLv;
   delete G.fireHp; delete G.shield; delete G.depth; delete G.maxDepth;
   delete G.skillsOwned; delete G.skillsEquipped;
-  G.version=63; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
+  G.version=65; G.v15Migrated=true; G.v16Migrated=true; delete G.v12Migrated;
   /* 每次載入都是新的一輪：第 1 晚白天、角色與火焰全滿 */
   G.night=1; phase="day"; dawnTimer=0;
   fire.hp=fireMax();
@@ -819,6 +1107,7 @@ function load(){
    const dv=heroDerived(h);
    h.hp=dv.maxHp; h.mp=dv.maxMp; h.shield=0; h.cds=[0,0]; h.downed=false; h.target=null;
   }
+  syncLocalPet();
   placeHeroesAtGuard();
   if(migratedNow&&G.created) save();
   return !!G.created;
@@ -989,6 +1278,8 @@ function progressScore(d){
  const pb=d.progBy||{};
  for(const k of ["c1","c2","c3"]){const a=pb[k]||{};
   sc+=((+a.str||0)+(+a.agi||0)+(+a.int||0)+(+a.def||0))/100;}
+ const cx=sanitizeCodex(d.codex);
+ for(const t of ENEMY_TYPES)sc+=cx.kills[t.type]+cx.pets[t.type].lv*50;
  return sc;}
 /* 逐項取最高合併：空白/未創角永遠贏不了有進度的，任何一邊都不倒退 */
 function mergeProgressData(local,cloud){
@@ -1012,6 +1303,21 @@ function mergeProgressData(local,cloud){
  out.bestNight=Math.max(Math.round(+out.bestNight)||0,Math.round(+cloud.bestNight)||0);
  out.kills=Math.max(Math.round(+out.kills)||0,Math.round(+cloud.kills)||0);
  out.deaths=Math.max(Math.round(+out.deaths)||0,Math.round(+cloud.deaths)||0);
+ /* v65 圖鑑合併：擊殺取最高、已遇過 OR、寵物等級取高（同級經驗取高）、出戰取進度較高邊 */
+ const lcx=sanitizeCodex(local.codex),ccx=sanitizeCodex(cloud.codex),mcx=freshCodex();
+ for(const t of ENEMY_TYPES){
+  mcx.kills[t.type]=Math.max(lcx.kills[t.type],ccx.kills[t.type]);
+  if(lcx.seen[t.type]||ccx.seen[t.type]||mcx.kills[t.type]>0)mcx.seen[t.type]=1;
+  const lp=lcx.pets[t.type],cp=ccx.pets[t.type];
+  mcx.pets[t.type]=cp.lv>lp.lv?{lv:cp.lv,exp:cp.exp}
+   :(lp.lv>cp.lv?{lv:lp.lv,exp:lp.exp}:{lv:lp.lv,exp:Math.max(lp.exp,cp.exp)});
+ }
+ const preferCloud=progressScore(cloud)>progressScore(local);
+ mcx.activePet=preferCloud?ccx.activePet:lcx.activePet;
+ if(!mcx.activePet||mcx.kills[mcx.activePet]<100)
+  mcx.activePet=(preferCloud?lcx.activePet:ccx.activePet);
+ if(mcx.activePet&&mcx.kills[mcx.activePet]<100)mcx.activePet=null;
+ out.codex=mcx;
  out.created=true;
  if(progressScore(cloud)>progressScore(local)){
   if(cloud.name)out.name=cloud.name;
@@ -1316,6 +1622,7 @@ function spawnEnemyItem(item){
  const x=clamp(CX+Math.cos(a)*515,36,WORLD-36);
  const y=clamp(CY+Math.sin(a)*515,36,WORLD-36);
  const e=makeEnemy(item.def,x,y,item.night||G.night,item.elite,item.boss); /* v47 每批怪用自己那晚的強度 */
+ markSeen(e.type); /* v65 圖鑑：遇見標記 */
  enemies.push(e);
  spawnParticles(x,y-16,item.boss?"#ffd23e":"#b07fe8",item.boss?36:14,170,0.6,4);
  if(item.boss) banner("👑 首領來襲！","擊敗它，守住營火",2400);
@@ -1525,12 +1832,18 @@ function damageEnemy(e,raw,magic,crit,knock,srcHero,noGrowth){
 function killEnemy(e){
  if(e.dead) return;
  e.dead=true; nightKills++;
+ const ownerHero=(e.lastSrc&&activeHeroes().includes(e.lastSrc))?e.lastSrc:heroes[0];
  if(MP.active&&MP.isHost){
   MP.teamKills++; runKills=MP.teamKills;
   const owner=e.lastSrc&&e.lastSrc.mpOwner;
-  if(owner===CHAT_PID||!owner){G.kills++;MP.myKills++;}
-  else MP.killQ[owner]=(MP.killQ[owner]||0)+1;
- }else{G.kills++; runKills++;}
+  if(owner===CHAT_PID||!owner){G.kills++;MP.myKills++;recordCodexKill(e.type,1);}
+  else{
+   MP.killQ[owner]=(MP.killQ[owner]||0)+1;
+   if(!MP.codexQ[owner])MP.codexQ[owner]={kills:{},petExp:0};
+   MP.codexQ[owner].kills[e.type]=(MP.codexQ[owner].kills[e.type]||0)+1;
+  }
+ }else{G.kills++; runKills++;recordCodexKill(e.type,1);}
+ if(ownerHero&&ownerHero.pet)awardPetExp(ownerHero,5); /* 主人擊殺：出戰寵物 +5 經驗 */
  spawnParticles(e.x,e.y-12,e.boss?"#ffd23e":"#e0653a",e.boss?46:20,210,0.8,4.5);
  SFX.die();
  for(const h of activeHeroes()){if(h.target===e)h.target=null;if(h.lock===e)h.lock=null;} if(e.lockHero)e.lockHero=null; /* v30 怪死解除鎖定 */
@@ -2054,6 +2367,7 @@ function update(dt){
   }
  }
 
+ updatePets(dt); /* v65 寵物跟隨＋自動攻擊（白天跟隨、夜晚幫打） */
  /* 自動施法：每 0.15 秒檢查一次（暫停/黎明過場/無目標時不空放） */
  autoCastT-=dt;
  if(autoCastT<=0){autoCastT=0.15;autoCastCheck();}
@@ -2713,6 +3027,7 @@ function drawMonster(g,e){
   }
  }
  g.restore();
+ if(e.noBar)return; /* v65 寵物/圖鑑小圖不畫血條 */
  /* 血條（不顯示名字） */
  const w=Math.max(30,e.r*1.5),hpP=clamp(e.hp/e.maxHp,0,1);
  const by=e.y-((e.type==="bat"||e.type==="ghost")?86:(e.boss?118:84))*s;
@@ -2988,6 +3303,8 @@ function drawWorld(g,w,h){
   }});
  }
  for(const h of activeHeroes()) drawList.push({y:h.y,fn:()=>drawHeroUnit(g,h)}); /* v60 只畫單人 */
+ for(const h of activeHeroes()) if(h.pet&&!h.downed)
+  drawList.push({y:h.pet.y-1,fn:()=>drawPetUnit(g,h)}); /* v65 寵物（白天大廳也跟隨） */
  drawList.push({y:fire.y-130,fn:()=>drawFlame(g)});
  /* v30 鎖定提示：角色與鎖定怪之間淡色虛線＋怪腳下金圈 */
  if(phase==="night"){
@@ -3118,6 +3435,7 @@ function openPanel(id){
  if(id==="infoWrap") refreshInfo();
  if(id==="pauseWrap") refreshPausePanel();
  if(id==="chatWrap") refreshChatPanel();
+ if(id==="codexWrap") refreshCodexPanel();
 }
 
 /* ---------- 主迴圈（單一 rAF＋看門狗備援＋錯誤浮層） ---------- */
@@ -3174,6 +3492,7 @@ function bindUI(){
  $("btnPauseCultivate").addEventListener("click",()=>{audio();cultivateReturnToPause=true;openPanel("cultivateWrap");});
  $("btnSurrender").addEventListener("click",()=>{audio();surrender();});
  $("btnInfo").addEventListener("click",()=>{audio();openPanel("infoWrap");});
+ $("btnCodex").addEventListener("click",()=>{audio();openPanel("codexWrap");});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
  $("btnMute").addEventListener("click",()=>{
   G.muted=!G.muted; refreshHUD(); save();
@@ -3197,7 +3516,7 @@ function bindUI(){
    storageCleared=localStorage.getItem(SAVE_KEY)===null&&localStorage.getItem(SAVE_BAK_KEY)===null;
   }catch(e){storageCleared=false;}
   G=defaultState(); G.muted=muted;
-  syncHeroClasses(); buildHUD();
+  syncHeroClasses(); syncLocalPet(); buildHUD(); /* v65 刪檔清圖鑑與寵物 */
   enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
   spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
   phase="day"; dawnTimer=0; paused=false; input.x=0; input.y=0;
@@ -3232,7 +3551,7 @@ function startGame(){
   /* 防禦：未創角一律從全新狀態開始，只保留輸入名字與靜音設定，舊屬性/進度不得帶入 */
   const muted=!!G.muted;
   G=defaultState(); G.muted=muted;
-  syncHeroClasses(); buildHUD();
+  syncHeroClasses(); syncLocalPet(); buildHUD();
   enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
   spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
  }
@@ -3260,7 +3579,7 @@ function init(){
  const hasSave=load();
  syncHeroClasses(); buildHUD();
  if(!hasSave){
-  G=defaultState(); syncHeroClasses(); buildHUD();
+  G=defaultState(); syncHeroClasses(); syncLocalPet(); buildHUD();
   $("deletedNote").classList.remove("show");
   fire.hp=fireMax();
   for(const h of activeHeroes()){const d=heroDerived(h);h.hp=d.maxHp;h.mp=d.maxMp;}
@@ -3301,7 +3620,10 @@ const CHAT_PID=chatPlayerId();
 function chatIdentity(extra){
  const cls=(G.classesBy&&G.classesBy.c1)||"warrior";
  const a=(G.attrsBy&&G.attrsBy.c1)||freshAttrs(),pr=(G.progBy&&G.progBy.c1)||freshProgress();
+ ensureCodex();
  return Object.assign({pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:cls,
+  pet:G.codex.activePet&&petUnlocked(G.codex.activePet)
+   ?{t:G.codex.activePet,lv:G.codex.pets[G.codex.activePet].lv,sh:petShiny(G.codex.activePet)?1:0}:null,
   best:Math.max(0,Math.round(+G.bestNight)||0),
   a:[a.str,a.agi,a.int,a.def],p:[pr.str,pr.agi,pr.int,pr.def],auto:!!G.autoCast},extra||{});
 }
@@ -3657,9 +3979,12 @@ function initChat(){
    成長按 owner 彙總每秒送回，本人只套用自己的，絕不串檔。 */
 function mpProfile(){
  const a=G.attrsBy.c1,p=G.progBy.c1;
+ ensureCodex();
  return {pid:CHAT_PID,name:(G.name||"勇者").slice(0,10),cls:G.classesBy.c1,
   a:[a.str,a.agi,a.int,a.def],p:[p.str,p.agi,p.int,p.def],
-  best:G.bestNight,auto:!!G.autoCast};
+  best:G.bestNight,auto:!!G.autoCast,
+  pet:G.codex.activePet&&petUnlocked(G.codex.activePet)
+   ?{t:G.codex.activePet,lv:G.codex.pets[G.codex.activePet].lv,sh:petShiny(G.codex.activePet)?1:0}:null};
 }
 function mpSanitizeProfile(m){
  if(!m||!m.pid)return null;
@@ -3669,7 +3994,9 @@ function mpSanitizeProfile(m){
   cls:CLASS_BY_ID[m.cls]?m.cls:"warrior",
   a:[cl(a[0],1,999),cl(a[1],1,999),cl(a[2],1,999),cl(a[3],1,999)],
   p:[cl(p[0],0,1e7),cl(p[1],0,1e7),cl(p[2],0,1e7),cl(p[3],0,1e7)],
-  best:cl(m.best,0,9999),auto:!!m.auto};
+  best:cl(m.best,0,9999),auto:!!m.auto,
+  pet:(m.pet&&enemyDefByType(m.pet.t))
+   ?{t:m.pet.t,lv:cl(m.pet.lv,1,999),sh:m.pet.sh?1:0}:null};
 }
 function mpMakeHero(prof,idx){
  const mine=prof.pid===CHAT_PID;
@@ -3688,6 +4015,7 @@ function mpMakeHero(prof,idx){
   h.mpProg={str:prof.p[0],agi:prof.p[1],int:prof.p[2],def:prof.p[3]};
  }
  const d=heroDerived(h); h.hp=d.maxHp; h.mp=d.maxMp;
+ h.pet=prof.pet?makePet(prof.pet.t,prof.pet.lv,!!prof.pet.sh,h.x-36,h.y+12):null; /* v65 每人帶自己的寵物 */
  return h;
 }
 function mpEnterBattle(players,isHost,session){
@@ -3696,7 +4024,7 @@ function mpEnterBattle(players,isHost,session){
  MP.active=true; MP.isHost=!!isHost; MP.session=session; MP.ended=false;
  MP.guestOverShown=false; MP.hostPaused=false; paused=false;
  MP.playerCount=profs.length; MP.teamKills=0; MP.myKills=0;
- MP.growthQ={}; MP.killQ={}; MP.profiles={};
+ MP.growthQ={}; MP.killQ={}; MP.codexQ={}; MP.profiles={};
  MP.heroes=profs.map((p,i)=>mpMakeHero(p,i));
  /* 守衛站位（弧線分散） */
  MP.heroes.forEach((h,i)=>{
@@ -3728,6 +4056,7 @@ function mpExitBattleState(){
  MP.playerCount=1; MP.hostPaused=false; MP.pendingStart=null;
  heroes[0].idx=0; heroes[0].mpOwner=null; heroes[0].mpName=null;
  heroes[0].mpAttrs=null; heroes[0].mpProg=null; heroes[0].guardX=undefined;
+ syncLocalPet(); /* v65 回單機：寵物依自己圖鑑 */
  syncHeroClasses(); buildHUD();
 }
 function mpReturnToLobby(title,sub){
@@ -3790,11 +4119,13 @@ function mpSendSnapshot(){
   players:MP.heroes.map(h=>({pid:h.mpOwner,name:h.mpName,cls:h.cls,
    a:h.mpAttrs?[h.mpAttrs.str,h.mpAttrs.agi,h.mpAttrs.int,h.mpAttrs.def]
      :[G.attrsBy.c1.str,G.attrsBy.c1.agi,G.attrsBy.c1.int,G.attrsBy.c1.def],
-   p:[0,0,0,0],best:G.bestNight,auto:!!h.mpAuto})),
+   p:[0,0,0,0],best:G.bestNight,auto:!!h.mpAuto,
+   pet:h.pet?{t:h.pet.type,lv:h.pet.lv,sh:h.pet.shiny?1:0}:null})),
   h:MP.heroes.map(h=>[h.mpOwner,Math.round(h.x),Math.round(h.y),
    Math.round(h.hp*10),Math.round(h.mp),h.face,h.moving?1:0,h.downed?1:0,
    Math.round(h.atkAnim*10),Math.round(h.cds[0]*10),Math.round(h.cds[1]*10),
-   Math.round((h.shield||0)*10),h.lock?h.lock.id:0]),
+   Math.round((h.shield||0)*10),h.lock?h.lock.id:0,
+   h.pet?[h.pet.type,h.pet.lv,h.pet.shiny?1:0,Math.round(h.pet.x),Math.round(h.pet.y),h.pet.face]:null]),
   e:enemies.filter(e=>!e.dead).map(e=>[e.id,e.type,Math.round(e.x),Math.round(e.y),
    Math.round(clamp(e.hp/e.maxHp,0,1)*100),e.face,
    e.lockHero?heroIdx[e.lockHero.mpOwner]:-1,e.elite?1:0,e.boss?1:0,
@@ -3806,11 +4137,12 @@ function mpSendSnapshot(){
 }
 function mpFlushGrowth(){
  if(!MP.active||!MP.isHost)return;
- const owners=new Set([...Object.keys(MP.growthQ),...Object.keys(MP.killQ)]);
+ const owners=new Set([...Object.keys(MP.growthQ),...Object.keys(MP.killQ),...Object.keys(MP.codexQ)]);
  if(!owners.size)return;
  const data={};
- for(const pid of owners)data[pid]={g:MP.growthQ[pid]||{},k:MP.killQ[pid]||0};
- MP.growthQ={}; MP.killQ={};
+ for(const pid of owners)data[pid]={g:MP.growthQ[pid]||{},k:MP.killQ[pid]||0,
+  cx:MP.codexQ[pid]||null};
+ MP.growthQ={}; MP.killQ={}; MP.codexQ={};
  chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_growth",
   {pid:CHAT_PID,s:MP.session,data:data,tk:MP.teamKills,night:G.night});
 }
@@ -3822,6 +4154,10 @@ function mpApplyGrowth(data){
   for(const k of Object.keys(mine.g||{}))
    if(["str","agi","int","def"].includes(k))addGrowth(heroes[0],k,mine.g[k]);
   if(mine.k>0){G.kills+=mine.k;MP.myKills+=mine.k;}
+  if(mine.cx){ /* v65 圖鑑擊殺與寵物經驗只套用自己的 */
+   for(const t of Object.keys(mine.cx.kills||{}))recordCodexKill(t,mine.cx.kills[t]);
+   if(mine.cx.petExp>0&&G.codex.activePet)addPetExp(G.codex.activePet,mine.cx.petExp);
+  }
   save(); refreshCultivatePanel();
  }
 }
@@ -3868,6 +4204,16 @@ function mpGuestUpdate(dt){
    if(h.moving)h.walkPhase+=dt*5;
   }
  }
+ for(const h of MP.heroes){ /* v65 客人寵物插值 */
+  const p=h.pet; if(!p)continue;
+  p.atkAnim=Math.max(0,(p.atkAnim||0)-dt);
+  if(p.tx!==undefined&&!h.downed){
+   const ox=p.x,oy=p.y;
+   p.x=lerp(p.x,p.tx,blend); p.y=lerp(p.y,p.ty,blend);
+   p.moving=Math.hypot(p.x-ox,p.y-oy)>0.3;
+   if(p.moving)p.walkPhase+=dt*6;
+  }
+ }
  teamCenter.x=heroes[0].x; teamCenter.y=heroes[0].y;
  for(const e of enemies){
   e.hurtFlash=Math.max(0,(e.hurtFlash||0)-dt);
@@ -3912,6 +4258,13 @@ function mpGuestApplySnapshot(snap){
   if(row[8]>0)h.atkAnim=Math.max(h.atkAnim,row[8]/10);
   h.cds[0]=row[9]/10; h.cds[1]=row[10]/10; h.shield=row[11]/10;
   h.mpLockId=row[12]||0;
+  const pr=row[13];
+  if(pr&&enemyDefByType(pr[0])){
+   if(!h.pet||h.pet.type!==pr[0])h.pet=makePet(pr[0],pr[1],!!pr[2],pr[3],pr[4]);
+   h.pet.lv=pr[1]; h.pet.shiny=!!pr[2]; h.pet.tint=h.pet.shiny?"#ffd23e":null;
+   h.pet.tx=pr[3]; h.pet.ty=pr[4]; h.pet.face=pr[5]||1;
+   if(Math.hypot(h.pet.x-h.pet.tx,h.pet.y-h.pet.ty)>300){h.pet.x=h.pet.tx;h.pet.y=h.pet.ty;}
+  }else h.pet=null;
   if(h.downed&&!wasDown)spawnParticles(h.x,h.y-16,"#e5484d",20,180,0.7,4);
  }
  /* 怪物同步：以 id 對應，保留物件做插值 */
@@ -3937,6 +4290,7 @@ function mpGuestApplySnapshot(snap){
   e.elite=!!row[7]; e.boss=!!row[8]; e.tint=row[9]||null; e.variant=row[10]||0;
   e.r=row[11]||e.r;
   e.lockHero=(row[6]>=0&&MP.heroes[row[6]])?MP.heroes[row[6]]:null;
+  markSeen(e.type); /* v65 客人圖鑑遇見標記 */
   next.push(e);
  }
  enemies=next;
@@ -4082,13 +4436,15 @@ window.__game={
  chat:CHAT,chatConnect,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
  MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpProfile,
  mpReturnToLobby,mpGuestLeaveBattle,mpRemovePlayer,castSkillHero,heroDerived,chatPresenceMembers,chatBroadcast,
+ PET_TRAITS,CODEX_GOALS,freshCodex,sanitizeCodex,ensureCodex,recordCodexKill,addPetExp,petDamage,petExpNeed,
+ petUnlocked,petShiny,setActivePet,syncLocalPet,refreshCodexPanel,updatePets,drawPetUnit,drawMonster,markSeen,
 };
 </script>
 <script>
 /* v57 自動更新檢查：抓最新版比對，有新版自動重新整理一次，避免手機快取卡舊版 */
 (function(){try{
  if(location.protocol.indexOf("http")!==0)return;
- var cur=64,guard="fcUpd"+cur;
+ var cur=65,guard="fcUpd"+cur;
  if(sessionStorage.getItem(guard))return;
  fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
   var m=t.match(/id="verTag">v(\d+)/);
