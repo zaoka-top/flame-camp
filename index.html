@@ -594,7 +594,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.08</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.09</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -774,13 +774,174 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 </div>
 <script>
 "use strict";
+/* ================= 語言選擇（2.09：繁體中文／Bahasa Indonesia） =================
+   字典翻譯介面文字；玩家名字與聊天內容不翻。切換語言重新載入套用。 */
+const I18N_ID={
+"火焰營地":"Perkemahan Api","命 運 栽 培":"Takdir Terpelihara",
+"選職業，守住營火。":"Pilih kelas, jaga api unggun.",
+"連續守夜直到失敗，屬性靠戰鬥成長。":"Bertahan malam demi malam sampai gagal; atribut tumbuh lewat bertarung.",
+"輸入角色名字":"Masukkan nama karakter","點燃營火，開始守夜":"Nyalakan api, mulai berjaga",
+"左下搖桿走位・普攻自動・右下放技能":"Joystick kiri bawah untuk bergerak・serangan otomatis・skill di kanan bawah",
+"戰士":"Prajurit","弓箭手":"Pemanah","法師":"Penyihir",
+"力量":"Kekuatan","敏捷":"Kelincahan","智力":"Kecerdasan","防禦":"Pertahanan",
+"白天準備":"Siang: persiapan","快速過夜":"Lewati malam","入夜迎戰":"Malam: bertarung",
+"連續守夜・第 1 晚":"Bertahan terus・Malam 1","角色栽培":"Karakter","選職業・看屬性":"Pilih kelas・atribut",
+"暫停":"Jeda","回自己營地":"Kembali ke kemahku","鏡頭":"Kamera","回到預設鏡頭":"Reset kamera",
+"營地佈置":"Dekorasi kemah","裝備背包":"Tas perlengkapan","怪物圖鑑":"Ensiklopedia monster",
+"聊天大廳":"Lobi obrolan","玩法說明":"Cara bermain","音效開關":"Suara","上排選項收合/展開":"Sembunyikan/tampilkan menu",
+"角色名字":"Nama karakter","改名 🪙100":"Ganti nama 🪙100",
+"角色顯示名（聊天／房間同步）・登入帳號不變":"Nama tampil (obrolan/ruangan)・akun login tetap",
+"目前版本":"Versi saat ini",
+"選職業入夜守營火，連續守夜直到失敗回大廳。":"Pilih kelas dan jaga api di malam hari, bertahan sampai gagal lalu kembali ke lobi.",
+"攻擊命中與被打都會累積屬性成長，永久保留。":"Menyerang dan terkena serangan menumbuhkan atribut, permanen.",
+"職業":"Kelas","大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。":"Pilih Prajurit/Pemanah/Penyihir di lobi; terkunci semalam, ganti setelah gagal.",
+"屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.1、血量 +10。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,1, HP +10 per level.",
+"雲端存檔":"Simpan awan","創新帳號或讀取雲端後，進度自動儲存。":"Setelah buat akun / muat awan, progres tersimpan otomatis.",
+"帳號":"Akun","密碼":"Kata sandi","創新帳號":"Buat akun","讀取雲端":"Muat awan","切換帳號":"Ganti akun",
+"刪除存檔・重新創角":"Hapus simpanan・karakter baru",
+"只刪這台裝置並解除登入，雲端進度保留。點兩次確認。":"Hanya hapus di perangkat ini dan logout; progres awan tetap. Ketuk dua kali.",
+"刪除存檔":"Hapus simpanan","語言":"Bahasa",
+"連線中…":"Menghubungkan…","大廳聊天":"Obrolan lobi","房間聊天":"Obrolan ruangan",
+"只顯示上線後收到的訊息":"Hanya pesan setelah online","輸入訊息…":"Ketik pesan…","送出":"Kirim",
+"好友":"Teman","輸入好友名稱":"Nama teman","加好友":"Tambah teman","私密":"Pesan pribadi",
+"私密訊息…":"Pesan pribadi…","取消":"Batal","確定":"OK",
+"朋友房間（最多 4 人）":"Ruangan teman (maks 4)","大家都可以":"Semua boleh","只有隊長":"Hanya ketua",
+"建立房間":"Buat ruangan","房間碼":"Kode ruangan","加入房間":"Gabung ruangan",
+"準備":"Siap","開始戰鬥":"Mulai bertarung","離開房間":"Keluar ruangan",
+"套用誰的營火佈置":"Dekorasi kemah siapa yang dipakai",
+"怪物":"Monster","裝備":"Perlengkapan",
+"打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・500: gelar+bingkai emas・1000: warna langka",
+"拿到過就永久點亮・每格傷害+0.5%・部位全集與獨特全收集另有加成":"Pernah dapat = menyala permanen・tiap kotak damage +0,5%・bonus koleksi lengkap",
+"打怪掉裝備・每晚結算保底 1 件・連 3 晚沒藍裝，第 4 晚必掉藍裝":"Monster menjatuhkan perlengkapan・minimal 1 tiap malam・3 malam tanpa biru, malam ke-4 pasti biru",
+"一鍵分解白綠":"Bongkar putih+hijau","點一件裝備看數值":"Ketuk perlengkapan untuk detail",
+"穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
+"分解":"Bongkar","已滿 +15":"Maks +15","確認合成（消耗3件）":"Konfirmasi gabung (pakai 3)",
+"武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas",
+"參觀":"Kunjungi","刪除":"Hapus","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
+"商店":"Toko","基本佈置":"Dekorasi dasar","我的佈置":"Dekorasiku","全部":"Semua",
+"完成":"Selesai","確認套用":"Terapkan","再隨機":"Acak lagi","拖曳裝飾":"Seret dekorasi",
+"勇者":"Pahlawan","最高":"Terbaik","自動施法":"Skill otomatis","技能":"Skill",
+"史萊姆":"Slime","蝙蝠":"Kelelawar","骷髏":"Tengkorak","蜘蛛":"Laba-laba","幽靈":"Hantu",
+"野狼":"Serigala","哥布林":"Goblin","石像鬼":"Gargoyle","吸血鬼":"Vampir","巨魔":"Troll",
+"毒菇怪":"Jamur racun","烈鬃野豬":"Babi hutan api","沙漠毒蠍":"Kalajengking gurun",
+"冰霜元素":"Elemen es","熔岩魔像":"Golem lava","暗影刺客":"Pembunuh bayangan",
+"雷霆巨鳥":"Burung petir","遠古樹人":"Pohon kuno","尚未遇見":"Belum ditemui",
+"打滿 100 解鎖寵物":"100 kill untuk buka hewan","點我出戰":"Ketuk: bertarung",
+"出戰中（點我休息）":"Bertarung (ketuk: istirahat)","空格・點寵物出戰":"Kosong・ketuk hewan",
+"解鎖第一隻寵物":"Buka hewan pertama","已解鎖":"Terbuka",
+"新版本":"Versi baru","點我更新":"Ketuk untuk update","稍後":"Nanti",
+"營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan"
+};
+const I18N_PATTERNS_ID=[
+ [/最高 第 (\d+) 晚/g,"Terbaik: Malam $1"],
+ [/第 (\d+) 晚/g,"Malam $1"],
+ [/連續守夜・/g,"Bertahan terus・"],
+ [/擊殺 (\d+)/g,"Kill $1"],
+ [/掉落：/g,"Jatuhan: "],
+ [/出戰中・格(\d+)/g,"Bertarung・Slot $1"],
+ [/想加你為好友/g,"ingin berteman denganmu"],
+ [/已是好友/g,"sudah jadi teman"],
+ [/參觀 (.+) 的營地/g,"Mengunjungi kemah $1"],
+ [/合成升階 (\d+)\/3/g,"Gabung $1/3"],
+ [/強化 🔩(\d+)/g,"Perkuat 🔩$1"],
+ [/重洗詞條 🔩(\d+)/g,"Acak sifat 🔩$1"],
+ [/分解 🔩(\d+)/g,"Bongkar 🔩$1"],
+ [/背包 (\d+)\/(\d+)/g,"Tas $1/$2"],
+ [/目前帶 (\d+) 隻/g,"Membawa $1 hewan"],
+ [/收集滿 (\d+) 種/g,"Kumpulkan $1 jenis"],
+ [/最高第 (\d+) 晚/g,"Malam terbaik $1"]
+];
+let LANG="zh";
+try{
+ const saved=localStorage.getItem("flameLang");
+ LANG=saved||((navigator.language||"").toLowerCase().startsWith("id")?"id":"zh");
+}catch(e){}
+function setLang(l){
+ try{localStorage.setItem("flameLang",l);}catch(e){}
+ location.reload();
+}
+function i18nText(t){
+ if(LANG!=="id"||!t)return t;
+ const trimmed=t.trim();
+ if(!trimmed)return t;
+ if(I18N_ID[trimmed])return t.replace(trimmed,I18N_ID[trimmed]);
+ let out=t,changed=false;
+ for(const [re,rep] of I18N_PATTERNS_ID){
+  if(re.test(out)){out=out.replace(re,rep);changed=true;}
+  re.lastIndex=0;
+ }
+ /* 含表情符號前綴的標籤：去掉前綴比對 */
+ if(!changed){
+  const m=trimmed.match(/^([^\u4e00-\u9fffA-Za-z0-9]+)\s*(.+)$/);
+  if(m&&I18N_ID[m[2].trim()])return t.replace(trimmed,m[1]+I18N_ID[m[2].trim()]);
+ }
+ return out;
+}
+function applyI18n(root){
+ if(LANG!=="id")return;
+ const walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes){
+  const p=n.parentElement;
+  if(!p||p.closest("#msgsLobby,#msgsRoom,#pmMsgs,#chatInput,#nameInput"))continue;
+  const v=i18nText(n.nodeValue);
+  if(v!==n.nodeValue)n.nodeValue=v;
+ }
+ document.querySelectorAll("[placeholder]").forEach(el=>{
+  const v=i18nText(el.getAttribute("placeholder"));
+  if(v)el.setAttribute("placeholder",v);
+ });
+ document.querySelectorAll("[title]").forEach(el=>{
+  const v=i18nText(el.getAttribute("title"));
+  if(v)el.setAttribute("title",v);
+ });
+ document.title="Perkemahan Api";
+}
+function initI18n(){
+ /* 語言選擇：玩法說明＋創角畫面 */
+ const mkRow=()=>{
+  const row=document.createElement("div");
+  row.style.cssText="display:flex;gap:8px;justify-content:center;margin:10px 0;";
+  for(const [code,label] of [["zh","繁體中文"],["id","Bahasa Indonesia"]]){
+   const b=document.createElement("button");
+   b.className="roomBtn";b.textContent=label;
+   if(LANG===code)b.style.cssText="border-color:#7dff8a;color:#b9ffc4;";
+   b.addEventListener("click",()=>{if(LANG!==code)setLang(code);});
+   row.appendChild(b);
+  }
+  return row;
+ };
+ const info=document.querySelector("#infoWrap .panel");
+ if(info){
+  const row=document.createElement("div");row.className="shopRow";
+  row.innerHTML='<div class="shopIc">🌐</div><div class="shopMain"><b>語言 / Bahasa</b></div>';
+  row.querySelector(".shopMain").appendChild(mkRow());
+  const del=info.querySelector(".deleteRow");
+  if(del)info.insertBefore(row,del);else info.appendChild(row);
+ }
+ const card=document.querySelector(".createCard");
+ if(card)card.appendChild(mkRow());
+ if(LANG==="id"){
+  applyI18n(document.body);
+  let pending=false;
+  const obs=new MutationObserver(()=>{
+   if(pending)return;pending=true;
+   requestAnimationFrame(()=>{pending=false;obs.disconnect();
+    applyI18n(document.body);
+    obs.observe(document.body,{childList:true,subtree:true,characterData:true});});
+  });
+  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+ }
+}
+
 /* ================= 火焰營地：命運栽培 v53（大廳選職業・入夜連續守夜直到失敗・屬性靠攻擊與被打累積成長） ================= */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=208; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=209; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8586,6 +8747,7 @@ function init(){
  if(!loopStarted){loopStarted=true;requestAnimationFrame(frame);}
 }
 init();
+try{initI18n();}catch(e){}
 
 /* ================= 2.02 好友＋參觀營地 =================
    好友以名字加入（輸入名稱或點大廳發言名字）；對方在線時自動記住其營火佈置，
