@@ -286,6 +286,13 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .friendBtn{padding:6px 10px;}
 .friendBtn:disabled{opacity:.4;}
 .friendEmpty{color:var(--mut);font-size:13px;padding:4px 2px;}
+.friendReq{background:rgba(232,182,76,.14);border:1px solid rgba(232,182,76,.55);border-radius:10px;padding:7px 8px;margin-bottom:6px;}
+#nameMenu{display:flex;align-items:center;gap:8px;margin-top:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:8px;}
+#nameMenuTitle{flex:1;font-weight:900;color:var(--gold2);}
+#pmBox{margin-top:10px;}
+#pmMsgs{max-height:180px;min-height:60px;}
+#pmInputRow{display:flex;gap:8px;margin-top:6px;}
+#pmInput{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:15px;}
 #visitBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center;background:rgba(20,14,34,.88);border:1px solid var(--gold);border-radius:999px;padding:7px 8px 7px 16px;font-weight:900;color:var(--gold2);}
 #btnLeaveVisit{border:0;border-radius:999px;padding:7px 14px;font-weight:900;background:linear-gradient(180deg,#ffd98a,#e8a83e);color:#3a2408;}
 .chatMsg.me .who{color:#7dff8a;}
@@ -560,10 +567,10 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     </div>
   </div>
 
+  <div id="visitBar" style="display:none;"><span id="visitTxt"></span><button id="btnLeaveVisit">🏠 回自己營地</button></div>
+  <div id="joy"><div id="joyKnob"></div></div>
   <div id="nightCtl">
     <button class="sideBtn" id="btnPause">⏸ 暫停</button>
-    <div id="visitBar" style="display:none;"><span id="visitTxt"></span><button id="btnLeaveVisit">🏠 回自己營地</button></div>
-    <div id="joy"><div id="joyKnob"></div></div>
     <div id="skillArea"></div>
   </div>
 
@@ -578,7 +585,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.03</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.04</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -621,6 +628,20 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
         <button class="roomBtn" id="btnFriendAdd">加好友</button>
       </div>
       <div id="friendList"></div>
+      <div id="nameMenu" style="display:none;">
+        <span id="nameMenuTitle"></span>
+        <button class="roomBtn friendBtn" id="btnMenuFriend">👥 加好友</button>
+        <button class="roomBtn friendBtn" id="btnMenuPM">💌 私密</button>
+        <button class="roomBtn friendBtn" id="btnMenuCancel">取消</button>
+      </div>
+      <div id="pmBox" style="display:none;">
+        <div class="roomTitle" id="pmTitle">💌 私密</div>
+        <div class="chatMsgs" id="pmMsgs"></div>
+        <div id="pmInputRow">
+          <input id="pmInput" maxlength="200" placeholder="私密訊息…" autocomplete="off">
+          <button class="roomBtn" id="btnPMSend">送出</button>
+        </div>
+      </div>
     </div>
     <div id="roomBox">
       <div class="roomTitle">🏠 朋友房間（最多 4 人）</div>
@@ -750,7 +771,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=203; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=204; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -5146,6 +5167,8 @@ function refreshPhaseUI(){
  refreshAutoCastBtn(); refreshUpdateBanner(); /* v71 回大廳顯示新版本橫幅 */
  $("dayBar").style.display=phase==="day"?"block":"none";
  $("nightCtl").style.display=phase==="night"?"block":"none";
+ $("joy").style.display=(phase==="day"||phase==="night")?"block":"none"; /* 2.04 白天搖桿也要顯示 */
+ try{refreshVisitBar();}catch(e){} /* visitCamp 宣告較晚，init 時跳過 */
  /* 戰鬥上方只顯示第幾晚（白天/結束不顯示） */
  $("statusBar").style.display=phase==="night"?"flex":"none";
  const boss=G.night%5===0;
@@ -8562,27 +8585,10 @@ function syncFriendLayouts(){ /* 在線好友佈置自動更新記住 */
  if(changed)save();
  refreshFriendsUI();
 }
-function addFriend(rawName){
- const name=String(rawName||"").trim().slice(0,10);
- if(!name){toast("輸入好友名稱",2500);return false;}
- if(name===(G.name||"").slice(0,10)){toast("不能加自己為好友",2500);return false;}
- const list=ensureFriends();
- const m=friendOnlineMember(name);
- let f=list.find(x=>x.name===name);
- if(f){
-  if(m&&Array.isArray(m.camp)){f.layout=sanitizeCampLayout(m.camp);f.seenAt=Date.now();}
-  toast("👥 "+name+" 已在好友名單",2800);
- }else{
-  f={name:name,layout:m&&Array.isArray(m.camp)?sanitizeCampLayout(m.camp):null,
-   seenAt:m?Date.now():0};
-  list.push(f);
-  toast("👥 已加入好友 "+name+(m?"（在線）":"（目前離線，上線後自動記住佈置）"),3600);
- }
- save(); refreshFriendsUI();
- return true;
-}
+function addFriend(rawName){return sendFriendRequest(rawName);} /* 好友改邀請制：對方同意才互加 */
 function removeFriend(name){
  G.friends=ensureFriends().filter(f=>f.name!==name);
+ mailSend(name,"delete","").catch(()=>{}); /* 對方同步消失 */
  if(visitCamp&&visitCamp.name===name)leaveVisit();
  save(); refreshFriendsUI();
  toast("已移除好友 "+name,2500);
@@ -8614,8 +8620,20 @@ function refreshVisitBar(){
 function refreshFriendsUI(){
  const box=$("friendList"); if(!box)return;
  box.innerHTML="";
+ const pend=typeof pendingRequests==="function"?pendingRequests():[];
+ for(const name of pend){
+  const row=document.createElement("div");row.className="friendRow friendReq";
+  const nm=document.createElement("span");nm.className="friendName";
+  nm.textContent="📨 "+name+" 想加你為好友";
+  const ab=document.createElement("button");ab.className="roomBtn friendBtn";ab.textContent="同意";
+  ab.addEventListener("click",()=>{audio();acceptFriendRequest(name);});
+  const db2=document.createElement("button");db2.className="roomBtn friendBtn";db2.textContent="婉拒";
+  db2.addEventListener("click",()=>{audio();declineFriendRequest(name);});
+  row.appendChild(nm);row.appendChild(ab);row.appendChild(db2);
+  box.appendChild(row);
+ }
  const list=ensureFriends();
- if(!list.length){
+ if(!list.length&&!pend.length){
   const d=document.createElement("div");d.className="friendEmpty";
   d.textContent="還沒有好友：輸入名稱加入，或點大廳發言的名字";
   box.appendChild(d);return;
@@ -8631,9 +8649,165 @@ function refreshFriendsUI(){
   const db=document.createElement("button");db.className="roomBtn friendBtn";
   db.textContent="✕";
   db.addEventListener("click",()=>{audio();removeFriend(f.name);});
-  row.appendChild(nm);row.appendChild(vb);row.appendChild(db);
+  const pb=document.createElement("button");pb.className="roomBtn friendBtn";pb.textContent="💌 私密";
+  pb.addEventListener("click",()=>{audio();openPM(f.name);});
+  row.appendChild(nm);row.appendChild(vb);row.appendChild(pb);row.appendChild(db);
   box.appendChild(row);
  }
+}
+/* ================= 好友邀請信箱（離線通知）＋私密訊息 =================
+   Supabase flame_mail 表（需先跑建表 SQL）：request/accept/delete/msg。
+   對方同意才互加好友；任一方刪除，另一方收到 delete 後同步消失。 */
+let mailTimer=null,mailBusy=false,pmTarget=null;
+function mailFetch(path,opts){
+ opts=opts||{};
+ return fetch(CLOUD_URL+"/rest/v1/flame_mail"+path,Object.assign({
+  headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY,
+   "Content-Type":"application/json","Prefer":"return=minimal"}},opts))
+  .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);
+   return r.status===204?null:r.json().catch(()=>null);});
+}
+function mailSend(to,kind,body){
+ return mailFetch("",{method:"POST",body:JSON.stringify(
+  {from_name:(G.name||"勇者").slice(0,10),to_name:String(to).slice(0,10),
+   kind:kind,body:String(body||"").slice(0,200)})});
+}
+function pendingRequests(){
+ try{return JSON.parse(localStorage.getItem("flameFriendReq")||"[]");}catch(e){return [];}
+}
+function setPendingRequests(list){
+ try{localStorage.setItem("flameFriendReq",JSON.stringify(list.slice(0,30)));}catch(e){}
+ refreshFriendsUI();
+}
+function pmStore(){
+ try{return JSON.parse(localStorage.getItem("flamePM")||"{}");}catch(e){return {};}
+}
+function pmSave(store){
+ try{localStorage.setItem("flamePM",JSON.stringify(store));}catch(e){}
+}
+function pmAppend(name,from,text){
+ const store=pmStore();
+ if(!store[name])store[name]=[];
+ store[name].push({from:from,text:String(text).slice(0,200),ts:Date.now()});
+ store[name]=store[name].slice(-50);
+ pmSave(store);
+ if(pmTarget===name)refreshPM();
+}
+function addFriendLocal(name){
+ const list=ensureFriends();
+ const m=friendOnlineMember(name);
+ let f=list.find(x=>x.name===name);
+ if(!f){f={name:name,layout:null,seenAt:0};list.push(f);}
+ if(m&&Array.isArray(m.camp)){f.layout=sanitizeCampLayout(m.camp);f.seenAt=Date.now();}
+ save();refreshFriendsUI();
+}
+function sendFriendRequest(rawName){
+ const name=String(rawName||"").trim().slice(0,10);
+ if(!name){toast("輸入好友名稱",2500);return Promise.resolve(false);}
+ if(name===(G.name||"").slice(0,10)){toast("不能加自己為好友",2500);return Promise.resolve(false);}
+ if(ensureFriends().some(f=>f.name===name)){toast("👥 "+name+" 已是好友",2800);return Promise.resolve(false);}
+ return mailSend(name,"request","").then(()=>{
+  toast("📨 已送出好友邀請給 "+name+"，對方同意後成為好友",4200);
+  return true;
+ }).catch(()=>{
+  toast("⚠️ 好友邀請功能尚未開通（信箱未建立）",4200);return false;
+ });
+}
+function acceptFriendRequest(name){
+ setPendingRequests(pendingRequests().filter(n=>n!==name));
+ addFriendLocal(name);
+ mailSend(name,"accept","").catch(()=>{});
+ toast("👥 已和 "+name+" 成為好友",3600);
+}
+function declineFriendRequest(name){
+ setPendingRequests(pendingRequests().filter(n=>n!==name));
+ toast("已婉拒 "+name+" 的好友邀請",2800);
+}
+function pollMail(){
+ if(!G.created||mailBusy||typeof fetch!=="function")return Promise.resolve(false);
+ mailBusy=true;
+ const me=encodeURIComponent((G.name||"勇者").slice(0,10));
+ return mailFetch("?to_name=eq."+me+"&done=eq.false&order=created_at.asc&limit=50",
+  {method:"GET",headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY}})
+ .then(rows=>{
+  if(!Array.isArray(rows)||!rows.length)return false;
+  let notify=0;
+  for(const r of rows){
+   const from=String(r.from_name||"").slice(0,10);
+   if(r.kind==="request"&&from&&!ensureFriends().some(f=>f.name===from)){
+    const pend=pendingRequests();
+    if(!pend.includes(from)){pend.push(from);setPendingRequests(pend);}
+    toast("📨 "+from+" 想加你為好友，到聊天大廳好友區同意",5200);notify++;
+   }else if(r.kind==="accept"&&from){
+    addFriendLocal(from);
+    toast("👥 "+from+" 同意了，你們成為好友",4600);notify++;
+   }else if(r.kind==="delete"&&from){
+    if(ensureFriends().some(f=>f.name===from)){
+     G.friends=ensureFriends().filter(f=>f.name!==from);
+     if(visitCamp&&visitCamp.name===from)leaveVisit();
+     save();refreshFriendsUI();
+     toast("👥 "+from+" 已刪除好友關係",4200);notify++;
+    }
+   }else if(r.kind==="msg"&&from){
+    pmAppend(from,from,r.body||"");
+    if(pmTarget!==from||!$("chatWrap").classList.contains("open")){
+     toast("💌 "+from+" 私密你："+String(r.body||"").slice(0,30),4600);notify++;
+    }
+   }
+   mailFetch("?id=eq."+r.id,{method:"PATCH",body:JSON.stringify({done:true})}).catch(()=>{});
+  }
+  if(notify&&typeof CHAT!=="undefined"&&!$("chatWrap").classList.contains("open")){
+   CHAT.unread+=notify;chatUpdateBadge();
+  }
+  return true;
+ }).catch(()=>false).then(r=>{mailBusy=false;return r;});
+}
+function startMailPoll(){
+ if(mailTimer)return;
+ setTimeout(()=>pollMail(),2500);
+ mailTimer=setInterval(()=>pollMail(),25000);
+}
+function openPM(name){
+ pmTarget=String(name).slice(0,10);
+ refreshPM();
+ const box=$("pmBox");if(box)box.style.display="block";
+ const inp=$("pmInput");if(inp)inp.focus();
+}
+function refreshPM(){
+ const box=$("pmBox");if(!box)return;
+ if(!pmTarget){box.style.display="none";return;}
+ box.style.display="block";
+ $("pmTitle").textContent="💌 私密・"+pmTarget;
+ const list=$("pmMsgs");list.innerHTML="";
+ const msgs=pmStore()[pmTarget]||[];
+ if(!msgs.length){
+  const d=document.createElement("div");d.className="friendEmpty";
+  d.textContent="還沒有私密訊息，傳一句打招呼吧";list.appendChild(d);
+ }
+ for(const m of msgs){
+  const row=document.createElement("div");
+  row.className="chatMsg"+(m.from==="me"?" me":"");
+  const who=document.createElement("span");who.className="who";
+  who.textContent=m.from==="me"?(G.name||"我"):m.from;
+  const body=document.createElement("span");body.textContent=m.text;
+  row.appendChild(who);row.appendChild(body);list.appendChild(row);
+ }
+ list.scrollTop=list.scrollHeight;
+}
+function sendPM(){
+ const inp=$("pmInput");if(!inp||!pmTarget)return;
+ const text=(inp.value||"").trim().slice(0,200);if(!text)return;
+ mailSend(pmTarget,"msg",text).then(()=>{
+  pmAppend(pmTarget,"me",text);inp.value="";
+ }).catch(()=>toast("⚠️ 私密功能尚未開通（信箱未建立）",4200));
+}
+function showNameMenu(name){
+ const menu=$("nameMenu");if(!menu)return;
+ menu.style.display="flex";
+ $("nameMenuTitle").textContent=name;
+ $("btnMenuFriend").onclick=()=>{audio();menu.style.display="none";sendFriendRequest(name);};
+ $("btnMenuPM").onclick=()=>{audio();menu.style.display="none";openPM(name);};
+ $("btnMenuCancel").onclick=()=>{menu.style.display="none";};
 }
 /* ================= v63 聊天大廳＋朋友房間（Supabase Realtime broadcast＋presence） =================
    只做聊天與房間成員/準備，多人戰鬥同步是下一步。不動存檔與雲端帳號邏輯；
@@ -8726,7 +8900,7 @@ function chatAppendMsg(scope,msg,sys){
   who.textContent=(ic?ic+" ":"")+String(msg.name||"勇者").slice(0,10);
   if(msg.pid&&msg.pid!==CHAT_PID){ /* 2.02 點名字加好友 */
    who.style.cursor="pointer"; who.title="點名字加好友";
-   who.addEventListener("click",()=>{audio();addFriend(msg.name);});
+   who.addEventListener("click",()=>{audio();showNameMenu(String(msg.name||"勇者").slice(0,10));});
   }
   const body=document.createElement("span");
   body.textContent=String(msg.text||"").slice(0,CHAT_MAX_LEN);
@@ -8901,7 +9075,7 @@ function chatSwitchTab(tab){
  if(list)list.scrollTop=list.scrollHeight;
 }
 function refreshChatPanel(){
- chatSetStatus(); refreshRoomUI(); chatSwitchTab(CHAT.tab); refreshFriendsUI();
+ chatSetStatus(); refreshRoomUI(); chatSwitchTab(CHAT.tab); refreshFriendsUI(); pollMail();
  if(!chatConnected())chatConnect();
  else{chatTrack("lobby"); if(CHAT.room)chatTrack("room");}
  if(!G.created)toast("先創角才能傳訊和進房間",3000);
@@ -9129,6 +9303,9 @@ function initChat(){
    if(addFriend($("friendNameInput").value))$("friendNameInput").value="";});
   $("friendNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnFriendAdd").click();});
   $("btnLeaveVisit").addEventListener("click",()=>{audio();leaveVisit();});
+  $("btnPMSend").addEventListener("click",()=>{audio();sendPM();});
+  $("pmInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendPM();});
+  startMailPoll();
   $("btnRoomCreate").addEventListener("click",()=>{audio();createRoom();});
   $("btnRoomJoin").addEventListener("click",()=>{audio();joinRoom();});
   $("roomCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")joinRoom();});
@@ -9751,6 +9928,7 @@ window.__game={
  isChristmasSale,campItemPrice,claimChristmasSnowman,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
  addFriend,removeFriend,visitFriend,leaveVisit,sanitizeFriends,refreshFriendsUI,get visitCamp(){return visitCamp;},
+ sendFriendRequest,acceptFriendRequest,declineFriendRequest,pollMail,addFriendLocal,pendingRequests,openPM,sendPM,showNameMenu,
  input,
  get campArrange(){return campArrange;},get campDrag(){return campDrag;},
  get campTab(){return campTab;},set campTab(v){campTab=v;},get campRandomArm(){return campRandomArm;},
