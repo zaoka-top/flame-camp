@@ -19,6 +19,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #app{position:relative;width:100vw;height:100dvh;max-width:1180px;margin:0 auto;background:#0d0a14;overflow:hidden;}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 #topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:8px;
+  transform-origin:top left;will-change:transform;
   padding:calc(6px + env(safe-area-inset-top)) 10px 4px;pointer-events:none;z-index:20;
   background:linear-gradient(180deg,rgba(5,3,10,.82),rgba(5,3,10,0));}
 #verTag{flex:0 0 auto;background:linear-gradient(180deg,#3a2a12,#241a08);border:1.5px solid var(--gold);
@@ -36,6 +37,11 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 @media(max-width:560px){#charName{font-size:15px}#charBest{font-size:11.5px}
  .resChip{padding:3px 6px;font-size:12px}.iconBtn{width:27px;height:30px;font-size:13px}
  #resBox{gap:4px}}
+/* v88 小手機：上方選項列自動縮小，不太長、不遮營地 */
+@media(max-width:400px){#topbar{gap:5px;padding-left:7px;padding-right:7px}
+ #verTag{font-size:11.5px;padding:2px 6px}#charName{font-size:13.5px}#charBest{font-size:10.5px}
+ #whoLine{gap:5px}.iconBtn{width:25px;height:28px;font-size:12px;border-radius:8px}#resBox{gap:3px}}
+@media(max-width:340px){#charBest{display:none}.iconBtn{width:23px;height:26px;font-size:11px}}
 /* 狀態列：戰鬥中只顯示第幾晚 */
 #statusBar{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:10px;z-index:19; /* v41 第幾晚移左下 */
   display:flex;align-items:center;gap:8px;pointer-events:none;}
@@ -490,7 +496,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v87</div>
+    <div id="verTag">v88</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -717,7 +723,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=87; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=88; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -7148,8 +7154,21 @@ const cam={x:CX,y:CY,zoom:0.72,baseZoom:0.72,focusX:CX,focusY:CY};
 /* v78 雙指縮放/平移鏡頭：scale 0.5~1.8（相對預設鏡頭），不入存檔、多人各人獨立 */
 const CAM_ZOOM_MIN=0.5,CAM_ZOOM_MAX=1.8;
 const camUser={scale:1,panX:0,panY:0};
+let lastTopScale=1;
+function applyTopbarScale(){ /* v88 白天上方選項跟著鏡頭縮放，不擋營地 */
+ const bar=$("topbar"); if(!bar)return;
+ const day=typeof phase==="undefined"||phase==="day";
+ /* 小手機自動縮小上方列（寬度<430等比縮，最小0.78），不太長不遮營地 */
+ const fit=clamp(((typeof viewW!=="undefined"&&viewW)||window.innerWidth||430)/430,0.78,1);
+ const sc=(day?clamp(0.78+0.22*camUser.scale,0.89,1.1):1)*fit;
+ if(Math.abs(sc-lastTopScale)<0.005)return;
+ lastTopScale=sc;
+ bar.style.transform="scale("+sc.toFixed(3)+")";
+ bar.style.width=(100/sc)+"%";
+}
 function clampCamPan(){
  camUser.scale=clamp(isFinite(camUser.scale)?camUser.scale:1,CAM_ZOOM_MIN,CAM_ZOOM_MAX);
+ applyTopbarScale();
  /* v79 縮小越接近全景，平移量越收斂；0.5x 全景營地強制置中，不偏右下 */
  const maxPan=560*clamp((camUser.scale-CAM_ZOOM_MIN)/0.5,0,1);
  camUser.panX=clamp(isFinite(camUser.panX)?camUser.panX:0,-maxPan,maxPan);
@@ -7176,12 +7195,17 @@ function screenToWorldPoint(sx,sy){
 }
 let camPinch=null,camMousePan=null,camLastTap=null;
 function setupCamZoom(){
- const el=$("cv");if(!el||el._camZoomBound)return;el._camZoomBound=true;
+ const cvEl=$("cv"),el=$("app")||cvEl;
+ if(!el||el._camZoomBound)return;el._camZoomBound=true;
+ const isInteractive=e=>{const t=e.target;
+  return t&&t!==cvEl&&t.closest&&t.closest(
+   "button,input,select,textarea,.panelWrap,#joy,#skillArea,#campPreviewBar,#campArrangeBar,#actionPrompt,#createOverlay");};
  const pts=new Map();
  const toView=e=>{const r=el.getBoundingClientRect();
   return {x:(e.clientX-r.left)*((viewW||r.width)/(r.width||viewW||1)),
           y:(e.clientY-r.top)*((viewH||r.height)/(r.height||viewH||1))};};
  el.addEventListener("pointerdown",e=>{
+  if(isInteractive(e))return; /* v88 上方選項區空白處也能雙指縮放，按鈕本身照常點 */
   pts.set(e.pointerId,toView(e));
   if(pts.size===2){
    if(campDrag)campDragEnd(false); /* 第二指落下：取消佈置拖曳，改縮放 */
@@ -7191,7 +7215,7 @@ function setupCamZoom(){
     mid0:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},
     world0:screenToWorldPoint((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2)};
    camMousePan=null;
-  }else if(pts.size===1&&e.pointerType==="mouse"&&e.button===0&&!campArrange){
+  }else if(pts.size===1&&e.pointerType==="mouse"&&e.button===0&&!campArrange&&e.target===cvEl){
    camMousePan={pid:e.pointerId,x:e.clientX,y:e.clientY,panX:camUser.panX,panY:camUser.panY,moved:0};
   }
  });
@@ -7231,6 +7255,7 @@ function setupCamZoom(){
  el.addEventListener("pointerup",up);
  el.addEventListener("pointercancel",up);
  el.addEventListener("wheel",e=>{
+  if(isInteractive(e))return;
   e.preventDefault();
   const v=toView(e);
   setCamZoomAt(camUser.scale*Math.exp(-e.deltaY*0.0015),v.x,v.y);
@@ -7451,10 +7476,61 @@ function groundGradient(g,night){ /* v79 素面草地漸層（延伸背景共用
  }
  return ground;
 }
+let pineSpriteCache={};
+function pineSprite(night){ /* 預繪松樹 sprite，延伸森林大量貼圖不卡 */
+ const key=night?"night":"day";
+ if(pineSpriteCache[key])return pineSpriteCache[key];
+ const c=document.createElement("canvas");c.width=140;c.height=170;
+ const g=c.getContext("2d");
+ drawPine(g,70,160,2,night);
+ pineSpriteCache[key]=c;return c;
+}
 function drawExtendedGround(g,night,vx0,vy0,vx1,vy1){
- /* v79 世界外圍延伸：同一徑向漸層填滿可見範圍，任何縮放/平移都不露黑邊/方形斷層 */
+ /* v88 無邊界：漸層草地＋世界外圍無限延伸森林（松樹/草簇/花朵/石子散布），
+    縮到最小也看不到邊界、方形斷層或空草地，營地像在森林深處。 */
  g.fillStyle=groundGradient(g,night);
  g.fillRect(vx0-4,vy0-4,(vx1-vx0)+8,(vy1-vy0)+8);
+ const CELL=84,spr=pineSprite(night),items=[];
+ const cx0=Math.floor(vx0/CELL)-1,cx1=Math.floor(vx1/CELL)+1;
+ const cy0=Math.floor(vy0/CELL)-1,cy1=Math.floor(vy1/CELL)+1;
+ for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){
+  const h1=hash2(cx*3+11,cy*5+7),h2=hash2(cx*7+3,cy*11+13),h3=hash2(cx*13+5,cy*17+19);
+  const x=cx*CELL+h1*CELL,y=cy*CELL+h2*CELL;
+  const r=Math.hypot(x-CX,y-CY);
+  if(r<545)continue; /* 營地與樹林圈內不散布（靜態背景負責） */
+  if(h3<0.55){ /* 草地色斑 */
+   g.fillStyle=night?(h1<0.5?"rgba(80,150,100,0.08)":"rgba(6,20,14,0.18)")
+                    :(h1<0.5?"rgba(200,240,160,0.13)":"rgba(40,100,46,0.14)");
+   g.beginPath();g.ellipse(x,y,30+h2*44,10+h3*14,h1*3,0,7);g.fill();
+  }
+  const pineP=r<620?0.30:0.48; /* 靠近樹林圈漸密，銜接不突兀 */
+  if(h1<pineP)items.push({kind:"pine",x:x,y:y,s:0.85+h2*0.8,r:r});
+  else if(h1<pineP+0.34)items.push({kind:"tuft",x:x,y:y,h:h2,r:r});
+  else if(h1<pineP+0.47)items.push({kind:"stone",x:x,y:y,h:h2,r:r});
+ }
+ items.sort((a,b)=>a.y-b.y);
+ for(const it of items){
+  if(it.kind==="pine"){
+   const w=70*it.s,h=85*it.s;
+   g.globalAlpha=it.r>950?0.78:1;
+   g.drawImage(spr,it.x-w/2,it.y-h+6,w,h);
+   g.globalAlpha=1;
+  }else if(it.kind==="tuft"){
+   g.strokeStyle=night?"rgba(84,150,104,0.7)":"rgba(56,140,66,0.85)";
+   g.lineWidth=1.8;g.lineCap="round";
+   for(let b=-2;b<=2;b++){g.beginPath();g.moveTo(it.x+b*3,it.y);
+    g.quadraticCurveTo(it.x+b*4.4,it.y-7,it.x+b*6,it.y-12-it.h*6);g.stroke();}
+   if(!night&&it.h>0.72){
+    g.fillStyle=["#ffd7e8","#fff3b0","#c9b8ff","#ffffff"][Math.floor(it.h*40)%4];
+    for(let q=0;q<5;q++){const pa=q/5*Math.PI*2;
+     g.beginPath();g.arc(it.x+Math.cos(pa)*3,it.y-14+Math.sin(pa)*3,2.4,0,7);g.fill();}
+    g.fillStyle="#ffcf4d";g.beginPath();g.arc(it.x,it.y-14,2,0,7);g.fill();
+   }
+  }else{
+   g.fillStyle=night?"rgba(90,96,110,0.65)":"rgba(130,136,150,0.8)";
+   g.beginPath();g.ellipse(it.x,it.y,4+it.h*5,3+it.h*3,it.h*3,0,7);g.fill();
+  }
+ }
 }
 function drawStaticBG(g,night){
  /* v86 基本營地：松樹林/石頭邊/石板路/地毯圈/草簇花朵是固定基本場景；
@@ -7594,7 +7670,7 @@ function drawWorld(g,w,h){
  g.save();
  g.translate(ox,oy);g.scale(cam.zoom,cam.zoom);
  const vx0=cam.x-vw/2,vy0=cam.y-vh/2,vx1=cam.x+vw/2,vy1=cam.y+vh/2;
- drawExtendedGround(g,night,vx0,vy0,vx1,vy1); /* v79 外圍草地延伸填滿，不斷掉 */
+ drawExtendedGround(g,night,vx0,vy0,vx1,vy1); /* v88 無邊界延伸森林，縮到最小也沒邊 */
  g.drawImage(bgCanvas(night),0,0,WORLD,WORLD); /* v68 背景快取2倍解析度貼圖 */
  drawCampDecor(g,night); /* 佈置裝飾（近營火～外圍，疊在基本營地之上） */
  /* 單位依 y 排序（火焰一起排） */
@@ -9104,7 +9180,8 @@ window.__game={
  get updateLatest(){return updateLatest;},get updateApplying(){return updateApplying;},
  RENAME_COST,validateCharName,renameCharacter,refreshRenameUI,
  get renameArm(){return renameArm;},
- CAM_ZOOM_MIN,CAM_ZOOM_MAX,camUser,cam,clampCamPan,resetCamUser,setCamZoomAt,
+ get viewW(){return viewW;},set viewW(v){viewW=v;},get viewH(){return viewH;},set viewH(v){viewH=v;},
+ CAM_ZOOM_MIN,CAM_ZOOM_MAX,camUser,cam,clampCamPan,resetCamUser,setCamZoomAt,applyTopbarScale,pineSprite,
  screenToWorldPoint,setupCamZoom,
 };
 </script>
