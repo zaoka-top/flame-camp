@@ -501,7 +501,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v92</div>
+    <div id="verTag">v93</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -729,7 +729,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=92; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=93; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -2001,9 +2001,6 @@ function refreshEquipPanel(){
  const cost=equipEnhanceCost(it);
  mkBtn(it.plus>=EQ_PLUS_MAX?"已滿 +15":("強化 🔩"+cost),()=>equipEnhance(it.id),
   !day||it.plus>=EQ_PLUS_MAX||G.equip.iron<cost);
- if(it.affixes&&it.affixes.length){
-  const rc=equipRerollCost(it);
-  mkBtn("重洗詞條 🔩"+rc,()=>equipReroll(it.id),!day||G.equip.iron<rc);}
  if(f.where==="bag"&&it.rar<4){
   const n=synthCandidates(it).length;
   mkBtn(equipSynthArm===it.id?"確認合成（消耗3件）":("合成升階 "+n+"/3"),
@@ -2012,6 +2009,9 @@ function refreshEquipPanel(){
          toast("🧩 再按一次確認合成：3件"+EQ_RAR[it.rar].name+EQ_SLOT_NAME[it.slot]
           +"→1件"+EQ_RAR[it.rar+1].name+"（強化歸0）",3600);}},
    !day||n<3);}
+ if(it.affixes&&it.affixes.length){
+  const rc=equipRerollCost(it);
+  mkBtn("重洗詞條 🔩"+rc,()=>equipReroll(it.id),!day||G.equip.iron<rc);}
  if(f.where==="bag")mkBtn("分解 🔩"+EQ_RAR[it.rar].iron,()=>equipSalvage(it.id),!day);
  detEl.appendChild(btns);
  if(!day){const note=document.createElement("div");
