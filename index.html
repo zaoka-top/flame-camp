@@ -284,6 +284,16 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .friendRow{display:flex;align-items:center;gap:8px;padding:5px 2px;}
 .friendName{flex:1;font-weight:800;}
 .friendBtn{padding:6px 10px;}
+.friendHint{color:var(--mut);font-size:12.5px;line-height:1.55;margin:2px 0 4px;}
+.friendCard{background:rgba(0,0,0,.32);border:1.5px solid rgba(232,182,76,.45);border-radius:12px;padding:9px 10px;margin:7px 0;}
+.friendCardTop{display:flex;align-items:center;gap:8px;}
+.friendCardName{flex:1;font-size:16px;font-weight:900;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.friendStatus{font-size:12.5px;font-weight:900;border-radius:999px;padding:3px 9px;}
+.friendStatus.on{background:rgba(47,158,87,.25);color:#7dff8a;border:1px solid rgba(125,255,138,.6);}
+.friendStatus.off{background:rgba(255,255,255,.08);color:var(--mut);border:1px solid rgba(255,255,255,.25);}
+.friendCardBtns{display:flex;gap:7px;margin-top:8px;}
+.friendCardBtns .roomBtn{flex:1;padding:9px 2px;font-size:14px;}
+.friendSection{font-weight:900;color:var(--gold2);margin:10px 0 2px;font-size:14px;}
 .friendBtn:disabled{opacity:.4;}
 .friendEmpty{color:var(--mut);font-size:13px;padding:4px 2px;}
 .friendReq{background:rgba(232,182,76,.14);border:1px solid rgba(232,182,76,.55);border-radius:10px;padding:7px 8px;margin-bottom:6px;}
@@ -594,7 +604,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.09</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.10</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -631,7 +641,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button id="btnChatSend">送出</button>
     </div>
     <div id="friendBox">
-      <div class="roomTitle">👥 好友</div>
+      <div class="roomTitle" id="friendTitle">👥 我的好友</div>
+      <div class="friendHint">🟢 在線　⚪ 離線　・　🏕️ 參觀營地＝去他營地逛逛　・　💌 私密訊息＝傳訊息給他（離線也收得到）</div>
       <div id="friendAddRow">
         <input id="friendNameInput" maxlength="10" placeholder="輸入好友名稱" autocomplete="off">
         <button class="roomBtn" id="btnFriendAdd">加好友</button>
@@ -817,7 +828,7 @@ const I18N_ID={
 "穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
 "分解":"Bongkar","已滿 +15":"Maks +15","確認合成（消耗3件）":"Konfirmasi gabung (pakai 3)",
 "武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas",
-"參觀":"Kunjungi","刪除":"Hapus","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
+"參觀":"Kunjungi","參觀營地":"Kunjungi kemah","私密訊息":"Pesan pribadi","刪除好友":"Hapus teman","我的好友":"Temanku","好友名單":"Daftar teman","在線":"Online","刪除":"Hapus","確認刪除？":"Hapus?","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
 "商店":"Toko","基本佈置":"Dekorasi dasar","我的佈置":"Dekorasiku","全部":"Semua",
 "完成":"Selesai","確認套用":"Terapkan","再隨機":"Acak lagi","拖曳裝飾":"Seret dekorasi",
 "勇者":"Pahlawan","最高":"Terbaik","自動施法":"Skill otomatis","技能":"Skill",
@@ -941,7 +952,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=209; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=210; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8783,6 +8794,7 @@ function syncFriendLayouts(){ /* 在線好友佈置自動更新記住 */
  refreshFriendsUI();
 }
 function addFriend(rawName){return sendFriendRequest(rawName);} /* 好友改邀請制：對方同意才互加 */
+let friendDelArm=null;
 function removeFriend(name){
  G.friends=ensureFriends().filter(f=>f.name!==name);
  mailSend(name,"delete","").catch(()=>{}); /* 對方同步消失 */
@@ -8817,6 +8829,13 @@ function refreshFriendsUI(){
  const box=$("friendList"); if(!box)return;
  box.innerHTML="";
  const pend=typeof pendingRequests==="function"?pendingRequests():[];
+ const titleEl=$("friendTitle");
+ if(titleEl)titleEl.textContent="👥 我的好友（"+ensureFriends().length+" 人）";
+ if(pend.length){
+  const sec=document.createElement("div");sec.className="friendSection";
+  sec.textContent="📨 好友邀請（"+pend.length+"）— 按同意才會成為好友";
+  box.appendChild(sec);
+ }
  for(const name of pend){
   const row=document.createElement("div");row.className="friendRow friendReq";
   const nm=document.createElement("span");nm.className="friendName";
@@ -8834,20 +8853,39 @@ function refreshFriendsUI(){
   d.textContent="還沒有好友：輸入名稱加入，或點大廳發言的名字";
   box.appendChild(d);return;
  }
+ if(list.length&&pend.length){
+  const sec=document.createElement("div");sec.className="friendSection";
+  sec.textContent="👥 好友名單";box.appendChild(sec);
+ }
  for(const f of list){
-  const row=document.createElement("div");row.className="friendRow";
+  const row=document.createElement("div");row.className="friendCard";
   const on=!!friendOnlineMember(f.name);
-  const nm=document.createElement("span");nm.className="friendName";
-  nm.textContent=(on?"🟢 ":"⚪ ")+f.name;
+  const top=document.createElement("div");top.className="friendCardTop";
+  const nm=document.createElement("span");nm.className="friendCardName";
+  nm.textContent=f.name;
+  const st=document.createElement("span");st.className="friendStatus "+(on?"on":"off");
+  st.textContent=on?"🟢 在線":"⚪ 離線";
+  top.appendChild(nm);top.appendChild(st);row.appendChild(top);
+  const btns=document.createElement("div");btns.className="friendCardBtns";
   const vb=document.createElement("button");vb.className="roomBtn friendBtn";
-  vb.textContent="🏕️ 參觀";vb.disabled=!f.layout;
+  vb.textContent=f.layout?"🏕️ 參觀營地":"🏕️ 參觀（等他上線）";vb.disabled=!f.layout;
   vb.addEventListener("click",()=>{audio();visitFriend(f.name);});
   const db=document.createElement("button");db.className="roomBtn friendBtn";
-  db.textContent="✕";
-  db.addEventListener("click",()=>{audio();removeFriend(f.name);});
-  const pb=document.createElement("button");pb.className="roomBtn friendBtn";pb.textContent="💌 私密";
+  /* 2.10 刪除好友二次確認，防誤觸 */
+  if(friendDelArm===f.name){
+   db.textContent="確認刪除？";
+   db.style.cssText="background:#7c1d1d;border-color:#ff8a7a;color:#fff;";
+  }else db.textContent="🗑️ 刪除好友";
+  db.addEventListener("click",()=>{audio();
+   if(friendDelArm===f.name){friendDelArm=null;removeFriend(f.name);}
+   else{friendDelArm=f.name;refreshFriendsUI();
+    toast("⚠️ 再按一次「確認刪除？」才會刪除好友 "+f.name+"（對方也會同步消失）",4200);
+    setTimeout(()=>{if(friendDelArm===f.name){friendDelArm=null;refreshFriendsUI();}},6000);}
+  });
+  const pb=document.createElement("button");pb.className="roomBtn friendBtn";pb.textContent="💌 私密訊息";
   pb.addEventListener("click",()=>{audio();openPM(f.name);});
-  row.appendChild(nm);row.appendChild(vb);row.appendChild(pb);row.appendChild(db);
+  btns.appendChild(vb);btns.appendChild(pb);btns.appendChild(db);
+  row.appendChild(btns);
   box.appendChild(row);
  }
 }
