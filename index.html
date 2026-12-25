@@ -490,7 +490,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v84</div>
+    <div id="verTag">v85</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -716,7 +716,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=84; /* v75 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=85; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -2105,10 +2105,10 @@ for(let i=0;i<12;i++){
  const r=352+(i%2)*36;
  CAMP_SPOTS.push({x:Math.round(CX+Math.cos(a)*r),y:Math.round(CY+Math.sin(a)*r*0.92),a:a});
 }
-/* v77 自由拖曳：可放環帶（橢圓正規化半徑，y 軸 ×0.92 與場景透視一致）
-   內半徑 305（角色活動圈 CAMP_R=275 外留 30 緩衝，不擋戰鬥）～外半徑 480（場景邊緣內）；
-   裝飾中心間距至少 56，允許視覺輕微重疊但不能全疊在同一點。 */
-const CAMP_PLACE_R_MIN=305,CAMP_PLACE_R_MAX=480,CAMP_PLACE_GAP=56,CAMP_PLACE_MAX=12,CAMP_SMALL_MAX=10;
+/* v77 自由拖曳、v85 放寬到營火邊：可放範圍（橢圓正規化半徑，y 軸 ×0.92 與場景透視一致）
+   內半徑 90（只避開營火本體石圈與火焰，角色活動圈內、靠近營火也能放，不再限制第二圈）
+   ～外半徑 480（場景邊緣內）；裝飾中心間距至少 56，允許視覺輕微重疊但不能全疊在同一點。 */
+const CAMP_PLACE_R_MIN=90,CAMP_PLACE_R_MAX=480,CAMP_PLACE_GAP=56,CAMP_PLACE_MAX=12,CAMP_SMALL_MAX=10;
 function campNormR(x,y){return Math.hypot(x-CX,(y-CY)/0.92);}
 function campPosValid(x,y,ignoreId,placed){
  if(!isFinite(x)||!isFinite(y))return false;
@@ -2126,7 +2126,7 @@ function campPosValid(x,y,ignoreId,placed){
 function campBigPlacedCount(c){return (c||ensureCamp()).placed.filter(q=>!campIsSmall(q.id)).length;}
 function campSmallPlacedCount(c){return (c||ensureCamp()).placed.filter(q=>campIsSmall(q.id)).length;}
 function campCanPlaceMore(id){return campIsSmall(id)?campSmallPlacedCount()<CAMP_SMALL_MAX:campBigPlacedCount()<CAMP_PLACE_MAX;}
-function campClampPos(x,y){ /* 非法座標拉回環帶內（舊存檔/同步資料防呆） */
+function campClampPos(x,y){ /* 非法座標拉回可放範圍內（舊存檔/同步資料防呆；靠近營火的位置保留） */
  x=clamp(isFinite(+x)?+x:CX,70,WORLD-70); y=clamp(isFinite(+y)?+y:CY,90,WORLD-70);
  let dx=x-CX,dy=(y-CY)/0.92,r=Math.hypot(dx,dy);
  if(r<1){dx=0;dy=-1;r=1;}
@@ -2256,11 +2256,11 @@ function campBuy(id){
  SFX.fanfare(); save(); refreshCampPanel(); refreshHUD();
  return true;
 }
-function campDefaultPos(id){ /* 預設環帶位置：找第一個不擠的固定點，再不行沿環帶掃角度 */
+function campDefaultPos(id){ /* 預設位置：先找不擠的固定點，再不行由近營火到外圍掃角度 */
  ensureCamp();
  for(const sp of CAMP_SPOTS)if(campPosValid(sp.x,sp.y,id||null))return {x:sp.x,y:sp.y};
- for(let i=0;i<144;i++){
-  const a=i/144*Math.PI*2,r=CAMP_PLACE_R_MIN+25+(i%4)*42;
+ for(let i=0;i<288;i++){
+  const a=i/288*Math.PI*2,r=120+(i%6)*58;
   const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
   if(campPosValid(x,y,id||null))return {x:x,y:y};
  }
@@ -2358,7 +2358,7 @@ function campPreviewBegin(kind,targetSet,layout){
  const from=campPreviewCopy(campPreview?campPreview.layout:campLayoutForView());
  const fromMap={}; from.forEach(q=>{fromMap[q.id]=q;});
  const ghosts=from.filter(q=>!layout.some(n=>n.id===q.id));
- if(!campPreview){ /* 進預覽：記住原鏡頭，自動縮小看全佈置環帶 */
+ if(!campPreview){ /* 進預覽：記住原鏡頭，自動縮小看全佈置範圍 */
   try{
    campPreviewCam={scale:camUser.scale,panX:camUser.panX,panY:camUser.panY};
    camUser.scale=Math.min(camUser.scale,0.55); camUser.panX=0; camUser.panY=0;
@@ -2443,13 +2443,15 @@ function campRandomLayout(targetSet){ /* 🎲產生預覽佈局：不立即存�
   let placedPos=null;
   for(let t=0;t<90&&!placedPos;t++){
    const a=baseA+(Math.random()-0.5)*(0.25+t*0.012);
-   const r=smallItem?rnd(318,438):rnd(378,466);
+   /* v85 隨機也涵蓋靠近營火到外圍（面積均勻分布，少數靠火、多數自然散開） */
+   const rMin=smallItem?95:115,rMax=smallItem?438:466;
+   const r=Math.sqrt(rnd(rMin*rMin,rMax*rMax));
    const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
    if(campPosValid(x,y,id,out))placedPos={x:x,y:y};
   }
   for(let t=0;t<288&&!placedPos;t++){
    const a=startA+t/288*Math.PI*2+(idx%5)*0.11;
-   const r=smallItem?322+(t%5)*26:372+(t%4)*28;
+   const r=smallItem?100+(t%7)*52:120+(t%6)*58;
    const x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r*0.92);
    if(campPosValid(x,y,id,out))placedPos={x:x,y:y};
   }
@@ -3679,7 +3681,7 @@ function drawCampItem(g,id,x,y,s,night,t){
 function drawCampDecor(g,night){
  const placed=campLayoutForView().slice().sort((a,b)=>a.y-b.y);
  if(campArrange&&phase==="day"){
-  /* 佈置模式才顯示可放範圍環帶，不佈置時大廳乾淨 */
+  /* 佈置模式才顯示可放範圍（v85 內圈貼近營火），不佈置時大廳乾淨 */
   g.save();
   g.beginPath();
   g.ellipse(CX,CY,CAMP_PLACE_R_MAX,CAMP_PLACE_R_MAX*0.92,0,0,7);
