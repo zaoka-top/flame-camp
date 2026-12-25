@@ -607,7 +607,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.23</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.24</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -740,7 +740,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <h2>🎒 裝備</h2>
     <div class="sub">打怪掉裝備（普通 3%・精英 15%・首領 30%）・3 件同部位同品質可合成升階</div>
     <div id="equipHead"><span id="equipIron">🔩 鐵片 0</span><span id="equipPower">⚡ 戰力 0</span>
-      <button class="roomBtn" id="btnSalvageAll">一鍵分解白綠</button></div>
+      <button class="roomBtn" id="btnSynthAll">🧩 一鍵合成</button><button class="roomBtn" id="btnSalvageAll">一鍵分解白綠</button></div>
     <div id="equipSetLine"></div>
     <div id="equipWorn"></div>
     <div id="equipBag"></div>
@@ -843,7 +843,7 @@ const I18N_ID={
 "打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・500: gelar+bingkai emas・1000: warna langka",
 "拿到過就永久點亮・每格傷害+0.5%・部位全集與獨特全收集另有加成":"Pernah dapat = menyala permanen・tiap kotak damage +0,5%・bonus koleksi lengkap",
 "打怪掉裝備・每晚結算保底 1 件・連 3 晚沒藍裝，第 4 晚必掉藍裝":"Monster menjatuhkan perlengkapan・minimal 1 tiap malam・3 malam tanpa biru, malam ke-4 pasti biru",
-"一鍵分解白綠":"Bongkar putih+hijau","點一件裝備看數值":"Ketuk perlengkapan untuk detail",
+"一鍵分解白綠":"Bongkar putih+hijau","🧩 一鍵合成":"🧩 Sintesis semua","點一件裝備看數值":"Ketuk perlengkapan untuk detail",
 "100殺解鎖寵物+傷害0.5%・500殺稱號金框+0.5%・1000殺異色+1%・5000殺剋星金光+1%・10000殺傳說皇冠+1.5%":"100 kill: hewan+damage 0,5%・500: gelar+bingkai emas+0,5%・1000: warna langka+1%・5000: cahaya emas+1%・10000: legenda+mahkota+1,5%",
 "打怪掉裝備（普通 3%・精英 15%・首領 30%）・3 件同部位同品質可合成升階":"Monster menjatuhkan perlengkapan (biasa 3%・elit 15%・bos 30%)・3 item sejenis bisa digabung",
 "依部位排序":"Urut bagian","依品質排序":"Urut kualitas","史萊姆殺手":"Pemburu Slime","史萊姆剋星":"Musuh Slime","史萊姆傳說":"Legenda Slime","蝙蝠殺手":"Pemburu Kelelawar","蝙蝠剋星":"Musuh Kelelawar","蝙蝠傳說":"Legenda Kelelawar","骷髏殺手":"Pemburu Tengkorak","骷髏剋星":"Musuh Tengkorak","骷髏傳說":"Legenda Tengkorak","蜘蛛殺手":"Pemburu Laba-laba","蜘蛛剋星":"Musuh Laba-laba","蜘蛛傳說":"Legenda Laba-laba","獸人殺手":"Pemburu Orc","獸人剋星":"Musuh Orc","獸人傳說":"Legenda Orc","法師怪殺手":"Pemburu Penyihir","法師怪剋星":"Musuh Penyihir","法師怪傳說":"Legenda Penyihir","野狼殺手":"Pemburu Serigala","野狼剋星":"Musuh Serigala","野狼傳說":"Legenda Serigala","哥布林殺手":"Pemburu Goblin","哥布林剋星":"Musuh Goblin","哥布林傳說":"Legenda Goblin","幽靈殺手":"Pemburu Hantu","幽靈剋星":"Musuh Hantu","幽靈傳說":"Legenda Hantu","石像鬼殺手":"Pemburu Gargoyle","石像鬼剋星":"Musuh Gargoyle","石像鬼傳說":"Legenda Gargoyle","吸血鬼殺手":"Pemburu Vampir","吸血鬼剋星":"Musuh Vampir","吸血鬼傳說":"Legenda Vampir","暗黑騎士殺手":"Pemburu Ksatria gelap","暗黑騎士剋星":"Musuh Ksatria gelap","暗黑騎士傳說":"Legenda Ksatria gelap","毒菇怪殺手":"Pemburu Jamur racun","毒菇怪剋星":"Musuh Jamur racun","毒菇怪傳說":"Legenda Jamur racun","烈鬃野豬殺手":"Pemburu Babi hutan api","烈鬃野豬剋星":"Musuh Babi hutan api","烈鬃野豬傳說":"Legenda Babi hutan api","沙漠毒蠍殺手":"Pemburu Kalajengking gurun","沙漠毒蠍剋星":"Musuh Kalajengking gurun","沙漠毒蠍傳說":"Legenda Kalajengking gurun","冰霜元素殺手":"Pemburu Elemen es","冰霜元素剋星":"Musuh Elemen es","冰霜元素傳說":"Legenda Elemen es","熔岩魔像殺手":"Pemburu Golem lava","熔岩魔像剋星":"Musuh Golem lava","熔岩魔像傳說":"Legenda Golem lava","暗影刺客殺手":"Pemburu Pembunuh bayangan","暗影刺客剋星":"Musuh Pembunuh bayangan","暗影刺客傳說":"Legenda Pembunuh bayangan","雷霆巨鳥殺手":"Pemburu Burung petir","雷霆巨鳥剋星":"Musuh Burung petir","雷霆巨鳥傳說":"Legenda Burung petir","遠古樹人殺手":"Pemburu Pohon kuno","遠古樹人剋星":"Musuh Pohon kuno","遠古樹人傳說":"Legenda Pohon kuno","獸人":"Orc","法師怪":"Penyihir","暗黑騎士":"Ksatria gelap","怪物衝營火——⚔️獵人怪會衝角色打，守住營火到黎明！":"Monster menyerang api——⚔️pemburu menyerangmu, jaga api sampai fajar!","我的紀錄":"Rekor saya","紀錄":"Rekor","實力":"Kekuatan","營地":"Kemah","總擊殺":"Total kill","陣亡":"Kalah",
@@ -994,7 +994,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=223; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=224; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2124,7 +2124,7 @@ function synthCandidates(it){ /* 背包中同部位同稀有度材料（穿戴�
  ensureEquip();
  return G.equip.bag.filter(x=>x.slot===it.slot&&x.rar===it.rar);
 }
-function equipSynthesize(id){ /* 3件同部位同稀有度→1件高一階，必定成功 */
+function equipSynthesize(id,quiet){ /* 3件同部位同稀有度→1件高一階，必定成功 */
  if(phase!=="day"){toast("🌙 戰鬥中不能合成，回大廳再處理",2600);return null;}
  ensureEquip();
  const f=findEquipItem(id);
@@ -2146,10 +2146,12 @@ function equipSynthesize(id){ /* 3件同部位同稀有度→1件高一階，必
  const synthNew=recordEquipCodex(out,{deferToast:true});
  pendingEquipCodexNew=[];
  equipSelId=out.id;equipSynthArm=null;
- toast("🧩 合成成功！"+equipItemName(out)+"（"+equipBonusText(out)+"）"
-  +(synthNew.length?"・"+equipCodexNewText(synthNew):""),4800);
- if(out.rar>=3){banner("✨ "+equipItemName(out)+" ✨",equipBonusText(out),2000);}
- SFX.fanfare(); save(); refreshEquipPanel();
+ if(!quiet){
+  toast("🧩 合成成功！"+equipItemName(out)+"（"+equipBonusText(out)+"）"
+   +(synthNew.length?"・"+equipCodexNewText(synthNew):""),4800);
+  if(out.rar>=3){banner("✨ "+equipItemName(out)+" ✨",equipBonusText(out),2000);}
+  SFX.fanfare(); save(); refreshEquipPanel();
+ }
  return out;
 }
 function equipReroll(id){ /* 花鐵片重洗全部詞條，必定換新不重複同條 */
@@ -2212,6 +2214,52 @@ function equipSalvage(id){
  SFX.click(); save(); refreshEquipPanel();
  return true;
 }
+let synthAllArm=false;
+function synthAllPlan(){ /* 模擬一鍵合成次數（不動真背包）：低階先合、連鎖往上 */
+ const cnt={};
+ for(const x of G.equip.bag)if(x.rar<5)cnt[x.slot+"_"+x.rar]=(cnt[x.slot+"_"+x.rar]||0)+1;
+ let n=0,guard=0;
+ while(guard++<200){
+  let did=false;
+  for(const slot of EQ_SLOTS)for(let r=0;r<5;r++){
+   const k=slot+"_"+r;
+   while((cnt[k]||0)>=3){cnt[k]-=3;n++;did=true;
+    if(r+1<5)cnt[slot+"_"+(r+1)]=(cnt[slot+"_"+(r+1)]||0)+1;}}
+  if(!did)break;
+ }
+ return n;
+}
+function equipSynthesizeAll(){ /* 一鍵合成：背包能合的全部合完（穿戴中不動、紅裝不合） */
+ if(phase!=="day"){toast("🌙 戰鬥中不能合成，回大廳再處理",2600);return 0;}
+ ensureEquip();
+ const plan=synthAllPlan();
+ if(!plan){synthAllArm=false;refreshEquipPanel();
+  toast("🧩 背包沒有可合成的（需要3件同部位同品質）",3000);return 0;}
+ if(!synthAllArm){synthAllArm=true;refreshEquipPanel();
+  toast("🧩 再按一次確認一鍵合成：共合成 "+plan+" 次（強化歸0、詞條重抽）",4200);
+  setTimeout(()=>{if(synthAllArm){synthAllArm=false;refreshEquipPanel();}},6000);
+  return 0;}
+ synthAllArm=false;
+ let done=0,best=null,guard=0;
+ while(guard++<200){
+  let target=null;
+  for(const slot of EQ_SLOTS){for(let r=0;r<5&&!target;r++){
+   const cands=G.equip.bag.filter(x=>x.slot===slot&&x.rar===r);
+   if(cands.length>=3)target=cands.sort((a,b)=>(b.lv+b.plus)-(a.lv+a.plus))[0];}
+   if(target)break;}
+  if(!target)break;
+  const out=equipSynthesize(target.id,true);
+  if(!out)break;
+  done++; if(!best||out.rar>=best.rar)best=out;
+ }
+ if(done){
+  toast("🧩 一鍵合成完成：共合成 "+done+" 次"+(best?"・最高 "+equipItemName(best):""),4800);
+  if(best&&best.rar>=3)banner("✨ "+equipItemName(best)+" ✨","一鍵合成 "+done+" 次",2000);
+  SFX.fanfare(); save();
+ }
+ refreshEquipPanel();
+ return done;
+}
 function equipSalvageAll(){ /* 一鍵分解白綠（不動穿戴中與藍以上） */
  if(phase!=="day"){toast("🌙 戰鬥中不能分解，回大廳再處理",2600);return 0;}
  ensureEquip();
@@ -2245,6 +2293,10 @@ function refreshEquipPanel(){ try{restoreEvahope220();}catch(e){}
  if(!wornEl||!bagEl||!detEl)return;
  ensureEquip();
  $("equipIron").textContent="🔩 鐵片 "+G.equip.iron;
+ const saBtn=$("btnSynthAll");
+ if(saBtn){const plan=synthAllPlan();
+  saBtn.textContent=synthAllArm?("確認一鍵合成（"+plan+"次）"):("🧩 一鍵合成"+(plan?"（"+plan+"）":""));
+  saBtn.disabled=phase!=="day"||!plan;}
  const setEl=$("equipSetLine");
  if(setEl){const mb=myEquipBonus();
   let synthHint="";
@@ -8836,6 +8888,7 @@ function bindUI(){
    audio();campCat=t.dataset.campCat;campBuyArm=null;refreshCampPanel();SFX.click();}));
  })();
  $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
+ if($("btnSynthAll"))$("btnSynthAll").addEventListener("click",()=>{audio();equipSynthesizeAll();});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
  /* v92 上排收合按鈕：全部變成一個，再按一下變回全部，記住選擇 */
  const syncTopCollapse=()=>{
@@ -10358,7 +10411,7 @@ window.__game={
  rollEquipSlot,rollEquipRarity,makeEquipItem,gainEquipItem,rollMonsterDrop,updateDrops,
  collectGroundDrops,equipNightSettlement,equipWear,equipUnequip,equipSalvage,equipSalvageAll,
  equipEnhance,equipEnhanceCost,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
- EQ_AFFIX,EQ_SET,EQ_UNIQUE,EQ_PLUS_MAX,equipSynthesize,equipReroll,equipRerollCost,
+ EQ_AFFIX,EQ_SET,EQ_UNIQUE,EQ_PLUS_MAX,equipSynthesize,equipSynthesizeAll,synthAllPlan,equipReroll,equipRerollCost,
  synthCandidates,eqAffixVal,rollAffixes,heroEqUniq,crownAnchor,drawCrown,sanitizeEquipItem,
  freshEquipCodex,sanitizeEquipCodex,ensureEquipCodex,equipCodexBonus,myEquipCodexBonus,
  recordEquipCodex,seedEquipCodexFromEquip,mergeEquipCodexData,switchCodexTab,
