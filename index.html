@@ -616,7 +616,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.36</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.37</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1009,7 +1009,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=236; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=237; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1863,7 +1863,19 @@ function mergeEquipCodexData(local,cloud){
    maxLv:Math.max(L.uniq[id].maxLv,C.uniq[id].maxLv)};
  return out;
 }
-function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true,foldHash:"",ironLog:[]};}
+function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true,foldHash:"",ironLog:[],gone:[]};}
+/* 2.37 已分解/已合成消耗裝備墓碑：雲端聯集合併不可復活（老婆分解紅裝刷鐵片根源） */
+function sanitizeEquipGone(raw){const out=[],seen=new Set();
+ if(Array.isArray(raw))for(const e of raw){const id=String((e&&e.id)||e||"").slice(0,40);
+  if(!id||seen.has(id))continue;seen.add(id);
+  out.push({id:id,t:clamp(Math.round(+(e&&e.t))||0,0,9999999999999)});}
+ return out.sort((a,b)=>a.t-b.t).slice(-400);}
+function markEquipGone(ids){ensureEquip();
+ if(!Array.isArray(G.equip.gone))G.equip.gone=[];
+ const seen=new Set(G.equip.gone.map(e=>e.id)),now=Date.now();
+ for(const id of (Array.isArray(ids)?ids:[ids])){const k=String(id||"").slice(0,40);
+  if(k&&!seen.has(k)){seen.add(k);G.equip.gone.push({id:k,t:now});}}
+ G.equip.gone=G.equip.gone.slice(-400);}
 function matsFoldHash(mats){ /* 2.33 折算指紋：同一批材料只折一次，舊版裝置把 mats 寫回雲端也認得 */
  if(!mats||typeof mats!=="object")return "";
  const keys=Object.keys(mats).filter(k=>/^(\d{1,2})_(weapon|armor|acc)$/.test(k)&&+k.split("_")[0]<20&&(+mats[k]>0)).sort();
@@ -1936,17 +1948,19 @@ function sanitizeEquip(raw,opts){
     舊邏輯兩邊都未標記→合併時再折一次4037。新邏輯一律忽略殘留mats。 */
  const allowFold=!!(opts&&opts.allowFold)&&!ignoreSet;
  const isSetItem=r=>r&&typeof r==="object"&&r.set!==undefined&&r.set!==null&&isFinite(+r.set)&&r.rar===undefined;
+ eq.gone=sanitizeEquipGone(raw.gone);
+ const goneSet=new Set(eq.gone.map(e=>e.id));
  const seen=new Set();
  for(const slot of EQ_SLOTS){
   const r=(raw.worn||{})[slot];
   if(ignoreSet&&isSetItem(r))continue;
   const it=sanitizeEquipItem(r);
-  if(it&&it.slot===slot&&!seen.has(it.id)){eq.worn[slot]=it;seen.add(it.id);}
+  if(it&&it.slot===slot&&!seen.has(it.id)&&!goneSet.has(it.id)){eq.worn[slot]=it;seen.add(it.id);}
  }
  if(Array.isArray(raw.bag))for(const r of raw.bag){
   if(ignoreSet&&isSetItem(r))continue;
   const it=sanitizeEquipItem(r);
-  if(it&&!seen.has(it.id)&&eq.bag.length<60){eq.bag.push(it);seen.add(it.id);}
+  if(it&&!seen.has(it.id)&&!goneSet.has(it.id)&&eq.bag.length<60){eq.bag.push(it);seen.add(it.id);}
  }
  eq.iron=clamp(Math.round(+raw.iron)||0,0,999999);
  eq.foldHash=typeof raw.foldHash==="string"?raw.foldHash.slice(0,32):"";
@@ -1969,6 +1983,7 @@ function sanitizeEquip(raw,opts){
 function ensureEquip(){
  if(!G.equip||typeof G.equip!=="object"||!G.equip.worn||!Array.isArray(G.equip.bag))
   G.equip=sanitizeEquip(G.equip);
+ if(!Array.isArray(G.equip.gone))G.equip.gone=[];
  return G.equip;
 }
 function equipItemName(it){
@@ -2145,8 +2160,10 @@ function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回�
   let weak=null;
   for(const x of G.equip.bag)if(!weak||score(x)<score(weak))weak=x;
   if(weak&&score(it)>score(weak)){
-   const iron=EQ_RAR[weak.rar].iron; addIron(iron,"背包滿自動分解");
    G.equip.bag=G.equip.bag.filter(x=>x.id!==weak.id);
+   if(G.equip.bag.some(x=>x.id===weak.id))return null;
+   markEquipGone(weak.id);
+   const iron=EQ_RAR[weak.rar].iron; addIron(iron,"背包滿自動分解");
    G.equip.bag.push(it);
    if(!(opts&&opts.quiet)){
     toast("🎒 背包滿，自動分解最弱的 "+equipItemName(weak)+"（🔩+"+iron+"），"
@@ -2156,6 +2173,7 @@ function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回�
    }
    return "bag";
   }
+  markEquipGone(it.id);
   const iron=EQ_RAR[it.rar].iron; addIron(iron,"背包滿自動分解");
   if(!(opts&&opts.quiet)){
    toast("🎒 背包滿了，"+equipItemName(it)+" 自動分解成 🔩"+iron+" 鐵片"
@@ -2271,6 +2289,8 @@ function equipSynthesize(id,quiet){ /* 3件同部位同稀有度→1件高一階
  const lv=Math.max.apply(null,mats.map(x=>x.lv||1));
  const matIds=new Set(mats.map(x=>x.id));
  G.equip.bag=G.equip.bag.filter(x=>!matIds.has(x.id));
+ if(G.equip.bag.some(x=>matIds.has(x.id)))return null;
+ markEquipGone([...matIds]);
  const out=makeEquipItem(it.slot,it.rar+1,it.wcls,lv);
  out.lv=lv; /* 合成等級取三者最高、強化歸0、詞條重抽 */
  G.equip.bag.push(out);
@@ -2338,7 +2358,10 @@ function equipSalvage(id){
  if(phase!=="day"){toast("🌙 戰鬥中不能分解，回大廳再處理",2600);return false;}
  ensureEquip();
  const f=findEquipItem(id); if(!f||f.where!=="bag")return false;
+ /* 2.37 原子操作：確認移除成功才給鐵片；墓碑防雲端聯集復活 */
  G.equip.bag=G.equip.bag.filter(x=>x.id!==id);
+ if(G.equip.bag.some(x=>x.id===id))return false;
+ markEquipGone(id);
  const iron=EQ_RAR[f.item.rar].iron; addIron(iron,"分解裝備");
  if(equipSelId===id)equipSelId=null;
  toast("🔩 分解 "+equipItemName(f.item)+"，獲得 "+iron+" 鐵片",2600);
@@ -2394,10 +2417,11 @@ function equipSynthesizeAll(){ /* 一鍵合成：背包能合的全部合完（�
 function equipSalvageAll(){ /* 一鍵分解白綠（不動穿戴中與藍以上） */
  if(phase!=="day"){toast("🌙 戰鬥中不能分解，回大廳再處理",2600);return 0;}
  ensureEquip();
- let n=0,iron=0;
+ let n=0,iron=0;const goneIds=[];
  G.equip.bag=G.equip.bag.filter(it=>{
-  if(it.rar<=1){n++;iron+=EQ_RAR[it.rar].iron;return false;}
+  if(it.rar<=1){n++;iron+=EQ_RAR[it.rar].iron;goneIds.push(it.id);return false;}
   return true;});
+ if(goneIds.length)markEquipGone(goneIds);
  if(iron)addIron(iron,"一鍵分解白綠"); equipSelId=null;
  toast(n?("🔩 一鍵分解 "+n+" 件白綠裝，獲得 "+iron+" 鐵片"):"🎒 沒有白綠裝可分解",3000);
  SFX.click(); save(); refreshEquipPanel();
@@ -4468,17 +4492,20 @@ function mergeEquipData(local,cloud,preferCloud,localVer,cloudVer){
  const L=sanitizeEquip(local,{ignoreSet:cEra});
  const C=sanitizeEquip(cloud,{ignoreSet:lEra,allowFold:bothOld});
  const out=freshEquip();
+ out.gone=sanitizeEquipGone([...(L.gone||[]),...(C.gone||[])]);
+ const goneSet=new Set(out.gone.map(e=>e.id));
  const seen=new Set();
  for(const slot of EQ_SLOTS){
-  const it=L.worn[slot]||C.worn[slot];
+  const it=(L.worn[slot]&&!goneSet.has(L.worn[slot].id))?L.worn[slot]
+   :(C.worn[slot]&&!goneSet.has(C.worn[slot].id))?C.worn[slot]:null;
   if(it&&!seen.has(it.id)){out.worn[slot]=it;seen.add(it.id);}
  }
  for(const src of [L,C]){
   for(const slot of EQ_SLOTS){
    const it=src.worn[slot];
-   if(it&&!seen.has(it.id)){out.bag.push(it);seen.add(it.id);}
+   if(it&&!seen.has(it.id)&&!goneSet.has(it.id)){out.bag.push(it);seen.add(it.id);}
   }
-  for(const it of src.bag)if(!seen.has(it.id)){out.bag.push(it);seen.add(it.id);}
+  for(const it of src.bag)if(!seen.has(it.id)&&!goneSet.has(it.id)){out.bag.push(it);seen.add(it.id);}
  }
  /* 2.33 鐵片合併：有時間戳者以較新為準（花掉不復活）；一邊有戳一邊無戳→有戳勝
     （舊邏輯此情況取高，老婆花掉的鐵片被舊雲端高值復活）；兩邊皆無戳才取高並蓋戳定案 */
@@ -5425,7 +5452,9 @@ function applyCloudDataInner(data){
  for(const h of activeHeroes()){const d=heroDerived(h);h.hp=d.maxHp;h.mp=d.maxMp;h.target=null;h.cds=[0,0];h.downed=false;}
  placeHeroesAtGuard();buildHUD();
  $("createOverlay").classList.remove("open");
+ const equipWasOpen=$("equipWrap")&&$("equipWrap").classList.contains("open");
  closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
+ if(equipWasOpen&&phase==="day")openPanel("equipWrap"); /* 2.37 同步套用不跳回大廳 */
  return true;}
 function cloudFormValues(){
  const name=($("cloudName").value||"").trim(),pass=$("cloudPass").value||"";
