@@ -490,7 +490,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="topbar">
-    <div id="verTag">v86</div>
+    <div id="verTag">v87</div>
     <div id="whoBox">
       <div id="whoLine"><span id="charName">勇者</span><span id="charBest">最高 第 0 晚</span></div>
     </div>
@@ -717,7 +717,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=86; /* 目前版本（verTag/存檔 version/更新偵測共用） */
+const GAME_VER=87; /* 目前版本（verTag/存檔 version/更新偵測共用） */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -4505,6 +4505,7 @@ function renameCharacter(raw,confirmed){
   refreshRenameUI();return false;}
  G.camp.coins-=RENAME_COST;
  G.name=v.name; G.nameChangedAt=Date.now(); renameArm=null;
+ const rinp=$("renameInput"); if(rinp){rinp.dataset.dirty="";rinp.value=v.name;}
  for(const h of heroes)if(h.mpOwner===CHAT_PID||h===heroes[0])h.mpName=v.name;
  save(); /* 本機＋排程雲端上傳 */
  try{if(typeof cloudAcct!=="undefined"&&cloudAcct)cloudUploadNow();}catch(e){}
@@ -4518,7 +4519,11 @@ function renameCharacter(raw,confirmed){
 }
 function refreshRenameUI(){
  const inp=$("renameInput"),btn=$("btnRename");if(!inp||!btn)return;
- if(document.activeElement!==inp)inp.value=G.name||"";
+ /* v87 修復：按改名後輸入框失焦，舊版把打好的新名字覆蓋回原名，
+    導致二次確認時變成「和現在相同」永遠改不了。
+    確認中顯示待確認新名；打過字（dirty）就不覆蓋，直到改名成功。 */
+ if(renameArm)inp.value=renameArm.name;
+ else if(document.activeElement!==inp&&inp.dataset.dirty!=="1")inp.value=G.name||"";
  btn.textContent=renameArm?("確認改名 🪙"+RENAME_COST):("改名 🪙"+RENAME_COST);
  btn.classList.toggle("confirmRename",!!renameArm);
 }
@@ -7854,10 +7859,10 @@ function bindUI(){
  setupCampDrag(); setupCampPreview(); setupCamZoom(); /* v78 雙指縮放/平移 */
  (function(){const btn=$("btnRename"),inp=$("renameInput");if(!btn||!inp)return;
   btn.addEventListener("click",()=>{audio();
-   const v=validateCharName(inp.value);
-   if(renameArm&&v.ok&&renameArm.name===v.name)renameCharacter(inp.value,true);
+   if(renameArm)renameCharacter(renameArm.name,true); /* 確認用待確認名，不受輸入框顯示影響 */
    else renameCharacter(inp.value,false);});
-  inp.addEventListener("input",()=>{if(renameArm){renameArm=null;refreshRenameUI();}});
+  inp.addEventListener("input",()=>{inp.dataset.dirty="1";
+   if(renameArm){renameArm=null;refreshRenameUI();}});
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click();});
  })();
  document.querySelectorAll(".campTab").forEach(t=>t.addEventListener("click",()=>{
