@@ -607,7 +607,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.24</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.25</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -725,12 +725,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <div id="codexGrid"></div>
     </div>
     <div id="equipCodexPage" style="display:none;">
-      <div class="sub">拿到過就永久點亮・每格傷害+0.5%・部位全集與獨特全收集另有加成</div>
+      <div class="sub">20套套裝・60格收集次數五階換框・每階永久傷害加成</div>
       <div id="equipCodexBonus"></div>
-      <div class="codexTabs" style="margin:8px 0;">
-        <button class="codexTab" id="eqSortSlot">🗡️ 依部位排序</button>
-        <button class="codexTab" id="eqSortRar">🔴 依品質排序</button>
-      </div>
       <div id="equipCodexGrid"></div>
     </div>
   </div></div>
@@ -738,9 +734,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="equipWrap"><div class="panel" id="equipPanel">
     <button class="closeX" data-close="equipWrap">✕</button>
     <h2>🎒 裝備</h2>
-    <div class="sub">打怪掉裝備（普通 3%・精英 15%・首領 30%）・3 件同部位同品質可合成升階</div>
-    <div id="equipHead"><span id="equipIron">🔩 鐵片 0</span><span id="equipPower">⚡ 戰力 0</span>
-      <button class="roomBtn" id="btnSynthAll">🧩 一鍵合成</button><button class="roomBtn" id="btnSalvageAll">一鍵分解白綠</button></div>
+    <div class="sub">什麼怪掉什麼套裝（普通 5%・精英 25%・首領必掉）・同零件強化，失敗只損失材料</div>
+    <div id="equipHead"><span id="equipIron">🧩 強化材料 0 件</span><span id="equipPower">⚡ 戰力 0</span>
+      <button class="roomBtn" id="btnEnhanceAll">⭐ 一鍵強化穿戴</button></div>
     <div id="equipSetLine"></div>
     <div id="equipWorn"></div>
     <div id="equipBag"></div>
@@ -867,7 +863,7 @@ const I18N_ID={
 "出戰中（點我休息）":"Bertarung (ketuk: istirahat)","空格・點寵物出戰":"Kosong・ketuk hewan",
 "解鎖第一隻寵物":"Buka hewan pertama","已解鎖":"Terbuka",
 "新版本":"Versi baru","點我更新":"Ketuk untuk update","稍後":"Nanti",
-"營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan"
+"什麼怪掉什麼套裝（普通 5%・精英 25%・首領必掉）・同零件強化，失敗只損失材料":"Monster menjatuhkan set-nya (biasa 5%・elit 25%・bos pasti)・perkuat dengan item sama, gagal hanya kehilangan bahan","20套套裝・60格收集次數五階換框・每階永久傷害加成":"20 set・60 kotak koleksi 5 tingkat bingkai・bonus damage permanen tiap tingkat","⭐ 一鍵強化穿戴":"⭐ Perkuat semua terpakai","⭐ 一鍵強化":"⭐ Perkuat semua","強化材料":"Bahan perkuat","套裝效果":"Efek set","套裝：穿2件同套裝觸發效果":"Set: pakai 2 item set sama untuk efek","無備用零件":"Tidak ada item cadangan","備用零件":"Item cadangan","點一件裝備看數值":"Ketuk perlengkapan untuk detail","穿戴中":"Terpakai","收集":"Koleksi","次":"x","材料":"Bahan","下階成功率":"Peluang naik","已滿 +20":"Maks +20","已點亮":"Terbuka","尚未收集":"Belum terkumpul","皇冠滿階":"Mahkota maks","銀框":"Bingkai perak","金框":"Bingkai emas","彩虹框":"Bingkai pelangi","👑皇冠":"👑Mahkota","已收集":"Terkumpul","圖鑑加成：傷害":"Bonus koleksi: damage","套裝收藏家稱號已解鎖":"Gelar kolektor set terbuka","收集次數 1/10/50/200/1000 次五階換框":"Koleksi 1/10/50/200/1000x = 5 tingkat bingkai","目前穿":"Terpakai","件":"item","空缺，穿上直接變強":"kosong, pakai langsung lebih kuat","與穿戴中":"Dibanding terpakai","比：":" : ","差不多":"hampir sama","戰鬥中只能看，回大廳才能換裝/強化":"Di pertempuran hanya lihat; ganti/perkuat di lobi","戰鬥中不能換裝，回大廳再換":"Tidak bisa ganti di pertempuran","戰鬥中不能強化，回大廳再處理":"Tidak bisa perkuat di pertempuran","已強化到上限":"Sudah maks perkuat","材料不足：強化需要1件同樣的":"Bahan kurang: perlu 1 item sama","強化成功！":"Perkuat berhasil!","強化失敗，材料消失":"Perkuat gagal, bahan hilang","成功率":"peluang","一鍵強化完成：嘗試":"Perkuat semua selesai: coba","成功":"berhasil","沒有可強化的材料（需要同套裝同部位零件）":"Tidak ada bahan (perlu item set+bagian sama)","材料+1・":"Bahan+1・","獲得":"Dapat","裝備圖鑑新收集：":"Koleksi baru: ","掉落：":"Jatuhan: ","零件":"item","套裝收藏家":"Kolektor set","史萊姆套":"Set Slime","侵蝕劍":"Pedang Korosi","腐蝕衣":"Baju Korosi","開口鞋":"Sepatu Sobek","營火回復+0.1/秒":"Api pulih +0,1/dtk","營火回復+0.3/秒・擊殺回復營火":"Api pulih +0,3/dtk・kill memulihkan api","2件：營火回復+0.1/秒":"2 item: Api pulih +0,1/dtk","3件：營火回復+0.3/秒・擊殺回復營火":"3 item: Api pulih +0,3/dtk・kill memulihkan api","蝙蝠套":"Set Kelelawar","夜翼刃":"Bilah Sayap Malam","蝠翼披":"Jubah Sayap","迴聲墜":"Liontin Gema","攻速+8%":"Kecepatan serang +8%","每第5下範圍傷害":"Serangan ke-5 area","2件：攻速+8%":"2 item: Kecepatan serang +8%","3件：每第5下範圍傷害":"3 item: Serangan ke-5 area","骷髏套":"Set Tengkorak","骸骨劍":"Pedang Tulang","骸骨甲":"Armor Tulang","顱骨戒":"Cincin Tengkorak","血量+10%":"HP +10%","受傷反彈傷害":"Pantulkan damage","2件：血量+10%":"2 item: HP +10%","3件：受傷反彈傷害":"3 item: Pantulkan damage","蜘蛛套":"Set Laba-laba","毒牙刃":"Bilah Taring","蛛絲衣":"Baju Sutra","蛛眼墜":"Liontin Mata","命中緩速":"Hit memperlambat","緩速敵人受傷+20%":"Musuh lambat kena +20%","2件：命中緩速":"2 item: Hit memperlambat","3件：緩速敵人受傷+20%":"3 item: Musuh lambat kena +20%","獸人套":"Set Orc","裂顱斧":"Kapak Tengkorak","獸皮甲":"Armor Kulit","獠牙墜":"Liontin Taring","傷害+10%":"Damage +10%","擊殺短暫狂暴":"Kill: mengamuk sebentar","2件：傷害+10%":"2 item: Damage +10%","3件：擊殺短暫狂暴":"3 item: Kill: mengamuk sebentar","法師套":"Set Penyihir","奧術杖":"Tongkat Arcana","奧術袍":"Jubah Arcana","魔力墜":"Liontin Mana","技能冷卻-10%":"Cooldown skill -10%","技能傷害+30%":"Damage skill +30%","2件：技能冷卻-10%":"2 item: Cooldown skill -10%","3件：技能傷害+30%":"3 item: Damage skill +30%","野狼套":"Set Serigala","野狼爪":"Cakar Serigala","狼皮甲":"Armor Serigala","狼牙墜":"Liontin Serigala","暴擊+8%":"Kritikal +8%","暴擊追加一次攻擊":"Kritikal: serangan ekstra","2件：暴擊+8%":"2 item: Kritikal +8%","3件：暴擊追加一次攻擊":"3 item: Kritikal: serangan ekstra","哥布林套":"Set Goblin","暗影匕":"Belati Bayangan","破布衣":"Baju Robek","金幣墜":"Liontin Koin","營火幣+20%":"Koin api +20%","裝備掉落率+10%":"Drop perlengkapan +10%","2件：營火幣+20%":"2 item: Koin api +20%","3件：裝備掉落率+10%":"3 item: Drop perlengkapan +10%","幽靈套":"Set Hantu","幽冥刃":"Bilah Arwah","幽魂衣":"Baju Arwah","幽冥墜":"Liontin Arwah","暴擊傷害+30%":"Damage kritikal +30%","攻擊無視防禦（傷害+15%）":"Abaikan pertahanan (damage +15%)","2件：暴擊傷害+30%":"2 item: Damage kritikal +30%","3件：攻擊無視防禦（傷害+15%）":"3 item: Abaikan pertahanan (damage +15%)","石像鬼套":"Set Gargoyle","石像劍":"Pedang Batu","石像甲":"Armor Batu","石心墜":"Liontin Batu","被打獲得護盾":"Kena pukul: perisai","護盾破裂範圍傷害":"Perisai pecah: damage area","2件：被打獲得護盾":"2 item: Kena pukul: perisai","3件：護盾破裂範圍傷害":"3 item: Perisai pecah: damage area","吸血鬼套":"Set Vampir","嗜血刃":"Bilah Darah","血蝠衣":"Baju Darah","血之墜":"Liontin Darah","擊殺回血":"Kill memulihkan HP","命中吸血":"Hit menyerap HP","2件：擊殺回血":"2 item: Kill memulihkan HP","3件：命中吸血":"3 item: Hit menyerap HP","暗黑騎士套":"Set Ksatria Gelap","暗黑劍":"Pedang Gelap","暗黑甲":"Armor Gelap","暗黑墜":"Liontin Gelap","對低血敵傷害+20%":"Damage ke musuh HP rendah +20%","敵血<15%傷害+50%":"HP musuh <15%: damage +50%","2件：對低血敵傷害+20%":"2 item: Damage ke musuh HP rendah +20%","3件：敵血<15%傷害+50%":"3 item: HP musuh <15%: damage +50%","毒菇套":"Set Jamur Racun","毒菇杖":"Tongkat Jamur","毒菇衣":"Baju Jamur","孢子墜":"Liontin Spora","命中中毒":"Hit meracuni","毒傷可疊加":"Racun bisa menumpuk","2件：命中中毒":"2 item: Hit meracuni","3件：毒傷可疊加":"3 item: Racun bisa menumpuk","野豬套":"Set Babi Hutan","獠牙槍":"Tombak Taring","鬃毛甲":"Armor Bulu","豬牙墜":"Liontin Babi","移速+10%":"Kecepatan gerak +10%","衝鋒首擊增傷":"Serangan pertama lebih kuat","2件：移速+10%":"2 item: Kecepatan gerak +10%","3件：衝鋒首擊增傷":"3 item: Serangan pertama lebih kuat","毒蠍套":"Set Kalajengking","蠍尾刃":"Bilah Ekor","蠍殼甲":"Armor Cangkang","蠍毒墜":"Liontin Racun","毒傷+50%":"Damage racun +50%","中毒敵人緩速":"Musuh beracun melambat","2件：毒傷+50%":"2 item: Damage racun +50%","3件：中毒敵人緩速":"3 item: Musuh beracun melambat","冰霜套":"Set Es","冰晶杖":"Tongkat Es","冰晶甲":"Armor Es","冰晶墜":"Liontin Es","命中緩速加深":"Hit memperlambat kuat","機率冰凍敵人":"Peluang membekukan","2件：命中緩速加深":"2 item: Hit memperlambat kuat","3件：機率冰凍敵人":"3 item: Peluang membekukan","熔岩套":"Set Lava","熔岩劍":"Pedang Lava","熔岩甲":"Armor Lava","熔心墜":"Liontin Lava","命中灼燒":"Hit membakar","灼燒敵人死亡爆炸":"Musuh terbakar meledak saat mati","2件：命中灼燒":"2 item: Hit membakar","3件：灼燒敵人死亡爆炸":"3 item: Musuh terbakar meledak saat mati","刺客套":"Set Pembunuh","暗影刃":"Bilah Bayangan","暗影衣":"Baju Bayangan","暗影墜":"Liontin Bayangan","暴擊+12%":"Kritikal +12%","暴擊大幅強化":"Kritikal jauh lebih kuat","2件：暴擊+12%":"2 item: Kritikal +12%","3件：暴擊大幅強化":"3 item: Kritikal jauh lebih kuat","雷鳥套":"Set Burung Petir","雷羽刃":"Bilah Petir","雷羽衣":"Baju Petir","雷霆墜":"Liontin Petir","攻擊機率連鎖閃電":"Peluang petir berantai","連鎖次數+2":"Rantai +2","2件：攻擊機率連鎖閃電":"2 item: Peluang petir berantai","3件：連鎖次數+2":"3 item: Rantai +2","樹人套":"Set Pohon Kuno","神木劍":"Pedang Kayu Dewa","神木甲":"Armor Kayu Dewa","年輪墜":"Liontin Lingkaran","血量回復":"HP pulih","營火與角色雙回復・減傷":"Api & karakter pulih・damage berkurang","2件：血量回復":"2 item: HP pulih","3件：營火與角色雙回復・減傷":"3 item: Api & karakter pulih・damage berkurang","營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan"
 };
 const I18N_PATTERNS_ID=[
  [/最高 第 (\d+) 晚/g,"Terbaik: Malam $1"],
@@ -884,6 +880,10 @@ const I18N_PATTERNS_ID=[
  [/重洗詞條 🔩(\d+)/g,"Acak sifat 🔩$1"],
  [/分解 🔩(\d+)/g,"Bongkar 🔩$1"],
  [/背包 (\d+)\/(\d+)/g,"Tas $1/$2"],
+ [/強化（材料(\d+)・(\d+)%）/g,"Perkuat (bahan $1・$2%)"],
+ [/收集 (\d+) 次/g,"Koleksi $1x"],
+ [/圖鑑 (\d+)\/60/g,"Koleksi $1/60"],
+ [/強化材料 (\d+) 件/g,"Bahan perkuat $1"],
  [/目前帶 (\d+) 隻/g,"Membawa $1 hewan"],
  [/收集滿 (\d+) 種/g,"Kumpulkan $1 jenis"],
  [/最高第 (\d+) 晚/g,"Malam terbaik $1"],
@@ -994,7 +994,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=224; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=225; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1330,69 +1330,37 @@ function refreshEquipCodexPanel(){
  ensureEquipCodex();
  const cx=G.equipCodex,cb=myEquipCodexBonus();
  if(bonusEl){
-  const full=[];
-  if(cb.slotFull.weapon)full.push("武器全集傷害+3%");
-  if(cb.slotFull.armor)full.push("防具全集血量+3%");
-  if(cb.slotFull.acc)full.push("飾品全集冷卻-3%");
-  bonusEl.textContent="📖 已收集 "+cb.lit+"/25・目前加成：傷害+"+(cb.dmg*100).toFixed(1)+"%"
-   +(cb.hp?"・血量+"+(cb.hp*100).toFixed(1)+"%":"")
-   +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
-   +(full.length?"（"+full.join("・")+"）":"")
-   +(cb.collector?"・🏅 收藏家稱號已解鎖":"・獨特收集 "+cb.uniqLit+"/7");
+  bonusEl.textContent="📖 已收集 "+cb.lit+"/60・圖鑑加成：傷害+"+(cb.dmg*100).toFixed(1)+"%"
+   +(cb.collector?"・🏅 套裝收藏家稱號已解鎖":"")
+   +"・收集次數 1/10/50/200/1000 次五階換框";
  }
  grid.textContent="";
- const slotIcon={weapon:"🗡️",armor:"🛡️",acc:"💎"};
- /* 2.15 排序：依部位（武器/防具/飾品各一排）或依品質（紅→白，同品質三部位一排） */
- let sortMode="slot";
- try{sortMode=localStorage.getItem("flameEqCodexSort")==="rar"?"rar":"slot";}catch(e){}
- const bs=$("eqSortSlot"),br=$("eqSortRar");
- if(bs){bs.classList.toggle("sel",sortMode==="slot");
-  bs.onclick=()=>{audio();try{localStorage.setItem("flameEqCodexSort","slot");}catch(e){}refreshEquipCodexPanel();};}
- if(br){br.classList.toggle("sel",sortMode==="rar");
-  br.onclick=()=>{audio();try{localStorage.setItem("flameEqCodexSort","rar");}catch(e){}refreshEquipCodexPanel();};}
- const pairs=[];
- if(sortMode==="rar"){for(let r=5;r>=0;r--)for(const slot of EQ_SLOTS)pairs.push([slot,r]);}
- else{for(const slot of EQ_SLOTS)for(let r=5;r>=0;r--)pairs.push([slot,r]);}
- for(const pair of pairs){const slot=pair[0],r=pair[1];
-  const rec=cx.cells[slot][r],got=rec.n>0;
-  const cell=document.createElement("div");
-  cell.className="eqCodexCell"+(got?"":" locked");
-  cell.dataset.slot=slot;cell.dataset.rar=String(r);
-  if(got)cell.style.borderColor=EQ_RAR[r].color;
-  const ic=document.createElement("div");ic.className="eqIc";
-  ic.textContent=slotIcon[slot];cell.appendChild(ic);
-  const nm=document.createElement("div");nm.className="eqCodexName";
-  nm.textContent=got?(EQ_RAR[r].name+EQ_SLOT_NAME[slot]):"？？？";
-  if(got)nm.style.color=EQ_RAR[r].color;
-  cell.appendChild(nm);
-  const meta=document.createElement("div");meta.className="eqCodexMeta";
-  meta.textContent=got?("收集 "+rec.n+" 次\n最高 Lv"+rec.maxLv):"尚未收集";
-  meta.style.whiteSpace="pre-line";cell.appendChild(meta);
-  const desc=document.createElement("div");desc.className="eqCodexDesc";
-  desc.textContent=got?"圖鑑加成：傷害+0.5%":"拿到過就永久點亮";
-  cell.appendChild(desc);
-  grid.appendChild(cell);
- }
- for(const id of Object.keys(EQ_UNIQUE)){
-  const u=EQ_UNIQUE[id],rec=cx.uniq[id],got=rec.n>0;
-  const cell=document.createElement("div");
-  cell.className="eqCodexCell"+(got?"":" locked");
-  cell.dataset.uniq=id;
-  if(got){cell.style.borderColor="#ffd23e";
-   cell.style.boxShadow="0 0 10px rgba(255,210,62,.45)";}
-  const ic=document.createElement("div");ic.className="eqIc";
-  ic.textContent=u.ic;cell.appendChild(ic);
-  const nm=document.createElement("div");nm.className="eqCodexName";
-  nm.textContent=got?u.name:"？？？";
-  if(got)nm.style.color="#ffd23e";
-  cell.appendChild(nm);
-  const meta=document.createElement("div");meta.className="eqCodexMeta";
-  meta.textContent=got?("✨ 獨特金裝・收集 "+rec.n+" 次\n最高 Lv"+rec.maxLv):"✨ 獨特金裝・尚未收集";
-  meta.style.whiteSpace="pre-line";cell.appendChild(meta);
-  const desc=document.createElement("div");desc.className="eqCodexDesc";
-  desc.textContent=got?u.desc:"收集後顯示專屬效果";
-  cell.appendChild(desc);
-  grid.appendChild(cell);
+ for(let i=0;i<20;i++){
+  const set=EQ_SETS[i];
+  for(let j=0;j<3;j++){
+   const slot=EQ_SLOTS[j],n=cx.counts[i][j],got=n>0,tier=eqCodexTier(n);
+   const cell=document.createElement("div");
+   cell.className="eqCodexCell"+(got?"":" locked");
+   cell.dataset.set=String(i);cell.dataset.slot=slot;
+   if(got){cell.style.borderColor=EQ_TIER_FRAME[tier];
+    if(tier>=3)cell.style.boxShadow="0 0 10px "+EQ_TIER_FRAME[tier];}
+   const ic=document.createElement("div");ic.className="eqIc";
+   ic.textContent=set.ic;cell.appendChild(ic);
+   const nm=document.createElement("div");nm.className="eqCodexName";
+   nm.textContent=got?set.items[j]:"？？？";
+   if(got)nm.style.color=set.col;
+   cell.appendChild(nm);
+   const meta=document.createElement("div");meta.className="eqCodexMeta";
+   meta.textContent=got?(set.name+"・收集 "+n+" 次\n"+
+    (tier>=4?"👑皇冠滿階":tier>=1?EQ_TIER_NAME[tier]:"已點亮")+
+    "・傷害+"+(eqCodexTierBonus(n)*100).toFixed(1)+"%")
+    :(set.name+"・尚未收集");
+   meta.style.whiteSpace="pre-line";cell.appendChild(meta);
+   const desc=document.createElement("div");desc.className="eqCodexDesc";
+   desc.textContent=j===0?("2件："+set.d2):(j===1?("3件："+set.d3):EQ_SLOT_NAME[slot]);
+   cell.appendChild(desc);
+   grid.appendChild(cell);
+  }
  }
 }
 function refreshCodexPanel(){
@@ -1471,7 +1439,7 @@ function refreshCodexPanel(){
   const trait=document.createElement("div"); trait.className="codexTrait";
   trait.textContent=seen?petTrait(type).desc:"尚未遇見"; cell.appendChild(trait);
   const dropLine=document.createElement("div"); dropLine.className="codexDrop";
-  dropLine.textContent="🎁 掉落："+EQ_SLOT_NAME[EQ_DROP_SLOT[type]]; cell.appendChild(dropLine);
+  dropLine.textContent="🎁 掉落："+EQ_SETS[EQ_SET_BY_MON[type]].name+"零件"; cell.appendChild(dropLine);
   const petLine=document.createElement("div"); petLine.className="codexPet";
   if(unlocked){
    const btn=document.createElement("span");btn.className="codexPetBtn";
@@ -1641,119 +1609,81 @@ function drawPetUnit(g,h,p){
 
 
 
-/* ================= v70 裝備系統（混合版：驚喜＋保底，不要被隨機折磨） =================
-   3 部位：武器傷害%／防具血量%+防禦%／飾品特殊效果；稀有度白綠藍紫金。
-   武器不限職業：名稱帶掉落當下職業外觀（劍/弓/杖），加成通用，換職業不變廢。
-   掉落只顯示給本人；多人由房主判定、通知本人（mp_drop），別人看不到也撿不到。
-   保底：每晚結算（黎明/失敗/投降）給 1 件；連 3 晚沒藍裝以上，第 4 晚結算必藍以上。
-   強化必定成功、上限 +10，每級該裝備加成 ×1.1（乘算），效果受上限封頂。 */
-const EQ_RAR=[
- {name:"白色",color:"#e8e8e8",dmg:0.05,hp:0.04,def:0.03,iron:1},
- {name:"綠色",color:"#57c96b",dmg:0.10,hp:0.08,def:0.06,iron:3},
- {name:"藍色",color:"#4da3ff",dmg:0.18,hp:0.14,def:0.10,iron:8},
- {name:"紫色",color:"#b07fe8",dmg:0.28,hp:0.22,def:0.16,iron:20},
- {name:"金色",color:"#ffd23e",dmg:0.45,hp:0.35,def:0.25,iron:50},
- {name:"紅色",color:"#ff4d4d",dmg:0.65,hp:0.50,def:0.36,iron:120}]; /* 2.13 紅裝 */
+/* ================= 2.25 套裝裝備系統 =================
+   20套套裝對應20種怪，什麼怪掉什麼套裝零件（武器/防具/飾品隨機）。
+   無品質/獨特/詞條/合成升階/分解；強化消耗同套裝同部位+0零件（材料計數），
+   成功率+0→+1為100%，每階-5%，+19→+20為5%，最高+20，失敗只損失材料。
+   收集次數60格五階換框+永久傷害。舊存檔自動遷移（見sanitizeEquipItem/Codex）。 */
 const EQ_SLOTS=["weapon","armor","acc"];
 const EQ_SLOT_NAME={weapon:"武器",armor:"防具",acc:"飾品"};
-const EQ_WEAPON_FLAVOR={warrior:{ic:"🗡️",name:"劍"},archer:{ic:"🏹",name:"弓"},mage:{ic:"🪄",name:"杖"}};
-const EQ_EFF={
- leech:{name:"吸血",ic:"🩸",vals:[0.02,0.03,0.045,0.06,0.08,0.10],cap:0.08,fmt:v=>"吸血 "+Math.round(v*100)+"%"},
- crit:{name:"暴擊",ic:"💥",vals:[0.05,0.09,0.14,0.19,0.25,0.30],cap:0.25,fmt:v=>"暴擊率 "+Math.round(v*100)+"%（暴傷1.5倍）"},
- cdr:{name:"冷卻減少",ic:"⏱️",vals:[0.04,0.07,0.10,0.14,0.20,0.24],cap:0.20,fmt:v=>"技能冷卻 -"+Math.round(v*100)+"%"},
- spd:{name:"移速",ic:"💨",vals:[0.03,0.05,0.08,0.11,0.15,0.18],cap:0.15,fmt:v=>"移動速度 +"+Math.round(v*100)+"%"},
- thorn:{name:"被打回血",ic:"🌿",vals:[0.006,0.009,0.013,0.018,0.025,0.032],cap:0.035,fmt:v=>"被打回復血量 "+(v*100).toFixed(1)+"%"}};
-const EQ_DROP_SLOT={ /* 圖鑑標示＋實際部位權重（該部位權重×3） */
- slime:"armor",bat:"acc",skeleton:"armor",spider:"acc",orc:"weapon",mage:"weapon",
- wolf:"acc",goblin:"weapon",ghost:"acc",gargoyle:"armor",vampire:"acc",darkknight:"weapon",
- mushroom:"acc",boar:"armor",scorpion:"weapon",frost:"acc",lava:"armor",assassin:"weapon",thunder:"acc",treant:"armor"};
-const EQ_BAG_MAX=40, /* v99 背包20→40 */EQ_PLUS_MAX=15,EQ_LV_MAX=30;
-/* v73 詞條：藍1/紫2/金2，數值隨稀有度與裝備等級（每級+2%）、強化+10詞條+20% */
-const EQ_AFFIX={
- critDmg:{name:"暴擊傷害",vals:[0.15,0.25,0.35,0.45],cap:0.6,fmt:v=>"暴擊傷害 +"+Math.round(v*100)+"%"},
- atkSpd:{name:"攻擊速度",vals:[0.04,0.07,0.10,0.13],cap:0.25,fmt:v=>"攻擊速度 +"+Math.round(v*100)+"%"},
- petDmg:{name:"寵物傷害",vals:[0.10,0.16,0.24,0.32],cap:0.5,fmt:v=>"寵物傷害 +"+Math.round(v*100)+"%"},
- skillDmg:{name:"技能傷害",vals:[0.06,0.10,0.15,0.20],cap:0.35,fmt:v=>"技能傷害 +"+Math.round(v*100)+"%"},
- fireRegen:{name:"營火回復",vals:[0.05,0.09,0.14,0.18],cap:0.3,fmt:v=>"營火每秒回復 +"+v.toFixed(2)},
- killHeal:{name:"擊殺回血",vals:[0.004,0.007,0.01,0.013],cap:0.02,fmt:v=>"擊殺回復血量 "+(v*100).toFixed(1)+"%"},
- crit:{name:"暴擊率",vals:[0.03,0.05,0.07,0.09],cap:0.15,fmt:v=>"暴擊率 +"+Math.round(v*100)+"%"},
- cdr:{name:"冷卻減少",vals:[0.03,0.05,0.07,0.09],cap:0.15,fmt:v=>"技能冷卻 -"+Math.round(v*100)+"%"},
- spd:{name:"移動速度",vals:[0.03,0.05,0.07,0.09],cap:0.15,fmt:v=>"移動速度 +"+Math.round(v*100)+"%"}};
-/* v73 套裝：3件同稀有度（綠以上）觸發 */
-const EQ_SET={1:{desc:"血量+8%・防禦+5%",bonus:{hp:0.08,def:0.05}},
- 2:{desc:"傷害+10%・冷卻-5%",bonus:{dmg:0.10,cdr:0.05}},
- 3:{desc:"技能傷害+20%・暴擊+5%",bonus:{skillDmg:0.20,crit:0.05}},
- 4:{desc:"傷害+15%・暴擊+10%・寵物傷害+20%",bonus:{dmg:0.15,crit:0.10,petDmg:0.20}},
- 5:{desc:"傷害+25%・暴擊+15%・技能傷害+25%・寵物傷害+30%",bonus:{dmg:0.25,crit:0.15,skillDmg:0.25,petDmg:0.30}}};
-/* v73 獨特金裝：名字＋專屬效果（依部位輪替，強化+15效果×1.3） */
-const EQ_UNIQUE={
- darkblade:{slot:"weapon",ic:"🌑",name:"暗黑騎士劍",desc:"斬殺：敵人血量低於15%時傷害+50%"},
- wolfclaw:{slot:"weapon",ic:"🐺",name:"野狼之爪",desc:"攻擊速度+12%"},
- golemheart:{slot:"armor",ic:"🗿",name:"石像鬼之心",desc:"被打獲得5%血量護盾（冷卻8秒）"},
- slimecore:{slot:"armor",ic:"🟢",name:"史萊姆之心",desc:"營火每秒回復+0.15"},
- vampirefang:{slot:"acc",ic:"🧛",name:"吸血鬼之牙",desc:"擊殺回復2%血量"},
- ghosteye:{slot:"acc",ic:"👻",name:"幽靈之眼",desc:"暴擊率+5%・暴擊傷害+40%"},
- spiderfang:{slot:"acc",ic:"🕷️",name:"蜘蛛之毒",desc:"命中使敵人緩速1.5秒"}};
-function eqAffixCount(rar){return rar>=5?3:(rar>=3?2:(rar===2?1:0));} /* 紅裝3詞條 */
-function rollAffixes(rar,exclude){
- const keys=Object.keys(EQ_AFFIX).filter(k=>!(exclude||[]).includes(k));
- const out=[];const n=eqAffixCount(rar);
- while(out.length<n&&keys.length){
-  const i=Math.floor(Math.random()*keys.length);out.push(keys.splice(i,1)[0]);}
- return out;
-}
-function rollUnique(slot){
- const pool=Object.keys(EQ_UNIQUE).filter(k=>EQ_UNIQUE[k].slot===slot);
- return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
-}
-function eqAffixVal(k,it){
- const a=EQ_AFFIX[k];if(!a||it.rar<2)return 0;
- return Math.min(a.cap,a.vals[it.rar-2]*(1+0.02*(it.lv-1))*(it.plus>=10?1.2:1));
-}
-/* v75 裝備圖鑑：3部位×5稀有度＋7獨特＝22格，拿到過永久點亮（分解/合成消耗不熄滅）。
-   加成：每格傷害+0.5%（22格共+11%）；武器全集傷害+3%、防具全集血量+3%、
-   飾品全集冷卻-3%；獨特全收集稱號「收藏家」＋傷害+2%・血量+2%。
-   全部併入裝備加成並受既有總量封頂（傷害+250%等）約束。 */
-function freshEquipCodex(){
- const cx={cells:{},uniq:{}};
- for(const slot of EQ_SLOTS)cx.cells[slot]=[0,1,2,3,4,5].map(()=>({n:0,maxLv:0}));
- for(const id of Object.keys(EQ_UNIQUE))cx.uniq[id]={n:0,maxLv:0};
- return cx;
-}
+const EQ_SLOT_IC={weapon:"🗡️",armor:"🛡️",acc:"💎"};
+const EQ_PLUS_MAX=20;
+const EQ_CODEX_GOALS=[1,10,50,200,1000];
+const EQ_CODEX_BONUS=[0.005,0.005,0.01,0.015,0.02]; /* 累加，滿階一格+5.5% */
+const EQ_TIER_FRAME=["#8a8a9a","#c0c8d8","#ffd23e","#ff7ad9","#ffe97a"]; /* 灰/銀/金/彩虹粉/皇冠金 */
+const EQ_TIER_NAME=["","銀框","金框","彩虹框","👑皇冠"];
+const EQ_SETS=[
+ {mon:"slime",name:"史萊姆套",ic:"🟢",col:"#57c96b",items:["侵蝕劍","腐蝕衣","開口鞋"],d2:"營火回復+0.1/秒",d3:"營火回復+0.3/秒・擊殺回復營火"},
+ {mon:"bat",name:"蝙蝠套",ic:"🦇",col:"#9a7fe8",items:["夜翼刃","蝠翼披","迴聲墜"],d2:"攻速+8%",d3:"每第5下範圍傷害"},
+ {mon:"skeleton",name:"骷髏套",ic:"💀",col:"#e8e8e8",items:["骸骨劍","骸骨甲","顱骨戒"],d2:"血量+10%",d3:"受傷反彈傷害"},
+ {mon:"spider",name:"蜘蛛套",ic:"🕷️",col:"#b07fe8",items:["毒牙刃","蛛絲衣","蛛眼墜"],d2:"命中緩速",d3:"緩速敵人受傷+20%"},
+ {mon:"orc",name:"獸人套",ic:"👹",col:"#7ac74f",items:["裂顱斧","獸皮甲","獠牙墜"],d2:"傷害+10%",d3:"擊殺短暫狂暴"},
+ {mon:"mage",name:"法師套",ic:"🔮",col:"#4da3ff",items:["奧術杖","奧術袍","魔力墜"],d2:"技能冷卻-10%",d3:"技能傷害+30%"},
+ {mon:"wolf",name:"野狼套",ic:"🐺",col:"#a8b8c8",items:["野狼爪","狼皮甲","狼牙墜"],d2:"暴擊+8%",d3:"暴擊追加一次攻擊"},
+ {mon:"goblin",name:"哥布林套",ic:"💰",col:"#ffd23e",items:["暗影匕","破布衣","金幣墜"],d2:"營火幣+20%",d3:"裝備掉落率+10%"},
+ {mon:"ghost",name:"幽靈套",ic:"👻",col:"#c8e8ff",items:["幽冥刃","幽魂衣","幽冥墜"],d2:"暴擊傷害+30%",d3:"攻擊無視防禦（傷害+15%）"},
+ {mon:"gargoyle",name:"石像鬼套",ic:"🗿",col:"#9a9a8a",items:["石像劍","石像甲","石心墜"],d2:"被打獲得護盾",d3:"護盾破裂範圍傷害"},
+ {mon:"vampire",name:"吸血鬼套",ic:"🧛",col:"#e5484d",items:["嗜血刃","血蝠衣","血之墜"],d2:"擊殺回血",d3:"命中吸血"},
+ {mon:"darkknight",name:"暗黑騎士套",ic:"🌑",col:"#6a5acd",items:["暗黑劍","暗黑甲","暗黑墜"],d2:"對低血敵傷害+20%",d3:"敵血<15%傷害+50%"},
+ {mon:"mushroom",name:"毒菇套",ic:"🍄",col:"#c86bd8",items:["毒菇杖","毒菇衣","孢子墜"],d2:"命中中毒",d3:"毒傷可疊加"},
+ {mon:"boar",name:"野豬套",ic:"🐗",col:"#e88a4d",items:["獠牙槍","鬃毛甲","豬牙墜"],d2:"移速+10%",d3:"衝鋒首擊增傷"},
+ {mon:"scorpion",name:"毒蠍套",ic:"🦂",col:"#d8b84d",items:["蠍尾刃","蠍殼甲","蠍毒墜"],d2:"毒傷+50%",d3:"中毒敵人緩速"},
+ {mon:"frost",name:"冰霜套",ic:"❄️",col:"#8ad8ff",items:["冰晶杖","冰晶甲","冰晶墜"],d2:"命中緩速加深",d3:"機率冰凍敵人"},
+ {mon:"lava",name:"熔岩套",ic:"🌋",col:"#ff6a3d",items:["熔岩劍","熔岩甲","熔心墜"],d2:"命中灼燒",d3:"灼燒敵人死亡爆炸"},
+ {mon:"assassin",name:"刺客套",ic:"🥷",col:"#5a5a7a",items:["暗影刃","暗影衣","暗影墜"],d2:"暴擊+12%",d3:"暴擊大幅強化"},
+ {mon:"thunder",name:"雷鳥套",ic:"⚡",col:"#ffe97a",items:["雷羽刃","雷羽衣","雷霆墜"],d2:"攻擊機率連鎖閃電",d3:"連鎖次數+2"},
+ {mon:"treant",name:"樹人套",ic:"🌳",col:"#4da35a",items:["神木劍","神木甲","年輪墜"],d2:"血量回復",d3:"營火與角色雙回復・減傷"}];
+const EQ_SET_BY_MON={};EQ_SETS.forEach((s,i)=>EQ_SET_BY_MON[s.mon]=i);
+const EQ_UNIQ_TO_SET={darkblade:[11,"weapon"],wolfclaw:[6,"weapon"],golemheart:[9,"armor"],
+ slimecore:[0,"armor"],vampirefang:[10,"acc"],ghosteye:[8,"acc"],spiderfang:[3,"acc"]};
+const EQ_RAR_TO_PLUS=[0,2,4,6,8,10]; /* 舊品質換算強化階數 */
+function eqSetScale(setIdx){return Math.pow(1.08,setIdx);} /* 每套比前一套強約8% */
+function eqMatKey(setIdx,slot){return setIdx+"_"+slot;}
+function eqEnhanceRate(plus){return plus>=EQ_PLUS_MAX?0:Math.max(0.05,1-plus*0.05);}
+function eqCodexTier(n){let t=-1;for(let i=0;i<5;i++)if(n>=EQ_CODEX_GOALS[i])t=i;return t;}
+function eqCodexTierBonus(n){const t=eqCodexTier(n);let s=0;for(let i=0;i<=t;i++)s+=EQ_CODEX_BONUS[i];return s;}
+function freshEquipCodex(){return {counts:EQ_SETS.map(()=>[0,0,0])};}
 function sanitizeEquipCodex(raw){
  const cx=freshEquipCodex();
  if(!raw||typeof raw!=="object")return cx;
- const cleanRec=r=>({n:clamp(Math.round(+(r&&r.n))||0,0,999999),
-  maxLv:clamp(Math.round(+(r&&r.maxLv))||0,0,EQ_LV_MAX)});
- for(const slot of EQ_SLOTS){
-  const arr=Array.isArray((raw.cells||{})[slot])?raw.cells[slot]:[];
-  for(let r=0;r<6;r++){cx.cells[slot][r]=cleanRec(arr[r]);
-   if(cx.cells[slot][r].n>0&&cx.cells[slot][r].maxLv<1)cx.cells[slot][r].maxLv=1;}
+ if(Array.isArray(raw.counts)){ /* 新格式 */
+  for(let i=0;i<20;i++)for(let j=0;j<3;j++)
+   cx.counts[i][j]=clamp(Math.round(+((raw.counts[i]||[])[j]))||0,0,999999);
+  return cx;
  }
- for(const id of Object.keys(EQ_UNIQUE)){
-  cx.uniq[id]=cleanRec((raw.uniq||{})[id]);
-  if(cx.uniq[id].n>0&&cx.uniq[id].maxLv<1)cx.uniq[id].maxLv=1;
- }
+ /* 舊格式遷移：部位×品質次數依品質分組均分到對應套裝區間，獨特次數加到對應套裝零件 */
+ const groups=[[0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14,15],[16,17,18,19]];
+ if(raw.cells)for(let j=0;j<3;j++){const slot=EQ_SLOTS[j];
+  const arr=Array.isArray(raw.cells[slot])?raw.cells[slot]:[];
+  for(let r=0;r<6;r++){const n=clamp(Math.round(+((arr[r]||{}).n))||0,0,999999);
+   if(!n)continue;const g=groups[r],base=Math.floor(n/g.length);let rem=n-base*g.length;
+   for(const si of g)cx.counts[si][j]+=base+(rem-->0?1:0);}}
+ if(raw.uniq)for(const id of Object.keys(EQ_UNIQ_TO_SET)){
+  const n=clamp(Math.round(+((raw.uniq[id]||{}).n))||0,0,999999);
+  if(n){const m=EQ_UNIQ_TO_SET[id];cx.counts[m[0]][EQ_SLOTS.indexOf(m[1])]+=n;}}
  return cx;
 }
 function ensureEquipCodex(){
- if(!G.equipCodex||typeof G.equipCodex!=="object"||!G.equipCodex.cells||!G.equipCodex.uniq)
+ if(!G.equipCodex||typeof G.equipCodex!=="object"||!Array.isArray(G.equipCodex.counts))
   G.equipCodex=sanitizeEquipCodex(G.equipCodex);
  return G.equipCodex;
 }
 function equipCodexBonus(cx){
  const c=cx?sanitizeEquipCodex(cx):ensureEquipCodex();
- let lit=0,uniqLit=0;const slotFull={};
- for(const slot of EQ_SLOTS){
-  let n=0;for(let r=0;r<6;r++)if(c.cells[slot][r].n>0){lit++;n++;}
-  slotFull[slot]=n===6;
- }
- for(const id of Object.keys(EQ_UNIQUE))if(c.uniq[id].n>0){lit++;uniqLit++;}
- const collector=uniqLit===Object.keys(EQ_UNIQUE).length;
- return {lit:lit,uniqLit:uniqLit,slotFull:slotFull,collector:collector?1:0,
-  dmg:lit*0.005+(slotFull.weapon?0.03:0)+(collector?0.02:0),
-  hp:(slotFull.armor?0.03:0)+(collector?0.02:0),
-  cdr:slotFull.acc?0.03:0};
+ let lit=0,dmg=0;
+ for(let i=0;i<20;i++)for(let j=0;j<3;j++){
+  const n=c.counts[i][j];if(n>0)lit++;dmg+=eqCodexTierBonus(n);}
+ return {lit:lit,total:60,dmg:dmg,hp:0,cdr:0,collector:lit>=60?1:0};
 }
 function myEquipCodexBonus(){return equipCodexBonus(null);}
 let pendingEquipCodexNew=[];
@@ -1766,15 +1696,13 @@ function takePendingEquipCodexText(){
 }
 function recordEquipCodex(it,opts){
  const item=sanitizeEquipItem(it);if(!item)return [];
- const cx=ensureEquipCodex(),labels=[],lv=item.lv||1;
- const rec=cx.cells[item.slot][item.rar];
- if(rec.n<=0)labels.push(EQ_RAR[item.rar].name+EQ_SLOT_NAME[item.slot]);
- rec.n++;rec.maxLv=Math.max(rec.maxLv,lv);
- if(item.uniq){
-  const ur=cx.uniq[item.uniq];
-  if(ur.n<=0)labels.push(EQ_UNIQUE[item.uniq].name);
-  ur.n++;ur.maxLv=Math.max(ur.maxLv,lv);
- }
+ const cx=ensureEquipCodex(),j=EQ_SLOTS.indexOf(item.slot);
+ const before=cx.counts[item.set][j];
+ cx.counts[item.set][j]=before+1;
+ const labels=[];
+ if(before<=0)labels.push(EQ_SETS[item.set].items[j]);
+ else if(eqCodexTier(before+1)>eqCodexTier(before))
+  labels.push(EQ_SETS[item.set].items[j]+" "+EQ_TIER_NAME[eqCodexTier(before+1)]);
  if(labels.length&&!(opts&&opts.deferToast)){
   toast(equipCodexNewText(labels),4200);SFX.fanfare();
  }else if(labels.length)pendingEquipCodexNew.push.apply(pendingEquipCodexNew,labels);
@@ -1782,96 +1710,151 @@ function recordEquipCodex(it,opts){
  return labels;
 }
 function seedEquipCodexFromEquip(eq,cx){
- /* 舊玩家/雲端合併後：現有背包＋穿戴自動點亮（次數至少1，不假造歷史、不重複累加） */
  const c=cx||ensureEquipCodex(),e=sanitizeEquip(eq||G.equip);
  const items=EQ_SLOTS.map(slot=>e.worn[slot]).filter(Boolean).concat(e.bag);
  for(const it of items){
-  const rec=c.cells[it.slot][it.rar];
-  rec.n=Math.max(rec.n,1);rec.maxLv=Math.max(rec.maxLv,it.lv||1);
-  if(it.uniq){const ur=c.uniq[it.uniq];
-   ur.n=Math.max(ur.n,1);ur.maxLv=Math.max(ur.maxLv,it.lv||1);}
- }
+  const j=EQ_SLOTS.indexOf(it.slot);
+  c.counts[it.set][j]=Math.max(c.counts[it.set][j],1);}
  return c;
 }
 function mergeEquipCodexData(local,cloud){
  const L=sanitizeEquipCodex(local),C=sanitizeEquipCodex(cloud),out=freshEquipCodex();
- for(const slot of EQ_SLOTS)for(let r=0;r<6;r++)
-  out.cells[slot][r]={n:Math.max(L.cells[slot][r].n,C.cells[slot][r].n),
-   maxLv:Math.max(L.cells[slot][r].maxLv,C.cells[slot][r].maxLv)};
- for(const id of Object.keys(EQ_UNIQUE))
-  out.uniq[id]={n:Math.max(L.uniq[id].n,C.uniq[id].n),
-   maxLv:Math.max(L.uniq[id].maxLv,C.uniq[id].maxLv)};
+ for(let i=0;i<20;i++)for(let j=0;j<3;j++)
+  out.counts[i][j]=Math.max(L.counts[i][j],C.counts[i][j]);
  return out;
 }
-function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},bag:[],iron:0,pity:0,seq:1};}
+function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},bag:[],mats:{},iron:0,seq:1};}
 function sanitizeEquipItem(raw){
  if(!raw||typeof raw!=="object")return null;
- const slot=EQ_SLOTS.includes(raw.slot)?raw.slot:null; if(!slot)return null;
- const rar=clamp(Math.round(+raw.rar)||0,0,5);
- const aff=[]; /* v73 詞條（舊裝備無詞條、Lv1，不遺失不降級） */
- if(Array.isArray(raw.affixes))for(const k of raw.affixes)
-  if(EQ_AFFIX[k]&&!aff.includes(k)&&aff.length<eqAffixCount(rar))aff.push(k);
+ const slot=EQ_SLOTS.includes(raw.slot)?raw.slot:null;if(!slot)return null;
+ let setIdx,plus;
+ if(raw.set!==undefined&&raw.set!==null&&isFinite(+raw.set)){ /* 新格式 */
+  setIdx=clamp(Math.round(+raw.set)||0,0,19);
+  plus=clamp(Math.round(+raw.plus)||0,0,EQ_PLUS_MAX);
+ }else{ /* 舊格式遷移：獨特對應套裝；無獨特依裝備等級對應套裝序號 */
+  const rar=clamp(Math.round(+raw.rar)||0,0,5);
+  plus=clamp(EQ_RAR_TO_PLUS[rar]+(clamp(Math.round(+raw.plus)||0,0,15)),0,EQ_PLUS_MAX);
+  const m=raw.uniq&&EQ_UNIQ_TO_SET[raw.uniq];
+  if(m&&m[1]===slot)setIdx=m[0];
+  else setIdx=clamp((clamp(Math.round(+raw.lv)||1,1,30))-1,0,19);
+ }
  return {id:String(raw.id||("eq"+Math.random().toString(36).slice(2,10))).slice(0,40),
-  slot:slot,rar:rar,plus:clamp(Math.round(+raw.plus)||0,0,EQ_PLUS_MAX),
-  lv:clamp(Math.round(+raw.lv)||1,1,EQ_LV_MAX),affixes:aff,
-  uniq:rar>=4&&EQ_UNIQUE[raw.uniq]&&EQ_UNIQUE[raw.uniq].slot===slot?raw.uniq:null,
-  rr:clamp(Math.round(+raw.rr)||0,0,999),
-  eff:slot==="acc"&&EQ_EFF[raw.eff]?raw.eff:(slot==="acc"?"leech":null),
-  wcls:EQ_WEAPON_FLAVOR[raw.wcls]?raw.wcls:"warrior"};
+  set:setIdx,slot:slot,plus:plus};
 }
 function sanitizeEquip(raw){
- const eq=freshEquip(); if(!raw||typeof raw!=="object")return eq;
- const seen=new Set();
+ const eq=freshEquip();if(!raw||typeof raw!=="object")return eq;
+ const seen=new Set(),best={}; /* 同套裝同部位只留最高強化一件，其餘轉材料 */
+ const consider=(it,where)=>{
+  if(!it||seen.has(it.id))return;seen.add(it.id);
+  const k=eqMatKey(it.set,it.slot),cur=best[k];
+  if(!cur){best[k]={it:it,where:where};return;}
+  const keep=it.plus>cur.it.plus?{it:it,where:where}:cur;
+  const drop=keep===cur?it:cur.it;
+  eq.mats[k]=(eq.mats[k]||0)+1+drop.plus; /* 重複件轉材料（強化投入約略折算） */
+  best[k]=keep;
+ };
  for(const slot of EQ_SLOTS){
   const it=sanitizeEquipItem((raw.worn||{})[slot]);
-  if(it&&it.slot===slot&&!seen.has(it.id)){eq.worn[slot]=it;seen.add(it.id);}
+  if(it&&it.slot===slot)consider(it,"worn");
  }
- if(Array.isArray(raw.bag))for(const r of raw.bag){
-  const it=sanitizeEquipItem(r);
-  if(it&&!seen.has(it.id)&&eq.bag.length<60){eq.bag.push(it);seen.add(it.id);}
+ if(Array.isArray(raw.bag))for(const r of raw.bag)consider(sanitizeEquipItem(r),"bag");
+ for(const k of Object.keys(best)){
+  const b=best[k];
+  if(b.where==="worn"&&!eq.worn[b.it.slot])eq.worn[b.it.slot]=b.it;
+  else eq.bag.push(b.it);
  }
- eq.iron=clamp(Math.round(+raw.iron)||0,0,999999);
- eq.pity=clamp(Math.round(+raw.pity)||0,0,99);
+ if(raw.mats&&typeof raw.mats==="object")for(const k of Object.keys(raw.mats)){
+  const m=/^(\d{1,2})_(weapon|armor|acc)$/.exec(k);
+  if(m&&+m[1]<20)eq.mats[k]=(eq.mats[k]||0)+clamp(Math.round(+raw.mats[k])||0,0,999999);
+ }
+ eq.iron=clamp(Math.round(+raw.iron)||0,0,999999); /* 舊鐵片，ensureEquip時轉營火幣 */
  eq.seq=clamp(Math.round(+raw.seq)||1,1,99999999);
  return eq;
 }
 function ensureEquip(){
- if(!G.equip||typeof G.equip!=="object"||!G.equip.worn||!Array.isArray(G.equip.bag))
+ if(!G.equip||typeof G.equip!=="object"||!G.equip.worn||!Array.isArray(G.equip.bag)||!G.equip.mats)
   G.equip=sanitizeEquip(G.equip);
+ if(G.equip.iron>0){ /* 舊鐵片一次性轉營火幣1:1 */
+  try{ensureCamp();G.camp.coins+=G.equip.iron;}catch(e){}
+  G.equip.iron=0;
+ }
  return G.equip;
 }
 function equipItemName(it){
  if(!it)return "";
- const base=it.uniq?EQ_UNIQUE[it.uniq].name:(EQ_RAR[it.rar].name+(it.slot==="weapon"
-  ?EQ_WEAPON_FLAVOR[it.wcls].name:EQ_SLOT_NAME[it.slot]));
- return base+" Lv"+(it.lv||1)+(it.plus>0?" +"+it.plus:"");
+ return EQ_SETS[it.set].items[EQ_SLOTS.indexOf(it.slot)]+(it.plus>0?" +"+it.plus:"");
 }
 function equipItemIcon(it){
  if(!it)return "⬜";
- if(it.uniq)return EQ_UNIQUE[it.uniq].ic;
- if(it.slot==="weapon")return EQ_WEAPON_FLAVOR[it.wcls].ic;
- if(it.slot==="armor")return "🛡️";
- return EQ_EFF[it.eff].ic;
+ return EQ_SETS[it.set].ic;
+}
+function eqFrameColor(it){
+ if(!it)return "#8a8a9a";
+ const cx=ensureEquipCodex(),n=cx.counts[it.set][EQ_SLOTS.indexOf(it.slot)];
+ const t=eqCodexTier(n);
+ return t>=0?EQ_TIER_FRAME[t]:EQ_SETS[it.set].col;
 }
 function eqEmptyBonus(){return {dmg:0,hp:0,def:0,leech:0,crit:0,cdr:0,spd:0,thorn:0,
- critDmg:0,atkSpd:0,petDmg:0,skillDmg:0,fireRegen:0,killHeal:0,drop:0,petExp:0,cozy:0,wRar:-1,setRar:-1,uniq:[],collector:0};}
+ critDmg:0,atkSpd:0,petDmg:0,skillDmg:0,fireRegen:0,killHeal:0,drop:0,petExp:0,cozy:0,
+ coinMul:0,hpRegen:0,dmgReduce:0,wRar:-1,collector:0,fx:{},sets:[]};}
 const EQ_BONUS_KEYS=["dmg","hp","def","leech","crit","cdr","spd","thorn",
- "critDmg","atkSpd","petDmg","skillDmg","fireRegen","killHeal"];
-function equipItemBonus(it){ /* 單件加成：稀有度×強化×裝備等級×里程碑＋詞條＋獨特被動 */
+ "critDmg","atkSpd","petDmg","skillDmg","fireRegen","killHeal","coinMul","hpRegen","dmgReduce"];
+function equipItemBonus(it){ /* 單件基礎加成：套裝序號×8%成長，強化每階+7% */
  const b=eqEmptyBonus();
  if(!it)return b;
- const mul=Math.pow(1.1,it.plus)*(1+0.03*((it.lv||1)-1))*(it.plus>=5?1.05:1),r=EQ_RAR[it.rar];
- if(it.slot==="weapon"){b.dmg=r.dmg*mul;b.wRar=it.rar;}
- else if(it.slot==="armor"){b.hp=r.hp*mul;b.def=r.def*mul;}
- else{const e=EQ_EFF[it.eff];b[it.eff]=Math.min(e.cap,e.vals[it.rar]*mul);}
- for(const k of (it.affixes||[]))b[k]+=eqAffixVal(k,it);
- if(it.uniq){ /* 獨特被動部分；主動效果結算時查 uniq 清單 */
-  if(it.uniq==="wolfclaw")b.atkSpd+=0.12;
-  else if(it.uniq==="slimecore")b.fireRegen+=0.15;
-  else if(it.uniq==="ghosteye"){b.crit+=0.05;b.critDmg+=0.40;}
-  b.uniq.push({id:it.uniq,pow:(it.rar>=5?1.3:1)*(it.plus>=15?1.3:1)}); /* 紅裝獨特效果更強 */ /* +15 獨特強化 */
- }
+ const mul=eqSetScale(it.set)*(1+it.plus*0.07);
+ if(it.slot==="weapon"){b.dmg=0.16*mul;
+  b.wRar=it.plus>=15?5:(it.plus>=10?4:(it.plus>=5?3:-1));}
+ else if(it.slot==="armor"){b.hp=0.12*mul;b.def=0.08*mul;}
+ else{b.dmg=0.04*mul;b.hp=0.04*mul;b.crit=Math.min(0.06,0.02*mul);}
  return b;
+}
+function eqApplySetBonus(b,setIdx,pieces,pow){
+ const fx=b.fx;
+ if(pieces>=2)switch(setIdx){
+  case 0:b.fireRegen+=0.10*pow;break;
+  case 1:b.atkSpd+=0.08*pow;break;
+  case 2:b.hp+=0.10*pow;break;
+  case 3:fx.slowHit=1.5;break;
+  case 4:b.dmg+=0.10*pow;break;
+  case 5:b.cdr+=0.10*pow;break;
+  case 6:b.crit+=0.08*pow;break;
+  case 7:b.coinMul+=0.20*pow;break;
+  case 8:b.critDmg+=0.30*pow;break;
+  case 9:fx.shield=0.05*pow;break;
+  case 10:b.killHeal+=0.02*pow;break;
+  case 11:fx.lowHp=0.20*pow;break;
+  case 12:fx.poison=1;break;
+  case 13:b.spd+=0.10*pow;break;
+  case 14:fx.poison=1;fx.poisonAmp=1.5;break;
+  case 15:fx.slowHit=Math.max(fx.slowHit||0,2.5);break;
+  case 16:fx.burn=1;break;
+  case 17:b.crit+=0.12*pow;break;
+  case 18:fx.chain=1;break;
+  case 19:b.hpRegen+=0.15*pow;break;
+ }
+ if(pieces>=3)switch(setIdx){
+  case 0:b.fireRegen+=0.20*pow;fx.fireKillHeal=1*pow;break;
+  case 1:fx.aoe5=1;break;
+  case 2:fx.reflect=0.30*pow;break;
+  case 3:fx.slowAmp=0.20*pow;break;
+  case 4:fx.rage=0.20*pow;break;
+  case 5:b.skillDmg+=0.30*pow;break;
+  case 6:fx.critExtra=0.5*pow;break;
+  case 7:b.drop+=0.10*pow;break;
+  case 8:b.dmg+=0.15*pow;break; /* 無視防禦近似 */
+  case 9:fx.shieldBurst=1;break;
+  case 10:b.leech+=0.05*pow;break;
+  case 11:fx.execute=0.50*pow;break;
+  case 12:fx.poisonStack=1;break;
+  case 13:fx.charge=0.50*pow;break;
+  case 14:fx.poisonSlow=1;break;
+  case 15:fx.freeze=0.12;break;
+  case 16:fx.burnExplode=1;break;
+  case 17:b.crit+=0.10*pow;b.critDmg+=0.30*pow;break; /* 背擊近似 */
+  case 18:fx.chain=3;break;
+  case 19:b.hpRegen+=0.15*pow;b.fireRegen+=0.15*pow;b.dmgReduce+=0.10*pow;break;
+ }
 }
 function equipBonusOfWorn(worn){
  const b=eqEmptyBonus();const items=[];
@@ -1879,160 +1862,123 @@ function equipBonusOfWorn(worn){
   const it=worn?sanitizeEquipItem(worn[slot]):null;items.push(it);
   const ib=equipItemBonus(it);
   for(const k of EQ_BONUS_KEYS)b[k]+=ib[k];
-  b.uniq=b.uniq.concat(ib.uniq);
   if(slot==="weapon")b.wRar=ib.wRar;
  }
- /* 套裝：3件同稀有度（綠以上）；任一件+15 套裝效果×1.15 */
- if(items.every(it=>it&&it.rar===items[0].rar)&&items[0].rar>=1){
-  const set=EQ_SET[items[0].rar];b.setRar=items[0].rar;
-  const sm=items.some(it=>it.plus>=15)?1.15:1;
-  for(const k in set.bonus)b[k]+=set.bonus[k]*sm;
+ const bySet={};
+ for(const it of items)if(it){
+  if(!bySet[it.set])bySet[it.set]={n:0,plus:0};
+  bySet[it.set].n++;bySet[it.set].plus+=it.plus;
  }
- /* 總量封頂（理論最強受控） */
- b.dmg=Math.min(b.dmg,2.5);b.hp=Math.min(b.hp,1.8);b.def=Math.min(b.def,1.5);
- b.leech=Math.min(b.leech,EQ_EFF.leech.cap);b.crit=Math.min(b.crit,0.35);
- b.cdr=Math.min(b.cdr,0.25);b.spd=Math.min(b.spd,0.20);
- b.thorn=Math.min(b.thorn,EQ_EFF.thorn.cap);
- b.critDmg=Math.min(b.critDmg,0.8);b.atkSpd=Math.min(b.atkSpd,0.30);
- b.petDmg=Math.min(b.petDmg,0.6);b.skillDmg=Math.min(b.skillDmg,0.5);
- b.fireRegen=Math.min(b.fireRegen,0.35);b.killHeal=Math.min(b.killHeal,0.03);
- return b;
+ for(const k of Object.keys(bySet)){
+  const s=bySet[k],pow=1+(s.plus/s.n)*0.03; /* 效果隨平均強化成長 */
+  b.sets.push({set:+k,pieces:s.n,pow:pow});
+  if(s.n>=2)eqApplySetBonus(b,+k,s.n,pow);
+ }
+ return capEquipBonus(b);
 }
-function capEquipBonus(b){ /* v75 圖鑑加成併入後再套既有總量封頂 */
+function capEquipBonus(b){
  b.dmg=Math.min(b.dmg,2.5);b.hp=Math.min(b.hp,1.8);b.def=Math.min(b.def,1.5);
- b.leech=Math.min(b.leech,EQ_EFF.leech.cap);b.crit=Math.min(b.crit,0.35);
+ b.leech=Math.min(b.leech,0.08);b.crit=Math.min(b.crit,0.35);
  b.cdr=Math.min(b.cdr,0.25);b.spd=Math.min(b.spd,0.20);
- b.thorn=Math.min(b.thorn,EQ_EFF.thorn.cap);
+ b.thorn=Math.min(b.thorn,0.035);
  b.critDmg=Math.min(b.critDmg,0.8);b.atkSpd=Math.min(b.atkSpd,0.30);
  b.petDmg=Math.min(b.petDmg,0.6);b.skillDmg=Math.min(b.skillDmg,0.5);
- b.fireRegen=Math.min(b.fireRegen,0.35);b.killHeal=Math.min(b.killHeal,0.03);
+ b.fireRegen=Math.min(b.fireRegen,0.5);b.killHeal=Math.min(b.killHeal,0.03);
+ b.coinMul=Math.min(b.coinMul||0,0.5);b.hpRegen=Math.min(b.hpRegen||0,0.6);
+ b.dmgReduce=Math.min(b.dmgReduce||0,0.3);
  b.collector=b.collector?1:0;b.cozy=b.cozy?1:0;
- b.drop=Math.min(b.drop||0,0.15);b.petExp=Math.min(b.petExp||0,0.35);
+ b.drop=Math.min(b.drop||0,0.25);b.petExp=Math.min(b.petExp||0,0.35);
  return b;
 }
 function myEquipBonus(){
  ensureEquip();
  const b=equipBonusOfWorn(G.equip.worn),cb=myEquipCodexBonus(),kb=myCampBonus();
- b.dmg+=cb.dmg+kb.dmg+myCodexDmgBonus(); /* 2.15 怪物圖鑑收藏傷害 */b.hp+=cb.hp+kb.hp;b.cdr+=cb.cdr+kb.cdr;b.collector=cb.collector;
- b.fireRegen+=kb.fireRegen;b.drop=kb.drop;b.petExp=kb.petExp;b.spd+=kb.spd;b.crit+=kb.crit;
- b.cozy=kb.cozy; /* v76 佈置加成跟個人走，併入總量封頂 */
+ b.dmg+=cb.dmg+kb.dmg+myCodexDmgBonus();b.hp+=kb.hp;b.cdr+=kb.cdr;b.collector=cb.collector;
+ b.fireRegen+=kb.fireRegen;b.drop+=kb.drop;b.petExp=kb.petExp;b.spd+=kb.spd;b.crit+=kb.crit;
+ b.cozy=kb.cozy;
  return capEquipBonus(b);
 }
 function equipBonusForHero(h){
  if(!h)return equipBonusOfWorn(null);
- if(h.mpEquip)return h.mpEquip; /* 多人遠端角色：profile 帶來的加成摘要 */
+ if(h.mpEquip)return h.mpEquip;
  if(h===heroes[0])return myEquipBonus();
  return equipBonusOfWorn(null);
 }
-function eqUniqPow(bonus,id){
- const u=(bonus&&bonus.uniq||[]).find(x=>x.id===id);
- return u?u.pow:0;
+function heroSetPieces(h,setIdx){
+ const s=(equipBonusForHero(h).sets||[]).find(x=>x.set===setIdx);
+ return s?s.pieces:0;
 }
-function heroEqUniq(h,id){return eqUniqPow(equipBonusForHero(h),id);}
+const EQ_FX_KEYS=["slowHit","slowAmp","poison","poisonAmp","poisonStack","poisonSlow","burn",
+ "burnExplode","freeze","chain","aoe5","critExtra","rage","charge","reflect","shield",
+ "shieldBurst","lowHp","execute","fireKillHeal"];
 function sanitizeEquipBonus(raw){ /* 多人 profile 加成摘要（防作弊封頂） */
  const b=eqEmptyBonus();
  if(!raw||typeof raw!=="object")return b;
  const cl=(v,hi)=>clamp(+v||0,0,hi);
  b.dmg=cl(raw.dmg,2.5);b.hp=cl(raw.hp,1.8);b.def=cl(raw.def,1.5);
- b.leech=cl(raw.leech,EQ_EFF.leech.cap);b.crit=cl(raw.crit,0.35);
+ b.leech=cl(raw.leech,0.08);b.crit=cl(raw.crit,0.35);
  b.cdr=cl(raw.cdr,0.25);b.spd=cl(raw.spd,0.20);
- b.thorn=cl(raw.thorn,EQ_EFF.thorn.cap);
+ b.thorn=cl(raw.thorn,0.035);
  b.critDmg=cl(raw.critDmg,0.8);b.atkSpd=cl(raw.atkSpd,0.30);
  b.petDmg=cl(raw.petDmg,0.6);b.skillDmg=cl(raw.skillDmg,0.5);
- b.fireRegen=cl(raw.fireRegen,0.35);b.killHeal=cl(raw.killHeal,0.03);
- b.collector=raw.collector?1:0; /* v75 收藏家稱號（加成已含在 dmg/hp/cdr 摘要並封頂） */
- b.cozy=raw.cozy?1:0;b.drop=cl(raw.drop,0.15);b.petExp=cl(raw.petExp,0.35); /* v76 佈置加成摘要 */
- b.wRar=clamp(Math.round(+raw.wRar),-1,5); if(!isFinite(b.wRar))b.wRar=-1;
- b.setRar=clamp(Math.round(+raw.setRar),-1,4); if(!isFinite(b.setRar))b.setRar=-1;
- if(Array.isArray(raw.uniq))for(const u of raw.uniq)
-  if(u&&EQ_UNIQUE[u.id]&&b.uniq.length<3)
-   b.uniq.push({id:u.id,pow:clamp(+u.pow||1,1,1.3)});
+ b.fireRegen=cl(raw.fireRegen,0.5);b.killHeal=cl(raw.killHeal,0.03);
+ b.coinMul=cl(raw.coinMul,0.5);b.hpRegen=cl(raw.hpRegen,0.6);b.dmgReduce=cl(raw.dmgReduce,0.3);
+ b.collector=raw.collector?1:0;
+ b.cozy=raw.cozy?1:0;b.drop=cl(raw.drop,0.25);b.petExp=cl(raw.petExp,0.35);
+ b.wRar=clamp(Math.round(+raw.wRar),-1,5);if(!isFinite(b.wRar))b.wRar=-1;
+ if(raw.fx&&typeof raw.fx==="object")for(const k of EQ_FX_KEYS)
+  if(raw.fx[k])b.fx[k]=clamp(+raw.fx[k]||0,0,3);
+ if(Array.isArray(raw.sets))for(const s of raw.sets)
+  if(s&&isFinite(+s.set)&&+s.set>=0&&+s.set<20&&b.sets.length<3)
+   b.sets.push({set:Math.round(+s.set),pieces:clamp(Math.round(+s.pieces)||0,0,3),
+    pow:clamp(+s.pow||1,1,1.6)});
  return b;
 }
-function equipPower(){ /* 簡單戰力：屬性換算＋裝備加成，只在面板顯示 */
+function equipPower(){
  const a=G.attrsBy.c1,main=Math.max(a.str,a.agi,a.int);
  const b=myEquipBonus();
  return Math.round((Math.pow(1.1,main-1)*100+Math.pow(1.1,a.def-1)*40+a.def*6)
   *(1+b.dmg)*(1+b.hp*0.6+b.def*0.4)+b.crit*120+b.leech*150+b.cdr*80
   +b.skillDmg*100+b.petDmg*60+b.atkSpd*100+b.critDmg*80);
 }
-function equipSlotWeights(monType){ /* smart loot：空缺/最弱格權重高＋怪物專屬部位 */
+let eqDropSlotHist=[]; /* 連續同部位保底：連2次同部位，下次必掉其他部位 */
+function rollEquipSlot(){
+ let pool=EQ_SLOTS.slice();
+ const h=eqDropSlotHist;
+ if(h.length>=2&&h[h.length-1]===h[h.length-2])
+  pool=pool.filter(s=>s!==h[h.length-1]);
+ const slot=pool[Math.floor(Math.random()*pool.length)];
+ eqDropSlotHist.push(slot);if(eqDropSlotHist.length>4)eqDropSlotHist.shift();
+ return slot;
+}
+function makeEquipItem(setIdx,slot){
  ensureEquip();
- const w={weapon:1,armor:1,acc:1};
- let weakest=null,weakScore=1e9;
- for(const slot of EQ_SLOTS){
-  const it=G.equip.worn[slot];
-  if(!it)w[slot]+=2.2; /* 空缺格優先 */
-  else{const sc=it.rar*10+it.plus;if(sc<weakScore){weakScore=sc;weakest=slot;}}
- }
- if(weakest)w[weakest]+=1.2; /* 最弱格次優先 */
- const fav=EQ_DROP_SLOT[monType]; if(fav)w[fav]*=3;
- return w;
-}
-function rollEquipSlot(monType){
- const w=equipSlotWeights(monType);
- let sum=0; for(const s of EQ_SLOTS)sum+=w[s];
- let r=Math.random()*sum;
- for(const s of EQ_SLOTS){r-=w[s];if(r<=0)return s;}
- return "weapon";
-}
-function rollEquipRarity(night,elite,boss,minRar){
- const n=Math.max(1,Math.round(+night)||1);
- let w=[55,30,11,3.2,0.8,0.12];
- const boost=(1+Math.min(n,30)*0.05)*(elite?2.6:1)*(boss?4:1);
- w[2]*=boost;w[3]*=boost*1.15;w[4]*=boost*1.3;w[5]*=boost*1.5;
- if(n<8&&!elite&&!boss)w[4]=0; /* 金裝第8晚後或精英/Boss才出 */
- if(n<10)w[5]=0; /* 紅裝第10晚後才有機會掉（也可3金合成） */
- if(n<4&&!boss)w[3]*=0.35;
- const floor=Math.max(clamp(Math.round(+minRar)||0,0,5),boss?2:0); /* Boss 保底藍裝以上 */
- for(let i=0;i<floor;i++)w[i]=0;
- let sum=0;for(const x of w)sum+=x;
- let r=Math.random()*sum;
- for(let i=0;i<6;i++){r-=w[i];if(r<=0)return i;}
- return floor;
-}
-function makeEquipItem(slot,rar,clsId,night){
- ensureEquip();
- const effKeys=Object.keys(EQ_EFF);
- const r=clamp(Math.round(+rar)||0,0,5);
  return {id:"eq"+(G.equip.seq++)+"_"+Math.random().toString(36).slice(2,8),
-  slot:slot,rar:r,plus:0,lv:clamp(Math.round(+night)||1,1,EQ_LV_MAX),
-  affixes:rollAffixes(r),uniq:r>=4?rollUnique(slot):null,rr:0,
-  eff:slot==="acc"?effKeys[Math.floor(Math.random()*effKeys.length)]:null,
-  wcls:EQ_WEAPON_FLAVOR[clsId]?clsId:(G.classesBy?G.classesBy.c1:"warrior")};
+  set:clamp(Math.round(+setIdx)||0,0,19),
+  slot:EQ_SLOTS.includes(slot)?slot:"weapon",plus:0};
 }
-let nightGotBlue=false; /* 本晚是否已獲得藍裝以上（保底計數用） */
 let lastSettlementItem=null;
-function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回傳 "bag"|"iron" */
- ensureEquip(); it=sanitizeEquipItem(it); if(!it)return null;
- if(it.rar>=2)nightGotBlue=true;
- const newLabels=recordEquipCodex(it,{deferToast:true}); /* v75 任何獲得途徑都記錄 */
- if(G.equip.bag.length>=EQ_BAG_MAX){
-  /* v99 背包滿：新裝備比背包最弱的好→自動分解最弱的換它入包，
-     後面的好裝備不會再被卡掉；新裝備比較弱才分解新裝備。 */
-  const score=x=>x.rar*1000+(x.lv||1)*10+(x.plus||0)*15;
-  let weak=null;
-  for(const x of G.equip.bag)if(!weak||score(x)<score(weak))weak=x;
-  if(weak&&score(it)>score(weak)){
-   const iron=EQ_RAR[weak.rar].iron; G.equip.iron+=iron;
-   G.equip.bag=G.equip.bag.filter(x=>x.id!==weak.id);
-   G.equip.bag.push(it);
-   if(!(opts&&opts.quiet)){
-    toast("🎒 背包滿，自動分解最弱的 "+equipItemName(weak)+"（🔩+"+iron+"），"
-     +equipItemName(it)+" 入包"+(newLabels.length?"・"+equipCodexNewText(newLabels):""),4600);
-    pendingEquipCodexNew=[];
-    if(newLabels.length)SFX.fanfare();
-   }
+function gainEquipItem(it,opts){ /* 入包：同零件只留最高強化一件，其餘+0轉材料。回傳"bag"|"mat" */
+ ensureEquip();it=sanitizeEquipItem(it);if(!it)return null;
+ const newLabels=recordEquipCodex(it,{deferToast:true});
+ const k=eqMatKey(it.set,it.slot);
+ const worn=G.equip.worn[it.slot];
+ const wornSame=worn&&worn.set===it.set?worn:null;
+ const bagSame=G.equip.bag.find(x=>x.set===it.set&&x.slot===it.slot);
+ const existing=wornSame||bagSame;
+ if(existing){
+  if(it.plus>existing.plus){ /* 新件強化更高：換上，舊件轉材料 */
+   G.equip.mats[k]=(G.equip.mats[k]||0)+1+existing.plus;
+   if(wornSame)G.equip.worn[it.slot]=it;
+   else G.equip.bag=G.equip.bag.map(x=>x.id===existing.id?it:x);
    return "bag";
   }
-  const iron=EQ_RAR[it.rar].iron; G.equip.iron+=iron;
-  if(!(opts&&opts.quiet)){
-   toast("🎒 背包滿了，"+equipItemName(it)+" 自動分解成 🔩"+iron+" 鐵片"
-    +(newLabels.length?"・"+equipCodexNewText(newLabels):""),4200);
-   pendingEquipCodexNew=[];
-   if(newLabels.length)SFX.fanfare();
+  G.equip.mats[k]=(G.equip.mats[k]||0)+1+it.plus;
+  if(!(opts&&opts.quiet)&&!(opts&&opts.deferCodexToast)){
+   const txt=takePendingEquipCodexText();
+   if(txt){toast(txt,4200);SFX.fanfare();}
   }
-  return "iron";
+  return "mat";
  }
  G.equip.bag.push(it);
  if(!(opts&&opts.quiet)&&!(opts&&opts.deferCodexToast)){
@@ -2043,31 +1989,28 @@ function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回�
 }
 function announceEquipGain(it,prefix){
  const nm=equipItemName(it);
- toast((prefix||"🎁 獲得")+nm+"！"+equipBonusText(it),4200);
- if(it.rar>=3){banner("✨ "+nm+" ✨",equipBonusText(it),2000);SFX.fanfare();buzz(it.rar>=5?[60,40,60,40,120]:[50,30,50]);}
- else SFX.heal();
+ toast((prefix||"🎁 獲得")+EQ_SETS[it.set].name+"・"+nm+"！"+equipBonusText(it),4200);
+ SFX.heal();
 }
 function equipBonusText(it){
  const b=equipItemBonus(it);
  if(it.slot==="weapon")return "傷害 +"+Math.round(b.dmg*100)+"%";
  if(it.slot==="armor")return "血量 +"+Math.round(b.hp*100)+"%・防禦 +"+Math.round(b.def*100)+"%";
- return EQ_EFF[it.eff].fmt(b[it.eff]);
+ return "傷害 +"+Math.round(b.dmg*100)+"%・血量 +"+Math.round(b.hp*100)+"%・暴擊 +"+Math.round(b.crit*100)+"%";
 }
 function spawnGroundDrop(it,x,y){
  drops.push({item:it,x:clamp(x,40,WORLD-40),y:clamp(y,40,WORLD-40),t:0,bob:rnd(0,9)});
  if(drops.length>24)drops.shift();
 }
-function rollMonsterDrop(e,ownerHero){ /* 房主/單機判定掉落；客人掉落通知本人 */
- const night=e.night||G.night;
- const chance=(e.boss?0.30:(e.elite?0.15:0.03)) /* 2.13 Chen 定：普通3% 精英15% 首領30% */*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0)); /* v76 佈置掉落率 */
- if(Math.random()>=chance)return null;
- const slot=rollEquipSlot(e.type);
- const rar=rollEquipRarity(night,e.elite,e.boss,0);
- const clsId=ownerHero?ownerHero.cls:G.classesBy.c1;
- const it=makeEquipItem(slot,rar,clsId,night);
+function rollMonsterDrop(e,ownerHero){ /* 什麼怪掉什麼套裝：普通5%・精英25%・首領必掉 */
+ const chance=e.boss?1:(e.elite?0.25:0.05);
+ const effChance=Math.min(1,chance*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0)));
+ if(Math.random()>=effChance)return null;
+ const setIdx=EQ_SET_BY_MON[e.type];
+ if(setIdx===undefined)return null;
+ const it=makeEquipItem(setIdx,rollEquipSlot());
  const owner=ownerHero&&ownerHero.mpOwner;
  if(MP.active&&MP.isHost&&owner&&owner!==CHAT_PID){
-  /* 客人掉落：只通知本人，房主畫面不出現、別人撿不到 */
   chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_drop",
    {pid:CHAT_PID,s:MP.session,to:owner,item:it,x:Math.round(e.x),y:Math.round(e.y)});
  }else{
@@ -2075,100 +2018,43 @@ function rollMonsterDrop(e,ownerHero){ /* 房主/單機判定掉落；客人掉�
  }
  return it;
 }
-function updateDrops(dt){ /* 走近磁吸撿取（只有本人角色） */
+function updateDrops(dt){
  if(!drops.length)return;
  const h=heroes[0];
  for(let i=drops.length-1;i>=0;i--){
-  const d=drops[i]; d.t+=dt;
+  const d=drops[i];d.t+=dt;
   if(h&&!h.downed&&phase==="night"){
    const dx=h.x-d.x,dy=h.y-d.y,dist=Math.hypot(dx,dy);
    if(dist<110&&dist>1){const sp=dist<52?340:170;d.x+=dx/dist*sp*dt;d.y+=dy/dist*sp*dt;}
    if(dist<34){
     drops.splice(i,1);
     const got=gainEquipItem(d.item,{deferCodexToast:true});
-    if(got==="bag"){
-     announceEquipGain(d.item,"🎁 獲得");
-     const codexTxt=takePendingEquipCodexText();
-     if(codexTxt)setTimeout(()=>{toast(codexTxt,4200);SFX.fanfare();},650);
-    }else pendingEquipCodexNew=[];
-    spawnParticles(h.x,h.y-24,EQ_RAR[d.item.rar].color,16,170,0.55,4);
+    announceEquipGain(d.item,got==="mat"?"🧩 材料+1・":"🎁 獲得");
+    const codexTxt=takePendingEquipCodexText();
+    if(codexTxt)setTimeout(()=>{toast(codexTxt,4200);SFX.fanfare();},650);
+    spawnParticles(h.x,h.y-24,EQ_SETS[d.item.set].col,16,170,0.55,4);
     save();
    }
   }
  }
 }
-function collectGroundDrops(){ /* 結算時未撿的掉落自動入包，不消失 */
+function collectGroundDrops(){
  if(!drops.length)return 0;
  let n=0;
  for(const d of drops){gainEquipItem(d.item,{quiet:true});n++;}
  drops=[];
  return n;
 }
-function equipNightSettlement(clearedNight,cleared){ /* 2.13 結算不再保底裝備，有可能整晚沒裝備；只給營火幣＋撿回未撿掉落 */
+function equipNightSettlement(clearedNight,cleared){
  ensureEquip();
  collectGroundDrops();
  const n=Math.max(1,Math.round(+clearedNight)||G.night);
- nightGotBlue=false;
  lastSettlementItem=null;
- const coinGain=awardCampCoins(n,!!cleared); /* v76 守過給多、失敗安慰幣 */
+ const coinGain=awardCampCoins(n,!!cleared);
  const codexTxt=takePendingEquipCodexText();
  toast("🪙+"+coinGain+" 營火幣"+(codexTxt?"・"+codexTxt:""),4200);
  if(codexTxt)SFX.fanfare();
  return null;
-}
-function equipEnhanceCost(it){ /* +11~+15 費用更高 */
- return Math.round((4+it.plus*4)*Math.pow(1.6,it.rar)*(it.plus>=10?1+(it.plus-9)*0.5:1));}
-function equipRerollCost(it){return Math.round((10+15*(it.rr||0))*Math.pow(1.8,Math.max(0,it.rar-2)));}
-let equipSynthArm=null; /* 合成二次確認 */
-function synthCandidates(it){ /* 背包中同部位同稀有度材料（穿戴中不可當材料） */
- ensureEquip();
- return G.equip.bag.filter(x=>x.slot===it.slot&&x.rar===it.rar);
-}
-function equipSynthesize(id,quiet){ /* 3件同部位同稀有度→1件高一階，必定成功 */
- if(phase!=="day"){toast("🌙 戰鬥中不能合成，回大廳再處理",2600);return null;}
- ensureEquip();
- const f=findEquipItem(id);
- if(!f||f.where!=="bag")return null;
- const it=f.item;
- if(it.rar>=5){toast("🔴 紅裝已是最高階，不能合成",2600);return null;}
- const cands=synthCandidates(it);
- if(cands.length<3){toast("🧩 合成需要 3 件"+EQ_RAR[it.rar].name+EQ_SLOT_NAME[it.slot]+"（目前 "+cands.length+" 件）",3200);return null;}
- /* 材料：選中的＋其餘最弱2件 */
- const others=cands.filter(x=>x.id!==id)
-  .sort((a,b)=>(a.rar*100+a.lv+a.plus)-(b.rar*100+b.lv+b.plus)).slice(0,2);
- const mats=[it].concat(others);
- const lv=Math.max.apply(null,mats.map(x=>x.lv||1));
- const matIds=new Set(mats.map(x=>x.id));
- G.equip.bag=G.equip.bag.filter(x=>!matIds.has(x.id));
- const out=makeEquipItem(it.slot,it.rar+1,it.wcls,lv);
- out.lv=lv; /* 合成等級取三者最高、強化歸0、詞條重抽 */
- G.equip.bag.push(out);
- const synthNew=recordEquipCodex(out,{deferToast:true});
- pendingEquipCodexNew=[];
- equipSelId=out.id;equipSynthArm=null;
- if(!quiet){
-  toast("🧩 合成成功！"+equipItemName(out)+"（"+equipBonusText(out)+"）"
-   +(synthNew.length?"・"+equipCodexNewText(synthNew):""),4800);
-  if(out.rar>=3){banner("✨ "+equipItemName(out)+" ✨",equipBonusText(out),2000);}
-  SFX.fanfare(); save(); refreshEquipPanel();
- }
- return out;
-}
-function equipReroll(id){ /* 花鐵片重洗全部詞條，必定換新不重複同條 */
- if(phase!=="day"){toast("🌙 戰鬥中不能重洗，回大廳再處理",2600);return false;}
- ensureEquip();
- const f=findEquipItem(id); if(!f)return false;
- const it=f.item;
- if(!it.affixes||!it.affixes.length){toast("🎲 這件裝備沒有詞條可重洗（藍裝以上才有）",3000);return false;}
- const cost=equipRerollCost(it);
- if(G.equip.iron<cost){toast("🔩 鐵片不足：重洗需要 "+cost+"，目前 "+G.equip.iron,3200);return false;}
- G.equip.iron-=cost;
- it.affixes=rollAffixes(it.rar,it.affixes); /* 排除舊詞條，保證換新 */
- it.rr=(it.rr||0)+1;
- clampHeroStats(heroes[0]);
- toast("🎲 重洗完成："+it.affixes.map(k=>EQ_AFFIX[k].fmt(eqAffixVal(k,it))).join("・"),4200);
- SFX.fanfare(); save(); refreshEquipPanel(); refreshCultivatePanel();
- return true;
 }
 let equipSelId=null;
 function findEquipItem(id){
@@ -2181,199 +2067,163 @@ function findEquipItem(id){
 function equipWear(id){
  if(phase!=="day"){toast("🌙 戰鬥中不能換裝，回大廳再換",2600);return false;}
  ensureEquip();
- const f=findEquipItem(id); if(!f||f.where!=="bag")return false;
+ const f=findEquipItem(id);if(!f||f.where!=="bag")return false;
  const slot=f.item.slot,old=G.equip.worn[slot];
  G.equip.bag=G.equip.bag.filter(x=>x.id!==id);
  if(old)G.equip.bag.push(old);
  G.equip.worn[slot]=f.item;
- heroes[0].wRar=slot==="weapon"?f.item.rar:heroes[0].wRar;
+ heroes[0].wRar=slot==="weapon"?equipItemBonus(f.item).wRar:heroes[0].wRar;
  clampHeroStats(heroes[0]);
  toast("🎒 已穿上 "+equipItemName(f.item)+"（"+equipBonusText(f.item)+"）",2800);
- SFX.click(); save(); refreshEquipPanel(); refreshCultivatePanel();
+ SFX.click();save();refreshEquipPanel();refreshCultivatePanel();
  return true;
 }
 function equipUnequip(slot){
  if(phase!=="day"){toast("🌙 戰鬥中不能換裝，回大廳再換",2600);return false;}
  ensureEquip();
- const it=G.equip.worn[slot]; if(!it)return false;
- if(G.equip.bag.length>=EQ_BAG_MAX){toast("🎒 背包滿了，先分解一些裝備",3000);return false;}
- G.equip.worn[slot]=null; G.equip.bag.push(it);
+ const it=G.equip.worn[slot];if(!it)return false;
+ G.equip.worn[slot]=null;G.equip.bag.push(it);
  if(slot==="weapon")heroes[0].wRar=-1;
  clampHeroStats(heroes[0]);
- SFX.click(); save(); refreshEquipPanel(); refreshCultivatePanel();
+ SFX.click();save();refreshEquipPanel();refreshCultivatePanel();
  return true;
 }
-function equipSalvage(id){
- if(phase!=="day"){toast("🌙 戰鬥中不能分解，回大廳再處理",2600);return false;}
+function equipMatCount(it){
  ensureEquip();
- const f=findEquipItem(id); if(!f||f.where!=="bag")return false;
- G.equip.bag=G.equip.bag.filter(x=>x.id!==id);
- const iron=EQ_RAR[f.item.rar].iron; G.equip.iron+=iron;
- if(equipSelId===id)equipSelId=null;
- toast("🔩 分解 "+equipItemName(f.item)+"，獲得 "+iron+" 鐵片",2600);
- SFX.click(); save(); refreshEquipPanel();
- return true;
+ return G.equip.mats[eqMatKey(it.set,it.slot)]||0;
 }
-let synthAllArm=false;
-function synthAllPlan(){ /* 模擬一鍵合成次數（不動真背包）：低階先合、連鎖往上 */
- const cnt={};
- for(const x of G.equip.bag)if(x.rar<5)cnt[x.slot+"_"+x.rar]=(cnt[x.slot+"_"+x.rar]||0)+1;
- let n=0,guard=0;
- while(guard++<200){
-  let did=false;
-  for(const slot of EQ_SLOTS)for(let r=0;r<5;r++){
-   const k=slot+"_"+r;
-   while((cnt[k]||0)>=3){cnt[k]-=3;n++;did=true;
-    if(r+1<5)cnt[slot+"_"+(r+1)]=(cnt[slot+"_"+(r+1)]||0)+1;}}
-  if(!did)break;
- }
- return n;
-}
-function equipSynthesizeAll(){ /* 一鍵合成：背包能合的全部合完（穿戴中不動、紅裝不合） */
- if(phase!=="day"){toast("🌙 戰鬥中不能合成，回大廳再處理",2600);return 0;}
+function equipEnhance(id,quiet){ /* 消耗1件同套裝同部位材料，成功率100%每階-5%至5% */
+ if(phase!=="day"){if(!quiet)toast("🌙 戰鬥中不能強化，回大廳再處理",2600);return false;}
  ensureEquip();
- const plan=synthAllPlan();
- if(!plan){synthAllArm=false;refreshEquipPanel();
-  toast("🧩 背包沒有可合成的（需要3件同部位同品質）",3000);return 0;}
- if(!synthAllArm){synthAllArm=true;refreshEquipPanel();
-  toast("🧩 再按一次確認一鍵合成：共合成 "+plan+" 次（強化歸0、詞條重抽）",4200);
-  setTimeout(()=>{if(synthAllArm){synthAllArm=false;refreshEquipPanel();}},6000);
-  return 0;}
- synthAllArm=false;
- let done=0,best=null,guard=0;
- while(guard++<200){
-  let target=null;
-  for(const slot of EQ_SLOTS){for(let r=0;r<5&&!target;r++){
-   const cands=G.equip.bag.filter(x=>x.slot===slot&&x.rar===r);
-   if(cands.length>=3)target=cands.sort((a,b)=>(b.lv+b.plus)-(a.lv+a.plus))[0];}
-   if(target)break;}
-  if(!target)break;
-  const out=equipSynthesize(target.id,true);
-  if(!out)break;
-  done++; if(!best||out.rar>=best.rar)best=out;
- }
- if(done){
-  toast("🧩 一鍵合成完成：共合成 "+done+" 次"+(best?"・最高 "+equipItemName(best):""),4800);
-  if(best&&best.rar>=3)banner("✨ "+equipItemName(best)+" ✨","一鍵合成 "+done+" 次",2000);
-  SFX.fanfare(); save();
- }
- refreshEquipPanel();
- return done;
-}
-function equipSalvageAll(){ /* 一鍵分解白綠（不動穿戴中與藍以上） */
- if(phase!=="day"){toast("🌙 戰鬥中不能分解，回大廳再處理",2600);return 0;}
- ensureEquip();
- let n=0,iron=0;
- G.equip.bag=G.equip.bag.filter(it=>{
-  if(it.rar<=1){n++;iron+=EQ_RAR[it.rar].iron;return false;}
-  return true;});
- G.equip.iron+=iron; equipSelId=null;
- toast(n?("🔩 一鍵分解 "+n+" 件白綠裝，獲得 "+iron+" 鐵片"):"🎒 沒有白綠裝可分解",3000);
- SFX.click(); save(); refreshEquipPanel();
- return n;
-}
-function equipEnhance(id){ /* 必定成功、上限+15，+5/+10/+15 里程碑特效 */
- if(phase!=="day"){toast("🌙 戰鬥中不能強化，回大廳再處理",2600);return false;}
- ensureEquip();
- const f=findEquipItem(id); if(!f)return false;
+ const f=findEquipItem(id);if(!f)return false;
  const it=f.item;
- if(it.plus>=EQ_PLUS_MAX){toast("⭐ 已強化到上限 +"+EQ_PLUS_MAX,2600);return false;}
- const cost=equipEnhanceCost(it);
- if(G.equip.iron<cost){toast("🔩 鐵片不足：強化需要 "+cost+"，目前 "+G.equip.iron,3200);return false;}
- G.equip.iron-=cost; it.plus++;
- clampHeroStats(heroes[0]);
- const mile=it.plus===5?"（里程碑：加成額外+5%）":it.plus===10?"（里程碑：詞條數值+20%）":
-  it.plus===15?"（里程碑：獨特/套裝強化）":"";
- toast("⭐ "+equipItemName(it)+" 強化成功！"+equipBonusText(it)+mile,3600);
- SFX.fanfare(); save(); refreshEquipPanel(); refreshCultivatePanel();
- return true;
+ if(it.plus>=EQ_PLUS_MAX){if(!quiet)toast("⭐ 已強化到上限 +"+EQ_PLUS_MAX,2600);return false;}
+ const k=eqMatKey(it.set,it.slot);
+ if((G.equip.mats[k]||0)<1){
+  if(!quiet)toast("🧩 材料不足：強化需要1件同樣的"+equipItemName(it).replace(/ \+\d+$/,""),3200);
+  return false;}
+ G.equip.mats[k]--; /* 失敗只損失材料，不降級不消失，無保底 */
+ const ok=Math.random()<eqEnhanceRate(it.plus);
+ if(ok)it.plus++;
+ if(!quiet){
+  clampHeroStats(heroes[0]);
+  toast(ok?("⭐ "+equipItemName(it)+" 強化成功！"+equipBonusText(it))
+   :("💨 "+equipItemName(it)+" 強化失敗，材料消失（成功率"+Math.round(eqEnhanceRate(it.plus)*100)+"%）"),3400);
+  if(ok)SFX.fanfare();else SFX.click();
+  save();refreshEquipPanel();refreshCultivatePanel();
+ }
+ return ok;
 }
-function refreshEquipPanel(){ try{restoreEvahope220();}catch(e){}
+function equipEnhanceAll(id){ /* 一鍵強化：指定零件或穿戴3件，連續到材料用完或+20 */
+ if(phase!=="day"){toast("🌙 戰鬥中不能強化，回大廳再處理",2600);return {tries:0,ups:0};}
+ ensureEquip();
+ let targets=[];
+ if(id){const f=findEquipItem(id);if(f)targets=[f.item];}
+ else targets=EQ_SLOTS.map(s=>G.equip.worn[s]).filter(Boolean);
+ let tries=0,ups=0;
+ for(const it of targets){
+  while(it.plus<EQ_PLUS_MAX&&(G.equip.mats[eqMatKey(it.set,it.slot)]||0)>=1){
+   const before=it.plus;
+   equipEnhance(it.id,true);tries++;
+   if(it.plus>before)ups++;
+   if(tries>9999)break;
+  }
+ }
+ clampHeroStats(heroes[0]);
+ if(tries){
+  toast("⭐ 一鍵強化完成：嘗試 "+tries+" 次・成功 "+ups+" 次",4200);
+  SFX.fanfare();save();
+ }else toast("🧩 沒有可強化的材料（需要同套裝同部位零件）",3200);
+ refreshEquipPanel();refreshCultivatePanel();
+ return {tries:tries,ups:ups};
+}
+function refreshEquipPanel(){
  const wornEl=$("equipWorn"),bagEl=$("equipBag"),detEl=$("equipDetail");
  if(!wornEl||!bagEl||!detEl)return;
- ensureEquip();
- $("equipIron").textContent="🔩 鐵片 "+G.equip.iron;
- const saBtn=$("btnSynthAll");
- if(saBtn){const plan=synthAllPlan();
-  saBtn.textContent=synthAllArm?("確認一鍵合成（"+plan+"次）"):("🧩 一鍵合成"+(plan?"（"+plan+"）":""));
-  saBtn.disabled=phase!=="day"||!plan;}
+ ensureEquip();ensureEquipCodex();
+ const matTotal=Object.values(G.equip.mats).reduce((s,n)=>s+n,0);
+ $("equipIron").textContent="🧩 強化材料 "+matTotal+" 件";
  const setEl=$("equipSetLine");
- if(setEl){const mb=myEquipBonus();
-  let synthHint="";
-  for(const slot of EQ_SLOTS)for(let r=0;r<5;r++){ /* 紅裝最高階，不提示合成（r=5會讀EQ_RAR[6]當機） */
-   const n=G.equip.bag.filter(x=>x.slot===slot&&x.rar===r).length;
-   if(n>=3)synthHint+="・可合成"+EQ_RAR[r].name+EQ_SLOT_NAME[slot]+"→"+EQ_RAR[r+1].name;}
-  const cb=myEquipCodexBonus();
-  setEl.textContent=(mb.setRar>=1
-   ?"✨ "+EQ_RAR[mb.setRar].name+"套裝已觸發："+EQ_SET[mb.setRar].desc
-   :"套裝：3件同稀有度（綠以上）觸發")
-   +"・📖 圖鑑 "+cb.lit+"/25（傷害+"+(cb.dmg*100).toFixed(1)+"%"
-   +(cb.hp?"・血量+"+(cb.hp*100).toFixed(1)+"%":"")
-   +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
-   +(cb.collector?"・🏅收藏家":"")+"）"+synthHint;}
+ if(setEl){
+  const mb=myEquipBonus(),cb=myEquipCodexBonus();
+  const active=mb.sets.filter(s=>s.pieces>=2)
+   .map(s=>EQ_SETS[s.set].ic+EQ_SETS[s.set].name+" "+s.pieces+"件");
+  const partial=mb.sets.filter(s=>s.pieces===1)
+   .map(s=>EQ_SETS[s.set].name+" 1/3");
+  setEl.textContent=(active.length?"✨ 套裝效果："+active.join("・"):"套裝：穿2件同套裝觸發效果")
+   +(partial.length?"（"+partial.join("・")+"）":"")
+   +"・📖 圖鑑 "+cb.lit+"/60（傷害+"+(cb.dmg*100).toFixed(1)+"%）";
+ }
  $("equipPower").textContent="⚡ 戰力 "+equipPower();
  wornEl.textContent="";
  for(const slot of EQ_SLOTS){
   const it=G.equip.worn[slot];
   const d=document.createElement("div");
   d.className="eqSlot";
-  if(it)d.style.borderColor=EQ_RAR[it.rar].color;
-  const ic=document.createElement("div");ic.className="eqIc";ic.textContent=equipItemIcon(it);
-  const b=document.createElement("b");b.textContent=it?equipItemName(it):EQ_SLOT_NAME[slot]+"（空）";
-  if(it)b.style.color=EQ_RAR[it.rar].color;
+  if(it)d.style.borderColor=eqFrameColor(it);
+  const ic=document.createElement("div");ic.className="eqIc";
+  ic.textContent=it?equipItemIcon(it):EQ_SLOT_IC[slot];
+  const b=document.createElement("b");
+  b.textContent=it?equipItemName(it):EQ_SLOT_NAME[slot]+"（空）";
+  if(it)b.style.color=EQ_SETS[it.set].col;
   const sm=document.createElement("span");
-  sm.textContent=it?equipBonusText(it):"打怪掉落";
+  sm.textContent=it?(EQ_SETS[it.set].name+"・收集"+
+   ensureEquipCodex().counts[it.set][EQ_SLOTS.indexOf(slot)]+"次"):"打怪掉落";
   d.appendChild(ic);d.appendChild(b);d.appendChild(sm);
   if(it)d.addEventListener("click",()=>{audio();equipSelId=it.id;refreshEquipPanel();});
   wornEl.appendChild(d);
  }
  bagEl.textContent="";
- const sorted=G.equip.bag.slice().sort((a,b)=>b.rar-a.rar||(b.lv||1)-(a.lv||1)||b.plus-a.plus);
- for(let i=0;i<EQ_BAG_MAX;i++){
-  const it=sorted[i];
+ const sorted=G.equip.bag.slice().sort((a,b)=>a.set-b.set||
+  EQ_SLOTS.indexOf(a.slot)-EQ_SLOTS.indexOf(b.slot));
+ if(!sorted.length){
   const c=document.createElement("button");
-  if(!it){c.className="eqCell eqEmpty";c.disabled=true;
-   c.innerHTML='<div class="eqIc">·</div><div class="eqNm">空</div><div class="eqPlus"></div>';}
-  else{
-   c.className="eqCell"+(equipSelId===it.id?" sel":"");
-   c.style.borderColor=EQ_RAR[it.rar].color;
-   const ic=document.createElement("div");ic.className="eqIc";ic.textContent=equipItemIcon(it);
-   const nm=document.createElement("div");nm.className="eqNm";
-   nm.textContent=equipItemName(it);nm.style.color=EQ_RAR[it.rar].color;
-   const pl=document.createElement("div");pl.className="eqPlus";
-   pl.textContent="Lv"+(it.lv||1)+(it.plus>0?" +"+it.plus:"");
-   c.appendChild(ic);c.appendChild(nm);c.appendChild(pl);
-   c.addEventListener("click",()=>{audio();equipSelId=it.id;refreshEquipPanel();});
-  }
+  c.className="eqCell eqEmpty";c.disabled=true;
+  c.innerHTML='<div class="eqIc">·</div><div class="eqNm">無備用零件</div><div class="eqPlus"></div>';
   bagEl.appendChild(c);
  }
- /* 詳情＋與穿戴中比較 */
+ for(const it of sorted){
+  const c=document.createElement("button");
+  c.className="eqCell"+(equipSelId===it.id?" sel":"");
+  c.style.borderColor=eqFrameColor(it);
+  const ic=document.createElement("div");ic.className="eqIc";ic.textContent=equipItemIcon(it);
+  const nm=document.createElement("div");nm.className="eqNm";
+  nm.textContent=equipItemName(it);nm.style.color=EQ_SETS[it.set].col;
+  const pl=document.createElement("div");pl.className="eqPlus";
+  pl.textContent=EQ_SETS[it.set].name+"・材料"+equipMatCount(it);
+  c.appendChild(ic);c.appendChild(nm);c.appendChild(pl);
+  c.addEventListener("click",()=>{audio();equipSelId=it.id;refreshEquipPanel();});
+  bagEl.appendChild(c);
+ }
  detEl.textContent="";
  const f=equipSelId?findEquipItem(equipSelId):null;
- if(!f){detEl.textContent="點一件裝備看數值（背包 "+G.equip.bag.length+"/"+EQ_BAG_MAX+"）";return;}
- const it=f.item;
+ if(!f){detEl.textContent="點一件裝備看數值（備用零件 "+G.equip.bag.length+" 件）";return;}
+ const it=f.item,set=EQ_SETS[it.set];
  const title=document.createElement("div");
- title.textContent=equipItemIcon(it)+" "+equipItemName(it)+"・"+equipBonusText(it)
+ title.textContent=equipItemIcon(it)+" "+set.name+"・"+equipItemName(it)+"・"+equipBonusText(it)
   +(f.where==="worn"?"（穿戴中）":"");
- title.style.color=EQ_RAR[it.rar].color;
+ title.style.color=set.col;
  detEl.appendChild(title);
- if(it.uniq){const u=document.createElement("div");u.className="eqUniq";
-  u.textContent="✨ 獨特："+EQ_UNIQUE[it.uniq].desc+(it.plus>=15?"（+15 效果×1.3）":"");
-  detEl.appendChild(u);}
- for(const k of (it.affixes||[])){const ad=document.createElement("div");
-  ad.className="eqAffix";ad.textContent="🎲 詞條："+EQ_AFFIX[k].fmt(eqAffixVal(k,it));
-  detEl.appendChild(ad);}
- if(it.plus>=5||it.plus>=10||it.plus>=15){const md=document.createElement("div");
-  md.textContent="⭐ 里程碑："+[it.plus>=5?"加成+5%":null,it.plus>=10?"詞條+20%":null,
-   it.plus>=15?"獨特/套裝強化":null].filter(Boolean).join("・");
-  detEl.appendChild(md);}
+ const pieces=heroSetPieces(heroes[0],it.set);
+ const sd=document.createElement("div");sd.className="eqUniq";
+ sd.textContent="✨ 2件："+set.d2+(pieces>=2?" ✅":"")+"・3件："+set.d3+(pieces>=3?" ✅":"")
+  +"（目前穿 "+pieces+" 件）";
+ detEl.appendChild(sd);
+ const md=document.createElement("div");
+ const cnt=ensureEquipCodex().counts[it.set][EQ_SLOTS.indexOf(it.slot)];
+ const tier=eqCodexTier(cnt);
+ md.textContent="📖 收集 "+cnt+" 次"+(tier>=0?"・"+(EQ_TIER_NAME[tier]||"已點亮"):"")
+  +"・圖鑑傷害+"+(eqCodexTierBonus(cnt)*100).toFixed(1)+"%"
+  +"・強化材料 "+equipMatCount(it)+" 件"
+  +(it.plus<EQ_PLUS_MAX?"・下階成功率 "+Math.round(eqEnhanceRate(it.plus)*100)+"%":"・已滿 +20");
+ detEl.appendChild(md);
  if(f.where==="bag"){
   const cur=G.equip.worn[it.slot];
   const cmp=document.createElement("div");
   if(!cur)cmp.textContent="目前"+EQ_SLOT_NAME[it.slot]+"空缺，穿上直接變強";
   else{
    const a=equipItemBonus(it),b=equipItemBonus(cur);
-   const key=it.slot==="weapon"?"dmg":(it.slot==="armor"?"hp":it.eff);
+   const key=it.slot==="weapon"?"dmg":"hp";
    const diff=(a[key]-b[key])*100;
    cmp.innerHTML="與穿戴中「"+equipItemName(cur)+"」比："+
     (Math.abs(diff)<0.05?"差不多":diff>0
@@ -2389,51 +2239,38 @@ function refreshEquipPanel(){ try{restoreEvahope220();}catch(e){}
  const day=phase==="day";
  if(f.where==="bag")mkBtn("穿上",()=>equipWear(it.id),!day);
  else mkBtn("換下",()=>equipUnequip(it.slot),!day);
- const cost=equipEnhanceCost(it);
- mkBtn(it.plus>=EQ_PLUS_MAX?"已滿 +15":("強化 🔩"+cost),()=>equipEnhance(it.id),
-  !day||it.plus>=EQ_PLUS_MAX||G.equip.iron<cost);
- if(f.where==="bag"&&it.rar<5){
-  const n=synthCandidates(it).length;
-  mkBtn(equipSynthArm===it.id?"確認合成":("合成升階 "+n+"/3"),
-   ()=>{if(equipSynthArm===it.id)equipSynthesize(it.id);
-        else{equipSynthArm=it.id;refreshEquipPanel();
-         toast("🧩 再按一次確認合成：3件"+EQ_RAR[it.rar].name+EQ_SLOT_NAME[it.slot]
-          +"→1件"+EQ_RAR[it.rar+1].name+"（強化歸0）",3600);}},
-   !day||n<3);}
- if(it.affixes&&it.affixes.length){
-  const rc=equipRerollCost(it);
-  mkBtn("重洗詞條 🔩"+rc,()=>equipReroll(it.id),!day||G.equip.iron<rc);}
- if(f.where==="bag")mkBtn("分解 🔩"+EQ_RAR[it.rar].iron,()=>equipSalvage(it.id),!day);
+ mkBtn(it.plus>=EQ_PLUS_MAX?"已滿 +20":
+  ("強化（材料"+equipMatCount(it)+"・"+Math.round(eqEnhanceRate(it.plus)*100)+"%）"),
+  ()=>equipEnhance(it.id),!day||it.plus>=EQ_PLUS_MAX||equipMatCount(it)<1);
+ mkBtn("⭐ 一鍵強化",()=>equipEnhanceAll(it.id),
+  !day||it.plus>=EQ_PLUS_MAX||equipMatCount(it)<1);
  detEl.appendChild(btns);
  if(!day){const note=document.createElement("div");
-  note.textContent="🌙 戰鬥中只能看，回大廳才能換裝/強化/分解/合成/重洗";detEl.appendChild(note);}
+  note.textContent="🌙 戰鬥中只能看，回大廳才能換裝/強化";detEl.appendChild(note);}
 }
 function drawGroundDrops(g){
  for(const d of drops){
-  const it=d.item,col=EQ_RAR[it.rar].color;
+  const it=d.item,col=EQ_SETS[it.set].col;
   const bobY=Math.sin(timeNow*3+d.bob)*3;
   g.save();
-  /* 光柱 */
   const grad=g.createLinearGradient(d.x,d.y-64,d.x,d.y);
   grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(1,col);
-  g.globalAlpha=it.rar>=2?0.5:0.32;g.fillStyle=grad;
+  g.globalAlpha=0.45;g.fillStyle=grad;
   g.beginPath();g.moveTo(d.x-7,d.y);g.lineTo(d.x-3,d.y-64);g.lineTo(d.x+3,d.y-64);g.lineTo(d.x+7,d.y);g.closePath();g.fill();
   g.globalAlpha=1;
-  /* 地面光圈 */
   g.strokeStyle=col;g.lineWidth=2;
   g.beginPath();g.ellipse(d.x,d.y+3,15,6,0,0,7);g.stroke();
-  /* 圖示 */
   g.font="20px 'PingFang TC','Microsoft JhengHei',sans-serif";
   g.textAlign="center";g.textBaseline="middle";
   g.fillText(equipItemIcon(it),d.x,d.y-14+bobY);
   g.restore();
  }
 }
-function drawWeaponGlow(g,h){ /* 紫微光/金發光拖尾（多人別人也看得到） */
+function drawWeaponGlow(g,h){ /* 強化+5微光/+10發光/+15金光（多人別人也看得到） */
  const rar=h.wRar!==undefined&&h.wRar!==null?h.wRar
-  :(h===heroes[0]&&G.equip&&G.equip.worn.weapon?G.equip.worn.weapon.rar:-1);
+  :(h===heroes[0]&&G.equip&&G.equip.worn.weapon?equipItemBonus(G.equip.worn.weapon).wRar:-1);
  if(rar<3||h.downed)return;
- const col=EQ_RAR[rar].color;
+ const col=rar>=5?"#ffd23e":(rar>=4?"#ff7ad9":"#9fd8ff");
  g.save();
  g.globalCompositeOperation="lighter";
  const R=rar>=4?34:24;
@@ -2441,13 +2278,14 @@ function drawWeaponGlow(g,h){ /* 紫微光/金發光拖尾（多人別人也看�
  grad.addColorStop(0,col);grad.addColorStop(1,"rgba(0,0,0,0)");
  g.globalAlpha=rar>=4?0.5:0.32;g.fillStyle=grad;
  g.beginPath();g.arc(h.x,h.y-18,R,0,7);g.fill();
- if(h.atkAnim>0){ /* 揮砍拖尾 */
+ if(h.atkAnim>0){
   g.globalAlpha=0.65;g.strokeStyle=col;g.lineWidth=rar>=4?6:4;g.lineCap="round";
   const a=(h.face>=0?0:Math.PI)+(0.36-h.atkAnim)*3.2-0.6;
   g.beginPath();g.arc(h.x,h.y-16,30,a-0.9,a);g.stroke();
  }
  g.restore();
 }
+
 
 /* ================= v76 營地佈置：光禿禿營火起步，45件裝飾購買佈置 =================
    貨幣營火幣🪙：守過一晚 10+夜數×2，失敗/投降結算 4+夜數。
@@ -2712,7 +2550,7 @@ function campCoinsForNight(night,cleared){
 let lastSettlementCoins=0;
 function awardCampCoins(night,cleared){
  ensureCamp();
- const gain=campCoinsForNight(night,cleared);
+ const gain=Math.round(campCoinsForNight(night,cleared)*(1+(myEquipBonus().coinMul||0)));
  G.camp.coins+=gain; lastSettlementCoins=gain;
  return gain;
 }
@@ -4315,24 +4153,28 @@ function drawCampDecor(g,night){
  }
 }
 
-function mergeEquipData(local,cloud,preferCloud){ /* 雲端合併：聯集不遺失，鐵片/保底取高 */
+function mergeEquipData(local,cloud,preferCloud){ /* 雲端合併：每零件取較高強化、材料取高，新舊格式皆遷移 */
  const L=sanitizeEquip(local),C=sanitizeEquip(cloud);
  const out=freshEquip();
+ const best={};
+ const consider=(it,where,pri)=>{
+  const k=eqMatKey(it.set,it.slot),cur=best[k];
+  if(!cur||it.plus>cur.it.plus||(it.plus===cur.it.plus&&pri<cur.pri))
+   best[k]={it:it,where:where,pri:pri};
+ };
  const first=preferCloud?C:L,second=preferCloud?L:C;
- const seen=new Set();
- for(const slot of EQ_SLOTS){
-  const it=first.worn[slot]||second.worn[slot];
-  if(it&&!seen.has(it.id)){out.worn[slot]=it;seen.add(it.id);}
+ for(const [src,pri] of [[first,0],[second,1]]){
+  for(const slot of EQ_SLOTS)if(src.worn[slot])consider(src.worn[slot],"worn",pri);
+  for(const it of src.bag)consider(it,"bag",pri);
  }
- for(const src of [first,second]){
-  for(const slot of EQ_SLOTS){
-   const it=src.worn[slot];
-   if(it&&!seen.has(it.id)){out.bag.push(it);seen.add(it.id);}
-  }
-  for(const it of src.bag)if(!seen.has(it.id)){out.bag.push(it);seen.add(it.id);}
+ for(const k of Object.keys(best)){
+  const b=best[k];
+  if(b.where==="worn"&&!out.worn[b.it.slot])out.worn[b.it.slot]=b.it;
+  else out.bag.push(b.it);
  }
+ for(const src of [L,C])for(const k of Object.keys(src.mats))
+  out.mats[k]=Math.max(out.mats[k]||0,src.mats[k]);
  out.iron=Math.max(L.iron,C.iron);
- out.pity=Math.max(L.pity,C.pity);
  out.seq=Math.max(L.seq,C.seq);
  return out;
 }
@@ -4445,7 +4287,7 @@ function derivedFor(clsId,attrsOverride,key,eqBonus){
   critRate:eq.crit,critDmg:1.5+eq.critDmg,leech:eq.leech,thorn:eq.thorn,
   atkSpeed:(1/1.27)*(1+eq.atkSpd), /* 普攻間隔約1.27秒＋詞條/獨特攻速 */
   moveSpeed:73.92*(1+eq.spd), /* v61 單人移速加快1.5倍（49.28×1.5）＋v70 飾品移速 */
-  dodge:0,hpRegen:0,mpRegen:2,cdr:eq.cdr,resist:0,
+  dodge:0,hpRegen:eq.hpRegen||0,mpRegen:2,cdr:eq.cdr,resist:0,
  };
 }
 function fireMax(){return 40;} /* v33 火焰血量40（模擬微調：30時第二輪推不遠） */
@@ -4681,7 +4523,7 @@ function load(){
    h.hp=dv.maxHp; h.mp=dv.maxMp; h.shield=0; h.cds=[0,0]; h.downed=false; h.target=null;
   }
   syncLocalPet();
-  heroes[0].wRar=G.equip.worn.weapon?G.equip.worn.weapon.rar:-1;
+  heroes[0].wRar=G.equip.worn.weapon?equipItemBonus(G.equip.worn.weapon).wRar:-1;
   placeHeroesAtGuard();
   if(migratedNow&&G.created) save();
   return !!G.created;
@@ -5044,14 +4886,12 @@ function progressScore(d){
   sc+=((+a.str||0)+(+a.agi||0)+(+a.int||0)+(+a.def||0))/100;}
  const cx=sanitizeCodex(d.codex);
  for(const t of ENEMY_TYPES)sc+=cx.kills[t.type]+cx.pets[t.type].lv*50;
- const eq=sanitizeEquip(d.equip); /* v70 裝備計入進度分數 */
- sc+=eq.iron+eq.bag.length*20;
- for(const slot of EQ_SLOTS)if(eq.worn[slot])sc+=(eq.worn[slot].rar+1)*100+eq.worn[slot].plus*30;
- const ecx=sanitizeEquipCodex(d.equipCodex); /* v75 裝備圖鑑計入進度 */
- for(const slot of EQ_SLOTS)for(let r=0;r<6;r++)
-  sc+=Math.min(ecx.cells[slot][r].n,50)*2+ecx.cells[slot][r].maxLv*5;
- for(const id of Object.keys(EQ_UNIQUE))
-  sc+=Math.min(ecx.uniq[id].n,50)*2+ecx.uniq[id].maxLv*5;
+ const eq=sanitizeEquip(d.equip); /* 2.25 套裝零件計入進度分數 */
+ sc+=eq.iron+Object.values(eq.mats).reduce((s2,n)=>s2+n,0)*10;
+ for(const slot of EQ_SLOTS)if(eq.worn[slot])sc+=(eq.worn[slot].set+1)*50+eq.worn[slot].plus*30;
+ for(const it of eq.bag)sc+=(it.set+1)*10+it.plus*20;
+ const ecx=sanitizeEquipCodex(d.equipCodex);
+ for(let i=0;i<20;i++)for(let j=0;j<3;j++)sc+=Math.min(ecx.counts[i][j],200);
  const camp=sanitizeCamp(d.camp); /* v76 佈置計入進度 */
  sc+=camp.owned.length*60+camp.sets.reduce((s,set)=>s+set.length,0)*30+Math.min(camp.coins,2000)/10;
  return sc;}
@@ -5220,7 +5060,6 @@ function loadCloudAccount(){
    if(r2==="bad_password"){toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
    setCloudAcct({name:v.name,pass:v.pass,session:session});
    if(merged&&merged.created)applyCloudData(merged);
-   restoreEvahope220();
    if(G.created)save();
    toast("☁️ 已讀取雲端進度，之後自動儲存："+v.name,4000);refreshInfo();
    return true;});
@@ -5229,40 +5068,7 @@ function switchCloudAccount(){
  if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
  setCloudAcct(null);
  toast("已解除這台的登入，雲端進度保留",3500);refreshInfo();}
-function restoreEvahope220(){
- try{
-  const acctOk=cloudAcct&&String(cloudAcct.name||"").trim().toLowerCase()==="evahope";
-  const nameOk=G.name==="我是你的寶貝"&&(G.bestNight||0)>=8;
-  if((!acctOk&&!nameOk)||!G.created||G._evaRestore220)return false;
-  ensureEquip(); ensureCamp();
-  const total=G.equip.bag.length+EQ_SLOTS.filter(x=>G.equip.worn[x]).length;
-  const redN=G.equip.bag.filter(x=>x.rar>=5).length
-   +EQ_SLOTS.filter(x=>G.equip.worn[x]&&G.equip.worn[x].rar>=5).length;
-  if(redN>0&&total>=5)return false; /* 紅裝還在就不補，避免重複 */
-  const mk=(slot,rar,lv,plus,uniq,eff)=>{const it=makeEquipItem(slot,rar,"warrior",lv);
-   it.lv=lv;it.plus=plus||0;it.uniq=uniq||null;if(eff)it.eff=eff;return it;};
-  for(const slot of EQ_SLOTS)if(G.equip.worn[slot]&&G.equip.worn[slot].rar<5)
-   G.equip.bag.push(G.equip.worn[slot]); /* 原穿戴先收進背包，不遺失 */
-  G.equip.worn.weapon=mk("weapon",5,14,1,"darkblade");
-  G.equip.worn.armor=mk("armor",5,14,1,"golemheart");
-  G.equip.worn.acc=mk("acc",5,14,0,"spiderfang","spd");
-  const bag=[["weapon",5,14,0,"wolfclaw"],["armor",5,13,0,"golemheart"],
-   ["acc",5,12,0,"ghosteye"],["armor",5,11,0,"slimecore"],["weapon",5,10,0,"wolfclaw"]];
-  if(total<5)bag.push(["weapon",4,16,0,"darkblade"],["weapon",4,16,0,"wolfclaw"],["armor",4,15,0,"golemheart"],
-   ["acc",4,12,0,"ghosteye"],["acc",4,11,3,"ghosteye"],["weapon",4,6,3,"wolfclaw"],
-   ["armor",3,16,0,null],["armor",3,16,0,null],["acc",3,8,0,null],
-   ["acc",2,14,0,null],["acc",2,10,0,null]);
-  for(const b of bag)G.equip.bag.push(mk(b[0],b[1],b[2],b[3],b[4]));
-  G.equip.iron+=500; G.camp.coins+=2000; /* 鐵片與佈置補償 */
-  G._evaRestore220=true;
-  seedEquipCodexFromEquip(G.equip,ensureEquipCodex());
-  save(); refreshHUD(); refreshEquipPanel();
-  setTimeout(()=>toast("🎁 裝備已還原：穿戴3件紅裝＋背包16件，另補鐵片500・營火幣2000",6000),600);
-  return true;
- }catch(e){return false;}
-}
 function cloudSyncOnStart(){
- restoreEvahope220();
  if(!cloudAcct)return;
  const acct=cloudAcct;
  cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
@@ -5581,7 +5387,7 @@ function refreshProfilePanel(){
  const cnt=g=>ENEMY_TYPES.filter(t=>(kills[t.type]||0)>=g).length;
  const cb=myEquipCodexBonus();
  const titles=[];
- if(cb.collector)titles.push("🏅收藏家");
+ if(cb.collector)titles.push("🏅套裝收藏家");
  ENEMY_TYPES.forEach(t=>{const k=kills[t.type]||0;
   if(k>=10000)titles.push("👑"+t.name+"傳說");else if(k>=5000)titles.push("🌟"+t.name+"剋星");});
  const row=(label,val)=>'<div class="profRow"><span>'+label+'</span><b>'+val+'</b></div>';
@@ -5593,7 +5399,7 @@ function refreshProfilePanel(){
   +'<div class="profSec">📈 實力</div>'
   +row("⚡ 戰力",equipPower())
   +row("力量／敏捷／智力／防禦","Lv"+a.str+"／Lv"+a.agi+"／Lv"+a.int+"／Lv"+a.def)
-  +row("🎒 裝備圖鑑收集",cb.lit+" / 25")
+  +row("🎒 裝備圖鑑收集",cb.lit+" / 60")
   +'<div class="profSec">🐾 寵物解鎖</div>'
   +row("🐾 解鎖寵物（100殺）",cnt(100)+" / 20")
   +row("🏆 稱號金框（500殺）",cnt(500)+" / 20")
@@ -5603,7 +5409,7 @@ function refreshProfilePanel(){
   +row("🐾 圖鑑收藏加成","傷害 +"+(myCodexDmgBonus()*100).toFixed(1)+"%")
   +'<div class="profSec">🏕️ 營地</div>'
   +row("🪙 營火幣",G.camp.coins)
-  +row("🔩 鐵片",G.equip.iron)
+  +row("🧩 強化材料",Object.values(G.equip.mats||{}).reduce((s,n)=>s+n,0)+" 件")
   +row("🏠 已擁有佈置",G.camp.owned.length+" 件")
   +row("👥 好友",(G.friends||[]).length+" 人")
   +row("🎖️ 稱號",titles.length?titles.join("・"):"尚無");
@@ -5956,15 +5762,45 @@ function damageEnemy(e,raw,magic,crit,knock,srcHero,noGrowth){
  if(!e||e.dead) return;
  /* v70 飾品暴擊（crit===null 為寵物/中毒，不吃暴擊吸血）；無飾品時傷害仍是公式值 */
  let dmg=raw,isCrit=false;
- if(srcHero&&crit!==null){ /* v73 獨特：暗黑騎士劍斬殺／蜘蛛之毒緩速 */
-  const eb=equipBonusForHero(srcHero);
-  const ex=eqUniqPow(eb,"darkblade");
-  if(ex&&e.maxHp>0&&e.hp/e.maxHp<0.15)dmg=raw*(1+0.5*ex);
-  if(eqUniqPow(eb,"spiderfang"))e.slow=Math.max(e.slow||0,1.5);
+ if(srcHero&&crit!==null){ /* 2.25 套裝效果（房主結算，含遠端隊友摘要） */
+  const eb=equipBonusForHero(srcHero),fx=eb.fx||{};
+  const hpRatio=e.maxHp>0?e.hp/e.maxHp:1;
+  if(fx.execute&&hpRatio<0.15)dmg*=1+fx.execute;
+  else if(fx.lowHp&&hpRatio<0.35)dmg*=1+fx.lowHp;
+  if(fx.slowAmp&&e.slow>0)dmg*=1+fx.slowAmp;
+  if(fx.rage&&timeNow<(srcHero.rageUntil||0))dmg*=1+fx.rage;
+  if(fx.charge&&timeNow>=(srcHero.chargeCd||0)){dmg*=1+fx.charge;srcHero.chargeCd=timeNow+5;}
+  if(fx.slowHit)e.slow=Math.max(e.slow||0,fx.slowHit);
+  if(fx.freeze&&Math.random()<fx.freeze)e.stun=Math.max(e.stun||0,0.8);
+  if(fx.poison||fx.burn){ /* 中毒/灼燒持續傷害（沿用dot系統） */
+   const base=heroDerived(srcHero).atk*0.25*(fx.poisonAmp||1);
+   const stacks=fx.poisonStack?Math.min(5,(e.dotStacks||0)+1):1;
+   e.dotStacks=stacks;e.dotDps=base*stacks;e.dotT=3;e.dotTick=Math.min(e.dotTick||0.5,0.5);
+   e.dotSrc=srcHero;if(fx.burn)e.burnT=3;
+   if(fx.poisonSlow)e.slow=Math.max(e.slow||0,1.5);
+  }
   const sd=heroDerived(srcHero);
   if(sd.critRate>0&&Math.random()<sd.critRate){dmg=dmg*sd.critDmg;isCrit=true;SFX.crit();}
   if(sd.leech>0&&!srcHero.downed)
    srcHero.hp=clamp(srcHero.hp+dmg*sd.leech,0,sd.maxHp);
+  srcHero.eqHitCount=(srcHero.eqHitCount||0)+1;
+  if(fx.aoe5&&srcHero.eqHitCount%5===0)
+   for(const o of enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<90)
+    damageEnemy(o,raw*0.5,true,null,0,srcHero,true);
+  if(isCrit&&fx.critExtra&&!e.dead)
+   setTimeout(()=>{if(!e.dead)damageEnemy(e,raw*fx.critExtra,true,null,0,srcHero,true);},60);
+  if(fx.chain&&Math.random()<0.25){
+   let from=e;const hitSet=new Set([e]);
+   for(let ci=0;ci<fx.chain;ci++){
+    let best=null,bd=160*160;
+    for(const o of enemies){if(o.dead||hitSet.has(o))continue;
+     const dd=(o.x-from.x)*(o.x-from.x)+(o.y-from.y)*(o.y-from.y);
+     if(dd<bd){bd=dd;best=o;}}
+    if(!best)break;
+    hitSet.add(best);spawnParticles(best.x,best.y-20,"#ffe97a",8,160,0.4,3);
+    damageEnemy(best,raw*0.4,true,null,0,srcHero,true);from=best;
+   }
+  }
  }
  e.hp-=dmg; e.hurtFlash=0.14;
  addFloat(e.x,e.y-e.r-16,(isCrit?"💥":"")+dmg.toFixed(1),
@@ -5993,10 +5829,14 @@ function killEnemy(e){
   }
  }else{G.kills++; runKills++;recordCodexKill(e.type,1);}
  if(ownerHero){awardAllPetsExp(ownerHero,5); /* 主人擊殺：出戰全員 +5 經驗 */
-  const kb=equipBonusForHero(ownerHero); /* v73 詞條擊殺回血＋吸血鬼之牙 */
-  const kh=kb.killHeal+0.02*eqUniqPow(kb,"vampirefang");
-  if(kh>0&&!ownerHero.downed){const kd=heroDerived(ownerHero);
-   ownerHero.hp=clamp(ownerHero.hp+kd.maxHp*kh,0,kd.maxHp);}}
+  const kb=equipBonusForHero(ownerHero),kfx=kb.fx||{};
+  if(kb.killHeal>0&&!ownerHero.downed){const kd=heroDerived(ownerHero);
+   ownerHero.hp=clamp(ownerHero.hp+kd.maxHp*kb.killHeal,0,kd.maxHp);}
+  if(kfx.fireKillHeal)fire.hp=clamp(fire.hp+kfx.fireKillHeal,0,fireMax());
+  if(kfx.rage)ownerHero.rageUntil=timeNow+3;
+  if(kfx.burnExplode&&e.burnT>0)
+   for(const o of enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<90)
+    damageEnemy(o,heroDerived(ownerHero).atk*0.8,true,null,0,ownerHero,true);}
  if(!MP.active||MP.isHost)rollMonsterDrop(e,ownerHero); /* v70 裝備掉落（房主判定） */
  spawnParticles(e.x,e.y-12,e.boss?"#ffd23e":"#e0653a",e.boss?46:20,210,0.8,4.5);
  SFX.die();
@@ -6008,16 +5848,22 @@ function damageHero(h,raw,magic){
  if(!h||h.downed||phase!=="night"||h.invuln>0) return;
  const d=heroDerived(h);
  recordDefenseHit(h); /* 被打中累積防禦（護盾擋下也算） */
- const gh=heroEqUniq(h,"golemheart"); /* v73 石像鬼之心：被打護盾（冷卻8秒） */
- if(gh&&timeNow>=(h.eqShieldCd||0)){h.eqShieldCd=timeNow+8;
-  h.shield=(h.shield||0)+d.maxHp*0.05*gh;
+ const eb=equipBonusForHero(h),fx=eb.fx||{};
+ if(fx.shield&&timeNow>=(h.eqShieldCd||0)){h.eqShieldCd=timeNow+8;
+  h.shield=(h.shield||0)+d.maxHp*fx.shield;
   addFloat(h.x,h.y-54,"🗿護盾","#9fd8ff",13);}
- let dmg=raw/d.defVal; /* v33 受傷＝怪物攻擊÷防禦值（物理魔法相同，無隨機浮動） */
+ let dmg=raw/d.defVal*(1-(eb.dmgReduce||0));
+ const shieldBefore=h.shield||0;
  if(h.shield>0){
   const absorbed=Math.min(h.shield,dmg);
   h.shield-=absorbed; dmg-=absorbed;
   if(absorbed>0) addFloat(h.x,h.y-42,"🛡-"+absorbed.toFixed(1),"#9fd8ff",13);
+  if(fx.shieldBurst&&shieldBefore>0&&h.shield<=0)
+   for(const o of enemies)if(!o.dead&&Math.hypot(o.x-h.x,o.y-h.y)<100)
+    damageEnemy(o,d.atk*0.8,true,null,0,h,true);
  }
+ if(fx.reflect){const ne=nearestEnemyFrom(h.x,h.y,220);
+  if(ne)damageEnemy(ne,raw*fx.reflect,true,null,0,h,true);}
  if(d.thorn>0&&h.hp>0) /* v70 飾品被打回血 */
   h.hp=clamp(h.hp+d.maxHp*d.thorn,0,d.maxHp);
  if(dmg>0){
@@ -6555,6 +6401,7 @@ function update(dt){
  if(phase==="night"){
   for(const e of enemies){
    if(e.dead) continue;
+   if(e.burnT>0)e.burnT-=dt;
    if(e.dotT>0){
     e.dotT-=dt; e.dotTick-=dt;
     if(e.dotTick<=0){e.dotTick=0.5;
@@ -8319,7 +8166,7 @@ function drawHeroUnit(g,h){
  if(MP.active&&h.mpName){ /* v64 多人名字標籤在血條上方，不遮血條；自己綠名＋▼ */
   const me=h.mpOwner===CHAT_PID;
   g.font="900 14px 'PingFang TC','Microsoft JhengHei',sans-serif";
-  const label=(me?"▼ ":"")+(equipBonusForHero(h).collector?"🏅收藏家 ":"")+(equipBonusForHero(h).cozy?"🏡溫馨 ":"")+h.mpName;
+  const label=(me?"▼ ":"")+(equipBonusForHero(h).collector?"🏅套裝收藏家 ":"")+(equipBonusForHero(h).cozy?"🏡溫馨 ":"")+h.mpName;
   const nw=g.measureText(label).width+12;
   g.fillStyle="rgba(10,6,18,0.72)";rr(g,h.x-nw/2,by-22,nw,18,9);g.fill();
   g.strokeStyle=me?"rgba(125,255,138,0.7)":"rgba(232,182,76,0.6)";g.lineWidth=1;
@@ -8887,8 +8734,7 @@ function bindUI(){
   cats.querySelectorAll(".campCat").forEach(t=>t.addEventListener("click",()=>{
    audio();campCat=t.dataset.campCat;campBuyArm=null;refreshCampPanel();SFX.click();}));
  })();
- $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
- if($("btnSynthAll"))$("btnSynthAll").addEventListener("click",()=>{audio();equipSynthesizeAll();});
+ if($("btnEnhanceAll"))$("btnEnhanceAll").addEventListener("click",()=>{audio();equipEnhanceAll();});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
  /* v92 上排收合按鈕：全部變成一個，再按一下變回全部，記住選擇 */
  const syncTopCollapse=()=>{
@@ -9920,7 +9766,7 @@ function mpExitBattleState(){
  MP.fastPendingUntil=0; MP.fastPromptPid=null; refreshRoomSettingsUI();
  heroes[0].idx=0; heroes[0].mpOwner=null; heroes[0].mpName=null;
  heroes[0].mpAttrs=null; heroes[0].mpProg=null; heroes[0].guardX=undefined;
- heroes[0].mpEquip=null; heroes[0].wRar=G.equip&&G.equip.worn.weapon?G.equip.worn.weapon.rar:-1;
+ heroes[0].mpEquip=null; heroes[0].wRar=G.equip&&G.equip.worn.weapon?equipItemBonus(G.equip.worn.weapon).wRar:-1;
  syncLocalPet(); /* v65 回單機：寵物依自己圖鑑 */
  syncHeroClasses(); buildHUD();
 }
@@ -10396,7 +10242,7 @@ window.__game={
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
  createCloudAccount,loadCloudAccount,switchCloudAccount,cloudUploadNow,checkCloudSession,
- cloudSyncOnStart,restoreEvahope220,mergeProgressData,refreshCloudUI,
+ cloudSyncOnStart,mergeProgressData,refreshCloudUI,
  get cloudAcct(){return cloudAcct;},setCloudAcct,
  setCloudRpc:fn=>{cloudRpcImpl=fn;},
  chat:CHAT,chatConnect,chatHandleMessage,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
@@ -10406,13 +10252,12 @@ window.__game={
  petUnlocked,petShiny,petGlow,petCrown,myCodexDmgBonus,codexTierBonus,myEquipBonus,setActivePet,syncLocalPet,syncLocalPets,refreshCodexPanel,updatePets,drawPetUnit,drawMonster,markSeen,
  petSlotCount,petSlotCountFor,petKindsUnlocked,checkPetSlotUnlocks,myPetsProfile,awardPetExp,awardAllPetsExp,
  get displayPets(){return displayPets;},PET_DMG_RATIO,PET_OFFSETS,
- EQ_RAR,EQ_SLOTS,EQ_EFF,EQ_DROP_SLOT,EQ_BAG_MAX,freshEquip,sanitizeEquip,ensureEquip,
- equipItemName,equipItemBonus,equipBonusOfWorn,myEquipBonus,equipPower,equipSlotWeights,
- rollEquipSlot,rollEquipRarity,makeEquipItem,gainEquipItem,rollMonsterDrop,updateDrops,
- collectGroundDrops,equipNightSettlement,equipWear,equipUnequip,equipSalvage,equipSalvageAll,
- equipEnhance,equipEnhanceCost,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
- EQ_AFFIX,EQ_SET,EQ_UNIQUE,EQ_PLUS_MAX,equipSynthesize,equipSynthesizeAll,synthAllPlan,equipReroll,equipRerollCost,
- synthCandidates,eqAffixVal,rollAffixes,heroEqUniq,crownAnchor,drawCrown,sanitizeEquipItem,
+ EQ_SETS,EQ_SLOTS,EQ_SLOT_NAME,EQ_PLUS_MAX,EQ_CODEX_GOALS,freshEquip,sanitizeEquip,ensureEquip,
+ equipItemName,equipItemBonus,equipBonusOfWorn,myEquipBonus,equipPower,
+ rollEquipSlot,makeEquipItem,gainEquipItem,rollMonsterDrop,updateDrops,
+ collectGroundDrops,equipNightSettlement,equipWear,equipUnequip,
+ equipEnhance,equipEnhanceAll,eqEnhanceRate,equipMatCount,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
+ heroSetPieces,eqCodexTier,eqCodexTierBonus,crownAnchor,drawCrown,sanitizeEquipItem,
  freshEquipCodex,sanitizeEquipCodex,ensureEquipCodex,equipCodexBonus,myEquipCodexBonus,
  recordEquipCodex,seedEquipCodexFromEquip,mergeEquipCodexData,switchCodexTab,
  refreshEquipCodexPanel,capEquipBonus,
