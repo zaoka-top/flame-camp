@@ -741,7 +741,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.78</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.79</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1574,7 +1574,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=278; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=279; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2045,7 +2045,7 @@ function refreshEquipCodexPanel(){
    +(cb.collector?"・🏅 收藏家稱號已解鎖":"・獨特收集 "+cb.uniqLit+"/7");
  }
  grid.textContent="";
- const slotIcon={weapon:"🗡️",armor:"🛡️",acc:"💎"};
+ const slotIcon={helm:"⛑️",weapon:"🗡️",armor:"👕",offhand:"📖",neck:"📿",ring1:"💍",ring2:"💍",boots:"🥾",acc:"💎"};
  /* 2.15 排序：依部位（武器/防具/飾品各一排）或依品質（紅→白，同品質三部位一排） */
  let sortMode="slot";
  try{sortMode=localStorage.getItem("flameEqCodexSort")==="rar"?"rar":"slot";}catch(e){}
@@ -2064,7 +2064,7 @@ function refreshEquipCodexPanel(){
   cell.dataset.slot=slot;cell.dataset.rar=String(r);
   if(got)cell.style.borderColor=EQ_RAR[r].color;
   const ic=document.createElement("div");ic.className="eqIc";
-  ic.textContent=slotIcon[slot];cell.appendChild(ic);
+  ic.textContent=slotIcon[slot]||"💎";cell.appendChild(ic);
   const nm=document.createElement("div");nm.className="eqCodexName";
   nm.textContent=got?(EQ_RAR[r].name+EQ_SLOT_NAME[slot]):"？？？";
   if(got)nm.style.color=EQ_RAR[r].color;
@@ -2873,7 +2873,7 @@ function equipBonusText(it){
  const b=equipItemBonus(it);
  if(it.slot==="weapon")return "傷害 +"+Math.round(b.dmg*100)+"%";
  if(it.slot==="armor")return "血量 +"+Math.round(b.hp*100)+"%・防禦 +"+Math.round(b.def*100)+"%";
- return EQ_EFF[it.eff].fmt(b[it.eff]);
+ const e=EQ_EFF[it.eff]||EQ_EFF.leech;return e.fmt(b[it.eff&&EQ_EFF[it.eff]?it.eff:"leech"]);
 }
 function spawnGroundDrop(it,x,y){
  drops.push({item:it,x:clamp(x,40,WORLD-40),y:clamp(y,40,WORLD-40),t:0,bob:rnd(0,9)});
@@ -3314,7 +3314,8 @@ function refreshEquipPanel(){
   }else jc.style.display="none";
  }}
  wornEl.textContent="";
- for(const slot of EQ_SLOTS){
+ for(const slot of [null,"helm",null,"weapon","armor","offhand","neck","ring1","ring2",null,"boots",null]){
+  if(!slot){const sp=document.createElement("div");wornEl.appendChild(sp);continue;}
   const it=G.equip.worn[slot];
   const d=document.createElement("div");
   d.className="eqSlot"+(it&&equipSelId===it.id?" sel":"");
@@ -3393,7 +3394,7 @@ function refreshEquipPanel(){
    :pd<0?'<span class="dn">▼ 戰力 '+pd+"</span>":"＝ 戰力不變";
   let sub="";
   if(cur){const a=equipItemBonus(it),b=equipItemBonus(cur);
-   const key=it.slot==="weapon"?"dmg":(it.slot==="armor"?"hp":it.eff);
+   const key=(it.slot==="weapon"||it.slot==="offhand")?"dmg":((it.slot==="armor"||it.slot==="helm"||it.slot==="boots")?"hp":(it.eff||"leech"));
    const diff=(a[key]-b[key])*100;
    sub='<div style="font-size:11px;opacity:.75">本件主數值 '+(diff>=0?"+":"")+diff.toFixed(1)+"%（僅供參考，以戰力為準）</div>";}
   cmp.innerHTML=(cur?("與穿戴中「"+equipItemName(cur)+"」比：")
