@@ -450,6 +450,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .eqCodexCell{background:var(--panel2);border:2px solid rgba(232,182,76,.4);border-radius:12px;
  padding:8px 4px 7px;text-align:center;min-width:0;}
 .eqCodexCell.locked{opacity:.72;}
+.eqCodexCell.uniqCabinet{background:linear-gradient(160deg,#3a2a12,#1c1428 60%,#2a1e0e);border:2px solid #e8b64c;border-radius:14px;box-shadow:inset 0 0 18px rgba(255,210,62,.18),0 4px 14px rgba(0,0,0,.5);}
+.eqCodexCell.uniqCabinet.got{background:linear-gradient(160deg,#5a3d14,#2a1c3a 55%,#4a2e0e);box-shadow:0 0 18px rgba(255,210,62,.65),inset 0 0 22px rgba(255,220,120,.35);}
+.eqCodexCell.uniqCabinet .eqIc{font-size:34px;filter:drop-shadow(0 0 8px rgba(255,210,62,.8));}
 .eqCodexCell .eqIc{font-size:27px;line-height:1.25;min-height:34px;}
 .eqCodexCell.locked .eqIc{filter:grayscale(1) brightness(.25);opacity:.65;}
 .eqCodexName{font-size:12.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -741,7 +744,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.81</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.82</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1574,7 +1577,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=281; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=282; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2042,7 +2045,7 @@ function refreshEquipCodexPanel(){
    +(cb.hp?"・血量+"+(cb.hp*100).toFixed(1)+"%":"")
    +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
    +(full.length?"（"+full.join("・")+"）":"")
-   +(cb.collector?"・🏅 收藏家稱號已解鎖":"・獨特收集 "+cb.uniqLit+"/7");
+   +(cb.collector?"・🏅 收藏家稱號已解鎖":"・獨特收集 "+cb.uniqLit+"/30");
  }
  grid.textContent="";
  const slotIcon={helm:"⛑️",weapon:"🗡️",armor:"👕",offhand:"📖",neck:"📿",ring1:"💍",ring2:"💍",boots:"🥾",acc:"💎"};
@@ -2080,7 +2083,7 @@ function refreshEquipCodexPanel(){
  for(const id of Object.keys(EQ_UNIQUE)){
   const u=EQ_UNIQUE[id],rec=cx.uniq[id],got=rec.n>0;
   const cell=document.createElement("div");
-  cell.className="eqCodexCell"+(got?"":" locked");
+  cell.className="eqCodexCell uniqCabinet"+(got?" got":" locked");
   cell.dataset.uniq=id;
   if(got){cell.style.borderColor="#ffd23e";
    cell.style.boxShadow="0 0 10px rgba(255,210,62,.45)";}
@@ -2406,6 +2409,35 @@ const EQ_UNIQUE={
  vampirefang:{slot:"acc",ic:"🧛",name:"吸血鬼之牙",desc:"擊殺回復2%血量"},
  ghosteye:{slot:"acc",ic:"👻",name:"幽靈之眼",desc:"暴擊率+5%・暴擊傷害+40%"},
  spiderfang:{slot:"acc",ic:"🕷️",name:"蜘蛛之毒",desc:"命中使敵人緩速1.5秒"}};
+
+/* 2.82 每種怪物獨有裝備收藏：30件分散八部位，該怪物掉落，無法分解 */
+const MONSTER_UNIQUE={slime:"slimecore",bat:"batwing",skeleton:"bonehelm",spider:"spiderfang",orc:"orcaxe",mage:"mageorb",wolf:"wolfclaw",goblin:"goblingold",ghost:"ghosteye",gargoyle:"golemheart",vampire:"vampirefang",darkknight:"darkblade",mushroom:"mushcap",boar:"boartusk",scorpion:"scorpionsting",frost:"frostcrystal",lava:"lavacore",assassin:"assassindagger",thunder:"thunderfeather",treant:"treantbark",yeti:"yetifur",mummy:"mummybandage",flame:"flameheart",hunter:"hunterbow",griffin:"griffinwing",croc:"croctooth",crystal:"crystalheart",bloodwolf:"bloodfang",void:"voideye",dragon:"dragonheart"};
+Object.assign(EQ_UNIQUE,{
+ batwing:{slot:"boots",ic:"🦇",name:"蝙蝠之翼靴",desc:"移動速度+8%",monster:"bat"},
+ bonehelm:{slot:"helm",ic:"💀",name:"骷髏頭盔",desc:"血量+8%",monster:"skeleton"},
+ orcaxe:{slot:"weapon",ic:"🪓",name:"獸人戰斧",desc:"傷害+12%",monster:"orc"},
+ mageorb:{slot:"offhand",ic:"🔮",name:"法師怪寶珠",desc:"技能傷害+12%",monster:"mage"},
+ goblingold:{slot:"ring1",ic:"🪙",name:"哥布林金戒",desc:"營火幣+10%",monster:"goblin"},
+ mushcap:{slot:"helm",ic:"🍄",name:"毒菇帽",desc:"命中緩速敵人",monster:"mushroom"},
+ boartusk:{slot:"weapon",ic:"🐗",name:"烈鬃獠牙",desc:"暴擊率+6%",monster:"boar"},
+ scorpionsting:{slot:"ring2",ic:"🦂",name:"毒蠍戒指",desc:"命中緩速敵人",monster:"scorpion"},
+ frostcrystal:{slot:"neck",ic:"❄️",name:"冰霜水晶鏈",desc:"技能冷卻-8%",monster:"frost"},
+ lavacore:{slot:"armor",ic:"🌋",name:"熔岩核心甲",desc:"被打回血",monster:"lava"},
+ assassindagger:{slot:"weapon",ic:"🗡️",name:"暗影匕首",desc:"攻擊速度+12%",monster:"assassin"},
+ thunderfeather:{slot:"boots",ic:"⚡",name:"雷霆羽靴",desc:"移動速度+8%",monster:"thunder"},
+ treantbark:{slot:"armor",ic:"🌳",name:"樹人樹皮甲",desc:"血量+10%",monster:"treant"},
+ yetifur:{slot:"armor",ic:"⛄",name:"雪怪毛皮",desc:"防禦+10%",monster:"yeti"},
+ mummybandage:{slot:"neck",ic:"🧻",name:"木乃伊繃帶鏈",desc:"擊殺回血",monster:"mummy"},
+ flameheart:{slot:"offhand",ic:"🔥",name:"火焰精靈之心",desc:"技能傷害+12%",monster:"flame"},
+ hunterbow:{slot:"weapon",ic:"🏹",name:"暗影獵手弓",desc:"暴擊傷害+30%",monster:"hunter"},
+ griffinwing:{slot:"boots",ic:"🦅",name:"獅鷲羽靴",desc:"移動速度+10%",monster:"griffin"},
+ croctooth:{slot:"ring1",ic:"🐊",name:"巨鱷牙戒",desc:"吸血+4%",monster:"croc"},
+ crystalheart:{slot:"neck",ic:"💎",name:"水晶魔像之心",desc:"血量+10%",monster:"crystal"},
+ bloodfang:{slot:"ring2",ic:"🌕",name:"血月狼牙戒",desc:"吸血+5%",monster:"bloodwolf"},
+ voideye:{slot:"offhand",ic:"🌀",name:"虛空之眼",desc:"技能冷卻-10%",monster:"void"},
+ dragonheart:{slot:"neck",ic:"🐉",name:"遠古龍心鏈",desc:"傷害+15%",monster:"dragon"}});
+EQ_UNIQUE.slimecore.monster="slime";EQ_UNIQUE.wolfclaw.monster="wolf";EQ_UNIQUE.spiderfang.monster="spider";EQ_UNIQUE.ghosteye.monster="ghost";EQ_UNIQUE.golemheart.monster="gargoyle";EQ_UNIQUE.vampirefang.monster="vampire";EQ_UNIQUE.darkblade.monster="darkknight";
+EQ_UNIQUE.vampirefang.slot="ring1";EQ_UNIQUE.ghosteye.slot="offhand";EQ_UNIQUE.spiderfang.slot="ring2";
 function eqAffixCount(rar){return rar>=5?3:(rar>=3?2:(rar===2?1:0));} /* 紅裝3詞條 */
 function rollAffixes(rar,exclude){
  const keys=Object.keys(EQ_AFFIX).filter(k=>!(exclude||[]).includes(k));
@@ -2881,6 +2913,14 @@ function spawnGroundDrop(it,x,y){
 }
 function rollMonsterDrop(e,ownerHero){ /* 房主/單機判定掉落；客人掉落通知本人 */
  const night=e.night||G.night;
+ const uid=MONSTER_UNIQUE[e.type];
+ if(uid&&Math.random()<(e.boss?0.25:(e.elite?0.08:0.01))){
+  const u=EQ_UNIQUE[uid];const uit=makeEquipItem(u.slot,4,ownerHero?ownerHero.cls:G.classesBy.c1,night);uit.uniq=uid;uit.lock=true;
+  const owner2=ownerHero&&ownerHero.mpOwner;
+  if(MP.active&&MP.isHost&&owner2&&owner2!==CHAT_PID){chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_drop",{pid:CHAT_PID,s:MP.session,to:owner2,item:uit,x:Math.round(e.x),y:Math.round(e.y)});}
+  else spawnGroundDrop(uit,e.x,e.y);
+  return uit;
+ }
  const chance=(e.boss?0.30:(e.elite?0.15:0.03)) /* 2.13 Chen 定：普通3% 精英15% 首領30% */*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0)); /* v76 佈置掉落率 */
  if(Math.random()>=chance)return null;
  const slot=rollEquipSlot(); /* 2.46 部位完全隨機 */
