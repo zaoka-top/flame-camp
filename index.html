@@ -340,6 +340,10 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  #roomCodeInput{letter-spacing:2px;font-size:15px;}#chatPanel{padding:10px 10px calc(10px + env(safe-area-inset-bottom));}}
 /* v65 怪物圖鑑＋寵物 */
 #codexPanel{max-height:94dvh;}
+#codexPanel{background:radial-gradient(ellipse at 50% 0%,rgba(255,170,60,.22),transparent 55%),repeating-linear-gradient(0deg,#241a33 0 26px,#1a1226 26px 28px),repeating-linear-gradient(90deg,#241a33 0 52px,#1a1226 52px 54px);border:3px solid #8a6a2a;}
+.codexCell{background:linear-gradient(160deg,#3a2a12,#1c1428 65%);border:3px solid #c9a13e;border-radius:6px;box-shadow:inset 0 0 0 2px #5a4318,0 0 14px rgba(255,180,60,.25);}
+.codexCell:not(.unlocked){background:repeating-linear-gradient(90deg,#4a4a52 0 8px,#33333c 8px 16px);border-color:#6a6a72;}
+
 #codexGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
 .codexCell{background:var(--panel2);border:2px solid rgba(232,182,76,.4);border-radius:12px;
   padding:6px 4px 7px;text-align:center;min-width:0;}
@@ -746,7 +750,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.83</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.84</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -852,7 +856,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 
   <div class="panelWrap" id="codexWrap"><div class="panel" id="codexPanel">
     <button class="closeX" data-close="codexWrap">✕</button>
-    <h2 id="codexTitleText">📖 怪物圖鑑</h2>
+    <h2 id="codexTitleText">🏆 怪物收藏殿堂</h2>
     <div class="codexTabs">
       <button class="codexTab sel" id="codexTabMonster">🐾 怪物</button>
       <button class="codexTab" id="codexTabEquip">🎒 裝備</button>
@@ -1579,7 +1583,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=283; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=284; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2109,7 +2113,7 @@ function refreshCodexPanel(){
  ensureCodex();
  const isEquip=codexTab==="equip";
  const titleEl=$("codexTitleText");
- if(titleEl)titleEl.textContent=isEquip?"🎒 裝備圖鑑":"📖 怪物圖鑑";
+ if(titleEl)titleEl.textContent=isEquip?"🎒 裝備圖鑑":"🏆 怪物收藏殿堂";
  const tabM=$("codexTabMonster"),tabE=$("codexTabEquip");
  if(tabM)tabM.classList.toggle("sel",!isEquip);
  if(tabE)tabE.classList.toggle("sel",isEquip);
