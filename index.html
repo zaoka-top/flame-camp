@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.06</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.07</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,19 +1572,19 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=306; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=307; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
 /* 2.60 本機進度歸屬標記：這台進度屬於哪個雲端帳號（遊客/舊版未知=null）。
    切換帳號後靠它擋下舊進度被創新帳號繼承或合併進另一帳號。 */
-const SAVE_OWNER_KEY="flameCampSaveOwner";
+const SAVE_OWNER_KEY="flameCampFateV1Owner";
 /* 2.60二輪：歸屬同時寫入存檔本體(G.saveOwner)；本分頁歸屬記在記憶體，
    共享儲存被其他分頁改掉時舊分頁偵測到就停存檔/停上傳，不污染新帳號。 */
 let tabSaveOwner=null,tabSaveOwnerInit=false,tabStale=false,tabStaleReason=null;
 function sharedSaveOwner(){
  try{const v=localStorage.getItem(SAVE_OWNER_KEY);if(v)return v;}catch(e){}
- try{const m=document.cookie.match(/(?:^|; )flameCampSaveOwner=([^;]*)/);
+ try{const m=document.cookie.match(/(?:^|; )flameCampFateV1Owner=([^;]*)/);
   if(m&&m[1])return decodeURIComponent(m[1]);}catch(e){}
  return null;}
 function getSaveOwner(){return tabSaveOwnerInit?tabSaveOwner:sharedSaveOwner();}
@@ -1592,8 +1592,8 @@ function setSaveOwner(name){
  tabSaveOwner=name||null;tabSaveOwnerInit=true;
  try{if(name)localStorage.setItem(SAVE_OWNER_KEY,name);
   else localStorage.removeItem(SAVE_OWNER_KEY);}catch(e){}
- try{document.cookie=name?"flameCampSaveOwner="+encodeURIComponent(name)+
-  ";max-age=31536000;path=/;SameSite=Lax":"flameCampSaveOwner=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
+ try{document.cookie=name?"flameCampFateV1Owner="+encodeURIComponent(name)+
+  ";max-age=31536000;path=/;SameSite=Lax":"flameCampFateV1Owner=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
 function sharedCloudAcct(){
  try{const a=JSON.parse(localStorage.getItem("flameCampCloudAcct")||"null");
   if(a&&a.name)return a;}catch(e){}
@@ -1615,7 +1615,7 @@ function markTabStale(reason){
 function sharedSaveBody(){
  let raw=null;
  try{raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_BAK_KEY);}catch(e){}
- if(!raw){try{const m=document.cookie.match(/(?:^|; )flameCampSave=([^;]*)/);
+ if(!raw){try{const m=document.cookie.match(/(?:^|; )flameCampFateV1=([^;]*)/);
   if(m&&m[1])raw=decodeURIComponent(m[1]);}catch(e){}}
  if(!raw)return {exists:false,owner:null};
  const m=raw.match(/"saveOwner"\s*:\s*"([^"]*)"/);
@@ -1661,7 +1661,7 @@ function staleEntryGuard(){
 try{window.addEventListener("storage",e=>{
  if(!e||[SAVE_KEY,SAVE_OWNER_KEY,"flameCampCloudAcct"].includes(e.key))checkTabStale();});}catch(e){}
 function clearSaveCookie(){
- try{document.cookie="flameCampSave=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
+ try{document.cookie="flameCampFateV1=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
 function clearSocialResidue(){
  try{localStorage.removeItem("flameFriendReq");localStorage.removeItem("flamePM");}catch(e){}}
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
@@ -8634,7 +8634,7 @@ function save(){
   localStorage.setItem(SAVE_KEY,txt);
   try{localStorage.setItem(SAVE_BAK_KEY,txt);}catch(e2){} /* v51 雙寫備份 */
   try{ /* v52 Cookie 鏡像：某些 App 內建瀏覽器會清 localStorage，Cookie 再保一份 */
-   if(txt.length<3500) document.cookie="flameCampSave="+encodeURIComponent(txt)+";max-age=31536000;path=/;SameSite=Lax";
+   if(txt.length<3500) document.cookie="flameCampFateV1="+encodeURIComponent(txt)+";max-age=31536000;path=/;SameSite=Lax";
    else clearSaveCookie(); /* 存檔變大後舊小存檔cookie必須清除，防舊進度復活 */
   }catch(e3){}
   if(!cloudBusy)scheduleCloudUpload();
@@ -8659,7 +8659,7 @@ function load(){
   let raw=localStorage.getItem(SAVE_KEY);
   if(!raw) raw=localStorage.getItem(SAVE_BAK_KEY); /* v51 主存檔不見時用備份 */
   if(!raw){ /* v52 localStorage 被清時改讀 Cookie 鏡像 */
-   const m=document.cookie.match(/(?:^|; )flameCampSave=([^;]*)/);
+   const m=document.cookie.match(/(?:^|; )flameCampFateV1=([^;]*)/);
    if(m) raw=decodeURIComponent(m[1]);
   }
   if(!raw){tabSaveOwner=sharedSaveOwner();tabSaveOwnerInit=true;return false;}
@@ -9415,7 +9415,7 @@ function applyCloudDataInner(data){
  if(!clean.saveOwner)delete clean.saveOwner;
  const raw=JSON.stringify(clean); lastSaveTxt=raw; /* 2.36 本機快照同步更新，避免拿舊JSON再合併 */
  try{localStorage.setItem(SAVE_KEY,raw);localStorage.setItem(SAVE_BAK_KEY,raw);}catch(e){}
- try{if(raw.length<3500)document.cookie="flameCampSave="+encodeURIComponent(raw)+";max-age=31536000;path=/;SameSite=Lax";
+ try{if(raw.length<3500)document.cookie="flameCampFateV1="+encodeURIComponent(raw)+";max-age=31536000;path=/;SameSite=Lax";
   else clearSaveCookie();}catch(e){} /* 套用雲端後cookie同步更新/清除，舊cookie不復活 */
  if(!load())return false;
  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
@@ -15912,7 +15912,7 @@ function bindUI(){
    localStorage.removeItem(SAVE_KEY);
    localStorage.removeItem(SAVE_BAK_KEY); /* v51 刪檔連備份一起刪 */
    localStorage.removeItem(SAVE_KEY+"_hist");
-   document.cookie="flameCampSave=;max-age=0;path=/;SameSite=Lax"; /* v52 Cookie 一起刪 */
+   document.cookie="flameCampFateV1=;max-age=0;path=/;SameSite=Lax"; /* v52 Cookie 一起刪 */
    storageCleared=localStorage.getItem(SAVE_KEY)===null&&localStorage.getItem(SAVE_BAK_KEY)===null;
   }catch(e){storageCleared=false;}
   G=defaultState(); G.muted=muted;
@@ -17551,5 +17551,5 @@ window.__game={
  screenToWorldPoint,setupCamZoom,drawBroadleaf,treeSprite,PERIM_TREES,
 };
 </script>
-<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){var need=Math.round(30*Math.pow(1.2,fireLv()-1));var prog=(G.fireLvRec&&G.fireLvRec.prog)||0;el.innerHTML="<b>🔥 營火 Lv"+fireLv()+"</b>・血量 "+Math.ceil(fire.hp)+"/"+fireMax()+"<br>被打成長進度 "+prog+"/"+need+"・每級血量×1.1";}},800);</script><script>document.getElementById("btnRedeem").addEventListener("click",function(){var v=document.getElementById("redeemInput").value.trim().toLowerCase();if(v!=="zaoka"){alert("兌換碼錯誤");return;}if(localStorage.getItem("fc_test_mode")==="1"){var bak=localStorage.getItem("fc_real_backup");if(bak){localStorage.setItem("flameCampSave",bak);}localStorage.removeItem("fc_test_mode");alert("已切回原進度");location.reload();}else{localStorage.setItem("fc_real_backup",localStorage.getItem("flameCampSave")||"");localStorage.setItem("fc_test_mode","1");try{G.coins=99999;G.iron=99999;for(var k in G.attrsBy){G.attrsBy[k]={str:30,agi:30,int:30,def:30};}save();}catch(e){}alert("測試模式開啟，資源全開");location.reload();}});</script></body>
+<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){var need=Math.round(30*Math.pow(1.2,fireLv()-1));var prog=(G.fireLvRec&&G.fireLvRec.prog)||0;el.innerHTML="<b>🔥 營火 Lv"+fireLv()+"</b>・血量 "+Math.ceil(fire.hp)+"/"+fireMax()+"<br>被打成長進度 "+prog+"/"+need+"・每級血量×1.1";}},800);</script><script>document.getElementById("btnRedeem").addEventListener("click",function(){var v=document.getElementById("redeemInput").value.trim().toLowerCase();if(v!=="zaoka"){alert("兌換碼錯誤");return;}if(localStorage.getItem("fc_test_mode")==="1"){var bak=localStorage.getItem("fc_real_backup");if(bak){localStorage.setItem("flameCampFateV1",bak);}localStorage.removeItem("fc_test_mode");alert("已切回原進度");location.reload();}else{localStorage.setItem("fc_real_backup",localStorage.getItem("flameCampFateV1")||"");localStorage.setItem("fc_test_mode","1");try{G.coins=99999;G.iron=99999;for(var k in G.attrsBy){G.attrsBy[k]={str:30,agi:30,int:30,def:30};}save();}catch(e){}alert("測試模式開啟，資源全開");location.reload();}});</script></body>
 </html>
