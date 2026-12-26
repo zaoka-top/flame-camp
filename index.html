@@ -344,7 +344,16 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .codexCell{background:linear-gradient(160deg,#3a2a12,#1c1428 65%);border:3px solid #c9a13e;border-radius:6px;box-shadow:inset 0 0 0 2px #5a4318,0 0 14px rgba(255,180,60,.25);}
 .codexCell:not(.unlocked){background:repeating-linear-gradient(90deg,#4a4a52 0 8px,#33333c 8px 16px);border-color:#6a6a72;}
 
-#codexGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+#codexGrid{display:block;}
+.hallPlaque{margin:14px auto 8px;width:fit-content;padding:6px 22px;background:linear-gradient(#e8c96a,#b8862e);color:#3a2408;font-weight:900;border:2px solid #6a4a12;border-radius:4px;box-shadow:0 3px 0 #6a4a12;}
+.hallRow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.hallCell{background:linear-gradient(160deg,#2e2114,#171020);border:3px solid #c9a13e;border-radius:4px;padding:4px 2px;text-align:center;box-shadow:inset 0 0 0 2px #5a4318;}
+.hallCell.covered{background:repeating-linear-gradient(90deg,#55555e 0 7px,#3a3a42 7px 14px);border-color:#777;}
+.hallCell.active{box-shadow:0 0 16px rgba(255,210,62,.9);}
+.hallCell canvas{width:100%;height:auto;}
+.hallName{color:#f3d98b;font-size:12px;font-weight:700;}
+.hallUniq{margin-top:3px;padding:3px 1px;border:1px solid #8a6a2a;background:#241a0e;color:#9a8a6a;font-size:10px;border-radius:3px;}
+.hallUniq.got{color:#ffd23e;box-shadow:0 0 8px rgba(255,210,62,.6);}
 .codexCell{background:var(--panel2);border:2px solid rgba(232,182,76,.4);border-radius:12px;
   padding:6px 4px 7px;text-align:center;min-width:0;}
 .codexCell.gold{border-color:#ffd23e;box-shadow:0 0 10px rgba(255,210,62,.45);}
@@ -750,7 +759,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.84</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.85</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1583,7 +1592,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=284; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=285; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2149,82 +2158,31 @@ function refreshCodexPanel(){
    Math.round(PET_DMG_RATIO[n]*n*100)+"%）")
    :"點已解鎖寵物出戰（1隻25%・2隻各18%・3隻各15%）");
  }
- grid.textContent="";
- for(const def of ENEMY_TYPES){
-  const type=def.type,kills=G.codex.kills[type],seen=!!G.codex.seen[type];
-  const unlocked=kills>=100,rec=G.codex.pets[type];
-  const cell=document.createElement("div");
-  cell.className="codexCell"+(kills>=10000?" rainbow":(kills>=500?" gold":""))+(unlocked?" unlocked":"")
-   +(G.codex.activePets.includes(type)?" active":"");
-  cell.dataset.type=type;
-  const activeIdx=G.codex.activePets.indexOf(type);
-  if(activeIdx>=0){
-   const badge=document.createElement("div");badge.className="codexActiveBadge";
-   badge.textContent="✅ 出戰中・格"+(activeIdx+1);cell.appendChild(badge);
+ grid.textContent="";grid.className="hallGrid";
+ const cats=[["🌲 森林怪",0],["🏰 亡靈怪",5],["🌋 元素怪",10],["🏜️ 沙漠怪",15],["❄️ 極地怪",20],["🐉 傳說怪",25]];
+ for(const [catName,start] of cats){
+  const slice=ENEMY_TYPES.slice(start,start+5);
+  const gotN=slice.filter(d=>G.codex.kills[d.type]>=100).length;
+  const plaque=document.createElement("div");plaque.className="hallPlaque";
+  plaque.textContent="🔥 "+catName+" "+gotN+" / 5 🔥";grid.appendChild(plaque);
+  const row=document.createElement("div");row.className="hallRow";
+  for(const def of slice){
+   const type=def.type,kills=G.codex.kills[type],seen=!!G.codex.seen[type],unlocked=kills>=100;
+   const cell=document.createElement("div");
+   cell.className="hallCell"+(unlocked?" got":" covered")+(G.codex.activePets.includes(type)?" active":"");
+   const cv=document.createElement("canvas");cv.width=96;cv.height=80;cell.appendChild(cv);
+   const nm=document.createElement("div");nm.className="hallName";nm.textContent=seen?def.name:"？？？";cell.appendChild(nm);
+   const uid2=MONSTER_UNIQUE[type],uu=EQ_UNIQUE[uid2],urec=G.equipCodex&&G.equipCodex.uniq?G.equipCodex.uniq[uid2]:null;
+   const uq=document.createElement("div");uq.className="hallUniq"+(urec&&urec.n>0?" got":"");
+   uq.textContent=urec&&urec.n>0?uu.ic+" "+uu.name:"🔒 獨特收藏";cell.appendChild(uq);
+   if(unlocked)cell.addEventListener("click",()=>{audio();setActivePet(type);});
+   row.appendChild(cell);
+   try{const g=cv.getContext("2d");const fake=makePet(type,petEffLv(type),kills>=1000,24,34);fake.walkPhase=1.3;
+    g.save();g.scale(2,2);g.translate(24,34);g.scale(0.5,0.5);g.translate(-24,-34);drawMonster(g,fake);g.restore();
+    if(!seen){g.save();g.globalCompositeOperation="source-in";g.fillStyle="rgba(8,6,16,0.7)";g.fillRect(0,0,cv.width,cv.height);g.restore();}
+   }catch(e){}
   }
-  const cv=document.createElement("canvas"); cv.width=144; cv.height=112; /* v68 圖鑑小圖2倍解析度 */
-  cell.appendChild(cv);
-  const nm=document.createElement("div"); nm.className="codexName";
-  nm.textContent=seen?def.name:"？？？"; cell.appendChild(nm);
-  const kl=document.createElement("div"); kl.className="codexKills";
-  const next=CODEX_GOALS.find(g=>kills<g);
-  kl.textContent="擊殺 "+kills+(next?(" / "+next):"・全成就");
-  cell.appendChild(kl);
-  const bar=document.createElement("div"); bar.className="codexBar";
-  const fill=document.createElement("i");
-  const prev=next?(CODEX_GOALS[CODEX_GOALS.indexOf(next)-1]||0):10000;
-  fill.style.width=(next?clamp((kills-prev)/(next-prev)*100,0,100):100)+"%";
-  bar.appendChild(fill); cell.appendChild(bar);
-  const badges=document.createElement("div"); badges.className="codexBadges";
-  badges.innerHTML=CODEX_GOALS.map((g,i)=>
-   '<span class="'+(kills>=g?(i===0?"got0":""):"off")+'">'+["🐾","🏆","✨","🌟","👑"][i]+"</span>").join("");
-  cell.appendChild(badges);
-  const title=document.createElement("div"); title.className="codexTitle";
-  title.textContent=kills>=10000?(def.name+"傳說"):kills>=5000?(def.name+"剋星"):kills>=500?(def.name+"殺手"):""; cell.appendChild(title);
-  const uid2=MONSTER_UNIQUE[type],uu=uid2?EQ_UNIQUE[uid2]:null,urec=uid2&&G.equipCodex&&G.equipCodex.uniq?G.equipCodex.uniq[uid2]:null;
-  const uniqLine=document.createElement("div");uniqLine.className="codexUniq"+(urec&&urec.n>0?" got":"");
-  uniqLine.textContent=uu?((urec&&urec.n>0?"✨ ":"🔒 ")+uu.ic+" "+(urec&&urec.n>0?uu.name:"獨特收藏未獲得")):"";
-  cell.appendChild(uniqLine);
-  const trait=document.createElement("div"); trait.className="codexTrait";
-  trait.textContent=seen?petTrait(type).desc:"尚未遇見"; cell.appendChild(trait);
-  const petLine=document.createElement("div"); petLine.className="codexPet";
-  if(unlocked){
-   const btn=document.createElement("span");btn.className="codexPetBtn";
-   btn.textContent=activeIdx>=0?"✅ 出戰中（點我休息）":"🐾 點我出戰";
-   petLine.appendChild(btn);
-   const need=petExpNeed(rec.lv),expInt=Math.floor(rec.exp||0);
-   const lv=document.createElement("div");
-   lv.textContent=(kills>=1000?" ✨異色":"")+(kills>=5000?" 🌟金光":"")+(kills>=10000?" 👑皇冠":"")+"・傷害+"+(codexTierBonus(kills)*100).toFixed(1)+"%";
-   petLine.appendChild(lv);
-   const pbar=document.createElement("div"); pbar.className="codexPetBar";
-   const pfill=document.createElement("i");
-   pfill.style.width=(rec.lv>petLevelCap()?100:clamp(expInt/Math.max(1,need)*100,0,100))+"%";
-   pbar.appendChild(pfill); petLine.appendChild(pbar);
-
-  }else petLine.textContent="打滿 100 解鎖寵物";
-  cell.appendChild(petLine);
-  if(unlocked)cell.addEventListener("click",()=>{audio();setActivePet(type);});
-  grid.appendChild(cell);
-  /* 用既有怪物繪製函式畫小圖；未遇見剪影、異色色相偏移＋金圈 */
-  try{
-   const g=cv.getContext("2d");
-   const fake=makePet(type,petEffLv(type),kills>=1000,36,50);
-   fake.walkPhase=1.3;
-   if(seen&&kills>=1000){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
-   g.save(); g.scale(2,2); g.translate(36,50); g.scale(0.62,0.62); g.translate(-36,-50);
-   drawMonster(g,fake);
-   g.restore();
-   
-   /* 2.07 未遇見剪影不用 ctx.filter（iPhone Safari 不支援會直接露原色）：
-      用 source-in 把已畫圖形整片塗黑半透明，所有瀏覽器都有效 */
-   if(!seen){
-    g.save();
-    g.globalCompositeOperation="source-in";
-    g.fillStyle="rgba(8,6,16,0.62)";
-    g.fillRect(0,0,cv.width,cv.height);
-    g.restore();
-   }
-  }catch(e){}
+  grid.appendChild(row);
  }
 }
 /* 寵物經驗歸屬：自己的直接進存檔；遠端隊友的彙總送回本人（房主端同步其寵物等級） */
