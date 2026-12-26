@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.59</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.60</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1136,9 +1136,48 @@ const I18N_ID={
 "空格・點寵物出戰":"Slot kosong・ketuk hewan untuk bertarung","解鎖第一隻寵物":"Buka hewan pertama",
 "🔴 連不上聊天（單機可正常玩，自動重連中）":"🔴 Chat tidak terhubung (solo tetap bisa main, menyambung ulang otomatis)",
 "🟢 在線　⚪ 離線　・　🏕️ 參觀營地＝去他營地逛逛　・　💌 私密訊息＝傳訊息給他（離線也收得到）":"🟢 Online　⚪ Offline　・　🏕️ Kunjungi kemah = main ke kemahnya　・　💌 Pesan pribadi = kirim pesan (offline juga diterima)",
-"還沒有好友：輸入名稱加入，或點大廳發言的名字":"Belum ada teman: masukkan nama untuk menambah, atau ketuk nama di chat lobi"
+"還沒有好友：輸入名稱加入，或點大廳發言的名字":"Belum ada teman: masukkan nama untuk menambah, atau ketuk nama di chat lobi",
+/* 2.60 切換帳號防污染：新按鈕＋雲端流程文案 */
+"建立空白新帳號":"Buat akun baru kosong","從零開始":"Mulai dari nol",
+"把目前進度存入新帳號":"Simpan progres ini ke akun baru","確定切換":"Ya, ganti akun",
+"只讀雲端進度":"Hanya muat progres awan","合併本機進度":"Gabungkan progres perangkat ini",
+"☁️ 創新帳號中…":"☁️ Membuat akun…","☁️ 讀取雲端中…":"☁️ Memuat dari awan…",
+"⚠️ 帳號已存在，請按讀取雲端":"⚠️ Akun sudah ada, ketuk Muat awan",
+"⚠️ 帳號不存在，請按創新帳號":"⚠️ Akun tidak ada, ketuk Buat akun",
+"⚠️ 密碼錯誤，進度未更動":"⚠️ Kata sandi salah, progres tidak diubah",
+"⚠️ 讀取失敗，進度未更動":"⚠️ Gagal memuat, progres tidak diubah",
+"⚠️ 連不上雲端，檢查網路後再試":"⚠️ Tidak bisa terhubung ke awan, periksa jaringan lalu coba lagi",
+"已解除這台的登入，雲端進度保留":"Login perangkat ini dilepas, progres awan tetap",
+"⚠️ 請輸入帳號和密碼":"⚠️ Masukkan akun dan kata sandi",
+"⚠️ 帳號至少 2 個字":"⚠️ Akun minimal 2 karakter",
+"⚠️ 密碼至少 4 個字":"⚠️ Kata sandi minimal 4 karakter",
+"☁️ 已同步雲端進度":"☁️ Progres awan tersinkron",
+"⚠️ 其他分頁已切換帳號，這個分頁已停止存檔，請重新載入頁面":"⚠️ Tab lain sudah ganti akun, tab ini berhenti menyimpan, muat ulang halaman",
+"⚠️ 其他分頁已刪除存檔，這個分頁已停止存檔，請重新載入頁面":"⚠️ Tab lain sudah menghapus data, tab ini berhenti menyimpan, muat ulang halaman",
+"⚠️ 未同步進度無法上傳，已中止切換，請檢查網路後再試":"⚠️ Progres belum tersinkron tidak bisa diunggah, ganti akun dibatalkan, periksa jaringan lalu coba lagi",
+"⚠️ 進度已變更，請重新操作":"⚠️ Progres sudah berubah, silakan ulangi",
+"⚠️ 雲端密碼不對，進度只存在本機":"⚠️ Kata sandi awan salah, progres hanya di perangkat ini",
+"⚠️ 帳號已在其他裝置登入，這台進度未同步，請重新登入同步":"⚠️ Akun login di perangkat lain, progres perangkat ini belum tersinkron, silakan login & sinkron lagi",
+"⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。":"⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun."
 };
 const I18N_PATTERNS_ID=[
+ /* 2.60 切換帳號防污染：確認文案（帳號名/夜數參數化，須在通用「第X晚」pattern之前） */
+ [/⚠️ 這台目前的進度屬於帳號「(.+?)」（最高第 (\d+) 晚）。\n新帳號「(.+?)」會從零開始，不會帶入這份進度；「(.+?)」的進度保留在雲端，之後讀取雲端可拿回。\n確定建立空白新帳號嗎？\n⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。/g,"⚠️ Progres di perangkat ini milik akun \"\uE000$1\uE001\" (rekor malam $2).\nAkun baru \"\uE000$3\uE001\" mulai dari nol, progres ini tidak dibawa; progres \"\uE000$4\uE001\" tetap di awan dan bisa dimuat lagi nanti.\nBuat akun baru kosong?\n⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun."],
+ [/⚠️ 這台目前的進度屬於帳號「(.+?)」（最高第 (\d+) 晚）。\n切換到「(.+?)」只會讀取「(.+?)」的雲端進度，不會合併「(.+?)」的進度；「(.+?)」的進度保留在雲端。\n確定切換嗎？\n⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。/g,"⚠️ Progres di perangkat ini milik akun \"\uE000$1\uE001\" (rekor malam $2).\nGanti ke \"\uE000$3\uE001\" hanya memuat progres awan \"\uE000$4\uE001\", tidak menggabungkan progres \"\uE000$5\uE001\"; progres \"\uE000$6\uE001\" tetap di awan.\nYakin ganti akun?\n⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun."],
+ [/⚠️ 這台目前的進度屬於帳號「(.+?)」（最高第 (\d+) 晚）。\n新帳號「(.+?)」會從零開始，不會帶入這份進度；「(.+?)」的進度保留在雲端，之後讀取雲端可拿回。\n確定建立空白新帳號嗎？/g,"⚠️ Progres di perangkat ini milik akun \"\uE000$1\uE001\" (rekor malam $2).\nAkun baru \"\uE000$3\uE001\" mulai dari nol, progres ini tidak dibawa; progres \"\uE000$4\uE001\" tetap di awan dan bisa dimuat lagi nanti.\nBuat akun baru kosong?"],
+ [/⚠️ 這台目前有進度（最高第 (\d+) 晚），還沒綁定帳號。\n新帳號「(.+?)」要怎麼開始？\n「從零開始」：新帳號空白，這台進度不會帶入。\n「把目前進度存入新帳號」：目前進度存進新帳號。/g,"⚠️ Perangkat ini punya progres (rekor malam $1) yang belum terikat akun.\nAkun baru \"\uE000$2\uE001\" mulai bagaimana?\n\"Mulai dari nol\": akun baru kosong, progres ini tidak dibawa.\n\"Simpan progres ini ke akun baru\": progres ini disimpan ke akun baru."],
+ [/⚠️ 這台目前的進度屬於帳號「(.+?)」（最高第 (\d+) 晚）。\n切換到「(.+?)」只會讀取「(.+?)」的雲端進度，不會合併「(.+?)」的進度；「(.+?)」的進度保留在雲端。\n確定切換嗎？/g,"⚠️ Progres di perangkat ini milik akun \"\uE000$1\uE001\" (rekor malam $2).\nGanti ke \"\uE000$3\uE001\" hanya memuat progres awan \"\uE000$4\uE001\", tidak menggabungkan progres \"\uE000$5\uE001\"; progres \"\uE000$6\uE001\" tetap di awan.\nYakin ganti akun?"],
+ [/⚠️ 這台目前有進度（最高第 (\d+) 晚），還沒綁定帳號。\n讀取「(.+?)」要怎麼處理這台進度？\n「合併本機進度」：這台進度與雲端進度合併，兩邊取最高。\n「只讀雲端進度」：只用雲端進度，這台進度不會合併。/g,"⚠️ Perangkat ini punya progres (rekor malam $1) yang belum terikat akun.\nSaat memuat \"\uE000$2\uE001\", progres perangkat ini diapakan?\n\"Gabungkan progres perangkat ini\": progres ini digabung dengan awan, ambil yang tertinggi.\n\"Hanya muat progres awan\": hanya pakai progres awan, progres ini tidak digabung."],
+ [/⚠️ 帳號「(.+?)」的未同步進度上傳失敗，切換後未同步部分會遺失/g,"⚠️ Progres akun \"\uE000$1\uE001\" yang belum tersinkron gagal diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun"],
+ [/⚠️ 這台進度屬於帳號「(.+?)」，與登入帳號「(.+?)」不同，未同步/g,"⚠️ Progres perangkat ini milik akun \"\uE000$1\uE001\", berbeda dengan akun login \"\uE000$2\uE001\", belum tersinkron"],
+ [/☁️ 創新帳號完成，進度自動儲存：(.+)/g,"☁️ Akun baru dibuat, progres tersimpan otomatis: \uE000$1\uE001"],
+ [/☁️ 已讀取雲端進度，之後自動儲存：(.+)/g,"☁️ Progres awan dimuat, selanjutnya tersimpan otomatis: \uE000$1\uE001"],
+ [/☁️ 已同步雲端進度：(.+)/g,"☁️ Progres awan tersinkron: \uE000$1\uE001"],
+ [/⚠️ 帳號已在其他裝置登入：(.+)・這台進度未同步/g,"⚠️ Akun login di perangkat lain: \uE000$1\uE001・progres perangkat ini belum tersinkron"],
+ [/✅ 已登入：(.+)・同步中…/g,"✅ Sudah login: \uE000$1\uE001・Menyinkronkan…"],
+ [/✅ 已登入：(.+)・已同步 (\d\d:\d\d)/g,"✅ Sudah login: \uE000$1\uE001・Tersinkron $2"],
+ [/✅ 已登入：(.+)・同步失敗・點此重試/g,"✅ Sudah login: \uE000$1\uE001・Sinkron gagal・ketuk coba lagi"],
+ [/✅ 已登入：(.+)・進度自動儲存/g,"✅ Sudah login: \uE000$1\uE001・progres tersimpan otomatis"],
  [/營火回復 \+([0-9.]+)\/秒/g,"Pemulihan api +$1/detik"],
  [/裝備掉落率 \+([0-9.]+)%/g,"Peluang drop perlengkapan +$1%"],
  [/寵物經驗 \+([0-9.]+)%/g,"Pengalaman hewan +$1%"],
@@ -1370,14 +1409,17 @@ function i18nText(t){
   if(re.test(out)){out=out.replace(re,rep);changed=true;}
   re.lastIndex=0;
  }
- if(changed&&/[\u4e00-\u9fff]/.test(out)){ /* 翻譯員工：pattern後掃殘留中文（怪物名等字典詞） */
-  for(const k of I18N_KEYS_SORTED)if(out.includes(k))out=out.split(k).join(I18N_ID[k]);}
+ if(changed&&/[\u4e00-\u9fff]/.test(out)){ /* 翻譯員工：pattern後掃殘留中文（怪物名等字典詞）；\uE000..\uE001 標記的帳號名不掃，避免名字裡的字典詞被改掉 */
+  const keep=[];
+  out=out.replace(/\uE000[^\uE001]*\uE001/g,m=>{keep.push(m);return "\uE002"+(keep.length-1)+"\uE003";});
+  for(const k of I18N_KEYS_SORTED)if(out.includes(k))out=out.split(k).join(I18N_ID[k]);
+  out=out.replace(/\uE002(\d+)\uE003/g,(m,i)=>keep[+i]||m);}
  /* 含表情符號前綴的標籤：去掉前綴比對 */
  if(!changed){
   const m=trimmed.match(/^([^\u4e00-\u9fffA-Za-z0-9]+)\s*(.+)$/);
   if(m&&I18N_ID[m[2].trim()])return t.replace(trimmed,m[1]+I18N_ID[m[2].trim()]);
  }
- return out;
+ return out.replace(/[\uE000\uE001]/g,"");
 }
 function applyI18n(root){
  if(LANG!=="id")return;
@@ -1443,10 +1485,98 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=259; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=260; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
+/* 2.60 本機進度歸屬標記：這台進度屬於哪個雲端帳號（遊客/舊版未知=null）。
+   切換帳號後靠它擋下舊進度被創新帳號繼承或合併進另一帳號。 */
+const SAVE_OWNER_KEY="flameCampSaveOwner";
+/* 2.60二輪：歸屬同時寫入存檔本體(G.saveOwner)；本分頁歸屬記在記憶體，
+   共享儲存被其他分頁改掉時舊分頁偵測到就停存檔/停上傳，不污染新帳號。 */
+let tabSaveOwner=null,tabSaveOwnerInit=false,tabStale=false,tabStaleReason=null;
+function sharedSaveOwner(){
+ try{const v=localStorage.getItem(SAVE_OWNER_KEY);if(v)return v;}catch(e){}
+ try{const m=document.cookie.match(/(?:^|; )flameCampSaveOwner=([^;]*)/);
+  if(m&&m[1])return decodeURIComponent(m[1]);}catch(e){}
+ return null;}
+function getSaveOwner(){return tabSaveOwnerInit?tabSaveOwner:sharedSaveOwner();}
+function setSaveOwner(name){
+ tabSaveOwner=name||null;tabSaveOwnerInit=true;
+ try{if(name)localStorage.setItem(SAVE_OWNER_KEY,name);
+  else localStorage.removeItem(SAVE_OWNER_KEY);}catch(e){}
+ try{document.cookie=name?"flameCampSaveOwner="+encodeURIComponent(name)+
+  ";max-age=31536000;path=/;SameSite=Lax":"flameCampSaveOwner=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
+function sharedCloudAcct(){
+ try{const a=JSON.parse(localStorage.getItem("flameCampCloudAcct")||"null");
+  if(a&&a.name)return a;}catch(e){}
+ try{const m=document.cookie.match(/(?:^|; )flameCampCloud=([^;]*)/);
+  if(m){const a=JSON.parse(decodeURIComponent(m[1]));if(a&&a.name)return a;}}catch(e){}
+ return null;}
+function sharedCloudAcctName(){const a=sharedCloudAcct();return a?a.name:null;}
+function tabStaleToastText(){
+ return tabStaleReason==="deleted"
+  ?"⚠️ 其他分頁已刪除存檔，這個分頁已停止存檔，請重新載入頁面"
+  :"⚠️ 其他分頁已切換帳號，這個分頁已停止存檔，請重新載入頁面";}
+function markTabStale(reason){
+ if(tabStale)return;tabStale=true;tabStaleReason=reason||"switched";
+ try{if(typeof cloudTimer!=="undefined"&&cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}}catch(e){}
+ try{if(typeof cloudRetryTimer!=="undefined"&&cloudRetryTimer){clearTimeout(cloudRetryTimer);cloudRetryTimer=null;}}catch(e){}
+ try{toast(tabStaleToastText(),6000);}catch(e){}}
+/* 共享存檔本體狀態：{exists,owner}。local 主檔→備份→cookie 鏡像；
+   owner 用 regex 抽，不整包 parse（save() 頻繁呼叫 checkTabStale）。 */
+function sharedSaveBody(){
+ let raw=null;
+ try{raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_BAK_KEY);}catch(e){}
+ if(!raw){try{const m=document.cookie.match(/(?:^|; )flameCampSave=([^;]*)/);
+  if(m&&m[1])raw=decodeURIComponent(m[1]);}catch(e){}}
+ if(!raw)return {exists:false,owner:null};
+ const m=raw.match(/"saveOwner"\s*:\s*"([^"]*)"/);
+ return {exists:true,owner:(m&&m[1])?m[1].slice(0,64):null};}
+/* 2.60三輪 tabStale 只在真衝突 latch：
+   歸屬換人 / 登入換人 / 存檔本體歸屬換人 / 存檔連同標記全被刪。
+   他分頁只登出（共享登入=null、歸屬仍是我）不算 stale，也不把登入寫回；
+   標記遺失但存檔本體 owner 相符→恢復歸屬標記不擋。 */
+function checkTabStale(){
+ if(tabStale)return true;
+ if(!tabSaveOwnerInit)return false;
+ const so=sharedSaveOwner(),sa=sharedCloudAcctName(),myOwner=tabSaveOwner;
+ let acctName=null;
+ try{if(typeof cloudAcct!=="undefined"&&cloudAcct){acctName=cloudAcct.name;
+  const sharedAcct=sharedCloudAcct();
+  if(sharedAcct&&sharedAcct.name===acctName&&sharedAcct.session
+   &&sharedAcct.session!==cloudAcct.session&&!sharedAcct.kicked){
+   cloudAcct.session=sharedAcct.session; /* 同瀏覽器他分頁重登同帳號：接手新 session，不誤判被踢 */
+   if(sharedAcct.pass)cloudAcct.pass=sharedAcct.pass;
+   delete cloudAcct.kicked;}}}catch(e){}
+ let reason=null;
+ if(so&&so!==myOwner)reason="switched"; /* 歸屬換人（含遊客分頁被綁走） */
+ else if(sa&&acctName&&sa!==acctName)reason="switched"; /* 登入換人 */
+ else if(sa&&!acctName&&sa!==myOwner)reason="switched"; /* 我已登出、他分頁登入別帳號 */
+ if(!reason){
+  const body=sharedSaveBody();
+  if(body.exists&&body.owner&&body.owner!==myOwner&&!so)reason="switched"; /* 標記失聯且本體歸屬換人 */
+  else if(body.exists&&!body.owner&&myOwner&&!so&&sa!==myOwner)
+   reason="switched"; /* 標記全失且本體無歸屬可驗證：不冒險覆寫 */
+  else if(!body.exists&&!so&&!sa&&(myOwner||acctName))
+   reason="deleted"; /* 存檔連同歸屬/登入標記全消失=他分頁刪檔，防復活 */
+  else if(body.exists&&myOwner&&body.owner===myOwner&&!so)
+   setSaveOwner(myOwner); /* 標記遺失但本體相符：恢復歸屬標記（不恢復登入） */
+ }
+ if(reason)markTabStale(reason);
+ return !!reason;}
+/* 2.60三輪 stale 分頁入口 guard：創新/讀取/切換一律中止提示重載，
+   不 flush 舊快照、不建帳號、不動共享狀態。 */
+function staleEntryGuard(){
+ if(!checkTabStale())return false;
+ try{toast(tabStaleToastText(),6000);}catch(e){}
+ return true;}
+try{window.addEventListener("storage",e=>{
+ if(!e||[SAVE_KEY,SAVE_OWNER_KEY,"flameCampCloudAcct"].includes(e.key))checkTabStale();});}catch(e){}
+function clearSaveCookie(){
+ try{document.cookie="flameCampSave=;max-age=0;path=/;SameSite=Lax";}catch(e){}}
+function clearSocialResidue(){
+ try{localStorage.removeItem("flameFriendReq");localStorage.removeItem("flamePM");}catch(e){}}
 const WORLD=1080, CX=WORLD/2, CY=WORLD/2;
 const CAMP_R=275; /* v30 營火圈半徑：人物不能跑出圈外 */
 const LOCK_R=185; /* v60 單人攔截範圍加大 */ /* v30 鎖定範圍：怪進到角色此距離內自動相互鎖定 */
@@ -7422,6 +7552,8 @@ function placeHeroesAtGuard(){
 /* ---------- 存檔（沿用同一 key；屬性/成長進度/最高紀錄永久保留，每輪夜數不保存） ---------- */
 function save(){
  if(!G.created) return; /* 未創角（含刪檔後）不寫存檔，避免舊資料被自動存檔寫回 */
+ if(checkTabStale())return; /* 2.60二輪 其他分頁已切換帳號：舊分頁不寫共享存檔 */
+ /* 歸屬未知不自動補登入帳號（防歸屬遺失時把別帳號進度誤標同步） */
  try{
   if(!G.classesBy) G.classesBy=Object.assign({},DEFAULT_CLASSES);
   G.gender=sanitizeGender(G.gender); heroes[0].gender=G.gender;
@@ -7440,11 +7572,14 @@ function save(){
   delete out.pointsBy; delete out.points; delete out.fireLv; delete out.fireHp;
   delete out.potions; /* v23 起舊欄位不寫回 */
   G.savedAt=Date.now(); out.savedAt=G.savedAt;
+  out.saveOwner=getSaveOwner()||null; if(!out.saveOwner)delete out.saveOwner;
+  G.saveOwner=out.saveOwner||null; /* 歸屬寫入存檔本體，cookie/備份復活也帶著 */
   const txt=JSON.stringify(out); lastSaveTxt=txt;
   localStorage.setItem(SAVE_KEY,txt);
   try{localStorage.setItem(SAVE_BAK_KEY,txt);}catch(e2){} /* v51 雙寫備份 */
   try{ /* v52 Cookie 鏡像：某些 App 內建瀏覽器會清 localStorage，Cookie 再保一份 */
    if(txt.length<3500) document.cookie="flameCampSave="+encodeURIComponent(txt)+";max-age=31536000;path=/;SameSite=Lax";
+   else clearSaveCookie(); /* 存檔變大後舊小存檔cookie必須清除，防舊進度復活 */
   }catch(e3){}
   if(!cloudBusy)scheduleCloudUpload();
  }catch(e){}
@@ -7471,15 +7606,21 @@ function load(){
    const m=document.cookie.match(/(?:^|; )flameCampSave=([^;]*)/);
    if(m) raw=decodeURIComponent(m[1]);
   }
-  if(!raw) return false;
+  if(!raw){tabSaveOwner=sharedSaveOwner();tabSaveOwnerInit=true;return false;}
   let sv;
   try{sv=JSON.parse(raw);}catch(e1){ /* v51 主存檔損壞時改讀備份 */
    const bak=localStorage.getItem(SAVE_BAK_KEY);
-   if(!bak||bak===raw) return false;
+   if(!bak||bak===raw){tabSaveOwner=sharedSaveOwner();tabSaveOwnerInit=true;return false;}
    sv=JSON.parse(bak);
   }
   const d=defaultState();
   G=Object.assign(d,sv);
+  {const bodyOwner=(typeof sv.saveOwner==="string"&&sv.saveOwner)?sv.saveOwner.slice(0,64):null;
+   const wasInit=tabSaveOwnerInit; /* 初始載入才以存檔本體定歸屬；之後load()（applyCloudData）只在非stale時翻寫標記 */
+   if(!wasInit){tabSaveOwner=bodyOwner||sharedSaveOwner();tabSaveOwnerInit=true;}
+   else if(!checkTabStale()&&bodyOwner)tabSaveOwner=bodyOwner;
+   G.saveOwner=tabSaveOwner||null;
+   if(bodyOwner&&sharedSaveOwner()!==bodyOwner&&(!wasInit||!tabStale))setSaveOwner(bodyOwner);} /* 存檔本體歸屬優先於外部標記；stale分頁不翻寫共享標記 */
   const oldGold=Math.max(0,Math.round(+sv.gold)||0);
   delete G.potions; /* v23 起舊存檔欄位忽略 */
   G.autoCast=!!sv.autoCast;
@@ -7588,7 +7729,7 @@ function load(){
   placeHeroesAtGuard();
   if(migratedNow&&G.created) save();
   return !!G.created;
- }catch(e){return false;}
+ }catch(e){if(!tabSaveOwnerInit){tabSaveOwner=sharedSaveOwner();tabSaveOwnerInit=true;}return false;}
 }
 
 /* ---------- 音效（WebAudio 合成） ---------- */
@@ -7933,11 +8074,13 @@ function refreshCultivatePanel(){
 const CLOUD_URL="https://uqnzosjcpfvsbahrwzvp.supabase.co";
 const CLOUD_KEY="sb_publishable_854pv37OelxpmLiw_2unFw_72-VNvfW";
 const CLOUD_ACCT_KEY="flameCampCloudAcct";
-let lastSaveTxt=null,lastCloudUp=0,cloudTimer=null,cloudAcct=null,cloudBusy=false;
+let lastSaveTxt=null,lastCloudUp=0,cloudTimer=null,cloudAcct=null,cloudBusy=false,cloudUploadPromise=null;
+let lastFlushedTxt=null; /* 最後成功上傳的本機快照(去savedAt)，切換前判斷是否需強制上傳 */
 let cloudSyncState="idle",cloudSyncAt=0,cloudRetryTimer=null,pendingCloudApply=null,applyingCloud=false; /* 2.36 同步狀態/戰鬥中延後套用 */
 try{cloudAcct=JSON.parse(localStorage.getItem(CLOUD_ACCT_KEY)||"null");}catch(e){}
 if(!cloudAcct){try{const m=document.cookie.match(/(?:^|; )flameCampCloud=([^;]*)/);
  if(m)cloudAcct=JSON.parse(decodeURIComponent(m[1]));}catch(e){}}
+/* 2.60二輪 歸屬遺失不自動補登入帳號：cloudSyncOnStart先拉雲端比對再決定 */
 function setCloudAcct(a){cloudAcct=a;
  try{if(a)localStorage.setItem(CLOUD_ACCT_KEY,JSON.stringify(a));
   else localStorage.removeItem(CLOUD_ACCT_KEY);}catch(e){}
@@ -7954,16 +8097,21 @@ function scheduleCloudRetry(){if(cloudRetryTimer||!cloudAcct||cloudAcct.kicked)r
  cloudRetryTimer=setTimeout(()=>{cloudRetryTimer=null;
   if(cloudAcct&&!cloudAcct.kicked)cloudSyncOnStart();},20000);}
 function cloudDataDiffers(a,b){try{
- const norm=d=>{const o=Object.assign({},d);delete o.savedAt;delete o._session;delete o.version;return JSON.stringify(o);};
+ const norm=d=>{const o=Object.assign({},d);delete o.savedAt;delete o._session;delete o.version;delete o.saveOwner;return JSON.stringify(o);};
  return norm(a)!==norm(b);}catch(e){return true;}}
 function maybeApplyMerged(merged,force){
+ if(checkTabStale())return false; /* 2.60五輪 stale不套用也不排延後套用 */
  if(!merged||!merged.created)return false;
  if(!force&&progressScore(merged)<=progressScore(G)&&!cloudDataDiffers(merged,localSaveData()))return false;
  if(phase!=="day"){pendingCloudApply=merged;return false;}
  pendingCloudApply=null;
+ merged.saveOwner=getSaveOwner()||(cloudAcct?cloudAcct.name:null);
  return applyCloudData(merged);}
 function applyPendingCloud(){if(!pendingCloudApply||phase!=="day"||applyingCloud)return false;
+ if(checkTabStale()){pendingCloudApply=null;return false;} /* 2.60五輪 延後期間他分頁切換：丟棄待套用 */
+ if(cloudAcct&&cloudOwnerMismatch(cloudAcct.name)){pendingCloudApply=null;return false;} /* 2.60 歸屬不符不套用 */
  const m=mergeProgressData(localSaveData(),pendingCloudApply);pendingCloudApply=null;
+ m.saveOwner=getSaveOwner()||(cloudAcct?cloudAcct.name:null);
  const ok=applyCloudData(m);
  if(ok)toast("☁️ 已同步雲端進度",3500);
  return ok;}
@@ -7972,12 +8120,23 @@ function newCloudSession(){
   return Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");}catch(e){}
  return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,12);}
 let cloudRpcImpl=null; /* 測試注入 mock 用，正式走 fetch */
+let cloudRpcTimeoutMs=15000; /* 2.60三輪 RPC 約15秒逾時，防 flush 吊死 busy 卡住 */
 function cloudRpc(fn,body){
- if(cloudRpcImpl)return cloudRpcImpl(fn,body);
- return fetch(CLOUD_URL+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:true,
-  headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY,
-   "Content-Type":"application/json"},body:JSON.stringify(body)})
-  .then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.message||("HTTP "+r.status));}));}
+ const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ let timer=null;
+ const timeout=new Promise((_,rej)=>{timer=setTimeout(()=>{
+  try{if(ctrl)ctrl.abort();}catch(e){}
+  rej(new Error("cloud timeout"));},cloudRpcTimeoutMs);});
+ const work=cloudRpcImpl
+  ?Promise.resolve().then(()=>cloudRpcImpl(fn,body)) /* mock 相容：同樣受逾時 race 保護 */
+  :fetch(CLOUD_URL+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:true,
+    signal:ctrl?ctrl.signal:undefined,
+    headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY,
+     "Content-Type":"application/json"},body:JSON.stringify(body)})
+   .then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.message||("HTTP "+r.status));}));
+ return Promise.race([work,timeout]).then(
+  r=>{clearTimeout(timer);return r;},
+  e=>{clearTimeout(timer);throw e;});}
 function progressScore(d){
  if(!d||!d.created)return -1;
  let sc=(+d.bestNight||0)*100000+(+d.kills||0)*10;
@@ -8092,6 +8251,7 @@ function mergeProgressData(local,cloud){
   if(cloud.classesBy)out.classesBy=JSON.parse(JSON.stringify(cloud.classesBy));
  }
  out.cloudGuideSeen=!!(local.cloudGuideSeen||cloud.cloudGuideSeen); /* 2.51 引導旗標合併 OR，不重複煩 */
+ if(local.saveOwner)out.saveOwner=local.saveOwner;else delete out.saveOwner;
  delete out._session;
  return out;}
 function localSaveData(){
@@ -8108,13 +8268,22 @@ function reloginCloudSync(){
  if(!cloudAcct)return Promise.resolve(false);
  return loadCloudAccount({name:cloudAcct.name,pass:cloudAcct.pass});}
 function cloudUploadNow(){
- if(!cloudAcct||cloudAcct.kicked||!lastSaveTxt||cloudBusy)return Promise.resolve(false);
+ if(typeof cloudAcctBusy!=="undefined"&&cloudAcctBusy)return Promise.resolve(false); /* 2.60五輪 創新/讀取進行中不啟動上傳：舊session晚到寫入會覆蓋新session害自己被踢 */
+ if(!cloudAcct||cloudAcct.kicked||!lastSaveTxt)return Promise.resolve(false);
+ if(checkTabStale())return Promise.resolve(false); /* 舊分頁停上傳 */
+ if(G.created&&!getSaveOwner())return Promise.resolve(false); /* 歸屬未知先經同步比對，不默默上傳 */
+ if(cloudOwnerMismatch(cloudAcct.name))return Promise.resolve(false); /* 2.60 本機進度屬別的帳號：絕不上傳污染 */
+ /* 2.60三輪 上傳進行中再呼叫：等它完成後以上傳最新快照重跑，
+    不直接回 false 讓呼叫端誤判未同步（save 自動排程與手動同步競態）。 */
+ if(cloudBusy)return cloudUploadPromise
+  ?cloudUploadPromise.then(()=>cloudUploadNow()):Promise.resolve(false);
  const acct=cloudAcct;
  if(!acct.session){acct.session=newCloudSession();setCloudAcct(acct);} /* 舊版連結升級：首次同步認領 */
  cloudBusy=true; lastCloudUp=Date.now(); setCloudSync("syncing");
  const local=localSaveData();
- return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
+ const uploadP=cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
   if(cloudAcct!==acct)return false; /* 期間已切換/被踢，舊回應忽略 */
+  if(checkTabStale())return false; /* 2.60四輪 RPC期間他分頁切換：晚到回應不合併不套用不覆寫共享存檔 */
   if(res&&res.status==="bad_password"){
    setCloudSync("fail");toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return false;}
   let payload=local;
@@ -8123,10 +8292,14 @@ function cloudUploadNow(){
    if(cs&&cs!==acct.session){cloudKicked();return false;}
    payload=mergeProgressData(local,res.data);
   }
-  payload._session=acct.session;
+  if(cloudAcct!==acct)return false; /* 2.60五輪 發寫入前身分已換：舊回應不寫 */
+  if(checkTabStale())return false;
+  payload._session=acct.session;payload.saveOwner=acct.name;
   return cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload})
-   .then(r2=>{if(r2==="bad_password"&&cloudAcct===acct){
+   .then(r2=>{if(checkTabStale())return false; /* 2.60五輪 寫入期間他分頁切換：不套用不宣稱同步 */
+    if(r2==="bad_password"&&cloudAcct===acct){
      setCloudSync("fail");toast("⚠️ 雲端密碼不對，進度只存在本機",3500);return false;}
+    lastFlushedTxt=normSaveTxt(local);
     if(cloudAcct===acct){setCloudSync("ok");
      /* 2.36 合併結果也要套回本機，不能只上傳、本機停在舊進度；
         2.53 只換主題（分數不變）也要套回，否則另一台換的主題這台看不到 */
@@ -8134,38 +8307,55 @@ function cloudUploadNow(){
       ||campThemeDiffers(payload.camp))maybeApplyMerged(payload,false);}
     return true;});
  }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}return false;})
-  .then(r=>{cloudBusy=false;return r;});}
+  .then(r=>{cloudBusy=false;cloudUploadPromise=null;return r;});
+ cloudUploadPromise=uploadP;return uploadP;}
 function scheduleCloudUpload(){
- if(!cloudAcct||cloudAcct.kicked)return;
- const wait=8000-(Date.now()-lastCloudUp);
+ if(!cloudAcct||cloudAcct.kicked||cloudOwnerMismatch(cloudAcct.name))return; /* 2.60 歸屬不符不排程上傳 */
+ if(G.created&&!getSaveOwner())return; /* 歸屬未知不上傳，等同步比對選擇 */
+ if(tabStale)return;
+ const wait=(typeof cloudAcctBusy!=="undefined"&&cloudAcctBusy)
+  ?1000:8000-(Date.now()-lastCloudUp); /* 2.60五輪 busy期間延後，結束後以新帳號/session上傳 */
  if(wait<=0){cloudUploadNow();return;}
- if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;cloudUploadNow();},wait);}
+ if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;
+  if(typeof cloudAcctBusy!=="undefined"&&cloudAcctBusy)scheduleCloudUpload();
+  else cloudUploadNow();},wait);}
 /* 定期/回前景檢查是否已被新裝置踢掉 */
 function checkCloudSession(){
+ if(typeof cloudAcctBusy!=="undefined"&&cloudAcctBusy)return Promise.resolve(false); /* 2.60五輪 創新/讀取進行中不判踢 */
  if(!cloudAcct||cloudAcct.kicked||cloudBusy)return Promise.resolve(false);
+ if(checkTabStale())return Promise.resolve(false);
+ if(G.created&&!getSaveOwner())return Promise.resolve(false); /* 歸屬未知不合併，等同步比對 */
+ if(cloudOwnerMismatch(cloudAcct.name))return Promise.resolve(false); /* 2.60 歸屬不符不合併 */
  const acct=cloudAcct;
  if(!acct.session)return cloudUploadNow(); /* 舊版連結：認領 session */
  return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
   if(cloudAcct!==acct)return false;
+  if(typeof cloudAcctBusy!=="undefined"&&cloudAcctBusy)return false; /* 2.60五輪 RPC期間開始創新/讀取：不踢不套用 */
+  if(checkTabStale())return false; /* 2.60四輪 RPC期間他分頁切換：不踢不套用 */
   if(res&&res.status==="ok"&&res.data){
    if(res.data._session&&res.data._session!==acct.session){cloudKicked();return true;}
    setCloudSync("ok");
    if(G.created){const merged=mergeProgressData(localSaveData(),res.data);
+    merged.saveOwner=acct.name;
     if(progressScore(merged)>progressScore(G)||campThemeDiffers(merged.camp))
      maybeApplyMerged(merged,false);}
   }else if(res&&res.status==="bad_password")setCloudSync("fail");
   return false;
  }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}return false;});}
 function applyCloudData(data){
+ if(checkTabStale())return false; /* 2.60四輪縱深防禦：stale分頁絕不套用雲端覆寫共享存檔（doLoad/promptUnknown先setSaveOwner再apply的合法路徑共享歸屬已一致，不誤擋） */
  if(applyingCloud)return false; applyingCloud=true;
  try{return applyCloudDataInner(data);}finally{applyingCloud=false;}}
 function applyCloudDataInner(data){
  const themeBefore=myTheme(); /* 2.53 雲端帶來新主題時轉場 */
- try{const cur=localStorage.getItem(SAVE_KEY);
-  if(cur)localStorage.setItem(SAVE_KEY+"_hist",JSON.stringify({at:Date.now(),txt:cur}));}catch(e){}
+ try{localStorage.removeItem(SAVE_KEY+"_hist");}catch(e){} /* 舊進度快照不留，防跨帳號殘留 */
  const clean=Object.assign({},data); delete clean._session;
+ clean.saveOwner=getSaveOwner()||clean.saveOwner||null;
+ if(!clean.saveOwner)delete clean.saveOwner;
  const raw=JSON.stringify(clean); lastSaveTxt=raw; /* 2.36 本機快照同步更新，避免拿舊JSON再合併 */
  try{localStorage.setItem(SAVE_KEY,raw);localStorage.setItem(SAVE_BAK_KEY,raw);}catch(e){}
+ try{if(raw.length<3500)document.cookie="flameCampSave="+encodeURIComponent(raw)+";max-age=31536000;path=/;SameSite=Lax";
+  else clearSaveCookie();}catch(e){} /* 套用雲端後cookie同步更新/清除，舊cookie不復活 */
  if(!load())return false;
  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
  spawnQueue=[];phase="day";paused=false;fire.hp=fireMax();
@@ -8183,77 +8373,448 @@ function cloudFormValues(){
  if(name.length<2){toast("⚠️ 帳號至少 2 個字",3000);return null;}
  if(pass.length<4){toast("⚠️ 密碼至少 4 個字",3000);return null;}
  return {name:name,pass:pass};}
-function createCloudAccount(){
- const v=cloudFormValues(); if(!v)return Promise.resolve(false);
- toast("☁️ 創新帳號中…",2500);
+/* 2.60 切換帳號防污染：本機進度歸屬≠目標帳號時，創新帳號只能空白、
+   讀取雲端只能用雲端進度，絕不把舊帳號進度繼承/合併進新帳號；
+   歸屬未知（遊客/舊版已切換）必須讓玩家明確選擇，不得默默繼承。 */
+let cloudAcctBusy=false; /* 2.60 創新/讀取進行中 guard：連點不重複送 */
+let pendingOldAcct=null; /* 切換/建立/讀取前捕捉的舊帳號憑證，強制上傳未同步進度用 */
+let pendingFlushPromise=null;
+let unknownOwnerSyncBusy=false;
+function cloudOwnerMismatch(name){const o=getSaveOwner();return !!(o&&name&&o!==name);}
+function normSaveTxt(d){try{const o=Object.assign({},d);
+ delete o.savedAt;delete o._session;return JSON.stringify(o);}catch(e){return null;}}
+function blankSaveData(){const d=defaultState();d.muted=!!G.muted;return d;}
+function resetLocalToBlank(){ /* 2.60 成功後才重置本機為空白並顯示創角畫面（保留靜音） */
+ const muted=!!G.muted;
+ try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BAK_KEY);
+  localStorage.removeItem(SAVE_KEY+"_hist");}catch(e){}
+ clearSaveCookie();clearSocialResidue(); /* 空白重置清舊cookie/快照/跨帳號社交殘留 */
+ lastSaveTxt=null;pendingCloudApply=null;
+ G=defaultState();G.muted=muted;
+ syncHeroClasses();syncLocalPet();buildHUD();
+ enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
+ spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
+ phase="day";dawnTimer=0;paused=false;input.x=0;input.y=0;
+ fire.hp=fireMax();fire.hurtFlash=0;
+ for(const h of activeHeroes()){const d=heroDerived(h);h.hp=d.maxHp;h.mp=d.maxMp;
+  h.shield=0;h.downed=false;h.cds=[0,0];h.target=null;h.vx=h.vy=0;
+  h.atkTimer=0;h.atkAnim=0;h.hurtFlash=0;h.invuln=0;}
+ heroes[0].wRar=-1;
+ placeHeroesAtGuard();
+ closeAllPanels();refreshPhaseUI();refreshHUD();refreshCultivatePanel();refreshInfo();
+ $("nameInput").value="";
+ $("deletedNote").classList.remove("show");
+ createClsSel="warrior";createGenderSel="m";refreshCreateCards();
+ $("createOverlay").classList.add("open");}
+function promptCloudChoice(text,okText,cancelText){ /* resolve true=ok / false=cancel / null=被覆蓋或無法顯示(中止) */
+ return new Promise(resolve=>{
+  const shown=showActionPrompt(text,okText,cancelText,
+   ()=>resolve(true),0,null,()=>resolve(false),()=>resolve(null));
+  if(!shown)resolve(null);});}
+function clearCloudTimers(){
+ if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
+ if(cloudRetryTimer){clearTimeout(cloudRetryTimer);cloudRetryTimer=null;}}
+/* 2.60三輪 snapshot 納入 progressScore+鐵片+營火幣（幣有分數上限，須單獨比）：
+   prompt/flush 期間只變裝備/鐵片/幣/屬性也算進度變更。 */
+function progressSnapshot(){return {created:!!G.created,bestNight:G.bestNight||0,
+ bestNightTeam:G.bestNightTeam||0,kills:G.kills||0,owner:getSaveOwner(),name:G.name||"",
+ score:progressScore(G),
+ iron:(G.equip&&+G.equip.iron)||0,coins:(G.camp&&+G.camp.coins)||0};}
+function snapshotChanged(snap){if(!snap)return false;const n=progressSnapshot();
+ return n.created!==snap.created||n.bestNight!==snap.bestNight
+  ||n.bestNightTeam!==snap.bestNightTeam||n.kills!==snap.kills
+  ||n.owner!==snap.owner||n.name!==snap.name
+  ||Math.abs(n.score-snap.score)>1e-9||n.iron!==snap.iron||n.coins!==snap.coins;}
+function captureOldAcct(){
+ if(cloudAcct&&getSaveOwner()===cloudAcct.name)
+  pendingOldAcct={name:cloudAcct.name,pass:cloudAcct.pass,
+   session:cloudAcct.session||null,kicked:!!cloudAcct.kicked};}
+/* 切換/空白建立/讀另一帳號前：把舊帳號未同步進度強制上傳（繞8秒節流）。
+   回傳 true=已同步或無需上傳；false=上傳失敗/被踢/無憑證，呼叫端必須警告並二次確認。 */
+function flushOldAcctProgress(){
+ const cap=pendingOldAcct;
+ if(!cap||!G.created||getSaveOwner()!==cap.name)return Promise.resolve(true);
+ if(cap.kicked)return Promise.resolve(false);
+ if(checkTabStale())return Promise.resolve(false); /* stale 不 flush 舊快照 */
+ save(); /* 本機先落盤 */
+ const snap=localSaveData();snap.saveOwner=cap.name;delete snap._session;
+ /* 2.60三輪 flush 前驗證快照與記憶體 G 一致（best/kills/score/鐵片/幣）：
+    save 被擋或快照過舊時不一致→視未同步，絕不拿舊快照假裝已上傳。 */
+ if((snap.bestNight||0)!==(G.bestNight||0)||(snap.kills||0)!==(G.kills||0)
+  ||Math.abs(progressScore(snap)-progressScore(G))>1e-9
+  ||(((snap.equip&&+snap.equip.iron)||0)!==((G.equip&&+G.equip.iron)||0))
+  ||(((snap.camp&&+snap.camp.coins)||0)!==((G.camp&&+G.camp.coins)||0)))
+  return Promise.resolve(false);
+ const snapNorm=normSaveTxt(snap);
+ if(lastFlushedTxt&&lastFlushedTxt===snapNorm)return Promise.resolve(true);
+ return cloudRpc("load_game",{p_name:cap.name,p_pass:cap.pass}).then(res=>{
+  if(checkTabStale())return false; /* 2.60五輪 RPC期間他分頁切換：不寫舊帳號雲端、不動共享 */
+  if(res&&res.status==="bad_password")return false;
+  let payload=snap;
+  if(res&&res.status==="ok"&&res.data){
+   const cs=res.data._session;
+   if(cs&&cap.session&&cs!==cap.session)return false; /* 已被其他裝置踢掉，不搶回 */
+   payload=mergeProgressData(snap,res.data);
+   payload._session=cap.session||cs||newCloudSession();
+  }else if(res&&res.status==="not_found"){
+   payload._session=cap.session||newCloudSession();
+  }else return false;
+  payload.saveOwner=cap.name;
+  return cloudRpc("save_game",{p_name:cap.name,p_pass:cap.pass,p_data:payload})
+   .then(r2=>{if(checkTabStale())return false; /* 2.60五輪 寫入期間他分頁切換：不宣稱已flush，呼叫端中止破壞性切換 */
+    if(r2==="bad_password")return false;
+    lastFlushedTxt=snapNorm;lastCloudUp=Date.now();return true;});
+ }).catch(()=>false);}
+async function flushBeforeDestructive(owner){
+ /* owner=本機進度歸屬(≠目標)。回傳 true 可安心切換；false 需警告二次確認 */
+ if(!owner||!G.created)return true;
+ captureOldAcct();
+ if(pendingFlushPromise){try{await pendingFlushPromise;}catch(e){}}
+ if(checkTabStale())return false; /* 2.60五輪 等待期間他分頁切換：不 flush 舊快照 */
+ if(!pendingOldAcct||pendingOldAcct.name!==owner)return false; /* 無舊帳號憑證，無法保證已上傳 */
+ return flushOldAcctProgress();}
+/* 2.60三輪 確認後、破壞性寫入前 re-flush 舊帳號最新 G 進度：
+   flush 競態/多人戰鬥 delta 必須上傳舊帳號或中止（失敗回 null）。
+   成功回傳最新 snapshot（flush 期間又成長就再 flush，最多3輪）。 */
+async function reflushBeforeDestructive(owner,snap,warnedLossOk){
+ if(staleEntryGuard())return null;
+ let cur=snap||progressSnapshot();
+ for(let i=0;i<3;i++){
+  const ok=await flushBeforeDestructive(owner);
+  if(staleEntryGuard())return null; /* 2.60五輪 flush期間他分頁切換：中止，不回傳可破壞訊號（warnedLossOk也不例外） */
+  if(!ok){
+   /* 初次flush已失敗且prompt警告未同步會遺失、玩家確認接受：無新delta時照確認進行；
+      未被警告的delta（flush競態/戰鬥成長）上傳失敗一律中止，不默默遺失。 */
+   if(warnedLossOk&&!snapshotChanged(cur))return cur;
+   toast("⚠️ 未同步進度無法上傳，已中止切換，請檢查網路後再試",6000);return null;}
+  if(!snapshotChanged(cur))return cur;
+  cur=progressSnapshot(); /* flush 期間成長：下一輪把 delta 也上傳 */
+ }
+ toast("⚠️ 進度已變更，請重新操作",4500);return null;}
+const UNSYNCED_WARN="\n⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。";
+function doCreateCloudAccount(v,mode,snap){ /* mode: "blank"空白新檔 / "carry"帶入本機進度 */
+ /* 送出前再查一次帳號不存在，縮小競態：空白檔絕不覆蓋雲端已有進度帳號 */
  return cloudRpc("load_game",{p_name:v.name,p_pass:v.pass}).then(res=>{
   if(res&&(res.status==="ok"||res.status==="bad_password")){
    toast("⚠️ 帳號已存在，請按讀取雲端",4500);return false;}
+  if(staleEntryGuard())return false;
+  if(snapshotChanged(snap)){toast("⚠️ 進度已變更，請重新操作",4500);return false;}
   const session=newCloudSession();
-  const payload=localSaveData(); payload._session=session;
-  return cloudRpc("save_game",{p_name:v.name,p_pass:v.pass,p_data:payload}).then(r2=>{
+  let payload;
+  if(mode==="carry"){if(G.created)save();payload=localSaveData();}
+  else payload=blankSaveData(); /* 2.60 空白新檔 created:false，絕不合併/上傳舊進度 */
+  payload._session=session;payload.saveOwner=v.name;
+  return cloudRpc("save_game",{p_name:v.name,p_pass:v.pass,p_data:payload}).then(async r2=>{
    if(r2==="bad_password"){toast("⚠️ 帳號已存在，請按讀取雲端",4500);return false;}
+   if(staleEntryGuard())return false; /* 2.60四輪 寫入期間他分頁切換：新帳號已建在雲端，本機不重置不改歸屬/登入 */
+   /* 2.60三輪 寫入期間成長 delta：空白重置前先 re-flush 舊帳號，失敗中止重置
+      （新帳號已建立在雲端，本機進度保留，可改讀取雲端切換）；遊客明確捨棄
+      的進度若在寫入期間又成長，未經確認不得默默丟棄，中止重置。 */
+   if(mode==="blank"&&snapshotChanged(snap)){
+    const owner=getSaveOwner();
+    if(owner&&owner!==v.name){
+     if(!(await reflushBeforeDestructive(owner,progressSnapshot())))return false;
+    }else if(G.created){
+     toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+   }
+   if(staleEntryGuard())return false; /* 2.60五輪 reflush期間他分頁切換：不改歸屬/登入、不重置共享存檔 */
+   clearCloudTimers();pendingCloudApply=null;
+   pendingOldAcct=null;pendingFlushPromise=null;lastFlushedTxt=null;
+   setSaveOwner(v.name); /* 2.60 創新成功歸屬=新帳號 */
    setCloudAcct({name:v.name,pass:v.pass,session:session});
-   if(G.created)save(); setCloudSync("ok");
+   if(mode==="blank")resetLocalToBlank(); /* 成功後才重置本機；失敗/已存在不動本機進度 */
+   else if(G.created)save();
+   setCloudSync("ok");
    toast("☁️ 創新帳號完成，進度自動儲存："+v.name,4000);refreshInfo();
    return true;});
- }).catch(()=>{toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;});}
-function loadCloudAccount(creds){
- const v=creds||cloudFormValues(); if(!v)return Promise.resolve(false);
- setCloudSync("syncing");
- toast("☁️ 讀取雲端中…",2500);
+ });}
+function createCloudAccount(){
+ if(cloudAcctBusy)return Promise.resolve(false); /* 2.60 連點 guard */
+ if(staleEntryGuard())return Promise.resolve(false); /* stale 中止提示重載，不 flush 不建帳號 */
+ const v=cloudFormValues(); if(!v)return Promise.resolve(false);
+ cloudAcctBusy=true;
+ toast("☁️ 創新帳號中…",2500);
+ return (async()=>{
+  try{
+   if(pendingFlushPromise){try{await pendingFlushPromise;}catch(e){}}
+   if(cloudUploadPromise){try{await cloudUploadPromise;}catch(e){}} /* 2.60五輪 等在途上傳落地，舊session不覆蓋新session */
+   const res=await cloudRpc("load_game",{p_name:v.name,p_pass:v.pass});
+   if(staleEntryGuard())return false; /* 2.60五輪 等待/RPC期間他分頁切換 */
+   if(res&&(res.status==="ok"||res.status==="bad_password")){
+    toast("⚠️ 帳號已存在，請按讀取雲端",4500);return false;}
+   const owner=getSaveOwner();
+   if(!G.created)return await doCreateCloudAccount(v,"blank",progressSnapshot());
+   if(owner&&owner!==v.name){
+    const flushed=await flushBeforeDestructive(owner);
+    if(staleEntryGuard())return false; /* 2.60五輪 flush期間他分頁切換：不提示不建立 */
+    const snap=progressSnapshot();
+    const choice=await promptCloudChoice(
+     "⚠️ 這台目前的進度屬於帳號「"+owner+"」（最高第 "+G.bestNight+" 晚）。\n"+
+     "新帳號「"+v.name+"」會從零開始，不會帶入這份進度；「"+owner+"」的進度保留在雲端，之後讀取雲端可拿回。\n"+
+     "確定建立空白新帳號嗎？"+(flushed?"":UNSYNCED_WARN),"建立空白新帳號","取消");
+    if(choice!==true)return false;
+    if(staleEntryGuard())return false; /* 2.60五輪 prompt期間他分頁切換 */
+    if(snapshotChanged(snap)){toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+    const snap2=await reflushBeforeDestructive(owner,snap,!flushed); /* flush競態delta上傳舊帳號或中止 */
+    if(!snap2)return false;
+    return await doCreateCloudAccount(v,"blank",snap2);}
+   if(!owner){
+    const snap=progressSnapshot();
+    const choice=await promptCloudChoice(
+     "⚠️ 這台目前有進度（最高第 "+G.bestNight+" 晚），還沒綁定帳號。\n"+
+     "新帳號「"+v.name+"」要怎麼開始？\n"+
+     "「從零開始」：新帳號空白，這台進度不會帶入。\n"+
+     "「把目前進度存入新帳號」：目前進度存進新帳號。",
+     "從零開始","把目前進度存入新帳號");
+    if(choice===null)return false;
+    if(staleEntryGuard())return false; /* 2.60五輪 prompt期間他分頁切換 */
+    if(snapshotChanged(snap)){toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+    return await doCreateCloudAccount(v,choice===true?"blank":"carry",snap);}
+   return await doCreateCloudAccount(v,"carry",progressSnapshot()); /* 歸屬就是新帳號名（雲端尚無此帳號）：帶入 */
+  }catch(e){toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;}
+  finally{cloudAcctBusy=false;}
+ })();}
+function doLoadCloudAccount(v,cloudData,mode,snap){ /* mode: "merge"合併 / "cloudOnly"只用雲端 */
+ /* 確認後寫入前重新拉雲端最新資料，確認期間另一台的新進度不被舊資料覆蓋；
+    密碼錯誤/帳號消失直接中止，不動本機。 */
  return cloudRpc("load_game",{p_name:v.name,p_pass:v.pass}).then(res=>{
-  if(res&&res.status==="not_found"){
-   toast("⚠️ 帳號不存在，請按創新帳號",4500);return false;}
-  if(res&&res.status==="bad_password"){
-   toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
+  if(res&&res.status==="bad_password"){toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
   if(!res||res.status!=="ok"){toast("⚠️ 讀取失敗，進度未更動",4500);return false;}
+  if(staleEntryGuard())return false;
+  if(snapshotChanged(snap)){toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+  const fresh=res.data;
   const session=newCloudSession(); /* 新裝置登入：換 session，踢掉舊裝置 */
-  if(G.created)save(); /* 2.33 本機先遷移/清除再合併 */
-  const merged=mergeProgressData(localSaveData(),res.data);
+  let merged;
+  if(mode==="cloudOnly"){
+   merged=(fresh&&fresh.created)
+    ?JSON.parse(JSON.stringify(fresh)):blankSaveData(); /* 雲端空白→本機重置空白創角 */
+  }else{
+   if(G.created)save(); /* 2.33 本機先遷移/清除再合併 */
+   merged=mergeProgressData(localSaveData(),fresh);
+  }
+  merged.saveOwner=v.name;
   const payload=Object.assign({},merged); payload._session=session;
   /* 先把新 session 寫上雲端再套用，避免自己排程上傳時誤判被踢 */
-  return cloudRpc("save_game",{p_name:v.name,p_pass:v.pass,p_data:payload}).then(r2=>{
+  return cloudRpc("save_game",{p_name:v.name,p_pass:v.pass,p_data:payload}).then(async r2=>{
    if(r2==="bad_password"){toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
+   if(staleEntryGuard())return false; /* 2.60四輪 寫入期間他分頁切換：不套用不改歸屬/登入，共享存檔不動 */
+   /* 2.60三輪 寫入期間成長 delta：cloudOnly 套用前 re-flush 舊帳號或中止套用；
+      merge 把最新本機再合併進來，本機落盤後排程上傳，不被套用覆蓋。 */
+   if(snapshotChanged(snap)){
+    const owner=getSaveOwner();
+    if(mode==="cloudOnly"&&owner&&owner!==v.name){
+     if(!(await reflushBeforeDestructive(owner,progressSnapshot())))return false;
+    }else if(mode==="cloudOnly"&&G.created){
+     toast("⚠️ 進度已變更，請重新操作",4500);return false;
+    }else if(mode==="merge"&&G.created){
+     save();merged=mergeProgressData(localSaveData(),merged);merged.saveOwner=v.name;}
+   }
+   if(staleEntryGuard())return false; /* 2.60五輪 reflush期間他分頁切換：不改歸屬/登入、不套用/重置共享存檔 */
+   clearCloudTimers();pendingCloudApply=null;
+   pendingOldAcct=null;pendingFlushPromise=null;lastFlushedTxt=null;
+   setSaveOwner(v.name); /* 2.60 讀取成功歸屬=目標帳號 */
    setCloudAcct({name:v.name,pass:v.pass,session:session});
+   if(mode==="cloudOnly")clearSocialResidue(); /* 跨帳號好友邀請/私訊殘留清除 */
    if(merged&&merged.created)applyCloudData(merged);
+   else resetLocalToBlank();
    if(G.created)save();
    setCloudSync("ok");
    toast("☁️ 已讀取雲端進度，之後自動儲存："+v.name,4000);refreshInfo();
    return true;});
- }).catch(()=>{setCloudSync("fail");toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;});}
+ });}
+function loadCloudAccount(creds){
+ if(cloudAcctBusy)return Promise.resolve(false); /* 2.60 連點 guard */
+ if(staleEntryGuard())return Promise.resolve(false); /* stale 中止提示重載，不 flush 不切換 */
+ const v=creds||cloudFormValues(); if(!v)return Promise.resolve(false);
+ cloudAcctBusy=true;
+ setCloudSync("syncing");
+ toast("☁️ 讀取雲端中…",2500);
+ return (async()=>{
+  try{
+   if(pendingFlushPromise){try{await pendingFlushPromise;}catch(e){}}
+   if(cloudUploadPromise){try{await cloudUploadPromise;}catch(e){}} /* 2.60五輪 等在途上傳落地，舊session不覆蓋新session */
+   const res=await cloudRpc("load_game",{p_name:v.name,p_pass:v.pass});
+   if(staleEntryGuard()){setCloudSync("idle");return false;} /* 2.60五輪 等待/RPC期間他分頁切換 */
+   if(res&&res.status==="not_found"){
+    setCloudSync("idle");
+    toast("⚠️ 帳號不存在，請按創新帳號",4500);return false;}
+   if(res&&res.status==="bad_password"){
+    setCloudSync("idle");
+    toast("⚠️ 密碼錯誤，進度未更動",4500);return false;}
+   if(!res||res.status!=="ok"){
+    setCloudSync("idle");
+    toast("⚠️ 讀取失敗，進度未更動",4500);return false;}
+   const owner=getSaveOwner();
+   if(G.created&&owner&&owner!==v.name){
+    const flushed=await flushBeforeDestructive(owner);
+    if(staleEntryGuard()){setCloudSync("idle");return false;} /* 2.60五輪 flush期間他分頁切換 */
+    const snap=progressSnapshot();
+    const choice=await promptCloudChoice(
+     "⚠️ 這台目前的進度屬於帳號「"+owner+"」（最高第 "+G.bestNight+" 晚）。\n"+
+     "切換到「"+v.name+"」只會讀取「"+v.name+"」的雲端進度，不會合併「"+owner+"」的進度；「"+owner+"」的進度保留在雲端。\n"+
+     "確定切換嗎？"+(flushed?"":UNSYNCED_WARN),"確定切換","取消");
+    if(choice!==true){setCloudSync("idle");return false;}
+    if(staleEntryGuard()){setCloudSync("idle");return false;} /* 2.60五輪 prompt期間他分頁切換 */
+    if(snapshotChanged(snap)){setCloudSync("idle");
+     toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+    const snap2=await reflushBeforeDestructive(owner,snap,!flushed); /* flush競態delta上傳舊帳號或中止 */
+    if(!snap2){setCloudSync("idle");return false;}
+    return await doLoadCloudAccount(v,res.data,"cloudOnly",snap2);}
+   if(G.created&&!owner&&!(cloudAcct&&cloudAcct.name===v.name)){
+    const snap=progressSnapshot();
+    const choice=await promptCloudChoice(
+     "⚠️ 這台目前有進度（最高第 "+G.bestNight+" 晚），還沒綁定帳號。\n"+
+     "讀取「"+v.name+"」要怎麼處理這台進度？\n"+
+     "「合併本機進度」：這台進度與雲端進度合併，兩邊取最高。\n"+
+     "「只讀雲端進度」：只用雲端進度，這台進度不會合併。",
+     "合併本機進度","只讀雲端進度"); /* 安全選項=主按鈕 */
+    if(choice===null){setCloudSync("idle");return false;}
+    if(staleEntryGuard()){setCloudSync("idle");return false;} /* 2.60五輪 prompt期間他分頁切換 */
+    if(snapshotChanged(snap)){setCloudSync("idle");
+     toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+    return await doLoadCloudAccount(v,res.data,choice===true?"merge":"cloudOnly",snap);}
+   return await doLoadCloudAccount(v,res.data,"merge",progressSnapshot()); /* 同帳號/歸屬相同/遊客無進度：原合併不遺失 */
+  }catch(e){setCloudSync("fail");toast("⚠️ 連不上雲端，檢查網路後再試",4000);return false;}
+  finally{cloudAcctBusy=false;}
+ })();}
 function switchCloudAccount(){
- if(cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;}
+ if(staleEntryGuard())return Promise.resolve(false); /* stale 中止提示重載，不 flush 不解除登入 */
+ clearCloudTimers();pendingCloudApply=null;
+ const acct=cloudAcct;
+ /* 切換前記錄歸屬=舊帳號（既有歸屬是別的帳號時不覆蓋，避免誤標） */
+ if(acct&&(!getSaveOwner()||getSaveOwner()===acct.name))
+  setSaveOwner(acct.name);
+ captureOldAcct();
  setCloudAcct(null);
- toast("已解除這台的登入，雲端進度保留",3500);refreshInfo();}
-function cloudSyncOnStart(){
- if(!cloudAcct)return Promise.resolve(false);
- if(cloudAcct.kicked){setCloudSync("kicked");return Promise.resolve(false);}
+ let warn=null;
+ if(acct&&G.created&&getSaveOwner()===acct.name){
+  if(acct.kicked){
+   warn="⚠️ 帳號「"+acct.name+"」的未同步進度上傳失敗，切換後未同步部分會遺失";
+  }else{
+   /* 先強制上傳舊帳號未同步進度（繞節流），建立/讀取另一帳號前會等它完成 */
+   pendingFlushPromise=flushOldAcctProgress();
+   pendingFlushPromise.then(ok=>{
+    if(!ok)toast("⚠️ 帳號「"+acct.name+"」的未同步進度上傳失敗，切換後未同步部分會遺失",6000);});
+  }
+ }
+ toast(warn||"已解除這台的登入，雲端進度保留",warn?6000:3500);refreshInfo();
+ return pendingFlushPromise||Promise.resolve(true);}
+function localMuchHigherThanCloud(cloud){
+ if(!G.created)return false;
+ if((G.bestNight||0)===0&&(G.kills||0)===0)return false;
+ if(!cloud||!cloud.created)return true;
+ if((G.bestNight||0)>(cloud.bestNight||0))return true;
+ if((G.kills||0)>(cloud.kills||0)+1000&&(G.kills||0)>(cloud.kills||0)*2)return true;
+ return progressScore(localSaveData())-progressScore(cloud)>20000;}
+async function cloudSyncOnStart(){
+ if(typeof cloudAcctBusy!=="undefined"&&cloudAcctBusy)return false; /* 2.60五輪 創新/讀取進行中不並行同步寫入 */
+ if(!cloudAcct)return false;
+ if(cloudAcct.kicked){setCloudSync("kicked");return false;}
+ if(checkTabStale())return false;
+ if(cloudOwnerMismatch(cloudAcct.name)){ /* 2.60 本機進度屬別的帳號：不上傳不合併 */
+  setCloudSync("fail");
+  toast("⚠️ 這台進度屬於帳號「"+getSaveOwner()+"」，與登入帳號「"+cloudAcct.name+"」不同，未同步",5000);
+  return false;}
+ if(unknownOwnerSyncBusy)return false;
  const acct=cloudAcct; setCloudSync("syncing");
- return cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass}).then(res=>{
+ try{
+  const res=await cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass});
   if(cloudAcct!==acct)return false;
+  if(checkTabStale())return false; /* 2.60四輪 RPC期間他分頁切換：不合併不套用不補歸屬 */
   if(res&&res.status==="bad_password"){setCloudSync("fail");
    toast("⚠️ 雲端密碼不對，進度只存在本機",4000);return false;}
-  if(res&&res.status==="ok"&&res.data){
-   const cs=res.data._session;
-   if(cs&&acct.session&&cs!==acct.session){cloudKicked();return false;}
-   if(cs&&!acct.session){cloudKicked();return false;}
+  if(res&&res.status==="not_found"){
+   if(!G.created){setCloudSync("fail");scheduleCloudRetry();return false;}
+   if(getSaveOwner()===acct.name){save();return await cloudUploadNow();}
+   /* 歸屬未知+雲端無資料：比照差異大，提示選擇不默默上傳 */
+   return await promptUnknownOwnerSync(acct,null);}
+  if(!res||res.status!=="ok"||!res.data){
+   setCloudSync("fail");scheduleCloudRetry();return false;}
+  const cs=res.data._session;
+  if(cs&&acct.session&&cs!==acct.session){cloudKicked();return false;}
+  if(cs&&!acct.session){cloudKicked();return false;}
+  if(G.created&&!getSaveOwner()&&localMuchHigherThanCloud(res.data)){
+   /* 歸屬遺失且本機明顯高於雲端：不得默默補歸屬合併上傳，先讓玩家選 */
+   return await promptUnknownOwnerSync(acct,res.data);}
+  if(!getSaveOwner())setSaveOwner(acct.name); /* 本機≈雲端/雲端更高/空白：自動同步不煩玩家 */
+  if(G.created)save();
+  const merged=mergeProgressData(localSaveData(),res.data);
+  merged.saveOwner=acct.name;
+  if(!acct.session){acct.session=newCloudSession();setCloudAcct(acct);}
+  /* 2.36 合併結果先套回本機（戰鬥中延後），再寫回雲端清殘留 */
+  const applied=maybeApplyMerged(merged,true);
+  const payload=Object.assign({},merged);payload._session=acct.session;
+  const r2=await cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload});
+  if(cloudAcct!==acct)return false;
+  if(checkTabStale())return false; /* 寫入期間他分頁切換：不再宣稱已同步、不動共享狀態 */
+  if(r2==="bad_password"){setCloudSync("fail");return false;}
+  lastFlushedTxt=normSaveTxt(payload);
+  setCloudSync("ok");
+  if(applied)toast("☁️ 已同步雲端進度："+acct.name,3500);
+  return true;
+ }catch(e){
+  if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}
+  return false;}}
+async function promptUnknownOwnerSync(acct,cloudData){
+ if(unknownOwnerSyncBusy)return false;
+ unknownOwnerSyncBusy=true;
+ try{
+  setCloudSync("fail"); /* 未選擇前不上傳 */
+  const snap=progressSnapshot();
+  const choice=await promptCloudChoice(
+   "⚠️ 這台目前有進度（最高第 "+G.bestNight+" 晚），還沒綁定帳號。\n"+
+   "讀取「"+acct.name+"」要怎麼處理這台進度？\n"+
+   "「合併本機進度」：這台進度與雲端進度合併，兩邊取最高。\n"+
+   "「只讀雲端進度」：只用雲端進度，這台進度不會合併。",
+   "合併本機進度","只讀雲端進度"); /* 安全選項=主按鈕 */
+  if(choice===null||cloudAcct!==acct)return false; /* 被覆蓋/已切換：不選不上傳 */
+  if(staleEntryGuard())return false; /* 2.60五輪 prompt期間他分頁切換：不拉不寫不套用 */
+  if(snapshotChanged(snap)){toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+  /* 選擇後重新拉最新雲端再寫入 */
+  const res=await cloudRpc("load_game",{p_name:acct.name,p_pass:acct.pass});
+  if(cloudAcct!==acct)return false;
+  if(checkTabStale())return false; /* 2.60四輪 RPC期間他分頁切換：不寫入不套用 */
+  if(res&&res.status==="bad_password"){setCloudSync("fail");
+   toast("⚠️ 雲端密碼不對，進度只存在本機",4000);return false;}
+  if(res&&res.status!=="ok"&&res.status!=="not_found"){setCloudSync("fail");return false;}
+  const fresh=(res&&res.status==="ok")?res.data:null;
+  if(fresh&&fresh._session&&acct.session&&fresh._session!==acct.session){
+   cloudKicked();return false;}
+  let merged;
+  if(choice!==true){ /* 只讀雲端（次按鈕） */
+   merged=(fresh&&fresh.created)?JSON.parse(JSON.stringify(fresh)):blankSaveData();
+  }else{ /* 合併上傳（主按鈕） */
    if(G.created)save();
-   const merged=mergeProgressData(localSaveData(),res.data);
-   if(!acct.session){acct.session=newCloudSession();setCloudAcct(acct);}
-   /* 2.36 合併結果先套回本機（戰鬥中延後），再寫回雲端清殘留 */
-   const applied=maybeApplyMerged(merged,true);
-   const payload=Object.assign({},merged);payload._session=acct.session;
-   return cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload})
-    .then(r2=>{if(cloudAcct!==acct)return false;
-     if(r2==="bad_password"){setCloudSync("fail");return false;}
-     setCloudSync("ok");
-     if(applied)toast("☁️ 已同步雲端進度："+acct.name,3500);
-     return true;});
-  }else if(res&&res.status==="not_found"&&G.created){save();return cloudUploadNow();}
-  setCloudSync("fail");scheduleCloudRetry();return false;
- }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}
-  return false;});}
+   merged=mergeProgressData(localSaveData(),fresh);
+  }
+  merged.saveOwner=acct.name;
+  if(!acct.session){acct.session=newCloudSession();setCloudAcct(acct);}
+  const payload=Object.assign({},merged);
+  payload._session=acct.session||(fresh&&fresh._session)||newCloudSession();
+  const r2=await cloudRpc("save_game",{p_name:acct.name,p_pass:acct.pass,p_data:payload});
+  if(cloudAcct!==acct)return false;
+  if(staleEntryGuard())return false; /* 2.60四輪 寫入期間他分頁切換：不套用不改歸屬，共享存檔不動 */
+  if(r2==="bad_password"){setCloudSync("fail");return false;}
+  /* 2.60三輪 寫入期間成長 delta：只讀雲端中止套用；合併把最新本機再合併 */
+  if(snapshotChanged(snap)){
+   if(choice!==true&&G.created){
+    toast("⚠️ 進度已變更，請重新操作",4500);return false;}
+   if(choice===true&&G.created){
+    save();merged=mergeProgressData(localSaveData(),merged);merged.saveOwner=acct.name;}
+  }
+  setSaveOwner(acct.name);
+  if(choice!==true)clearSocialResidue();
+  if(merged&&merged.created)applyCloudData(merged);
+  else resetLocalToBlank();
+  if(G.created)save();
+  lastFlushedTxt=normSaveTxt(payload);
+  setCloudSync("ok");
+  toast("☁️ 已同步雲端進度："+acct.name,3500);refreshInfo();
+  return true;
+ }catch(e){
+  if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}
+  return false;
+ }finally{unknownOwnerSyncBusy=false;}}
 function refreshCloudUI(){
  const cs=$("cloudState"),form=$("cloudForm"),row=$("cloudLoggedRow"),syncBtn=$("btnCloudSync");
  if(!cs)return;
@@ -8338,21 +8899,27 @@ function currentRoomSettings(){
  try{if(typeof CHAT!=="undefined"&&CHAT.settings)return sanitizeRoomSettings(CHAT.settings);}catch(e){}
  return {fast:"all",pause:"all"};
 }
-let actionPromptCb=null,actionPromptCancelCb=null,actionPromptTimer=null;
+let actionPromptCb=null,actionPromptCancelCb=null,actionPromptTimer=null,actionPromptOverwriteCb=null;
 function hideActionPrompt(){
  const el=$("actionPrompt"); if(el)el.classList.remove("show");
- actionPromptCb=null; actionPromptCancelCb=null;
+ actionPromptCb=null; actionPromptCancelCb=null; actionPromptOverwriteCb=null;
  if(actionPromptTimer){clearTimeout(actionPromptTimer);actionPromptTimer=null;}
  if(typeof MP!=="undefined")MP.fastPromptPid=null;
 }
-function showActionPrompt(text,okText,cancelText,onOk,timeoutMs,onTimeout,onCancel){
+function showActionPrompt(text,okText,cancelText,onOk,timeoutMs,onTimeout,onCancel,onOverwrite){
  const el=$("actionPrompt"); if(!el)return false;
+ /* 確認框被其他prompt覆蓋：舊callback先resolve(null)/取消釋放busy，不卡死帳號操作 */
+ const wasOpen=el.classList.contains("show");
+ const prevOverwrite=actionPromptOverwriteCb,prevCancel=actionPromptCancelCb;
  $("actionPromptText").textContent=text;
  $("btnActionOk").textContent=okText||"確定";
  $("btnActionCancel").textContent=cancelText||"取消";
  actionPromptCb=typeof onOk==="function"?onOk:null;
  actionPromptCancelCb=typeof onCancel==="function"?onCancel:null;
+ actionPromptOverwriteCb=typeof onOverwrite==="function"?onOverwrite:null;
  el.classList.add("show");
+ if(wasOpen&&(prevOverwrite||prevCancel)){
+  if(prevOverwrite)prevOverwrite();else prevCancel();}
  if(actionPromptTimer)clearTimeout(actionPromptTimer);
  if(timeoutMs>0)actionPromptTimer=setTimeout(()=>{
   hideActionPrompt(); if(typeof onTimeout==="function")onTimeout();
@@ -13984,16 +14551,20 @@ function bindUI(){
  $("btnCloudSwitch").addEventListener("click",()=>{audio();switchCloudAccount();});
  $("btnCloudSync").addEventListener("click",()=>{audio();if(cloudAcct&&cloudAcct.kicked)reloginCloudSync();else cloudSyncOnStart();});
  $("btnNewGame").addEventListener("click",()=>{
+  if(staleEntryGuard())return; /* 2.60四輪 stale分頁不得刪共享存檔/歸屬/登入 */
   if(!deleteArmed){
    armDeleteConfirm();
    toast("⚠️ 還沒刪除：按鈕已變紅，再點一次才會刪檔（不限時）",4200); return;
   }
   deleteArmed=false; justDeleted=true; setCloudAcct(null); /* v54 刪檔同時解除雲端連結，避免雲端進度自動還原 */
+  setSaveOwner(null); lastSaveTxt=null; pendingCloudApply=null; /* 2.60 刪檔清除歸屬與本機快照，之後創新帳號必為空白 */
+  pendingOldAcct=null;pendingFlushPromise=null;lastFlushedTxt=null;clearSocialResidue();
   const muted=!!G.muted;
   let storageCleared=false;
   try{
    localStorage.removeItem(SAVE_KEY);
    localStorage.removeItem(SAVE_BAK_KEY); /* v51 刪檔連備份一起刪 */
+   localStorage.removeItem(SAVE_KEY+"_hist");
    document.cookie="flameCampSave=;max-age=0;path=/;SameSite=Lax"; /* v52 Cookie 一起刪 */
    storageCleared=localStorage.getItem(SAVE_KEY)===null&&localStorage.getItem(SAVE_BAK_KEY)===null;
   }catch(e){storageCleared=false;}
@@ -14347,22 +14918,26 @@ function sendFriendRequest(rawName){
  });
 }
 function acceptFriendRequest(name){
+ if(staleEntryGuard())return; /* 2.60五輪 stale不寫共享好友儲存 */
  setPendingRequests(pendingRequests().filter(n=>n!==name));
  addFriendLocal(name);
  mailSend(name,"accept","").catch(()=>{});
  toast("👥 已和 "+name+" 成為好友",3600);
 }
 function declineFriendRequest(name){
+ if(staleEntryGuard())return; /* 2.60五輪 stale不寫共享好友儲存 */
  setPendingRequests(pendingRequests().filter(n=>n!==name));
  toast("已婉拒 "+name+" 的好友邀請",2800);
 }
 function pollMail(){
  if(!G.created||mailBusy||typeof fetch!=="function")return Promise.resolve(false);
+ if(checkTabStale())return Promise.resolve(false); /* 2.60五輪 stale不拉信箱寫共享社交殘留 */
  mailBusy=true;
  const me=encodeURIComponent((G.name||"勇者").slice(0,10));
  return mailFetch("?to_name=eq."+me+"&done=eq.false&order=created_at.asc&limit=50",
   {method:"GET",headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY}})
  .then(rows=>{
+  if(checkTabStale())return false; /* 2.60五輪 fetch期間他分頁切換：不寫好友/私訊共享儲存 */
   if(!Array.isArray(rows)||!rows.length)return false;
   let notify=0;
   for(const r of rows){
@@ -14432,6 +15007,7 @@ function sendPM(){
  const inp=$("pmInput");if(!inp||!pmTarget)return;
  const text=(inp.value||"").trim().slice(0,200);if(!text)return;
  mailSend(pmTarget,"msg",text).then(()=>{
+  if(checkTabStale())return; /* 2.60五輪 送出期間他分頁切換：不寫共享私訊儲存 */
   pmAppend(pmTarget,"me",text);inp.value="";
  }).catch(()=>toast("⚠️ 私密功能尚未開通（信箱未建立）",4200));
 }
@@ -15555,8 +16131,13 @@ window.__game={
  createCloudAccount,loadCloudAccount,switchCloudAccount,cloudUploadNow,checkCloudSession,
  cloudSyncOnStart,mergeProgressData,refreshCloudUI,applyCloudData,addIron,matsFoldHash,reloginCloudSync,cloudKicked,applyPendingCloud,
  get cloudSyncState(){return cloudSyncState;},get pendingCloudApply(){return pendingCloudApply;},
- get cloudAcct(){return cloudAcct;},setCloudAcct,
- setCloudRpc:fn=>{cloudRpcImpl=fn;},
+ get cloudAcct(){return cloudAcct;},setCloudAcct,getSaveOwner,setSaveOwner,
+ get cloudAcctBusy(){return cloudAcctBusy;},get cloudBusy(){return cloudBusy;},
+ get tabStale(){return tabStale;},checkTabStale,
+ setCloudRpc:fn=>{cloudRpcImpl=fn;},cloudRpc,
+ get cloudRpcTimeoutMs(){return cloudRpcTimeoutMs;},
+ set cloudRpcTimeoutMs(v){cloudRpcTimeoutMs=v;},
+ get tabStaleReason(){return tabStaleReason;},
  chat:CHAT,chatConnect,chatHandleMessage,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
  MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpGuestApplySnapshot,mpProfile,
  mpReturnToLobby,mpGuestLeaveBattle,mpRemovePlayer,castSkillHero,heroDerived,chatPresenceMembers,chatBroadcast,
