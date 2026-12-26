@@ -627,6 +627,21 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .campThemeCard small{font-size:10.5px;color:var(--mut);font-weight:700;line-height:1.3;}
 .campThemeCard.sel{border-color:#7dff8a;box-shadow:0 0 0 2px rgba(125,255,138,.4);}
 .campThemeCard.sel small{color:#b9ffc4;}
+/* 2.54 主題購買：預覽圖照常看（不灰掉）、鎖徽章＋價格/已擁有狀態＋預覽/購買兩顆鈕 */
+.campThemeCard{position:relative;}
+.campThemeCard.locked{border-color:rgba(232,182,76,.75);}
+.campThemeCard.previewing{border-color:#9fd8ff;box-shadow:0 0 0 2px rgba(159,216,255,.45);}
+.themeLockBadge{position:absolute;top:3px;right:3px;font-size:15px;line-height:1;
+ background:rgba(10,6,18,.72);border:1.5px solid var(--gold);border-radius:999px;padding:3px 5px;}
+.campThemeCard .themeStatus{font-size:11px;font-weight:900;color:#ffd98a;}
+.campThemeCard.sel .themeStatus{color:#b9ffc4;}
+.campThemeBtns{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:4px;}
+.campThemeBtns button{min-height:36px;border-radius:9px;border:1.5px solid rgba(232,182,76,.65);
+ background:rgba(10,6,18,.55);color:#fff;font-size:12px;font-weight:900;font-family:inherit;
+ cursor:pointer;padding:6px 2px;line-height:1.25;}
+.campThemeBtns button.themeBuyBtn{background:linear-gradient(180deg,#7c5518,#4a3208);border-color:var(--gold);}
+.campThemeBtns button.themeBuyBtn.arm{background:linear-gradient(180deg,#b03a2e,#6e1d16);border-color:#ff8a7a;}
+.campThemeBtns button:disabled{opacity:.75;cursor:default;}
 @media(max-width:400px){.campThemeCards{gap:5px;}.campThemeCard b{font-size:12.5px;}
  .campThemeCard small{font-size:10px;}.campThemeHead{flex-direction:column;gap:1px;}
  .campThemeHead small{text-align:left;}}
@@ -702,7 +717,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.53</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.54</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -992,6 +1007,16 @@ const I18N_ID={
 "翠綠森林・暖橙營火":"Hutan hijau・api oranye hangat","雪地松林・金紅營火・飄雪":"Pinus bersalju・api emas merah・salju turun",
 "粉櫻庭園・玫瑰營火・花瓣":"Taman sakura merah muda・api mawar・kelopak",
 "目前主題":"Tema saat ini","點我切換":"Ketuk untuk ganti",
+"已擁有":"Sudah dimiliki","未擁有":"Belum dimiliki","免費擁有":"Gratis・sudah dimiliki",
+"👁 預覽":"👁 Pratinjau","👁 預覽中・點我還原":"👁 Pratinjau・ketuk untuk kembali",
+"👁 預覽中・離開還原":"👁 Pratinjau・kembali saat keluar",
+"✅ 已擁有":"✅ Sudah dimiliki","✅ 目前主題":"✅ Tema saat ini",
+"森林免費・其他主題永久擁有，先預覽再買":"Hutan gratis・tema lain permanen, pratinjau dulu baru beli",
+"林間小木屋與鹿":"Pondok hutan & rusa","雪人王與極光":"Raja manusia salju & aurora",
+"櫻花鳥居與鯉魚旗":"Torii sakura & bendera koi",
+"🦌 彩蛋：森林小木屋的鹿向你點頭，煙囪飄著暖煙！":"🦌 Telur Paskah: rusa di pondok hutan mengangguk padamu, asap hangat mengepul dari cerobong!",
+"👑 彩蛋：雪人王在極光下向你揮手！":"👑 Telur Paskah: Raja Manusia Salju melambai padamu di bawah aurora!",
+"🎏 彩蛋：櫻花鳥居旁的鯉魚旗迎風飄揚！":"🎏 Telur Paskah: bendera koi di samping torii sakura berkibar tertiup angin!",
 "換主題只換外觀，購買佈置與加成不變":"Ganti tema hanya tampilan; dekorasi yang dibeli & bonus tetap",
 "房間以房主主題為準・參觀看對方主題，切換後回自己營地生效":"Ruangan memakai tema ketua・kunjungan memakai tema teman; ganti tema berlaku saat kembali ke kemah sendiri",
 "回自己營地生效":"berlaku saat kembali ke kemah sendiri",
@@ -1014,6 +1039,21 @@ const I18N_PATTERNS_ID=[
  [/🎨 目前就是(.+)主題（回自己營地生效）/g,"🎨 Sudah memakai tema $1 (berlaku saat kembali ke kemah sendiri)"],
  [/🎨 已切換主題：(.+)/g,"🎨 Tema diganti: $1"],
  [/🎨 目前就是(.+)主題/g,"🎨 Sudah memakai tema $1"],
+ [/🔒 未擁有・🪙(\d+)/g,"🔒 Belum dimiliki・🪙$1"],
+ [/🔒 🪙(\d+) 購買/g,"🔒 🪙$1 Beli"],
+ [/⚠️ 再點確認購買 🪙(\d+)/g,"⚠️ Ketuk lagi: beli 🪙$1"],
+ [/⚠️ 再點一次確認購買「(.+)」主題 🪙(\d+)（永久擁有）/g,"⚠️ Ketuk lagi untuk membeli tema \"$1\" 🪙$2 (permanen)"],
+ [/🪙 營火幣不足：「(.+)」主題需要 (\d+)，目前 (\d+)（守夜結算可獲得）/g,"🪙 Koin api tidak cukup: tema \"$1\" butuh $2, sekarang $3 (dapat dari jaga malam)"],
+ [/🔒 「(.+)」主題尚未購買（🪙(\d+)），先預覽或購買後再切換/g,"🔒 Tema \"$1\" belum dibeli (🪙$2), pratinjau atau beli dulu baru ganti"],
+ [/🎨 已購買並切換主題：(.+)（永久擁有）（回自己營地生效）/g,"🎨 Tema dibeli & diganti: $1 (permanen) (berlaku saat kembali ke kemah sendiri)"],
+ [/🎨 已購買並切換主題：(.+)（永久擁有）/g,"🎨 Tema dibeli & diganti: $1 (permanen)"],
+ [/👀 預覽主題：(.+)（尚未購買，離開面板還原，不會改變目前主題）/g,"👀 Pratinjau tema: $1 (belum dibeli, kembali saat keluar panel, tema saat ini tidak berubah)"],
+ [/👀 預覽主題：(.+)（離開面板還原，不會改變目前主題）/g,"👀 Pratinjau tema: $1 (kembali saat keluar panel, tema saat ini tidak berubah)"],
+ [/👀 已結束預覽，回到目前主題/g,"👀 Pratinjau selesai, kembali ke tema saat ini"],
+ [/👀 參觀／房間先看對方或房主主題，回自己營地可預覽/g,"👀 Saat kunjungan/ruangan lihat tema teman/ketua dulu; pratinjau di kemah sendiri"],
+ [/🌙 戰鬥中不能預覽主題，回大廳再看/g,"🌙 Tidak bisa pratinjau tema saat bertarung, kembali ke lobi dulu"],
+ [/🌙 戰鬥中不能買主題，回大廳再來/g,"🌙 Tidak bisa beli tema saat bertarung, kembali ke lobi dulu"],
+ [/🎨 「(.+)」主題已擁有，可自由切換/g,"🎨 Tema \"$1\" sudah dimiliki, bebas diganti"],
  [/💰 出售一件・退回 🪙(\d+)（半價）/g,"💰 Jual satu・kembali 🪙$1 (setengah harga)"],
  [/⚠️ 再點確認出售・退回 🪙(\d+)/g,"⚠️ Ketuk lagi: jual・kembali 🪙$1"],
  [/💰 再點一次確認出售「(.+)」，退回 🪙(\d+)（半價），會從三套佈置移除/g,"💰 Ketuk lagi untuk menjual \"$1\", kembali 🪙$2 (setengah harga), dihapus dari 3 set dekorasi"],
@@ -1206,7 +1246,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=253; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=254; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -3010,10 +3050,20 @@ function drawWeaponGlow(g,h){ /* 紫微光/金發光拖尾（多人別人也看�
    選擇存 G.camp.theme＋themeAt，雲端合併以最後選擇（themeAt 較新）為準；
    房間以房主主題為準，參觀好友看對方主題。背景快取 LRU 上限3張（見 bgCanvas），
    當前畫面主題的日夜兩張優先保留不淘汰，老 iPhone 不囤 6 張 2160×2160。 */
+/* 2.54 主題購買：森林免費（price:0），其他主題各 1000 營火幣永久擁有；
+   未來新主題未寫 price 預設 1000（themePrice），並比照加 egg 彩蛋欄位。
+   egg 位置在佈置範圍（normR<=480）外、縮小鏡頭（scale<=0.84 淡入）才看得到，
+   不擋佈置與戰鬥、點了只有提示＋粒子，不影響戰力/數值。 */
 const CAMP_THEMES=[
- {id:"forest",name:"森林",ic:"🌲",desc:"翠綠森林・暖橙營火"},
- {id:"xmas",name:"聖誕雪原",ic:"🎄",desc:"雪地松林・金紅營火・飄雪"},
- {id:"sakura",name:"櫻花庭園",ic:"🌸",desc:"粉櫻庭園・玫瑰營火・花瓣"}];
+ {id:"forest",name:"森林",ic:"🌲",desc:"翠綠森林・暖橙營火",price:0,
+  egg:{kind:"cabinDeer",name:"林間小木屋與鹿",x:88,y:292,r:80,
+   msg:"🦌 彩蛋：森林小木屋的鹿向你點頭，煙囪飄著暖煙！"}},
+ {id:"xmas",name:"聖誕雪原",ic:"🎄",desc:"雪地松林・金紅營火・飄雪",price:1000,
+  egg:{kind:"snowKing",name:"雪人王與極光",x:992,y:286,r:80,
+   msg:"👑 彩蛋：雪人王在極光下向你揮手！"}},
+ {id:"sakura",name:"櫻花庭園",ic:"🌸",desc:"粉櫻庭園・玫瑰營火・花瓣",price:1000,
+  egg:{kind:"toriiKoi",name:"櫻花鳥居與鯉魚旗",x:92,y:792,r:80,
+   msg:"🎏 彩蛋：櫻花鳥居旁的鯉魚旗迎風飄揚！"}}];
 const THEME_ART={
  forest:{groundDay:["#5d8a4a","#4f8042","#3f6d37","#2f552e","#264a28"],
   groundNight:["#3d4f36","#304631","#243a2a","#1a2c20","#14241a"],
@@ -3072,8 +3122,34 @@ const THEME_ART={
 function sanitizeTheme(v){return CAMP_THEMES.some(t=>t.id===v)?v:"forest";}
 function themeDef(id){return CAMP_THEMES.find(t=>t.id===sanitizeTheme(id))||CAMP_THEMES[0];}
 function themeArt(id){return THEME_ART[sanitizeTheme(id)];}
+function themePrice(id){ /* 2.54 未來新主題未寫 price 預設 1000，森林 price:0 免費 */
+ const d=typeof id==="object"&&id?id:themeDef(id);
+ return d.price===undefined?1000:Math.max(0,Math.round(+d.price)||0);}
+function sanitizeOwnedThemes(raw,currentTheme){ /* 2.54 已擁有主題：森林必有；
+   讀檔/合併時「當前主題」自動加入＝2.53 舊玩家已在用的主題免費擁有、不打回森林。
+   預覽不改存檔主題，所以預覽不會被這裡誤加入。 */
+ const set=new Set(["forest"]);
+ if(Array.isArray(raw))for(const id of raw)if(CAMP_THEMES.some(t=>t.id===id))set.add(id);
+ set.add(sanitizeTheme(currentTheme));
+ return CAMP_THEMES.map(t=>t.id).filter(id=>set.has(id));}
+function themeOwned(id){id=sanitizeTheme(id);
+ if(themePrice(id)<=0)return true;
+ try{return ensureCamp().ownedThemes.includes(id);}catch(e){return false;}}
+function themeEggDef(id){const e=themeDef(id).egg;
+ return e&&isFinite(+e.x)&&isFinite(+e.y)?e:null;}
+function themeEggAlpha(scale){ /* 2.54 彩蛋縮小才看得到：scale 0.84 起淡入、0.70 全亮 */
+ const sc=isFinite(+scale)?+scale:((typeof camUser!=="undefined"&&camUser.scale)||1);
+ return clamp((0.84-sc)/0.14,0,1);}
 function myTheme(){try{return sanitizeTheme(ensureCamp().theme);}catch(e){return "forest";}}
-function viewTheme(){ /* 目前畫面主題：參觀看對方、房間/多人以房主為準、其餘看自己 */
+let themePreviewId=null,themeBuyArm=null; /* 2.54 預覽只改畫面不存檔；購買二次確認 */
+function themeViewAway(){ /* 參觀/房間/多人：畫面看對方或房主，不受自己購買限制 */
+ try{
+  if(typeof visitCamp!=="undefined"&&visitCamp&&phase==="day")return true;
+  if(typeof MP!=="undefined"&&MP.active)return true;
+  if(typeof CHAT!=="undefined"&&CHAT.room)return true;
+ }catch(e){}
+ return false;}
+function viewTheme(){ /* 目前畫面主題：參觀看對方、房間/多人以房主為準、預覽中看預覽、其餘看自己 */
  try{
   if(typeof visitCamp!=="undefined"&&visitCamp&&phase==="day")return sanitizeTheme(visitCamp.theme);
   if(typeof MP!=="undefined"&&MP.active)return sanitizeTheme(MP.theme||myTheme());
@@ -3083,7 +3159,24 @@ function viewTheme(){ /* 目前畫面主題：參觀看對方、房間/多人以
    if(host&&host.theme)return sanitizeTheme(host.theme);
   }
  }catch(e){}
+ if(themePreviewId)return sanitizeTheme(themePreviewId); /* 2.54 預覽不改變存檔主題 */
  return myTheme();}
+function endThemePreview(announce){ /* 2.54 離開面板/入夜還原預覽，存檔主題原封不動 */
+ const was=themePreviewId; themePreviewId=null; themeBuyArm=null;
+ if(was&&viewTheme()!==was)startThemeTransition(viewTheme());
+ if(was&&announce)toast("👀 已結束預覽，回到目前主題",2200);
+ return !!was;}
+function previewCampTheme(id){ /* 2.54 未買也能預覽全景；不存檔、不改 theme/themeAt/已擁有 */
+ id=sanitizeTheme(id);
+ if(typeof phase!=="undefined"&&phase!=="day"){toast("🌙 戰鬥中不能預覽主題，回大廳再看",2800);return false;}
+ if(themeViewAway()){toast("👀 參觀／房間先看對方或房主主題，回自己營地可預覽",3400);return false;}
+ if(themePreviewId===id){endThemePreview(true);refreshCampPanel();return false;}
+ themePreviewId=id; themeBuyArm=null;
+ startThemeTransition(id); refreshCampPanel();
+ toast("👀 預覽主題："+themeDef(id).name+(themeOwned(id)
+  ?"（離開面板還原，不會改變目前主題）"
+  :"（尚未購買，離開面板還原，不會改變目前主題）"),3600);
+ return true;}
 let themeTrans=null,themeFadeTimer=null;
 function startThemeTransition(id){ /* 切換瞬間轉場：淡入罩＋營火粒子爆發（粒子有上限） */
  const art=themeArt(id);
@@ -3106,13 +3199,17 @@ function startThemeTransition(id){ /* 切換瞬間轉場：淡入罩＋營火粒
   }
  }catch(e){}
  return true;}
-function setCampTheme(id){
+function setCampTheme(id,opts){
  id=sanitizeTheme(id);
  if(typeof phase!=="undefined"&&phase!=="day"){toast("🌙 戰鬥中不能換主題，回大廳再換",3000);return false;}
  ensureCamp();
+ if(!themeOwned(id)){ /* 2.54 未買不能切換（可預覽/購買），存檔主題不動 */
+  toast("🔒 「"+themeDef(id).name+"」主題尚未購買（🪙"+themePrice(id)+"），先預覽或購買後再切換",3600);
+  return false;}
  /* 參觀好友／房間客人：畫面看對方或房主主題，自己切換要回自己營地才看得到，提示講明 */
  if(G.camp.theme===id){toast("🎨 目前就是"+themeDef(id).name+"主題"+
   (viewTheme()!==id?"（回自己營地生效）":""),2600);return false;}
+ themePreviewId=null; themeBuyArm=null; /* 2.54 真切換後預覽結束 */
  G.camp.theme=id; G.camp.themeAt=Date.now(); /* 最後選擇為準（雲端合併比 themeAt） */
  save(); syncCampPresence();
  try{if(typeof CHAT!=="undefined"){if(CHAT.room&&CHAT.isHost)CHAT.roomTheme=id;
@@ -3120,8 +3217,38 @@ function setCampTheme(id){
  const away=viewTheme()!==id; /* 切完畫面仍不是新主題＝在參觀或當客人 */
  if(!away)startThemeTransition(id); /* 畫面沒變就不閃轉場，避免以為已生效 */
  refreshCampPanel();
- toast("🎨 已切換主題："+themeDef(id).name+(away?"（回自己營地生效）":""),3000);
+ if(!(opts&&opts.quiet))
+  toast("🎨 已切換主題："+themeDef(id).name+(away?"（回自己營地生效）":""),3000);
  return true;}
+function buyCampTheme(id){ /* 2.54 二次確認購買：扣幣走既有 campTouchCoins 時間戳，
+   雲端合併以較新交易為準、舊存檔不能把花掉的幣復活；已擁有聯集合併不遺失 */
+ id=sanitizeTheme(id); ensureCamp();
+ const price=themePrice(id);
+ if(themeOwned(id)){toast("🎨 「"+themeDef(id).name+"」主題已擁有，可自由切換",3000);
+  themeBuyArm=null;return false;}
+ if(typeof phase!=="undefined"&&phase!=="day"){toast("🌙 戰鬥中不能買主題，回大廳再來",2800);
+  themeBuyArm=null;return false;}
+ if(G.camp.coins<price){ /* 幣不足明確提示、不扣幣、不留待確認 */
+  toast("🪙 營火幣不足：「"+themeDef(id).name+"」主題需要 "+price+"，目前 "+G.camp.coins+"（守夜結算可獲得）",3800);
+  themeBuyArm=null;refreshCampPanel();return false;}
+ if(themeBuyArm!==id){themeBuyArm=id;refreshCampPanel();
+  toast("⚠️ 再點一次確認購買「"+themeDef(id).name+"」主題 🪙"+price+"（永久擁有）",3600);
+  return false;}
+ themeBuyArm=null;
+ G.camp.coins-=price; campTouchCoins(); /* 與買佈置/改名同一幣時間戳入口 */
+ G.camp.ownedThemes=sanitizeOwnedThemes([...G.camp.ownedThemes,id],G.camp.theme);
+ save(); /* 先落存檔再切換，切換失敗也已永久擁有 */
+ try{SFX.fanfare();}catch(e){}
+ const switched=setCampTheme(id,{quiet:true}); /* 買完直接套用；參觀/房間回自己營地生效 */
+ refreshCampPanel(); refreshHUD();
+ toast("🎨 已購買並切換主題："+themeDef(id).name+"（永久擁有）"+
+  (viewTheme()!==id?"（回自己營地生效）":""),4200);
+ return true;}
+function campThemeDiffers(camp){ /* 2.54 雲端帶來新主題/新已擁有也要套回本機（分數可能不變） */
+ if(!camp)return false;
+ const owned=sanitizeOwnedThemes(camp.ownedThemes,camp.theme);
+ return sanitizeTheme(camp.theme)!==myTheme()
+  ||owned.join(",")!==ensureCamp().ownedThemes.join(",");}
 const CAMP_CATS=[["build","🏠 建築"],["decor","🎏 裝飾"],["nature","🌿 自然"],
  ["life","🪑 生活"],["magic","🔮 魔法"],["food","🍖 食物"],["pet","🐾 寵物"],["fest","🎆 節慶稀有"]];
 const CAMP_BONUS_NAME={dmg:"傷害",hp:"血量",fireRegen:"營火回復",drop:"裝備掉落率",
@@ -3334,7 +3461,7 @@ function sanitizeCampMilestones(raw){
 function campTouchCoins(){const c=G.camp;if(c)c.coinsAt=Date.now();}
 function freshCamp(){const sets=[[],[],[]];
  return {coins:0,coinsAt:0,owned:[],ownedInst:[],sold:[],milestones:[],placed:sets[0],sets:sets,curSet:0,setAt:[0,0,0],curAt:0,seeded:false,snowmanGift:false,
-  basics:defaultBasics(),basicsAt:0,theme:"forest",themeAt:0};}
+  basics:defaultBasics(),basicsAt:0,theme:"forest",themeAt:0,ownedThemes:["forest"]};}
 function campSetScore(placed){let sc=0;for(const q of placed||[])sc+=campIsSmall(q.id)?1:3;return sc;}
 function campTouchSet(){const c=G.camp;if(c&&Array.isArray(c.setAt))c.setAt[c.curSet]=Date.now();}
 function campAssignPlaced(c,arr){c.sets[c.curSet]=arr;c.placed=arr;return arr;}
@@ -3402,6 +3529,7 @@ function sanitizeCamp(raw){
  c.basicsAt=Math.max(0,Math.round(+raw.basicsAt)||0);
  c.theme=sanitizeTheme(raw.theme); /* 2.53 舊存檔無主題→森林 */
  c.themeAt=Math.max(0,Math.round(+raw.themeAt)||0);
+ c.ownedThemes=sanitizeOwnedThemes(raw.ownedThemes,c.theme); /* 2.54 舊玩家當前主題免費擁有 */
  return c;
 }
 function claimChristmasSnowman(now){
@@ -3435,6 +3563,9 @@ function ensureCamp(){
   ||c0.ownedInst.length!==c0.owned.length||typeof c0.coinsAt!=="number"
   ||c0.ownedInst.some((e,i)=>!e||!CAMP_BY_ID[e.id]||typeof e.uid!=="string"||c0.owned[i]!==e.id)
   ||typeof c0.theme!=="string"||typeof c0.themeAt!=="number"
+  ||!Array.isArray(c0.ownedThemes)||new Set(c0.ownedThemes).size!==c0.ownedThemes.length
+  ||c0.ownedThemes.some(id=>!CAMP_THEMES.some(t=>t.id===id))
+  ||!c0.ownedThemes.includes("forest")||!c0.ownedThemes.includes(c0.theme)
   ||c0.sets.some(set=>!Array.isArray(set)||set.some(e=>!e||typeof e!=="object"||!CAMP_BY_ID[e.id]||typeof e.uid!=="string"||!isFinite(+e.x)||!isFinite(+e.y))))
   G.camp=sanitizeCamp(G.camp); /* v77 舊固定點/v80 三套遷移在此處理 */
  if(!G.camp.seeded&&G.created){ /* v76 全員從零：不補發，佈置靠守夜賺幣慢慢買 */
@@ -3863,14 +3994,24 @@ function mergeCampData(local,cloud,preferCloud){
  const milestones=sanitizeCampMilestones([...L.milestones,...C.milestones]); /* 里程碑 OR */
  /* 幣：有時間戳以較新交易為準（出售退款/花掉不被舊存檔蓋回）；
     兩邊皆無戳（舊存檔）維持「已購總價+餘額」較高側防複製，並蓋戳定案 */
- const spent=c=>c.ownedInst.reduce((sum,e)=>sum+(+e.price||0),0);
+ /* 2.54 已擁有主題聯集（任一邊買過/舊玩家在用都不遺失） */
+ const ownedThemes=sanitizeOwnedThemes([...L.ownedThemes,...C.ownedThemes],
+  (C.themeAt>L.themeAt?C:L).theme);
+ /* spent 含主題價：同毫秒購買時「已花總額+餘額」兩邊相等，再以已擁有主題較多邊
+    （購買後那邊）為準，花掉的 1000 不被舊存檔復活 */
+ const spent=c=>c.ownedInst.reduce((sum,e)=>sum+(+e.price||0),0)
+  +c.ownedThemes.reduce((sum,id)=>sum+themePrice(id),0);
+ const coinWinner=(a,b)=>{const ta=spent(a)+a.coins,tb=spent(b)+b.coins;
+  if(ta!==tb)return ta>tb?a:b;
+  if(a.ownedThemes.length!==b.ownedThemes.length)
+   return a.ownedThemes.length>b.ownedThemes.length?a:b;
+  return a;};
  let coins,coinsAt;
  if(L.coinsAt>0||C.coinsAt>0){
-  const w=C.coinsAt>L.coinsAt?C:(L.coinsAt>C.coinsAt?L:
-   ((spent(L)+L.coins)>=(spent(C)+C.coins)?L:C));
+  const w=C.coinsAt>L.coinsAt?C:(L.coinsAt>C.coinsAt?L:coinWinner(L,C));
   coins=w.coins;coinsAt=Math.max(L.coinsAt,C.coinsAt);
  }else{
-  const rich=(spent(L)+L.coins)>=(spent(C)+C.coins)?L:C;
+  const rich=coinWinner(L,C);
   coins=rich.coins;coinsAt=coins>0?Date.now():0;
  }
  const sets=[],setAt=[];
@@ -3894,7 +4035,8 @@ function mergeCampData(local,cloud,preferCloud){
   snowmanGift:L.snowmanGift||C.snowmanGift,
   basics:basicSrc.basics.map(q=>({id:q.id,x:q.x,y:q.y,hidden:!!q.hidden})),
   basicsAt:Math.max(L.basicsAt,C.basicsAt),
-  theme:themeSrc.theme,themeAt:Math.max(L.themeAt,C.themeAt)};
+  theme:themeSrc.theme,themeAt:Math.max(L.themeAt,C.themeAt),
+  ownedThemes:ownedThemes};
  return sanitizeCamp(out);
 }
 function campLayoutForView(){ /* 預覽看預覽佈局＋基本佈置；房間套用選定成員佈置（含其基本佈置）；單機看自己 */
@@ -3919,23 +4061,43 @@ function refreshCampPanel(){
  for(const k of Object.keys(CAMP_BONUS_NAME))if(b[k]>0)
   parts.push(CAMP_BONUS_NAME[k]+" +"+(k==="fireRegen"?b[k].toFixed(2)+"/秒":Math.round(b[k]*100)+"%"));
  bonusEl.textContent=parts.length?("佈置加成："+parts.join("・")):"佈置加成：尚未佈置，買裝飾放上營地就有加成";
- { /* 2.53 主題切換區：三主題預覽卡（大廳佈置面板上方，任一分頁都看得到） */
+ { /* 2.54 主題區：每卡場景縮圖預覽（地面/景物/帳篷/營火）＋價格/鎖/已擁有，
+      未買可全景預覽再決定買；手機三欄、按鈕上下排不擠 */
   const tRow=$("campThemeRow");
   if(tRow){
    tRow.innerHTML="";
    const head2=document.createElement("div");head2.className="campThemeHead";
-   head2.innerHTML="<b>🎨 營地主題</b><small>換主題只換外觀，購買佈置與加成不變<br>房間以房主主題為準・參觀看對方主題，切換後回自己營地生效</small>";
+   head2.innerHTML="<b>🎨 營地主題</b><small>森林免費・其他主題永久擁有，先預覽再買<br>換主題只換外觀，購買佈置與加成不變<br>房間以房主主題為準・參觀看對方主題，切換後回自己營地生效</small>";
    tRow.appendChild(head2);
    const cards=document.createElement("div");cards.className="campThemeCards";
    for(const th of CAMP_THEMES){
-    const sel=myTheme()===th.id;
-    const card=document.createElement("button");
-    card.className="campThemeCard"+(sel?" sel":"");
+    const sel=myTheme()===th.id,owned=themeOwned(th.id),price=themePrice(th.id);
+    const previewing=themePreviewId===th.id,arm=themeBuyArm===th.id;
+    const card=document.createElement("div");
+    card.className="campThemeCard"+(sel?" sel":"")+(owned?"":" locked")+(previewing?" previewing":"");
     card.dataset.campTheme=th.id;
-    card.innerHTML="<canvas width='110' height='64'></canvas><b>"+th.ic+" "+th.name+"</b><small>"+
-     th.desc+"</small><small>"+(sel?"✅ 目前主題":"點我切換")+"</small>";
-    drawThemePreview(card.querySelector("canvas"),th.id);
-    card.addEventListener("click",()=>{audio();setCampTheme(th.id);SFX.click();});
+    const status=previewing?"👁 預覽中・離開還原"
+     :sel?"✅ 目前主題":owned?"✅ 已擁有":"🔒 未擁有・🪙"+price;
+    card.innerHTML=(owned?"":"<span class='themeLockBadge'>🔒</span>")+
+     "<canvas width='110' height='64' data-theme-preview-canvas='"+th.id+"'></canvas><b>"+
+     th.ic+" "+th.name+"</b><small>"+th.desc+"</small><small class='themeStatus'>"+status+"</small>"+
+     "<div class='campThemeBtns'>"+
+     "<button type='button' data-theme-preview='"+th.id+"'>"+
+      (previewing?"👁 預覽中・點我還原":"👁 預覽")+"</button>"+
+     (sel?"<button type='button' disabled>✅ 目前主題</button>"
+      :owned?"<button type='button' data-theme-switch='"+th.id+"'>點我切換</button>"
+      :"<button type='button' class='themeBuyBtn"+(arm?" arm":"")+"' data-theme-buy='"+th.id+"'>"+
+       (arm?"⚠️ 再點確認購買 🪙"+price:"🔒 🪙"+price+" 購買")+"</button>")+
+     "</div>";
+    drawThemePreview(card.querySelector("canvas"),th.id); /* 縮圖未買也完整顯示 */
+    card.addEventListener("click",()=>{audio();
+     if(owned)setCampTheme(th.id);else previewCampTheme(th.id);SFX.click();});
+    card.querySelector("[data-theme-preview]").addEventListener("click",e=>{
+     e.stopPropagation();audio();previewCampTheme(th.id);SFX.click();});
+    const sw=card.querySelector("[data-theme-switch]");
+    if(sw)sw.addEventListener("click",e=>{e.stopPropagation();audio();setCampTheme(th.id);SFX.click();});
+    const buy=card.querySelector("[data-theme-buy]");
+    if(buy)buy.addEventListener("click",e=>{e.stopPropagation();audio();buyCampTheme(th.id);});
     cards.appendChild(card);
    }
    tRow.appendChild(cards);
@@ -4075,6 +4237,164 @@ function drawThemePreview(cv,themeId){ /* 2.53 主題預覽卡小圖：地面/�
   for(let i=0;i<14;i++){const px=(i*37)%W,py=(i*23)%Math.round(H*0.8)+3;
    g.beginPath();g.ellipse(px,py,themeId==="sakura"?3:1.8,themeId==="sakura"?1.7:1.8,i,0,7);g.fill();}
  }catch(e){}
+}
+
+/* ================= 2.54 主題遠處彩蛋 =================
+   每主題一個（定義在 CAMP_THEMES[].egg，未來新主題比照加欄位）：
+   森林小木屋煙囪＋鹿／雪原雪人王＋極光／櫻花鳥居＋鯉魚旗。
+   位置在佈置範圍外（normR>520）、縮小鏡頭才淡入，點了提示＋粒子，
+   不存檔、不給幣、不影響戰力與戰鬥。 */
+let themeEggTapAt=0;
+function drawThemeEgg(g,night,themeId,t){
+ const egg=themeEggDef(themeId||viewTheme());
+ const alpha=themeEggAlpha();
+ if(!egg||alpha<=0.01)return false;
+ const time=isFinite(+t)?+t:0;
+ g.save();
+ g.globalAlpha=alpha*(night?0.97:1);
+ g.translate(egg.x,egg.y);
+ g.fillStyle="rgba(20,30,20,0.22)";
+ g.beginPath();g.ellipse(0,3,64,13,0,0,7);g.fill(); /* 接觸陰影 */
+ if(egg.kind==="cabinDeer"){
+  /* 煙囪暖煙 */
+  for(let i=0;i<3;i++){
+   const ph=(time*0.35+i/3)%1;
+   g.fillStyle="rgba(255,255,255,"+(0.55*(1-ph)).toFixed(3)+")";
+   g.beginPath();g.arc(30+Math.sin(time*1.4+i*2)*5+ph*10,-104-ph*34,6+ph*9,0,7);g.fill();}
+  /* 小木屋 */
+  g.fillStyle="#8a5a34";rr(g,-56,-58,82,58,5);g.fill();
+  g.strokeStyle="rgba(80,50,26,0.65)";g.lineWidth=2;
+  for(let i=1;i<4;i++){g.beginPath();g.moveTo(-54,-58+i*14);g.lineTo(24,-58+i*14);g.stroke();}
+  g.fillStyle="#5d3a22";g.beginPath();
+  g.moveTo(-66,-56);g.lineTo(-15,-94);g.lineTo(36,-56);g.closePath();g.fill();
+  g.fillStyle="#7a4a3a";g.fillRect(20,-100,15,32); /* 煙囪 */
+  g.fillStyle="#ffd98a";rr(g,-44,-44,20,20,3);g.fill(); /* 暖窗 */
+  g.strokeStyle="#5d3a22";g.lineWidth=2;g.strokeRect(-44,-44,20,20);
+  g.beginPath();g.moveTo(-34,-44);g.lineTo(-34,-24);g.moveTo(-44,-34);g.lineTo(-24,-34);g.stroke();
+  g.fillStyle="#4a2f1c";rr(g,-8,-40,22,40,4);g.fill(); /* 門 */
+  g.fillStyle="#ffd98a";g.beginPath();g.arc(9,-20,2.4,0,7);g.fill();
+  /* 鹿（頭輕點） */
+  const bob=Math.sin(time*2)*2.5;
+  g.strokeStyle="#8a5a34";g.lineWidth=4;g.lineCap="round";
+  for(const lx of [44,56,72,82]){g.beginPath();g.moveTo(lx,-24);g.lineTo(lx+(lx<60?-2:2),0);g.stroke();}
+  g.fillStyle="#b07a45";g.beginPath();g.ellipse(64,-34,27,16,-0.08,0,7);g.fill(); /* 身 */
+  g.fillStyle="rgba(255,244,220,0.9)";
+  for(const [sx,sy] of [[52,-40],[66,-30],[76,-42]]){
+   g.beginPath();g.arc(sx,sy,2.6,0,7);g.fill();}
+  g.strokeStyle="#b07a45";g.lineWidth=9;
+  g.beginPath();g.moveTo(84,-42);g.lineTo(96,-62+bob);g.stroke(); /* 脖 */
+  g.fillStyle="#c08a52";g.beginPath();g.ellipse(101,-66+bob,12,8,0.35,0,7);g.fill(); /* 頭 */
+  g.fillStyle="#3a2618";g.beginPath();g.arc(109,-63+bob,2.6,0,7);g.fill();
+  g.beginPath();g.arc(99,-69+bob,2,0,7);g.fill();
+  g.strokeStyle="#e8d8b0";g.lineWidth=2.6; /* 鹿角 */
+  for(const sgn of [-1,1]){
+   g.beginPath();g.moveTo(96,-73+bob);
+   g.quadraticCurveTo(90+sgn*4,-88+bob,84+sgn*8,-96+bob);g.stroke();
+   g.beginPath();g.moveTo(91+sgn*3,-84+bob);g.lineTo(84+sgn*10,-86+bob);g.stroke();}
+  g.fillStyle="#e8d8b0";g.beginPath();g.ellipse(38,-42,6,4,-0.7,0,7);g.fill(); /* 尾 */
+ }else if(egg.kind==="snowKing"){
+  /* 極光（夜晚更亮） */
+  const aurora=[["rgba(80,255,190,",11,-150],["rgba(120,200,255,",8,-132],
+   ["rgba(200,140,255,",6,-116]];
+  g.lineCap="round";
+  aurora.forEach(([col,lw,yy],i)=>{
+   g.strokeStyle=col+((night?0.5:0.34)-i*0.07).toFixed(2)+")";g.lineWidth=lw;
+   g.beginPath();g.moveTo(-86,yy+Math.sin(time*0.8+i)*5);
+   g.quadraticCurveTo(-28,yy-22+Math.sin(time*0.6+i*2)*7,24,yy-4);
+   g.quadraticCurveTo(58,yy+8,88,yy-14+Math.cos(time*0.7+i)*5);g.stroke();});
+  g.fillStyle="rgba(255,255,255,0.92)";
+  g.beginPath();g.ellipse(0,2,66,14,0,0,7);g.fill(); /* 雪丘 */
+  /* 雪人王 */
+  g.fillStyle="#ffffff";
+  g.beginPath();g.arc(0,-30,31,0,7);g.fill();
+  g.beginPath();g.arc(0,-73,22,0,7);g.fill();
+  g.beginPath();g.arc(0,-104,16,0,7);g.fill();
+  g.strokeStyle="rgba(150,190,230,0.8)";g.lineWidth=2;
+  g.beginPath();g.arc(0,-30,31,0.15*Math.PI,0.85*Math.PI);g.stroke();
+  g.fillStyle="#ffd23e"; /* 王冠 */
+  g.beginPath();g.moveTo(-14,-116);g.lineTo(-14,-132);g.lineTo(-6,-122);
+  g.lineTo(0,-136);g.lineTo(7,-122);g.lineTo(14,-132);g.lineTo(14,-116);
+  g.closePath();g.fill();
+  g.fillStyle="#e5484d";g.beginPath();g.arc(0,-121,3,0,7);g.fill();
+  g.fillStyle="#26303c";
+  g.beginPath();g.arc(-6,-107,2.2,0,7);g.fill();
+  g.beginPath();g.arc(6,-107,2.2,0,7);g.fill();
+  g.fillStyle="#f28c28"; /* 胡蘿蔔鼻 */
+  g.beginPath();g.moveTo(0,-103);g.lineTo(17,-100);g.lineTo(0,-97);g.closePath();g.fill();
+  g.strokeStyle="#26303c";g.lineWidth=2;
+  g.beginPath();g.arc(1,-99,7,0.15*Math.PI,0.75*Math.PI);g.stroke(); /* 笑 */
+  g.fillStyle="#d64545";rr(g,-17,-92,34,9,4);g.fill(); /* 圍巾 */
+  rr(g,7,-86,10,24,4);g.fill();
+  g.fillStyle="#26303c";
+  for(const by of [-76,-64]){g.beginPath();g.arc(0,by,2.6,0,7);g.fill();}
+  g.strokeStyle="#6e4525";g.lineWidth=4; /* 樹枝手（右手揮） */
+  g.beginPath();g.moveTo(-20,-74);g.lineTo(-44,-92);g.stroke();
+  const wave=Math.sin(time*3.2)*7;
+  g.beginPath();g.moveTo(20,-74);g.lineTo(42,-96+wave);g.stroke();
+  g.lineWidth=2.4;
+  g.beginPath();g.moveTo(42,-96+wave);g.lineTo(50,-104+wave);g.stroke();
+  g.beginPath();g.moveTo(42,-96+wave);g.lineTo(52,-92+wave);g.stroke();
+ }else if(egg.kind==="toriiKoi"){
+  /* 鳥居 */
+  g.fillStyle="#d6455a";
+  rr(g,-52,-96,15,96,4);g.fill();rr(g,37,-96,15,96,4);g.fill(); /* 柱 */
+  g.fillStyle="#b83247";rr(g,-40,-96,7,96,3);g.fill();rr(g,37,-96,7,96,3);g.fill();
+  g.fillStyle="#e0536b"; /* 上梁（微彎） */
+  g.beginPath();g.moveTo(-70,-108);g.quadraticCurveTo(0,-120,70,-108);
+  g.lineTo(66,-94);g.quadraticCurveTo(0,-104,-66,-94);g.closePath();g.fill();
+  g.fillStyle="#d6455a";rr(g,-56,-80,112,11,4);g.fill(); /* 下梁 */
+  rr(g,-6,-96,12,18,3);g.fill(); /* 中央額束 */
+  g.fillStyle="#ffd98a";g.beginPath();g.arc(0,-87,3.4,0,7);g.fill();
+  /* 鯉魚旗 */
+  const sway=Math.sin(time*3)*4;
+  g.strokeStyle="#7a5a3a";g.lineWidth=4;g.lineCap="round";
+  g.beginPath();g.moveTo(66,0);g.lineTo(66,-124);g.stroke();
+  g.fillStyle="#ffd23e";g.beginPath();g.arc(66,-127,4.5,0,7);g.fill();
+  const koi=(yy,col,len)=>{
+   g.fillStyle=col;g.beginPath();
+   g.moveTo(66,yy);
+   g.quadraticCurveTo(66-len*0.45,yy-9+sway*0.4,66-len,yy+sway);
+   g.quadraticCurveTo(66-len*0.82,yy+4+sway,66-len,yy+10+sway*1.2);
+   g.quadraticCurveTo(66-len*0.45,yy+11+sway*0.4,66,yy+13);
+   g.closePath();g.fill();
+   g.fillStyle="#ffffff";g.beginPath();g.arc(61,yy+4,2.6,0,7);g.fill();
+   g.fillStyle="#26303c";g.beginPath();g.arc(61,yy+4,1.3,0,7);g.fill();};
+  koi(-118,"#ff8fb8",56);koi(-96,"#6ec6ff",44);
+  /* 落櫻 */
+  g.fillStyle="rgba(255,183,213,0.95)";
+  for(let i=0;i<9;i++){
+   const px=-62+((i*29+Math.round(time*14))%124),py=-104+((i*23+Math.round(time*20))%96);
+   g.beginPath();g.ellipse(px,py,4,2.4,i+time,0,7);g.fill();}
+ }else{ /* 未來新主題彩蛋未畫專屬圖：通用驚喜星（仍可點） */
+  g.fillStyle="#ffd23e";g.font="900 54px sans-serif";g.textAlign="center";
+  g.fillText("✨",0,-42);
+ }
+ g.restore();
+ return true;
+}
+function tapThemeEggWorld(wx,wy){ /* 2.54 點彩蛋：提示＋粒子，不存檔不影響戰力 */
+ const egg=themeEggDef(viewTheme());
+ if(!egg||themeEggAlpha()<=0.5)return false; /* 沒縮小看不到就點不到 */
+ const dx=wx-egg.x,dy=wy-(egg.y-46);
+ if((dx*dx)/(egg.r*egg.r)+(dy*dy)/((egg.r*1.02)*(egg.r*1.02))>1)return false;
+ const now=Date.now();
+ if(now-themeEggTapAt<900)return true; /* 連點冷卻：吃掉點擊防雙擊重置鏡頭 */
+ themeEggTapAt=now;
+ toast(egg.msg,4200);
+ try{SFX.click();}catch(e){}
+ try{
+  if(typeof particles!=="undefined"&&Array.isArray(particles)){
+   const cols=themeArt(viewTheme()).burst;
+   for(let i=0;i<26;i++){
+    const a=i/26*Math.PI*2,sp=55+((i*29)%60);
+    particles.push({x:egg.x,y:egg.y-52,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.6-52,
+     t:0,life:0.8+((i*11)%35)/100,color:cols[i%cols.length],
+     size:2.2+((i*7)%18)/10,grav:55});}
+   if(particles.length>160)particles.splice(0,particles.length-160); /* 上限防爆量 */
+  }
+  if(typeof addFloat==="function")addFloat(egg.x,egg.y-118,"✨","#ffd98a",26);
+ }catch(e){}
+ return true;
 }
 function drawCampPreview(cv,id){
  try{
@@ -6089,7 +6409,8 @@ function progressScore(d){
  for(const id of Object.keys(EQ_UNIQUE))
   sc+=Math.min(ecx.uniq[id].n,50)*2+ecx.uniq[id].maxLv*5;
  const camp=sanitizeCamp(d.camp); /* v76 佈置計入進度 */
- sc+=camp.owned.length*60+camp.sets.reduce((s,set)=>s+set.length,0)*30+Math.min(camp.coins,2000)/10;
+ sc+=camp.owned.length*60+camp.sets.reduce((s,set)=>s+set.length,0)*30+Math.min(camp.coins,2000)/10
+  +Math.max(0,camp.ownedThemes.length-1)*100; /* 2.54 已購主題計入進度 */
  return sc;}
 /* 逐項取最高合併：空白/未創角永遠贏不了有進度的，任何一邊都不倒退 */
 function mergeProgressData(local,cloud){
@@ -6221,7 +6542,7 @@ function cloudUploadNow(){
      /* 2.36 合併結果也要套回本機，不能只上傳、本機停在舊進度；
         2.53 只換主題（分數不變）也要套回，否則另一台換的主題這台看不到 */
      if(progressScore(payload)>progressScore(G)
-      ||(payload.camp&&sanitizeTheme(payload.camp.theme)!==myTheme()))maybeApplyMerged(payload,false);}
+      ||campThemeDiffers(payload.camp))maybeApplyMerged(payload,false);}
     return true;});
  }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}return false;})
   .then(r=>{cloudBusy=false;return r;});}
@@ -6241,7 +6562,8 @@ function checkCloudSession(){
    if(res.data._session&&res.data._session!==acct.session){cloudKicked();return true;}
    setCloudSync("ok");
    if(G.created){const merged=mergeProgressData(localSaveData(),res.data);
-    if(progressScore(merged)>progressScore(G))maybeApplyMerged(merged,false);}
+    if(progressScore(merged)>progressScore(G)||campThemeDiffers(merged.camp))
+     maybeApplyMerged(merged,false);}
   }else if(res&&res.status==="bad_password")setCloudSync("fail");
   return false;
  }).catch(()=>{if(cloudAcct===acct){setCloudSync("fail");scheduleCloudRetry();}return false;});}
@@ -6817,6 +7139,7 @@ function beginNight(){
  return true;
 }
 function startNight(){
+ endThemePreview(false); /* 2.54 入夜還原預覽，用存檔主題迎戰 */
  if(typeof visitCamp!=="undefined"&&visitCamp){visitCamp=null;refreshVisitBar();} /* 2.02 入夜回自己營地 */
  placeHeroesAtGuard();
  setCampArrange(false); /* v77 入夜退出佈置模式，戰鬥中不可拖 */
@@ -9940,7 +10263,13 @@ function setupCamZoom(){
   }
   pts.delete(e.pointerId);
   if(pts.size<2)camPinch=null;
+  const panMoved=(camMousePan&&camMousePan.pid===e.pointerId)?camMousePan.moved:0;
   if(camMousePan&&camMousePan.pid===e.pointerId)camMousePan=null;
+  /* 2.54 點遠處彩蛋（單點、沒拖曳、不在佈置模式）：提示＋粒子，吃掉點擊不觸發雙擊重置 */
+  if(!wasPinch&&e.type==="pointerup"&&!campArrange&&!campDrag&&panMoved<=6&&e.target===cvEl){
+   const v0=toView(e),w0=screenToWorldPoint(v0.x,v0.y);
+   if(tapThemeEggWorld(w0.x,w0.y)){camLastTap=null;return;}
+  }
   /* 雙擊/雙點重置鏡頭（單指輕點兩下，不干擾搖桿技能鈕：那些不在 canvas 上） */
   if(!wasPinch&&e.type==="pointerup"&&!campArrange){
    const now=performance.now(),v=toView(e);
@@ -10646,6 +10975,7 @@ function drawWorld(g,w,h){
  drawOuterShade(g,night,vx0,vy0,vx1,vy1,wtheme); /* v89 越外圍漸漸暗 */
  if(night)drawNightFog(g,t,vx0,vy0,vx1,vy1); /* v97 外圍飄散白霧 */
  drawCampDecor(g,night); /* 佈置裝飾（近營火～外圍，疊在基本營地之上） */
+ drawThemeEgg(g,night,wtheme,t); /* 2.54 遠處彩蛋：縮小鏡頭才淡入 */
  /* 單位依 y 排序（火焰一起排） */
  const drawList=[];
  for(const e of enemies){
@@ -10839,6 +11169,7 @@ function drawWorld(g,w,h){
 
 /* ---------- 面板開關 ---------- */
 function closeAllPanels(){
+ endThemePreview(false); /* 2.54 離開面板還原主題預覽（存檔主題不變） */
  equipSelId=null;equipSynthArm=null;synthAllArm=false;junkSalvageArm=null;equipConfirmArm=null; /* 2.28 關面板清選取，重開裝備面板不顯示舊詳情 */
  resetDeleteConfirm();
  resetSurrenderConfirm();
@@ -11223,6 +11554,7 @@ function visitFriend(name){
  if(m&&Array.isArray(m.camp)){f.layout=sanitizeCampLayout(m.camp);f.seenAt=Date.now();}
  if(m)save();
  if(!f.layout){toast("🏕️ 還沒看過 "+name+" 的營地，等他上線一次就能參觀",4200);return false;}
+ endThemePreview(false); /* 2.54 參觀看對方主題，先還原自己預覽 */
  visitCamp={name:name,layout:f.layout,theme:sanitizeTheme(f.theme),gender:sanitizeGender(f.gender),
   cls:CLASS_BY_ID[f.cls]?f.cls:"warrior"}; /* 2.53 參觀看對方主題 */
  startThemeTransition(visitCamp.theme);
@@ -12606,6 +12938,10 @@ window.__game={
  isChristmasSale,campItemPrice,claimChristmasSnowman,
  campDragStart,campDragMove,campDragEnd,sanitizeCampPlaced,campLayoutCopy,
  CAMP_THEMES,THEME_ART,sanitizeTheme,themeDef,themeArt,myTheme,viewTheme,setCampTheme,
+ themePrice,themeOwned,sanitizeOwnedThemes,previewCampTheme,endThemePreview,buyCampTheme,
+ campThemeDiffers,themeEggDef,themeEggAlpha,drawThemeEgg,tapThemeEggWorld,
+ get themePreviewId(){return themePreviewId;},get themeBuyArm(){return themeBuyArm;},
+ get particles(){return particles;},
  startThemeTransition,drawThemePreview,drawSakuraTree,drawThemeAmbient,bgCanvas,drawFlame,drawTent,drawFireBase,drawPine,
  get themeTrans(){return themeTrans;},get bgCacheMap(){return bgCacheMap;},
  get treeSpriteCache(){return treeSpriteCache;},BG_CACHE_MAX,TREE_CACHE_MAX,
