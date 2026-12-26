@@ -360,8 +360,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .codexBar{height:6px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden;margin:3px 4px;}
 .codexBar>i{display:block;height:100%;background:linear-gradient(90deg,#b45309,#ffd23e);border-radius:3px;}
 .codexBadges{font-size:11px;letter-spacing:2px;min-height:15px;}
-.codexBadges span{display:inline-block;padding:2px 3px;border-radius:8px;background:rgba(255,210,62,.28);box-shadow:0 0 8px rgba(255,210,62,.65);}
-.codexBadges .off{opacity:.18;filter:grayscale(1);background:none;box-shadow:none;} /* 2.69 已得到徽章金底發光明顯 */
+.codexBadges .off{opacity:.22;filter:grayscale(1);}
+.codexBadges .got0{filter:brightness(2.6) saturate(1.8);} /* 2.70 第一個🐾已得到亮度同🏆✨，原樣不加底 */
 .codexTitle{font-size:11px;font-weight:900;color:#ffd23e;min-height:14px;}
 .codexTrait{font-size:10.5px;color:var(--mut);line-height:1.35;min-height:28px;}
 .codexPet{font-size:11px;font-weight:900;color:#7dff8a;min-height:15px;overflow-wrap:anywhere;}
@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.69</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.70</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=269; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=270; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2166,7 +2166,7 @@ function refreshCodexPanel(){
   bar.appendChild(fill); cell.appendChild(bar);
   const badges=document.createElement("div"); badges.className="codexBadges";
   badges.innerHTML=CODEX_GOALS.map((g,i)=>
-   '<span class="'+(kills>=g?"":"off")+'">'+["🐾","🏆","✨","🌟","👑"][i]+"</span>").join("");
+   '<span class="'+(kills>=g?(i===0?"got0":""):"off")+'">'+["🐾","🏆","✨","🌟","👑"][i]+"</span>").join("");
   cell.appendChild(badges);
   const title=document.createElement("div"); title.className="codexTitle";
   title.textContent=kills>=10000?(def.name+"傳說"):kills>=5000?(def.name+"剋星"):kills>=500?(def.name+"殺手"):""; cell.appendChild(title);
