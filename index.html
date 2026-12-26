@@ -213,7 +213,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #btnRelight{width:100%;margin-top:12px;padding:15px;border-radius:14px;border:2px solid #ffb84d;cursor:pointer;
   background:linear-gradient(180deg,#d97706,#7c2d12);color:#fff;font-size:19px;font-weight:900;font-family:inherit;}
 #btnRelight small{display:block;font-size:12px;color:#ffd9a0;margin-top:3px;}
-#toast{position:absolute;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);
+#toast{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top)); /* 2.91 提示移到上方不擋面板 */transform:translateX(-50%) translateY(16px);
   z-index:70;background:rgba(12,8,20,.95);border:1.5px solid var(--gold);color:var(--txt);border-radius:12px;
   padding:10px 18px;font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.90</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.91</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=290; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=291; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -3372,7 +3372,7 @@ function refreshEquipPanel(){
     sp.style.color=pct>=1?"#ffd23e":pct>=0.7?"#d8b4ff":pct>=0.4?"#8ecbff":"#e8e8e8"; /* 金=100%完美 */
     sp.style.fontWeight="900";}
   const lb=document.createElement("button");lb.className="eqAffixLock";
-  lb.textContent=aLocked?"🔒":"🔓";
+  lb.textContent=aLocked?"🔒 已鎖":"未鎖"; /* 2.91 鎖頭人性化：一眼分已鎖未鎖 */
   lb.setAttribute("aria-label",aLocked?"解鎖詞條":"上鎖詞條");
   lb.addEventListener("click",()=>{audio();equipToggleAffixLock(it.id,k);});
   ad.appendChild(sp);ad.appendChild(lb);
