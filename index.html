@@ -741,7 +741,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.76</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.77</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1574,7 +1574,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=276; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=277; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2602,7 +2602,7 @@ function sanitizeEquipItem(raw){
   lv:clamp(Math.round(+raw.lv)||1,1,EQ_LV_MAX),affixes:aff,affLocks:affLocks,
   uniq:rar>=4&&EQ_UNIQUE[raw.uniq]&&EQ_UNIQUE[raw.uniq].slot===slot?raw.uniq:null,
   rr:clamp(Math.round(+raw.rr)||0,0,999),
-  eff:slot==="acc"&&EQ_EFF[raw.eff]?raw.eff:(slot==="acc"?"leech":null),
+  eff:(slot==="acc"||slot==="neck"||slot==="ring1"||slot==="ring2")?(EQ_EFF[raw.eff]?raw.eff:"leech"):null,
   wcls:EQ_WEAPON_FLAVOR[raw.wcls]?raw.wcls:"warrior",lock:!!raw.lock,
   modAt:clamp(Math.round(+raw.modAt)||0,0,9999999999999)}; /* 2.49 裝備修改時間戳 */
 }
@@ -2671,7 +2671,7 @@ function equipItemIcon(it){
  if(it.slot==="neck")return "📿";
  if(it.slot==="ring1"||it.slot==="ring2")return "💍";
  if(it.slot==="boots")return "🥾";
- return EQ_EFF[it.eff].ic;
+ return (EQ_EFF[it.eff]||EQ_EFF.leech).ic;
 }
 function eqEmptyBonus(){return {dmg:0,hp:0,def:0,leech:0,crit:0,cdr:0,spd:0,thorn:0,
  critDmg:0,atkSpd:0,petDmg:0,skillDmg:0,fireRegen:0,killHeal:0,drop:0,petExp:0,cozy:0,wRar:-1,setRar:-1,uniq:[],collector:0};}
@@ -2683,7 +2683,7 @@ function equipItemBonus(it){ /* 單件加成：稀有度×強化×裝備等級×
  const mul=Math.pow(1.1,it.plus)*(1+0.03*((it.lv||1)-1))*(it.plus>=5?1.05:1),r=EQ_RAR[it.rar];
  if(it.slot==="weapon"||it.slot==="offhand"){b.dmg=r.dmg*mul*(it.slot==="offhand"?0.6:1);if(it.slot==="weapon")b.wRar=it.rar;}
  else if(it.slot==="armor"||it.slot==="helm"||it.slot==="boots"){b.hp=r.hp*mul*0.7;b.def=r.def*mul*0.7;}
- else{const e=EQ_EFF[it.eff];b[it.eff]=Math.min(e.cap,e.vals[it.rar]*mul);}
+ else{const e=EQ_EFF[it.eff]||EQ_EFF.leech;b[it.eff&&EQ_EFF[it.eff]?it.eff:"leech"]=Math.min(e.cap,e.vals[it.rar]*mul);}
  for(const k of (it.affixes||[]))b[k]+=eqAffixVal(k,it);
  if(it.uniq){ /* 獨特被動部分；主動效果結算時查 uniq 清單 */
   if(it.uniq==="wolfclaw")b.atkSpd+=0.12;
@@ -2817,7 +2817,7 @@ function makeEquipItem(slot,rar,clsId,night){
  return {id:"eq"+(G.equip.seq++)+"_"+Math.random().toString(36).slice(2,8),
   slot:slot,rar:r,plus:0,lv:clamp(Math.round(+night)||1,1,EQ_LV_MAX),
   affixes:rollAffixes(r),uniq:r>=4?rollUnique(slot):null,rr:0,
-  eff:slot==="acc"?effKeys[Math.floor(Math.random()*effKeys.length)]:null,
+  eff:(slot==="acc"||slot==="neck"||slot==="ring1"||slot==="ring2")?effKeys[Math.floor(Math.random()*effKeys.length)]:null,
   wcls:EQ_WEAPON_FLAVOR[clsId]?clsId:(G.classesBy?G.classesBy.c1:"warrior"),lock:false,affLocks:[]};
 }
 let nightGotBlue=false; /* 本晚是否已獲得藍裝以上（保底計數用） */
