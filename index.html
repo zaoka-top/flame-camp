@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.09</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.10</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=309; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=310; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8529,7 +8529,7 @@ function fireRegen(){return 0.04;} /* v33 依火焰血量等比 */
    （+3/被打，約被打 15 次）；該屬性每升一級門檻約 ×1.33（v76 再寬鬆：v69 ×1.36 Lv11 約347次命中降至約277次） */
 function growthNeed(key,value){
  const base=key==="def"?45:48;
- return base+(Math.max(1,value)-1)*20; /* 3.04 等差20 */ /* 2.01 成長再寬鬆 1.33→1.2（Chen定） */
+ return base+(Math.max(1,value)-1)*15; /* 3.10 等差15 */ /* 3.04 等差20 */ /* 2.01 成長再寬鬆 1.33→1.2（Chen定） */
 }
 function addGrowth(hero,key,amount,opts){
  if(!hero||!(amount>0)) return 0;
