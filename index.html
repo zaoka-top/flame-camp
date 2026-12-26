@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.93</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.94</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=293; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=294; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8520,7 +8520,8 @@ function derivedFor(clsId,attrsOverride,key,eqBonus){
   dodge:0,hpRegen:0,mpRegen:0,cdr:eq.cdr,resist:0,
  };
 }
-function fireMax(){return 40;} /* v33 火焰血量40（模擬微調：30時第二輪推不遠） */
+function fireLv(){return (G.fireLvRec&&G.fireLvRec.lv)||1;}
+function fireMax(){return Math.round(40*Math.pow(1.1,fireLv()-1));} /* 2.94 營火等級每級血量x1.1 */ /* v33 火焰血量40（模擬微調：30時第二輪推不遠） */
 function fireRegen(){return 0.04;} /* v33 依火焰血量等比 */
 /* ---------- 累積成長：攻擊命中長攻擊屬性、被打長防禦，進度滿自動 +1 ---------- */
 /* 門檻：攻擊屬性第一級 48 進度（主屬性 +3/命中，約 16 次命中；原定 75 時戰士近戰
@@ -10699,6 +10700,10 @@ function damageFire(raw,src){
  if(phase!=="night") return;
  const dmg=raw*0.7; /* v60 單人只能鎖一隻，營火受傷×0.7，避免沒鎖的怪瞬間滅火 */
  fire.hp-=dmg; fire.hurtFlash=0.4;
+ if(!G.fireLvRec)G.fireLvRec={lv:1,prog:0};
+ G.fireLvRec.prog=(G.fireLvRec.prog||0)+1;
+ const needF=Math.round(30*Math.pow(1.2,G.fireLvRec.lv-1));
+ if(G.fireLvRec.prog>=needF){G.fireLvRec.prog-=needF;G.fireLvRec.lv++;fire.hp=clamp(fire.hp+fireMax()*0.1,0,fireMax());addFloat(fire.x,fire.y-80,"🔥 營火 Lv"+G.fireLvRec.lv,"#ffd23e",20);}
  if(src) src.lastFireHitAt=timeNow;
  addFloat(fire.x,fire.y-56,"🔥 -"+dmg.toFixed(1),"#fb923c",16);
  spawnParticles(fire.x,fire.y-30,"#fb923c",10,170,0.55,4);
