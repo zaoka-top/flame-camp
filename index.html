@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.07</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.08</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -756,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div class="shopRow"><div class="shopIc">🔊</div>
       <div class="shopMain"><b>音效</b><div>遊戲音效開關。</div></div>
       <button class="buyBtn" id="btnSetSound">🔊 開啟中</button></div>
-    <div class="shopRow"><div class="shopIc">🎁</div><div class="shopMain"><b>兌換碼</b><div style="display:flex;gap:6px;margin-top:6px"><input id="redeemInput" placeholder="兌換碼" style="flex:1;min-width:0;border-radius:8px;padding:8px"><button class="buyBtn" id="btnRedeem">兌換</button></div></div></div><div class="shopRow"><div class="shopIc">📳</div>
+    </div><div class="shopRow"><div class="shopIc">📳</div>
       <div class="shopMain"><b>震動</b><div>受擊、首領來襲、掉好裝備時手機震動。</div></div>
       <button class="buyBtn" id="btnSetVibrate">📳 開啟中</button></div>
     <div class="shopRow deleteRow"><div class="shopIc">🆕</div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=307; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=308; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -17551,5 +17551,5 @@ window.__game={
  screenToWorldPoint,setupCamZoom,drawBroadleaf,treeSprite,PERIM_TREES,
 };
 </script>
-<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){var need=Math.round(30*Math.pow(1.2,fireLv()-1));var prog=(G.fireLvRec&&G.fireLvRec.prog)||0;el.innerHTML="<b>🔥 營火 Lv"+fireLv()+"</b>・血量 "+Math.ceil(fire.hp)+"/"+fireMax()+"<br>被打成長進度 "+prog+"/"+need+"・每級血量×1.1";}},800);</script><script>document.getElementById("btnRedeem").addEventListener("click",function(){var v=document.getElementById("redeemInput").value.trim().toLowerCase();if(v!=="zaoka"){alert("兌換碼錯誤");return;}if(localStorage.getItem("fc_test_mode")==="1"){var bak=localStorage.getItem("fc_real_backup");if(bak){localStorage.setItem("flameCampFateV1",bak);}localStorage.removeItem("fc_test_mode");alert("已切回原進度");location.reload();}else{localStorage.setItem("fc_real_backup",localStorage.getItem("flameCampFateV1")||"");localStorage.setItem("fc_test_mode","1");try{G.coins=99999;G.iron=99999;for(var k in G.attrsBy){G.attrsBy[k]={str:30,agi:30,int:30,def:30};}save();}catch(e){}alert("測試模式開啟，資源全開");location.reload();}});</script></body>
+<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){var need=Math.round(30*Math.pow(1.2,fireLv()-1));var prog=(G.fireLvRec&&G.fireLvRec.prog)||0;el.innerHTML="<b>🔥 營火 Lv"+fireLv()+"</b>・血量 "+Math.ceil(fire.hp)+"/"+fireMax()+"<br>被打成長進度 "+prog+"/"+need+"・每級血量×1.1";}},800);</script></body>
 </html>
