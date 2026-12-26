@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.55</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.56</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1053,9 +1053,20 @@ const I18N_ID={
 "戰鬥中不能換主題，回大廳再換":"Tidak bisa ganti tema saat bertarung, kembali ke lobi dulu",
 "連續守夜——守住營火！":"Bertahan malam demi malam——jaga api unggun!","場上怪物累積中，守住營火！":"Monster di lapangan menumpuk, jaga api unggun!",
 "怪物累積中，守住營火！":"Monster menumpuk, jaga api unggun!","和隊友一起守住營火！":"Jaga api unggun bersama tim!",
-"擊敗它，守住營火":"Kalahkan dia, jaga api unggun","守住營火":"jaga api unggun","首領來襲！":"Bos datang!"
+"擊敗它，守住營火":"Kalahkan dia, jaga api unggun","守住營火":"jaga api unggun","首領來襲！":"Bos datang!",
+"營火回復":"Pemulihan api","裝備掉落率":"Peluang drop perlengkapan","技能冷卻減少":"Pengurangan cooldown skill",
+"移動速度":"Kecepatan gerak","暴擊率":"Peluang kritis","純裝飾・不佔佈置格":"Dekorasi saja・tidak memakai slot"
 };
 const I18N_PATTERNS_ID=[
+ [/營火回復 \+([0-9.]+)\/秒/g,"Pemulihan api +$1/detik"],
+ [/裝備掉落率 \+([0-9.]+)%/g,"Peluang drop perlengkapan +$1%"],
+ [/寵物經驗 \+([0-9.]+)%/g,"Pengalaman hewan +$1%"],
+ [/技能冷卻減少 \+([0-9.]+)%/g,"Pengurangan cooldown skill +$1%"],
+ [/移動速度 \+([0-9.]+)%/g,"Kecepatan gerak +$1%"],
+ [/暴擊率 \+([0-9.]+)%/g,"Peluang kritis +$1%"],
+ [/血量 \+([0-9.]+)%/g,"HP +$1%"],
+ [/純裝飾・不佔佈置格/g,"Dekorasi saja・tidak memakai slot"],
+ [/🎄聖誕特價・/g,"🎄Diskon Natal・"],
  [/🌙 第 (\d+) 晚・聖誕雪原/g,"🌙 Malam $1・Dataran Salju Natal"],
  [/🌙 第 (\d+) 晚・櫻花庭園/g,"🌙 Malam $1・Taman Sakura"],
  [/🌙 第 (\d+) 晚・森林/g,"🌙 Malam $1・Hutan"],
@@ -1289,7 +1300,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=255; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=256; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1919,7 +1930,7 @@ function updatePets(dt){
   }
   const dx=gx-p.x,dy=gy-p.y,gd=Math.hypot(dx,dy);
   if(gd>6){
-   const sp=Math.min(185,60+gd*2.2);
+   const sp=Math.min(340,60+gd*3); /* 2.56 主人夜晚同白天速度，寵物跟隨跟得上 */
    p.x+=dx/gd*Math.min(gd,sp*dt); p.y+=dy/gd*Math.min(gd,sp*dt);
    p.moving=true; p.walkPhase+=dt*6;
    if(Math.abs(dx)>4)p.face=dx>=0?1:-1;
@@ -6049,6 +6060,8 @@ function setGender(g){
  refreshCultivatePanel();
  return true;
 }
+const HERO_MOVE_SPEED=300; /* 2.56 白天/夜晚人物移動速度一致（Chen指示） */
+function heroMoveSpeedOf(d){return HERO_MOVE_SPEED*((d&&d.moveSpeed)||73.92)/73.92;} /* 基準300×(1+移速加成)，白天夜晚同公式 */
 function derivedFor(clsId,attrsOverride,key,eqBonus){
  const a=attrsOverride||(key&&G.attrsBy[key])||G.attrsBy[clsId]||freshAttrs();
  /* v33 小數字×1.1成長：普攻傷害只由職業主屬性決定（戰士力量/弓箭手敏捷/法師智力），
@@ -8288,7 +8301,7 @@ function update(dt){
   const gdx=goalX-h.x,gdy=goalY-h.y,gd=Math.hypot(gdx,gdy);
   let desX=0,desY=0;
   if(gd>10){
-   const sp=d.moveSpeed*clamp(gd/70,0.32,1);
+   const sp=heroMoveSpeedOf(d)*clamp(gd/70,0.32,1); /* 2.56 自動回防同白天速度 */
    desX=gdx/gd*sp; desY=gdy/gd*sp;
    /* 2.34 繞火轉向：目標在營火對側時直線會卡在火堆邊（戰士隔火距離112打不到怪），
       靠近營火且目標在對側就加切線分量繞過去，不再隔火僵持。 */
@@ -8306,9 +8319,9 @@ function update(dt){
   }
   /* v29 期望速度封頂在移速內，分離推力不能把人推快過快怪 */
   const dmH=Math.hypot(desX,desY);
-  if(dmH>d.moveSpeed){desX=desX/dmH*d.moveSpeed;desY=desY/dmH*d.moveSpeed;}
+  {const capSp=heroMoveSpeedOf(d);if(dmH>capSp){desX=desX/dmH*capSp;desY=desY/dmH*capSp;}}
   if(hManual){ /* 搖桿/WASD 優先（客人向量由房主套用），普攻仍自動；白天移速大 */
-   const sp=(phase==="day"?300:d.moveSpeed)*Math.min(1,hMm);
+   const sp=heroMoveSpeedOf(d)*Math.min(1,hMm); /* 2.56 夜晚搖桿=白天速度，多人客人向量同速 */
    desX=hIn.x/hMm*sp; desY=hIn.y/hMm*sp;
   }
   if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 弓/法出手硬直站定，搖桿也推不動 */
@@ -13062,7 +13075,7 @@ function mpGuestUpdate(dt){
   h.atkAnim=Math.max(0,h.atkAnim-dt);
   h.cds[0]=Math.max(0,h.cds[0]-dt); h.cds[1]=Math.max(0,h.cds[1]-dt);
   if(h.mpOwner===CHAT_PID&&mm>0.15&&!h.downed&&phase==="night"&&dawnTimer<=0){
-   const sp=heroDerived(h).moveSpeed*Math.min(1,mm);
+   const sp=heroMoveSpeedOf(heroDerived(h))*Math.min(1,mm); /* 2.56 客人預測與房主同速 */
    h.x+=mx/mm*sp*dt; h.y+=my/mm*sp*dt; /* 本地預測，snapshot 位置再校正 */
    const fd=Math.hypot(h.x-fire.x,h.y-fire.y);
    if(fd<46&&fd>0.01){h.x=fire.x+(h.x-fire.x)/fd*46;h.y=fire.y+(h.y-fire.y)/fd*46;}
