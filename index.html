@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.14</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.15</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=314; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=315; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2361,12 +2361,14 @@ function drawPetUnit(g,h,p){
    保底：每晚結算（黎明/失敗/投降）給 1 件；連 3 晚沒藍裝以上，第 4 晚結算必藍以上。
    強化必定成功、上限 +10，每級該裝備加成 ×1.1（乘算），效果受上限封頂。 */
 const EQ_RAR=[
- {name:"白色",color:"#e8e8e8",dmg:0.05,hp:0.04,def:0.03,iron:1},
- {name:"綠色",color:"#57c96b",dmg:0.10,hp:0.08,def:0.06,iron:3},
- {name:"藍色",color:"#4da3ff",dmg:0.18,hp:0.14,def:0.10,iron:8},
- {name:"紫色",color:"#b07fe8",dmg:0.28,hp:0.22,def:0.16,iron:20},
- {name:"金色",color:"#ffd23e",dmg:0.45,hp:0.35,def:0.25,iron:50},
- {name:"紅色",color:"#ff4d4d",dmg:0.65,hp:0.50,def:0.36,iron:120}]; /* 2.13 紅裝 */
+ {name:"普通",color:"#e8e8e8",dmg:0.05,hp:0.04,def:0.03,iron:1},
+ {name:"魔法",color:"#57c96b",dmg:0.10,hp:0.08,def:0.06,iron:3},
+ {name:"稀有",color:"#4da3ff",dmg:0.18,hp:0.14,def:0.10,iron:8},
+ {name:"史詩",color:"#b07fe8",dmg:0.28,hp:0.22,def:0.16,iron:20},
+ {name:"傳奇",color:"#ff8a3d",dmg:0.45,hp:0.35,def:0.25,iron:50},
+ {name:"神話",color:"#ff4d4d",dmg:0.65,hp:0.50,def:0.36,iron:120},
+ {name:"遠古",color:"#2ee6d6",dmg:0.90,hp:0.70,def:0.50,iron:300},
+ {name:"不朽",color:"#ff6ee7",dmg:1.25,hp:0.95,def:0.68,iron:800}]; /* 3.15 八品質 */
 const EQ_SLOTS=["weapon","armor","acc"];
 const EQ_SLOT_NAME={weapon:"武器",armor:"防具",acc:"飾品"};
 const EQ_WEAPON_FLAVOR={warrior:{ic:"🗡️",name:"劍"},archer:{ic:"🏹",name:"弓"},mage:{ic:"🪄",name:"杖"}};
@@ -2798,7 +2800,7 @@ function rollEquipSlot(){ /* 2.46 完全隨機部位 */
 }
 function rollEquipRarity(night,elite,boss,minRar){
  const n=Math.max(1,Math.round(+night)||1);
- let w=[55,30,11,3.2,0.8,0.12];
+ let w=[30,25,20,13,7,3,1.5,0.5]; /* 3.15 八品質 */
  const boost=(1+Math.min(n,30)*0.05)*(elite?2.6:1)*(boss?4:1);
  w[2]*=boost;w[3]*=boost*1.15;w[4]*=boost*1.3;w[5]*=boost*1.5;
  if(n<8&&!elite&&!boss)w[4]=0; /* 金裝第8晚後或精英/Boss才出 */
@@ -2882,7 +2884,7 @@ function spawnGroundDrop(it,x,y){
 }
 function rollMonsterDrop(e,ownerHero){ /* 房主/單機判定掉落；客人掉落通知本人 */
  const night=e.night||G.night;
- const chance=(e.boss?0.30:(e.elite?0.15:0.03)) /* 2.13 Chen 定：普通3% 精英15% 首領30% */*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0)); /* v76 佈置掉落率 */
+ const chance=(e.boss?0.60:(e.elite?0.25:0.08)) /* 2.13 Chen 定：普通3% 精英15% 首領30% */*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0)); /* v76 佈置掉落率 */
  if(Math.random()>=chance)return null;
  const slot=rollEquipSlot(); /* 2.46 部位完全隨機 */
  const rar=rollEquipRarity(night,e.elite,e.boss,0);
