@@ -561,6 +561,54 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
  #campPreviewBar .campPreviewSet{padding:6px 8px;}}
 @media(max-width:560px){.campGridInner{grid-template-columns:repeat(3,1fr);gap:6px;}
  .campSpots{grid-template-columns:repeat(3,1fr);gap:6px;}.campCell b{font-size:12px;}}
+
+/* 2.51 上排小字標籤＋創角職業卡＋一鍵穿最強＋黎明選擇 */
+.iconBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;padding:3px 1px;height:auto;min-height:42px;}
+.iconBtn small{font-size:9px;font-weight:800;color:var(--gold2);margin-top:2px;white-space:nowrap;max-width:100%;overflow:hidden;}
+#btnTopScale{flex-direction:column;line-height:1;}
+@media(max-width:560px){.iconBtn{min-height:40px;}}
+@media(max-width:400px){.iconBtn{min-height:38px;}.iconBtn small{font-size:8.5px;}}
+@media(max-width:340px){.iconBtn{min-height:36px;}.iconBtn small{font-size:8px;}}
+#createGenderBtns{display:flex;gap:8px;justify-content:center;margin:12px 0 8px;}
+.createGenderBtn{flex:1;padding:10px;border-radius:12px;border:2px solid rgba(232,182,76,.6);
+ background:rgba(0,0,0,.4);color:var(--txt);font-size:15px;font-weight:900;font-family:inherit;cursor:pointer;}
+.createGenderBtn.sel{border-color:#7dff8a;background:rgba(47,120,70,.45);color:#eaffea;}
+#createClsCards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px;}
+.createClsCard{padding:10px 6px;border-radius:14px;border:2px solid rgba(232,182,76,.55);
+ background:rgba(0,0,0,.4);color:var(--txt);font-family:inherit;cursor:pointer;text-align:center;}
+.createClsCard .ccIc{font-size:26px;line-height:1.1;}
+.createClsCard .ccName{font-weight:900;font-size:16px;margin:2px 0;}
+.createClsCard .ccRole{font-size:11px;color:var(--gold2);font-weight:800;line-height:1.35;min-height:30px;}
+.createClsCard .ccDesc{font-size:10.5px;color:var(--mut);line-height:1.4;margin-top:3px;}
+.createClsCard.sel{border-color:#7dff8a;background:rgba(47,120,70,.4);box-shadow:0 0 0 2px rgba(125,255,138,.35);}
+@media(max-width:400px){#createOverlay{padding:8px;}.createCard{padding:13px 12px;max-height:97dvh;}
+ .createCard h1{font-size:23px;}.createCard .tag{margin:5px 0 9px;line-height:1.45;}
+ #deletedNote{margin-bottom:8px;padding:7px 9px;font-size:12px;}
+ #nameInput{padding:10px;font-size:16px;}
+ #createGenderBtns{gap:6px;margin:8px 0 6px;}.createGenderBtn{padding:8px 4px;font-size:14px;}
+ #createClsCards{gap:5px;margin:6px 0 2px;}.createClsCard{padding:6px 3px;}
+ .createClsCard .ccIc{font-size:20px;}.createClsCard .ccName{font-size:14px;margin:1px 0;}
+ .createClsCard .ccRole{font-size:10px;min-height:0;line-height:1.3;}
+ .createClsCard .ccDesc{font-size:10px;line-height:1.3;margin-top:2px;}
+ #btnStart{position:sticky;bottom:0;z-index:2;margin-top:10px;padding:12px 8px;font-size:17px;
+  box-shadow:0 -8px 18px rgba(0,0,0,.55);}}
+#equipBestRow{margin:8px 0;}
+#btnEquipBest{width:100%;padding:11px;border-radius:12px;border:2px solid #7dff8a;cursor:pointer;
+ background:linear-gradient(180deg,rgba(47,120,70,.9),rgba(20,60,35,.9));color:#eaffea;
+ font-size:15px;font-weight:900;font-family:inherit;}
+#btnEquipBest:disabled{opacity:.45;cursor:default;}
+.eqConfirm{border-color:#ff8a7a!important;color:#ffb0a0!important;background:rgba(120,30,20,.55)!important;}
+#dawnBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));
+ z-index:26;display:none;width:min(94vw,520px);background:var(--panel);border:2px solid var(--gold);
+ border-radius:16px;padding:12px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.65);}
+#dawnBar.show{display:block;}
+#dawnTitle{font-weight:900;color:var(--gold2);margin-bottom:9px;font-size:15px;line-height:1.45;}
+#dawnBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#dawnBtns button{padding:12px 8px;border-radius:12px;border:2px solid var(--gold);cursor:pointer;
+ color:#fff;font-size:16px;font-weight:900;font-family:inherit;}
+#dawnBtns small{display:block;font-size:11px;font-weight:700;opacity:.88;margin-top:3px;line-height:1.35;}
+#btnDawnContinue{background:linear-gradient(180deg,#d97706,#7c2d12);}
+#btnDawnRest{background:linear-gradient(180deg,rgba(52,38,76,.95),rgba(24,16,38,.95));}
 </style>
 </head>
 <body>
@@ -571,11 +619,11 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <div id="whoLine" title="點我看紀錄"><span id="charName">勇者</span><span id="charBest" style="display:none"></span></div>
     </div>
     <div id="resBox">
-      <button class="iconBtn" id="btnCamp" title="營地佈置">🏕️</button>
-      <button class="iconBtn" id="btnEquip" title="裝備背包">🎒</button>
-      <button class="iconBtn" id="btnCodex" title="怪物圖鑑">📖</button>
-      <button class="iconBtn" id="btnChat" title="聊天大廳">💬<span id="chatBadge"></span></button>
-      <button class="iconBtn" id="btnInfo" title="玩法說明">❓</button>
+      <button class="iconBtn" id="btnCamp" title="營地佈置">🏕️<small>營地</small></button>
+      <button class="iconBtn" id="btnEquip" title="裝備背包">🎒<small>背包</small></button>
+      <button class="iconBtn" id="btnCodex" title="怪物圖鑑">📖<small>圖鑑</small></button>
+      <button class="iconBtn" id="btnChat" title="聊天大廳">💬<small>聊天</small><span id="chatBadge"></span></button>
+      <button class="iconBtn" id="btnInfo" title="玩法說明">❓<small>說明</small></button>
       <button class="iconBtn" id="btnTopScale" title="上排選項收合/展開"></button>
     </div>
   </div>
@@ -631,7 +679,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.50</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.51</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -765,6 +813,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div class="sub">打怪掉裝備（普通 3%・精英 15%・首領 30%）・連 3 晚沒藍裝以上，第 4 晚結算保底藍裝以上・裝備靠打，多餘的分解換鐵片</div>
     <div id="equipHead"><span id="equipIron">🔩 鐵片 0</span><span id="equipPower">⚡ 戰力 0</span><span id="equipBagCount">🎒 背包 0/40</span>
       <button class="roomBtn" id="btnSalvageAll">🧹 一鍵分解雜物</button></div>
+    <div id="equipBestRow"><button id="btnEquipBest" type="button">✨ 一鍵穿最強</button></div>
     <div id="equipJunkConfirm" style="display:none"></div>
     <div id="equipSetLine"></div>
     <div id="equipIronLog" style="font-size:11px;opacity:.75"></div>
@@ -808,22 +857,36 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <button id="btnRelight">🔥 重新點燃營火<small>從第 1 晚重來・屬性與成長進度全保留・火焰與角色全滿</small></button>
   </div></div>
 
+  <div class="panelWrap" id="cloudGuideWrap"><div class="panel" id="cloudGuideCard">
+    <button class="closeX" data-close="cloudGuideWrap">✕</button>
+    <h2>☁️ 把進度存到雲端</h2>
+    <div class="sub">第一次守夜結束了！現在進度只存在這台裝置，換手機、換瀏覽器或清掉資料就可能不見。建立雲端帳號後，進度會自動儲存，換裝置登入就能接著玩。</div>
+    <div class="pauseBtns">
+      <button class="pBtn" id="btnCloudGuideCreate">☁️ 建立雲端帳號<small>免費・之後自動儲存</small></button>
+      <button class="pBtn" id="btnCloudGuideLater">稍後再說<small>之後在「❓ 說明」裡也能建立</small></button>
+    </div>
+  </div></div>
+
   <div id="createOverlay"><div class="createCard">
     <h1>🔥 火焰營地</h1>
     <div style="font-size:15px;font-weight:900;color:#fff;letter-spacing:3px;margin-top:2px;">命 運 栽 培</div>
     <div class="tag">選職業，守住營火。<br>連續守夜直到失敗，屬性靠戰鬥成長。</div>
     <div id="deletedNote">✅ 已刪檔：屬性全 1、成長進度全 0、職業回預設戰士</div>
     <input id="nameInput" maxlength="10" placeholder="輸入角色名字" autocomplete="off">
-    <div class="startAttrs">
-      <span>⚔️ 戰士</span><span>🏹 弓箭手</span><span>🔮 法師</span>
-    </div>
-    <div class="startAttrs">
-      <span>💪 力量</span><span>🌀 敏捷</span><span>🔮 智力</span><span>🛡️ 防禦</span>
-    </div>
+    <div id="createGenderBtns"></div>
+    <div style="font-size:13px;font-weight:900;color:var(--gold2);">選一個職業開始</div>
+    <div id="createClsCards"></div>
     <button id="btnStart">點燃營火，開始守夜</button>
     <div class="tag" style="margin:10px 0 0;font-size:12px;">左下搖桿走位・普攻自動・右下放技能</div></div>
   </div></div>
 
+  <div id="dawnBar">
+    <div id="dawnTitle">🌅 黎明</div>
+    <div id="dawnBtns">
+      <button id="btnDawnContinue" type="button"><span id="dawnContinueTxt">🌅 繼續下一晚</span><small id="dawnCountTxt">不選就自動繼續</small></button>
+      <button id="btnDawnRest" type="button">🏠 回大廳休息<small>結束本輪・回第 1 晚，獎勵與成長保留</small></button>
+    </div>
+  </div>
   <div id="banner"><div class="bT"></div><div class="bS"></div></div>
   <div id="toast"></div>
   <div id="errBox"></div>
@@ -833,7 +896,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 /* ================= 語言選擇（2.09：繁體中文／Bahasa Indonesia） =================
    字典翻譯介面文字；玩家名字與聊天內容不翻。切換語言重新載入套用。 */
 const I18N_ID={
-"火焰營地":"Perkemahan Api","命 運 栽 培":"Takdir Terpelihara",
+"火焰營地":"Perkemahan Api","已刪檔：屬性全 1、成長進度全 0、職業回預設戰士":"Simpanan dihapus: semua atribut 1, progres pertumbuhan 0, kelas kembali ke Prajurit","命 運 栽 培":"Takdir Terpelihara",
 "選職業，守住營火。":"Pilih kelas, jaga api unggun.",
 "連續守夜直到失敗，屬性靠戰鬥成長。":"Bertahan malam demi malam sampai gagal; atribut tumbuh lewat bertarung.",
 "輸入角色名字":"Masukkan nama karakter","點燃營火，開始守夜":"Nyalakan api, mulai berjaga",
@@ -858,7 +921,7 @@ const I18N_ID={
 "立即同步":"Sinkron sekarang","重試同步":"Coba sinkron lagi","重新登入同步":"Login & sinkron lagi","同步中…":"Menyinkronkan…","已同步":"Tersinkron","同步失敗・點此重試":"Sinkron gagal・ketuk coba lagi","帳號已在其他裝置登入":"Akun login di perangkat lain","這台進度未同步":"Progres perangkat ini belum tersinkron","已登入":"Sudah login","進度自動儲存":"progres tersimpan otomatis",
 "刪除存檔・重新創角":"Hapus simpanan・karakter baru",
 "只刪這台裝置並解除登入，雲端進度保留。點兩次確認。":"Hanya hapus di perangkat ini dan logout; progres awan tetap. Ketuk dua kali.",
-"刪除存檔":"Hapus simpanan","語言":"Bahasa",
+"刪除存檔":"Hapus simpanan","⚠️ 再點一次確認刪除":"⚠️ Ketuk lagi: konfirmasi hapus","再點一次確認刪除":"Ketuk lagi: konfirmasi hapus","語言":"Bahasa",
 "連線中…":"Menghubungkan…","大廳聊天":"Obrolan lobi","房間聊天":"Obrolan ruangan",
 "只顯示上線後收到的訊息":"Hanya pesan setelah online","輸入訊息…":"Ketik pesan…","送出":"Kirim",
 "好友":"Teman","輸入好友名稱":"Nama teman","加好友":"Tambah teman","私密":"Pesan pribadi",
@@ -897,9 +960,36 @@ const I18N_ID={
 "出戰中（點我休息）":"Bertarung (ketuk: istirahat)","空格・點寵物出戰":"Kosong・ketuk hewan",
 "解鎖第一隻寵物":"Buka hewan pertama","已解鎖":"Terbuka",
 "新版本":"Versi baru","點我更新":"Ketuk untuk update","稍後":"Nanti",
-"營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan"
+"營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan","背包":"Tas","圖鑑":"Buku","聊天":"Chat","說明":"Info","收合":"Tutup","展開":"Buka","近戰坦克・守在營火圈前排":"Tank jarak dekat・barisan depan api","遠程射手":"Penembak jarak jauh","遠程法術":"Sihir jarak jauh","近戰大劍揮砍":"Tebasan pedang besar","遠程射箭（射程最遠）":"Panah jarak jauh (terjauh)","遠程法術彈":"Bola sihir jarak jauh","傷害由力量決定（每級×1.1）":"Damage dari Kekuatan (×1,1/level)","傷害由敏捷決定（每級×1.1）":"Damage dari Kelincahan (×1,1/level)","傷害由智力決定（每級×1.1）":"Damage dari Kecerdasan (×1,1/level)","選一個職業開始":"Pilih kelas untuk mulai","一鍵穿最強":"Pakai terkuat","回大廳休息":"Istirahat di lobi","繼續下一晚":"Lanjut malam berikut","建立雲端帳號":"Buat akun awan","稍後再說":"Nanti saja","把進度存到雲端":"Simpan progres ke awan","第一次守夜結束了！現在進度只存在這台裝置，換手機、換瀏覽器或清掉資料就可能不見。建立雲端帳號後，進度會自動儲存，換裝置登入就能接著玩。":"Jaga malam pertama selesai! Progres hanya di perangkat ini; ganti HP/browser atau hapus data bisa hilang. Buat akun awan agar tersimpan otomatis dan bisa lanjut di perangkat lain.","免費・之後自動儲存":"Gratis・tersimpan otomatis","之後在「❓ 說明」裡也能建立":"Nanti bisa dibuat di Info","不選就自動繼續":"Otomatis lanjut jika tidak memilih","結束本輪，獎勵與成長保留・從第 1 晚重新守夜":"Putaran selesai, hadiah & pertumbuhan tetap・mulai lagi malam 1","✅ 就選戰士・點燃營火，開始守夜":"✅ Pilih Prajurit・nyalakan api, mulai berjaga","✅ 就選弓箭手・點燃營火，開始守夜":"✅ Pilih Pemanah・nyalakan api, mulai berjaga","✅ 就選法師・點燃營火，開始守夜":"✅ Pilih Penyihir・nyalakan api, mulai berjaga"
 };
 const I18N_PATTERNS_ID=[
+ [/還沒分解：再點一次「確認分解」才會拆掉/g,"Belum dibongkar: ketuk lagi \u201cKonfirmasi bongkar\u201d untuk membongkar"],
+ [/還沒重洗：再點一次「確認重洗」詞條才會換掉/g,"Belum diacak: ketuk lagi \u201cKonfirmasi acak ulang\u201d untuk mengganti sifat"],
+ [/還沒刪除：按鈕已變紅，再點一次才會刪檔（不限時）/g,"Belum dihapus: tombol memerah, ketuk lagi untuk menghapus simpanan (tanpa batas waktu)"],
+ [/已刪檔：屬性全 1、成長進度歸零、職業回預設戰士，重新開始/g,"Simpanan dihapus: semua atribut 1, progres pertumbuhan nol, kelas kembali ke Prajurit, mulai lagi"],
+ [/已重置為新角色：屬性全 1、成長進度歸零、職業回預設（瀏覽器存檔清除驗證未通過，創角時會覆寫）/g,"Diatur ulang sebagai karakter baru: semua atribut 1, progres pertumbuhan nol, kelas bawaan (penghapusan simpanan browser belum terverifikasi; akan ditimpa saat membuat karakter)"],
+ [/新角色：屬性全 1、成長進度全 0/g,"Karakter baru: semua atribut 1, progres pertumbuhan 0"],
+ [/營火點燃/g,"Api unggun menyala"],
+ [/血量回復10%後直接接第 (\d+) 晚，新怪物：/g,"HP pulih 10%, langsung lanjut malam $1, monster baru: "],
+ [/血量回復10%・6秒後自動接第 (\d+) 晚，新怪物：/g,"HP pulih 10%・otomatis lanjut malam $1 dalam 6 detik, monster baru: "],
+ [/血量回復10%，直接接下一晚/g,"HP pulih 10%, langsung lanjut malam berikut"],
+ [/新怪物：/g,"Monster baru: "],
+ [/一鍵穿最強（戰力 (\d+)→(\d+)）/g,"Pakai terkuat (kekuatan tempur $1→$2)"],
+ [/已穿最強組合，戰力 (\d+)→(\d+)/g,"Kombinasi terkuat dipakai, kekuatan $1→$2"],
+ [/已是最強組合，戰力 (\d+)/g,"Sudah kombinasi terkuat, kekuatan $1"],
+ [/戰力不變，已是最強組合/g,"Kekuatan tetap, sudah terkuat"],
+ [/繼續第 (\d+) 晚/g,"Lanjut malam $1"],
+ [/黎明・守住第 (\d+) 晚/g,"Fajar・bertahan malam $1"],
+ [/血量回復10%・(\d+)秒後自動接第 (\d+) 晚/g,"HP pulih 10%・otomatis lanjut malam $2 dalam $1 detik"],
+ [/，血量回復10%，可選繼續或回大廳休息/g,", HP pulih 10%, pilih lanjut atau istirahat di lobi"],
+ [/血量回復10%，可選繼續或回大廳休息/g,"HP pulih 10%, pilih lanjut atau istirahat di lobi"],
+ [/不選就自動繼續（剩 (\d+) 秒）/g,"Otomatis lanjut ($1 detik)"],
+ [/再點一次確認重洗 🔩(\d+)/g,"Ketuk lagi: acak ulang 🔩$1"],
+ [/再點一次確認分解/g,"Ketuk lagi: konfirmasi bongkar"],
+ [/結束本輪・回第 1 晚，獎勵與成長保留/g,"Akhiri putaran・kembali malam 1, hadiah & pertumbuhan tetap"],
+ [/戰士出發，入夜後連續守夜直到失敗/g,"Prajurit berangkat, bertahan malam demi malam sampai gagal"],
+ [/弓箭手出發，入夜後連續守夜直到失敗/g,"Pemanah berangkat, bertahan malam demi malam sampai gagal"],
+ [/法師出發，入夜後連續守夜直到失敗/g,"Penyihir berangkat, bertahan malam demi malam sampai gagal"],
  [/最高 第 (\d+) 晚/g,"Terbaik: Malam $1"],
  [/第 (\d+) 晚/g,"Malam $1"],
  [/連續守夜・/g,"Bertahan terus・"],
@@ -954,6 +1044,7 @@ const I18N_PATTERNS_ID=[
  [/寵物等級上限 Lv(\d+)（最高屬性）/g,"Batas level hewan Lv$1 (atribut tertinggi)"],
  [/保底裝備/g,"Perlengkapan jaminan"]
 ];
+const I18N_KEYS_SORTED=Object.keys(I18N_ID).filter(k=>/[\u4e00-\u9fff]/.test(k)).sort((a,b)=>b.length-a.length);
 let LANG="zh";
 try{
  const saved=localStorage.getItem("flameLang");
@@ -973,6 +1064,8 @@ function i18nText(t){
   if(re.test(out)){out=out.replace(re,rep);changed=true;}
   re.lastIndex=0;
  }
+ if(changed&&/[\u4e00-\u9fff]/.test(out)){ /* 翻譯員工：pattern後掃殘留中文（怪物名等字典詞） */
+  for(const k of I18N_KEYS_SORTED)if(out.includes(k))out=out.split(k).join(I18N_ID[k]);}
  /* 含表情符號前綴的標籤：去掉前綴比對 */
  if(!changed){
   const m=trimmed.match(/^([^\u4e00-\u9fffA-Za-z0-9]+)\s*(.+)$/);
@@ -1044,7 +1137,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=250; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=251; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2144,8 +2237,10 @@ function sanitizeEquipBonus(raw){ /* 多人 profile 加成摘要（防作弊封�
    b.uniq.push({id:u.id,pow:clamp(+u.pow||1,1,1.3)});
  return b;
 }
-function equipPower(wornOverride,fast){ /* 簡單戰力：屬性換算＋裝備加成，只在面板顯示；2.42 可模擬換裝 */
- const a=G.attrsBy.c1,main=Math.max(a.str,a.agi,a.int);
+function equipPower(wornOverride,fast){ /* 簡單戰力：屬性換算＋裝備加成，只在面板顯示；2.42 可模擬換裝
+ 2.51 戰力信任：主屬性用當前職業（戰士力量/弓箭手敏捷/法師智力），換職業如實反映實際傷害；
+ ▲▼預測與最強組合都走這裡自動同步。寵物等級上限仍綁四屬性最高（petLevelCap 不動）。 */
+ const a=G.attrsBy.c1,main=a[MAIN_ATTR[(G.classesBy&&G.classesBy.c1)||"warrior"]||"str"]||1;
  const b=myEquipBonus(wornOverride,fast);
  return Math.round((Math.pow(1.1,main-1)*100+Math.pow(1.1,a.def-1)*40+a.def*6)
   *(1+b.dmg)*(1+b.hp*0.6+b.def*0.4)+b.crit*120+b.leech*150+b.cdr*80
@@ -2385,6 +2480,7 @@ function equipReroll(id){ /* 花鐵片重洗全部詞條，必定換新不重複
  return true;
 }
 let equipSelId=null;
+let equipConfirmArm=null; /* 2.51 單件分解/重洗二次確認 {kind,id}，換選裝備重置 */
 function findEquipItem(id){
  ensureEquip();
  for(const slot of EQ_SLOTS)if(G.equip.worn[slot]&&G.equip.worn[slot].id===id)
@@ -2392,7 +2488,7 @@ function findEquipItem(id){
  const it=G.equip.bag.find(x=>x.id===id);
  return it?{item:it,where:"bag"}:null;
 }
-function equipWear(id){
+function equipWear(id){equipConfirmArm=null;
  if(phase!=="day"){toast("🌙 戰鬥中不能換裝，回大廳再換",2600);return false;}
  ensureEquip();
  const f=findEquipItem(id); if(!f||f.where!=="bag")return false;
@@ -2406,7 +2502,7 @@ function equipWear(id){
  SFX.click(); save(); refreshEquipPanel(); refreshCultivatePanel();
  return true;
 }
-function equipUnequip(slot){
+function equipUnequip(slot){equipConfirmArm=null;
  if(phase!=="day"){toast("🌙 戰鬥中不能換裝，回大廳再換",2600);return false;}
  ensureEquip();
  const it=G.equip.worn[slot]; if(!it)return false;
@@ -2417,7 +2513,7 @@ function equipUnequip(slot){
  SFX.click(); save(); refreshEquipPanel(); refreshCultivatePanel();
  return true;
 }
-function equipToggleLock(id){ /* 2.40 裝備上鎖/解鎖：上鎖不被分解，穿上/強化/重洗不受影響 */
+function equipToggleLock(id){equipConfirmArm=null; /* 2.40 裝備上鎖/解鎖：上鎖不被分解，穿上/強化/重洗不受影響 */
  ensureEquip();
  const f=findEquipItem(id); if(!f)return false;
  f.item.lock=!f.item.lock; f.item.modAt=Date.now(); /* 2.49 上鎖/解鎖蓋戳，解鎖不被舊存檔蓋回 */
@@ -2426,7 +2522,7 @@ function equipToggleLock(id){ /* 2.40 裝備上鎖/解鎖：上鎖不被分解�
  SFX.click(); save(); refreshEquipPanel();
  return f.item.lock;
 }
-function equipToggleAffixLock(id,key){ /* 2.41 詞條單獨上鎖/解鎖，與裝備上鎖互不影響 */
+function equipToggleAffixLock(id,key){equipConfirmArm=null; /* 2.41 詞條單獨上鎖/解鎖，與裝備上鎖互不影響 */
  ensureEquip();
  const f=findEquipItem(id); if(!f||!(f.item.affixes||[]).includes(key))return false;
  if(!Array.isArray(f.item.affLocks))f.item.affLocks=[];
@@ -2453,6 +2549,16 @@ function equipSalvage(id){
  SFX.click(); save(); refreshEquipPanel();
  return true;
 }
+function equipSalvageConfirm(id){ /* 2.51 第一次按變確認狀態，第二次才分解 */
+ if(!equipConfirmArm||equipConfirmArm.kind!=="salvage"||equipConfirmArm.id!==id){
+  equipConfirmArm={kind:"salvage",id:id};refreshEquipPanel();
+  toast("⚠️ 還沒分解：再點一次「確認分解」才會拆掉",3200);return false;}
+ equipConfirmArm=null;return equipSalvage(id);}
+function equipRerollConfirm(id){ /* 2.51 第一次按變確認狀態，第二次才重洗（詞條會換掉） */
+ if(!equipConfirmArm||equipConfirmArm.kind!=="reroll"||equipConfirmArm.id!==id){
+  equipConfirmArm={kind:"reroll",id:id};refreshEquipPanel();
+  toast("⚠️ 還沒重洗：再點一次「確認重洗」詞條才會換掉",3200);return false;}
+ equipConfirmArm=null;return equipReroll(id);}
 let synthAllArm=false;
 function synthAllPlan(){ /* 模擬一鍵合成次數（不動真背包）：低階先合、連鎖往上 */
  const cnt={};
@@ -2526,6 +2632,28 @@ function equipBestCombo(){ /* 2.43 三部位加總戰力最強組合：背包+�
  }
  return best;
 }
+function equipWearBest(){ /* 2.51 一鍵穿最強：既有最強組合邏輯一鍵穿上（上鎖可穿，鎖只防分解） */
+ if(phase!=="day"){toast("🌙 戰鬥中不能換裝，回大廳再換",2600);return false;}
+ ensureEquip();equipConfirmArm=null;
+ const best=equipBestCombo(),cur=equipPower(); /* 先算最強（圖鑑點亮）再算當前，X與面板一致 */
+ const wornIds=EQ_SLOTS.map(sl=>G.equip.worn[sl]?G.equip.worn[sl].id:null);
+ const bestIds=EQ_SLOTS.map(sl=>{const it=best.items.find(x=>x.slot===sl);return it?it.id:null;});
+ if(best.power<=cur||wornIds.every((id,i)=>id===bestIds[i])){
+  toast("✨ 已是最強組合，戰力 "+cur+"（戰力不變）",3200);refreshEquipPanel();return false;}
+ const pool=[];for(const sl of EQ_SLOTS)if(G.equip.worn[sl])pool.push(G.equip.worn[sl]);
+ for(const it of G.equip.bag)pool.push(it);
+ const bestIdSet=new Set(best.items.map(it=>it.id));
+ const newWorn={weapon:null,armor:null,acc:null};
+ for(const it of best.items)newWorn[it.slot]=it;
+ G.equip.worn=newWorn;
+ G.equip.bag=pool.filter(it=>!bestIdSet.has(it.id));
+ G.equip.wornAt=Math.max(Date.now(),(G.equip.wornAt||0)+1); /* 穿戴時間戳更新，合併以這次安排為準 */
+ heroes[0].wRar=newWorn.weapon?newWorn.weapon.rar:-1;
+ clampHeroStats(heroes[0]);
+ const after=equipPower();
+ toast("✨ 已穿最強組合，戰力 "+cur+"→"+after,3400);
+ SFX.fanfare();save();refreshEquipPanel();refreshCultivatePanel();
+ return true;}
 function equipJunkPlan(){ /* 2.44 保留：穿戴中＋上鎖＋最強組合＋每部位等級最高（未來種子）；其餘背包＝雜物 */
  ensureEquip();
  const best=equipBestCombo();
@@ -2580,7 +2708,7 @@ function equipSalvageJunkConfirm(){ /* 原子操作：快照裝備全在背包�
  return targets.length;
 }
 function equipSalvageAll(){return equipSalvageJunk();} /* 2.43 取代一鍵分解白綠，只留一個一鍵 */
-function equipEnhance(id){ /* 必定成功、上限+15，+5/+10/+15 里程碑特效 */
+function equipEnhance(id){equipConfirmArm=null; /* 必定成功、上限+15，+5/+10/+15 里程碑特效 */
  if(phase!=="day"){toast("🌙 戰鬥中不能強化，回大廳再處理",2600);return false;}
  ensureEquip();
  const f=findEquipItem(id); if(!f)return false;
@@ -2614,6 +2742,12 @@ function refreshEquipPanel(){
    +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
    +(cb.collector?"・🏅收藏家":"")+"）";}
  $("equipPower").textContent="⚡ 戰力 "+equipPower();
+ {const bb=$("btnEquipBest"); /* 2.51 一鍵穿最強（戰力 X→Y）；面板開著才窮舉，省手機效能 */
+  if(bb&&$("equipWrap")&&$("equipWrap").classList.contains("open")){
+   const bestP=equipBestCombo().power,curP=equipPower();
+   $("equipPower").textContent="⚡ 戰力 "+curP;
+   bb.textContent="✨ 一鍵穿最強（戰力 "+curP+"→"+bestP+"）";
+   bb.disabled=phase!=="day";}}
  {const bc=$("equipBagCount");if(bc){const n=G.equip.bag.length;
   bc.textContent="🎒 背包 "+n+"/"+EQ_BAG_MAX+(n>EQ_BAG_MAX?"（超出上限）":"");
   bc.className=n>EQ_BAG_MAX?"over":"";}}
@@ -2650,7 +2784,7 @@ function refreshEquipPanel(){
   sm.textContent=it?equipBonusText(it):"打怪掉落";
   d.appendChild(ic);d.appendChild(b);d.appendChild(sm);
   if(it&&it.lock){const lk=document.createElement("span");lk.className="eqLock";lk.textContent="🔒";d.appendChild(lk);}
-  if(it)d.addEventListener("click",()=>{audio();equipSelId=equipSelId===it.id?null:it.id;equipSynthArm=null;refreshEquipPanel();}); /* 2.28 再點已選＝取消收起 */
+  if(it)d.addEventListener("click",()=>{audio();equipSelId=equipSelId===it.id?null:it.id;equipSynthArm=null;equipConfirmArm=null;refreshEquipPanel();}); /* 2.28 再點已選＝取消收起 */
   wornEl.appendChild(d);
  }
  bagEl.textContent="";
@@ -2670,7 +2804,7 @@ function refreshEquipPanel(){
    pl.textContent="Lv"+(it.lv||1)+(it.plus>0?" +"+it.plus:"");
    c.appendChild(ic);c.appendChild(nm);c.appendChild(pl);
    if(it.lock){const lk=document.createElement("span");lk.className="eqLock";lk.textContent="🔒";c.appendChild(lk);}
-   c.addEventListener("click",()=>{audio();equipSelId=equipSelId===it.id?null:it.id;equipSynthArm=null;refreshEquipPanel();}); /* 2.28 再點已選＝取消收起 */
+   c.addEventListener("click",()=>{audio();equipSelId=equipSelId===it.id?null:it.id;equipSynthArm=null;equipConfirmArm=null;refreshEquipPanel();}); /* 2.28 再點已選＝取消收起 */
   }
   bagEl.appendChild(c);
  }
@@ -2688,7 +2822,7 @@ function refreshEquipPanel(){
  head.appendChild(title);
  const closeBtn=document.createElement("button");closeBtn.className="eqDetClose";
  closeBtn.textContent="✕ 收起";closeBtn.setAttribute("aria-label","收起裝備詳情");
- closeBtn.addEventListener("click",()=>{audio();equipSelId=null;equipSynthArm=null;refreshEquipPanel();});
+ closeBtn.addEventListener("click",()=>{audio();equipSelId=null;equipSynthArm=null;equipConfirmArm=null;refreshEquipPanel();});
  head.appendChild(closeBtn);
  detEl.appendChild(head);
  if(it.uniq){const u=document.createElement("div");u.className="eqUniq";
@@ -2737,10 +2871,16 @@ function refreshEquipPanel(){
  if(it.affixes&&it.affixes.length){
   const rc=equipRerollCost(it),aLockN=equipAffixLockedCount(it);
   const allLocked=aLockN>=it.affixes.length;
-  mkBtn(allLocked?"🔒 詞條全上鎖":("重洗詞條 🔩"+rc+(aLockN?"（鎖"+aLockN+"）":"")),
-   ()=>equipReroll(it.id),!day||allLocked||G.equip.iron<rc);}
+  const rerollArmed=equipConfirmArm&&equipConfirmArm.kind==="reroll"&&equipConfirmArm.id===it.id;
+  mkBtn(allLocked?"🔒 詞條全上鎖":(rerollArmed?("⚠️ 再點一次確認重洗 🔩"+rc)
+    :("重洗詞條 🔩"+rc+(aLockN?"（鎖"+aLockN+"）":""))),
+   ()=>equipRerollConfirm(it.id),!day||allLocked||G.equip.iron<rc);
+  if(rerollArmed)btns.lastChild.classList.add("eqConfirm");}
  mkBtn(it.lock?"🔓 解鎖":"🔒 上鎖",()=>equipToggleLock(it.id),false);
- if(f.where==="bag")mkBtn(it.lock?"🔒 已上鎖":("分解 🔩"+EQ_RAR[it.rar].iron),()=>equipSalvage(it.id),!day||it.lock);
+ if(f.where==="bag"){const salvageArmed=equipConfirmArm&&equipConfirmArm.kind==="salvage"&&equipConfirmArm.id===it.id;
+  mkBtn(it.lock?"🔒 已上鎖":(salvageArmed?"⚠️ 再點一次確認分解":("分解 🔩"+EQ_RAR[it.rar].iron)),
+   ()=>equipSalvageConfirm(it.id),!day||it.lock);
+  if(salvageArmed)btns.lastChild.classList.add("eqConfirm");}
  detEl.appendChild(btns);
  if(!day){const note=document.createElement("div");
   note.textContent="🌙 戰鬥中只能看，回大廳才能換裝/強化/分解/重洗";detEl.appendChild(note);}
@@ -4743,10 +4883,12 @@ function defaultState(){
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,bestNightTeam:0,
-  kills:0,deaths:0,version:GAME_VER,codex:freshCodex(),equip:freshEquip(),
+  kills:0,deaths:0,cloudGuideSeen:false,version:GAME_VER,codex:freshCodex(),equip:freshEquip(),
   equipCodex:freshEquipCodex(),camp:freshCamp(),friends:[],friendsGone:[],v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
+let createClsSel="warrior",createGenderSel="m"; /* 2.51 創角選職業/造型（預設戰士男生） */
+let pendingCloudGuide=false; /* 2.51 第一次失敗回大廳引導建雲端帳號 */
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
 let dawnTimer=0;           /* >0：黎明過場，倒數完自動開始下一晚，不回大廳 */
 let lastClearedNight=0;
@@ -5003,6 +5145,7 @@ function load(){
   const oldGold=Math.max(0,Math.round(+sv.gold)||0);
   delete G.potions; /* v23 起舊存檔欄位忽略 */
   G.autoCast=!!sv.autoCast;
+ G.cloudGuideSeen=!!sv.cloudGuideSeen; /* 2.51 雲端引導只出現一次 */
   G.gender=sanitizeGender(sv.gender); /* 2.29 舊存檔無 gender→男生 */
   G.genderAt=Math.max(0,Math.round(+sv.genderAt)||0);
   G.codex=sanitizeCodex(sv.codex); /* v65 舊存檔無圖鑑欄位→全新圖鑑 */
@@ -5609,6 +5752,7 @@ function mergeProgressData(local,cloud){
   if(cloud.name&&cNameAt>=lNameAt)out.name=cloud.name;
   if(cloud.classesBy)out.classesBy=JSON.parse(JSON.stringify(cloud.classesBy));
  }
+ out.cloudGuideSeen=!!(local.cloudGuideSeen||cloud.cloudGuideSeen); /* 2.51 引導旗標合併 OR，不重複煩 */
  delete out._session;
  return out;}
 function localSaveData(){
@@ -6056,7 +6200,7 @@ function canFastNight(){const best=MP.active?Math.max(G.bestNightTeam||0,MP.host
 function refreshFastBtn(){const b=$("btnFastNight"); if(b) b.style.display=canFastNight()?"block":"none";}
 function refreshPhaseUI(){
  if(phase==="day"&&pendingCloudApply&&!applyingCloud)setTimeout(applyPendingCloud,0);
- refreshAutoCastBtn(); refreshUpdateBanner(); /* v71 回大廳顯示新版本橫幅 */
+ refreshAutoCastBtn(); refreshUpdateBanner(); try{refreshDawnBar();}catch(e){} /* v71 回大廳顯示新版本橫幅 */
  $("dayBar").style.display=phase==="day"?"block":"none";
  $("nightCtl").style.display=phase==="night"?"block":"none";
  $("joy").style.display=(phase==="day"||phase==="night")?"block":"none"; /* 2.04 白天搖桿也要顯示 */
@@ -6283,6 +6427,27 @@ function fastSkipNight(opts){
  SFX.night(); save();
  return true;
 }
+let dawnBarCache={};
+function refreshDawnBar(){ /* 2.51 黎明選擇：繼續下一晚 / 回大廳休息（單人；多人維持自動流程）
+ 快取比對而非DOM文字：印尼翻譯後DOM變印尼文，拿中文比會每幀寫回中文蓋掉翻譯 */
+ const bar=$("dawnBar");if(!bar)return;
+ const show=phase==="night"&&dawnTimer>0&&!MP.active;
+ if(bar.classList.contains("show")!==show)bar.classList.toggle("show",show);
+ if(!show)return;
+ const title="🌅 黎明・守住第 "+lastClearedNight+" 晚，血量回復10%，可選繼續或回大廳休息";
+ const tEl=$("dawnTitle");if(tEl&&dawnBarCache.title!==title){dawnBarCache.title=title;tEl.textContent=title;}
+ const cont="🌅 繼續第 "+G.night+" 晚";
+ const cEl=$("dawnContinueTxt");if(cEl&&dawnBarCache.cont!==cont){dawnBarCache.cont=cont;cEl.textContent=cont;}
+ const cnt="不選就自動繼續（剩 "+Math.max(1,Math.ceil(dawnTimer))+" 秒）";
+ const nEl=$("dawnCountTxt");if(nEl&&dawnBarCache.cnt!==cnt){dawnBarCache.cnt=cnt;nEl.textContent=cnt;}}
+function dawnContinue(){ /* 2.51 黎明立刻接下一晚 */
+ if(phase!=="night"||dawnTimer<=0||MP.active)return false;
+ dawnTimer=0;refreshDawnBar();return beginNight();}
+function dawnRest(){ /* 2.51 回大廳休息：結束本輪回第1晚，結算獎勵與成長已保留 */
+ if(phase!=="night"||dawnTimer<=0||MP.active)return false;
+ dawnTimer=0;resetRunToNight1();refreshDawnBar();
+ banner("🏠 回大廳休息","結束本輪，獎勵與成長保留・從第 1 晚重新守夜",3000);
+ SFX.dawn();save();maybeShowCloudGuide();return true;}
 function dawn(){
  if(MP.active&&!MP.isHost)return false; /* 客人等房主 snapshot/event */
  hideActionPrompt(); MP.fastPendingUntil=0;
@@ -6292,7 +6457,7 @@ function dawn(){
  recordBest(cleared);
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
  /* 連續守夜：不回大廳，停留在 night 階段短暫黎明過場，倒數完自動接下一晚 */
- phase="night"; dawnTimer=2.6;
+ phase="night"; dawnTimer=MP.active?2.6:6; /* 2.51 單人黎明給6秒選擇，自動流程保留 */
  equipNightSettlement(cleared,true); /* v70 每晚結算保底裝備（未撿掉落自動入包） */
  enemies=[];projectiles=[];spawnQueue=[];drops=[];
  for(const h of activeHeroes()){
@@ -6306,13 +6471,16 @@ function dawn(){
  placeHeroesAtGuard();
  refreshPhaseUI(); refreshHUD(); refreshInfo();
  if(MP.active&&MP.isHost){mpFlushGrowth();mpBroadcastEvent("dawn",{night:G.night,cleared:cleared});mpSendSnapshot();}
- banner("🌅 黎明・守住第 "+cleared+" 晚","血量回復10%後直接接第 "+G.night+" 晚，新怪物："+newMonsterForNight(G.night).name,2600);
+ banner("🌅 黎明・守住第 "+cleared+" 晚",MP.active
+  ?("血量回復10%後直接接第 "+G.night+" 晚，新怪物："+newMonsterForNight(G.night).name)
+  :("血量回復10%・6秒後自動接第 "+G.night+" 晚，新怪物："+newMonsterForNight(G.night).name),2600);
  SFX.dawn(); save();
  return true;
 }
 function gameOver(reason){
  if(phase==="over") return;
  phase="over"; dawnTimer=0; G.deaths++;
+ if(!MP.active&&G.deaths>=1&&!G.cloudGuideSeen&&!cloudAcct)pendingCloudGuide=true; /* 2.51 失敗過回大廳引導 */
  hideActionPrompt(); if(MP.active)clearMpPauseState(); paused=false;
  equipNightSettlement(G.night); /* v70 失敗結算保底裝備 */
  recordBest(G.night);
@@ -6327,11 +6495,17 @@ function gameOver(reason){
  refreshPhaseUI(); refreshHUD();
  SFX.die(); save();
 }
+function maybeShowCloudGuide(){ /* 2.51 回大廳引導建雲端帳號：deaths>=1且未看過且未登入，只出現一次，旗標存檔持久化 */
+ if(MP.active||G.deaths<1||G.cloudGuideSeen||cloudAcct){pendingCloudGuide=false;return false;}
+ pendingCloudGuide=false;G.cloudGuideSeen=true;save();
+ openPanel("cloudGuideWrap");return true;}
+function dismissCloudGuide(){closeAllPanels();refreshHUD();refreshPhaseUI();return true;}
 function relight(){
  if(MP.active){mpReturnToLobby("🔥 回到房間大廳","房間保留，全員準備後可再開一場");return;}
  resetRunToNight1();
  banner("🔥 營火重新點燃","屬性與成長進度全保留。從第 1 晚重新守夜",2800);
  SFX.dawn(); save();
+ maybeShowCloudGuide();
 }
 
 /* ---------- 戰鬥暫停／投降 ---------- */
@@ -6448,7 +6622,7 @@ function surrender(){
  resetRunToNight1();
  paused=false;
  banner("🏳️ 已投降","回到第 1 晚，屬性與進度保留",2800);
- SFX.dawn(); save();
+ SFX.dawn(); save(); maybeShowCloudGuide();
  return true;
 }
 
@@ -6926,6 +7100,7 @@ function update(dt){
  if(phase==="night"&&dawnTimer>0){
   dawnTimer-=dt;
   if(dawnTimer<=0){beginNight();return;}
+  refreshDawnBar(); /* 2.51 黎明倒數顯示 */
  }
 
  /* 隊伍中心（搖桿/WASD），不離開營地太遠 */
@@ -10017,7 +10192,7 @@ function drawWorld(g,w,h){
 
 /* ---------- 面板開關 ---------- */
 function closeAllPanels(){
- equipSelId=null;equipSynthArm=null;synthAllArm=false;junkSalvageArm=null; /* 2.28 關面板清選取，重開裝備面板不顯示舊詳情 */
+ equipSelId=null;equipSynthArm=null;synthAllArm=false;junkSalvageArm=null;equipConfirmArm=null; /* 2.28 關面板清選取，重開裝備面板不顯示舊詳情 */
  resetDeleteConfirm();
  resetSurrenderConfirm();
  document.querySelectorAll(".panelWrap").forEach(p=>{
@@ -10138,6 +10313,13 @@ function bindUI(){
    audio();campCat=t.dataset.campCat;campBuyArm=null;refreshCampPanel();SFX.click();}));
  })();
  $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
+ if($("btnEquipBest"))$("btnEquipBest").addEventListener("click",()=>{audio();equipWearBest();});
+ if($("btnDawnContinue"))$("btnDawnContinue").addEventListener("click",()=>{audio();dawnContinue();});
+ if($("btnDawnRest"))$("btnDawnRest").addEventListener("click",()=>{audio();dawnRest();});
+ if($("btnCloudGuideLater"))$("btnCloudGuideLater").addEventListener("click",()=>{audio();dismissCloudGuide();});
+ if($("btnCloudGuideCreate"))$("btnCloudGuideCreate").addEventListener("click",()=>{
+  audio();dismissCloudGuide();openPanel("infoWrap");
+  setTimeout(()=>{const el=$("cloudName");if(el)el.focus();},60);});
  $("btnRelight").addEventListener("click",()=>{audio();relight();});
  /* v92 上排收合按鈕：全部變成一個，再按一下變回全部，記住選擇 */
  const syncTopCollapse=()=>{
@@ -10150,7 +10332,7 @@ function bindUI(){
      ?'<path d="M19.5 5.5 16 9l3.5 3.5" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
      :'<path d="M16 5.5 19.5 9 16 12.5" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
    +'</svg>';
-  $("btnTopScale").innerHTML=lines;
+  $("btnTopScale").innerHTML=lines+"<small>"+(collapsed?"展開":"收合")+"</small>"; /* 2.51 小字標籤 */
  };
  syncTopCollapse();
  $("btnTopScale").addEventListener("click",()=>{
@@ -10201,6 +10383,7 @@ function bindUI(){
   closeAllPanels(); refreshPhaseUI(); refreshHUD(); refreshCultivatePanel(); refreshCultivatePanel(); refreshInfo();
   $("nameInput").value="";
   $("deletedNote").classList.add("show");
+  createClsSel="warrior";createGenderSel="m";refreshCreateCards(); /* 2.51 刪檔回預設戰士男生 */
   $("createOverlay").classList.add("open");
   toast(storageCleared
    ?"✅ 已刪檔：屬性全 1、成長進度歸零、職業回預設戰士，重新開始"
@@ -10218,11 +10401,50 @@ function bindUI(){
    closeAllPanels();refreshHUD();refreshPhaseUI();
   });
  });
+ buildCreateCards();
  $("btnStart").addEventListener("click",()=>{audio();startGame();});
  $("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
 }
+function refreshCreateCards(){ /* 2.51 創角職業卡＋男女切換選取狀態 */
+ document.querySelectorAll(".createClsCard").forEach(c=>{
+  const sel=c.dataset.cls===createClsSel;
+  c.classList.toggle("sel",sel);c.setAttribute("aria-pressed",sel?"true":"false");});
+ document.querySelectorAll(".createGenderBtn").forEach(b=>{
+  const sel=b.dataset.gender===createGenderSel;
+  b.classList.toggle("sel",sel);b.setAttribute("aria-pressed",sel?"true":"false");});
+ const btn=$("btnStart");
+ if(btn)btn.textContent="✅ 就選"+classDef(createClsSel).name+"・點燃營火，開始守夜";}
+function selectCreateClass(clsId){
+ if(!CLASS_BY_ID[clsId])return false;
+ createClsSel=clsId;refreshCreateCards();return true;}
+function selectCreateGender(g){
+ if(g!=="m"&&g!=="f")return false;
+ createGenderSel=g;refreshCreateCards();return true;}
+function buildCreateCards(){ /* 2.51 三張可點職業卡：定位 role＋一句話說明 basic/bonus */
+ const gWrap=$("createGenderBtns"),cWrap=$("createClsCards");
+ if(!gWrap||!cWrap||cWrap.children.length)return;
+ for(const [gv,gl] of [["m","♂ 男生"],["f","♀ 女生"]]){
+  const b=document.createElement("button");b.type="button";
+  b.className="createGenderBtn";b.dataset.gender=gv;b.textContent=gl;
+  b.addEventListener("click",()=>{audio();selectCreateGender(gv);SFX.click();});
+  gWrap.appendChild(b);}
+ for(const c of CLASSES){
+  const card=document.createElement("button");card.type="button";
+  card.className="createClsCard";card.dataset.cls=c.id;
+  const ic=document.createElement("div");ic.className="ccIc";ic.textContent=c.ic;
+  const nm=document.createElement("div");nm.className="ccName";nm.textContent=c.name;
+  const role=document.createElement("div");role.className="ccRole";role.textContent=c.role;
+  const desc=document.createElement("div");desc.className="ccDesc";
+  const d1=document.createElement("span");d1.textContent=c.basic;
+  const d2=document.createElement("span");d2.textContent=c.bonus;
+  desc.append(d1,document.createTextNode("・"),d2); /* 分節點讓印尼翻譯逐句對上 */
+  card.append(ic,nm,role,desc);
+  card.addEventListener("click",()=>{audio();selectCreateClass(c.id);SFX.click();});
+  cWrap.appendChild(card);}
+ refreshCreateCards();}
 function startGame(){
  const name=($("nameInput").value||"").trim()||"勇者";
+ const wasCreated=G.created;
  if(!G.created){
   /* 防禦：未創角一律從全新狀態開始，只保留輸入名字與靜音設定，舊屬性/進度不得帶入 */
   const muted=!!G.muted;
@@ -10233,6 +10455,9 @@ function startGame(){
  }
  G.name=name.slice(0,10);
  G.created=true;
+ if(!wasCreated){ /* 2.51 創角選的職業/造型生效 */
+  G.classesBy.c1=createClsSel;G.gender=createGenderSel;G.genderAt=Date.now();
+  syncHeroClasses();}
  const wasDeleted=justDeleted; justDeleted=false;
  $("deletedNote").classList.remove("show");
  G.night=1;
@@ -10242,7 +10467,7 @@ function startGame(){
  phase="day"; dawnTimer=0;
  $("createOverlay").classList.remove("open");
  refreshPhaseUI(); refreshHUD(); refreshCultivatePanel(); refreshCultivatePanel(); save();
- banner("🔥 營火點燃","先在「📈 角色栽培」選職業，入夜後連續守夜直到失敗",3200);
+ banner("🔥 營火點燃",classDef(G.classesBy.c1).name+"出發，入夜後連續守夜直到失敗",3200);
  if(wasDeleted) toast("✅ 新角色：屬性全 1、成長進度全 0",5200);
  SFX.dawn();
 }
@@ -11671,7 +11896,7 @@ window.__game={
  buildHUD,buildCultivatePanel,refreshCultivatePanel,enemyPoolForNight,newMonsterForNight,variantDefForNight,buildNightQueue,
  growthNeed,addGrowth,recordAttackHit,recordDefenseHit,MAIN_ATTR,skillDamage,skillDef,
  get floats(){return floats;},
- startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,
+ startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,dawnContinue,dawnRest,refreshDawnBar,maybeShowCloudGuide,dismissCloudGuide,
  openPause,resumeBattle,togglePause,surrender,refreshPausePanel,
  castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,damageHero,damageFire,damageEnemy,killEnemy,
  heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
@@ -11693,7 +11918,8 @@ window.__game={
  equipItemName,equipItemBonus,equipBonusOfWorn,myEquipBonus,equipPower,equipPowerDiff,equipSlotWeights,
  rollEquipSlot,rollEquipRarity,makeEquipItem,gainEquipItem,rollMonsterDrop,updateDrops,
  collectGroundDrops,equipNightSettlement,equipWear,equipUnequip,equipSalvage,equipSalvageAll,equipBestCombo,equipJunkPlan,equipSalvageJunk,equipSalvageJunkConfirm,equipSalvageJunkCancel,equipToggleLock,equipToggleAffixLock,
- equipEnhance,equipEnhanceCost,refreshEquipPanel,mergeEquipData,sanitizeEquipBonus,equipBonusText,
+ equipEnhance,equipEnhanceCost,refreshEquipPanel,equipWearBest,equipSalvageConfirm,equipRerollConfirm,
+ get equipConfirmArm(){return equipConfirmArm;},mergeEquipData,sanitizeEquipBonus,equipBonusText,
  EQ_AFFIX,EQ_SET,EQ_UNIQUE,EQ_PLUS_MAX,equipSynthesize,equipSynthesizeAll,synthAllPlan,equipReroll,equipRerollCost,
  synthCandidates,eqAffixVal,rollAffixes,heroEqUniq,crownAnchor,drawCrown,sanitizeEquipItem,
  freshEquipCodex,sanitizeEquipCodex,ensureEquipCodex,equipCodexBonus,myEquipCodexBonus,
@@ -11728,6 +11954,8 @@ window.__game={
  get updateLatest(){return updateLatest;},get updateApplying(){return updateApplying;},
  RENAME_COST,validateCharName,renameCharacter,refreshRenameUI,
  get renameArm(){return renameArm;},
+ buildCreateCards,refreshCreateCards,selectCreateClass,selectCreateGender,
+ get createClsSel(){return createClsSel;},get createGenderSel(){return createGenderSel;},
  get viewW(){return viewW;},set viewW(v){viewW=v;},get viewH(){return viewH;},set viewH(v){viewH=v;},
  CAM_ZOOM_MIN,CAM_ZOOM_MAX,camUser,cam,clampCamPan,resetCamUser,setCamZoomAt,applyTopbarScale,pineSprite,
  screenToWorldPoint,setupCamZoom,
