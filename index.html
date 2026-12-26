@@ -738,7 +738,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.63</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.64</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1571,7 +1571,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=263; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=264; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2261,18 +2261,21 @@ function updatePets(dt){
   let target=null;
   if(phase==="night"&&dawnTimer<=0){
    const taken=new Set(pets.slice(0,pi).map(q=>q.curTarget).filter(Boolean));
-   if(pi===0&&h.lock&&!h.lock.dead)target=h.lock;
+   /* 2.64 主人手動移動放開鎖定時，寵物維持原目標繼續打（寵物攻擊不變） */
+   const petKeep=(h.manualNightMove&&h.petKeepTarget&&!h.petKeepTarget.dead)?h.petKeepTarget:null;
+   const petLock=(h.lock&&!h.lock.dead)?h.lock:petKeep;
+   if(pi===0&&petLock)target=petLock;
    else{
     let bd=1e18;
     for(const e of enemies){
-     if(e.dead||e.lockHero)continue;
+     if(e.dead||e.lockHero||e===petKeep)continue;
      const d=Math.hypot(e.x-p.x,e.y-p.y);
      let score=isHittingFire(e)?d:d+400;
      if(taken.has(e))score+=600; /* 分散火力 */
      if(score<bd){bd=score;target=e;}
     }
     if(target&&Math.hypot(target.x-h.x,target.y-h.y)>340&&trait.range<900)target=null;
-    if(!target&&h.lock&&!h.lock.dead)target=h.lock;
+    if(!target&&petLock)target=petLock;
    }
   }
   p.curTarget=target;
@@ -10718,7 +10721,36 @@ function clampHeroToCamp(h){
 /* v30 自動相互鎖定：一對一。怪進到未鎖定角色 LOCK_R 內就鎖定；
    已被鎖的怪不被搶、未鎖角色不打別人鎖的怪；怪死或角色死就解除。
    以距離最近的配對優先，避免兩角色搶同一隻。 */
+/* 2.64 夜晚手動移動鎖定規則（Chen 定案）：移動不做攻擊——移動期間放開鎖定、
+   普攻與技能都不做（手動技能也不能放、自動施法暫停、不耗冷卻不排隊）；
+   放開移動後重新選最近的怪鎖定攻擊，技能恢復可放（需重按）。白天不受影響。寵物攻擊維持。
+   輸入來源：自己=搖桿 input/WASD/方向鍵；多人客人=房主收到的 mpInput（房主權威）。 */
+function heroManualNightMove(h){
+ if(phase!=="night"||!h||h.downed) return false;
+ let inp;
+ if(MP.active&&h.mpOwner&&h.mpOwner!==CHAT_PID) inp=h.mpInput||{x:0,y:0};
+ else{const k=readKeys(); inp=(k.x||k.y)?k:input;}
+ return Math.hypot(inp.x||0,inp.y||0)>0.15; /* 與既有 hManual 門檻一致 */
+}
+function refreshManualNightMoves(){
+ if(phase!=="night"){
+  for(const h of activeHeroes()){h.manualNightMove=false;h.relockNearest=false;h.petKeepTarget=null;}
+  return;
+ }
+ for(const h of activeHeroes()){
+  const moving=heroManualNightMove(h), was=!!h.manualNightMove;
+  if(moving){
+   if(h.lock){h.petKeepTarget=h.lock; if(h.lock.lockHero===h)h.lock.lockHero=null; h.lock=null;}
+   h.target=null; h.defendTarget=null; h.relockNearest=false;
+  }else if(was){
+   h.relockNearest=true; /* 放開當下一次性：優先鎖最近（見 updateLocks），無怪則維持自動迎擊 */
+   h.petKeepTarget=null;
+  }
+  h.manualNightMove=moving;
+ }
+}
 function updateLocks(){
+ refreshManualNightMoves();
  if(phase!=="night"){for(const h of activeHeroes()){h.lock=null;h.target=null;}return;}
  for(const h of activeHeroes()){
   if(h.lock&&(h.lock.dead||h.downed)){if(h.lock.lockHero===h)h.lock.lockHero=null;h.lock=null;}
@@ -10737,31 +10769,37 @@ function updateLocks(){
  }
  const pairs=[];
  for(const h of activeHeroes()){
-  if(h.downed||h.lock) continue;
-  /* v37 回防優先：已指派回防打營火怪的角色只鎖那隻，不被路過的怪帶走 */
-  const dt=(h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero&&isHittingFire(h.defendTarget))?h.defendTarget:null;
+  if(h.downed||h.lock||h.manualNightMove) continue; /* 2.64 移動中不鎖定 */
+  /* v37 回防優先：已指派回防打營火怪的角色只鎖那隻，不被路過的怪帶走；
+     2.64 放開移動的一次性重鎖不受回防指派限制，選最近的怪 */
+  const relock=!!h.relockNearest;
+  const dt=(!relock&&h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero&&isHittingFire(h.defendTarget))?h.defendTarget:null;
   for(const e of enemies){
    if(e.dead||e.lockHero||e.lockBreakT>0) continue;
    if(dt&&e!==dt) continue;
-   /* v37 不搶別人正在回防的那隻（一隻怪只被一人鎖） */
-   if(activeHeroes().some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
+   /* v37 不搶別人正在回防的那隻（一隻怪只被一人鎖）；放開重鎖選最近優先，不受此限 */
+   if(!relock&&activeHeroes().some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
    const d=Math.hypot(e.x-h.x,e.y-h.y);
-   if(d<=(h.def.lockR||LOCK_R)) pairs.push({h,e,d}); /* 2.63 職業鎖定範圍 */
+   /* 2.64 重鎖範圍取鎖定範圍與普攻射程較大者（弓330/法300射程內最近怪可直接鎖打）；
+      一般自動鎖定維持 2.63 職業 lockR 不變 */
+   const lockRange=relock?Math.max(h.def.lockR||LOCK_R,h.def.range+e.r):(h.def.lockR||LOCK_R);
+   if(d<=lockRange) pairs.push({h,e,d});
   }
  }
- pairs.sort((a,b)=>a.d-b.d);
+ pairs.sort((a,b)=>a.d-b.d); /* 最近配對優先 */
  for(const pr of pairs){
-  if(pr.h.lock||pr.e.lockHero||pr.h.downed||pr.e.dead) continue;
+  if(pr.h.lock||pr.e.lockHero||pr.h.downed||pr.e.dead||pr.h.manualNightMove) continue;
   pr.h.lock=pr.e; pr.e.lockHero=pr.h;
   spawnParticles(pr.e.x,pr.e.y-30,"#ffd23e",6,90,0.4,3);
  }
- for(const h of activeHeroes()) h.target=h.lock||null;
+ for(const h of activeHeroes()){h.target=h.lock||null; h.relockNearest=false;} /* 重鎖只試放開當下一次，無怪在範圍就交回自動迎擊 */
 }
 function heroPickTarget(h){
  updateLocks();
  return h.lock||null;
 }
 function heroAttack(h,target){
+ if(heroManualNightMove(h)) return false; /* 2.64 夜晚手動移動中不普攻 */
  const d=heroDerived(h), c=h.def;
  h.face=target.x>=h.x?1:-1;
  h.atkAnim=0.36; /* v29 攻擊動畫同步放慢 */
@@ -10826,6 +10864,7 @@ function explode(p){
 function castSkill(heroIdx,slot,opts){
  if(MP.active&&!MP.isHost){ /* 客人：送操作給房主，本地先扣冷卻求手感，snapshot 校正（2.63 技能純冷卻） */
   const h=heroes[0]; if(!h||h.downed||phase!=="night"||dawnTimer>0||MP.teamPaused)return false;
+  if(heroManualNightMove(h))return false; /* 2.64 客人移動中按技能：不扣冷卻、不送 mp_skill、不排隊，放開需重按 */
   const sk0=skillDef(h.def.skills[slot]);
   if(h.cds[slot]>0)return false;
   h.cds[slot]=skillCdMax(h,sk0); h.atkAnim=0.4; SFX.skill();
@@ -10837,6 +10876,7 @@ function castSkill(heroIdx,slot,opts){
 }
 function castSkillHero(h,slot,opts){
  if(!h) return false;
+ if(heroManualNightMove(h)) return false; /* 2.64 移動中技能都不做：手動/自動/mp_skill 一律擋下，不耗冷卻不排隊，放開重按才放 */
  const sk=skillDef(h.def.skills[slot]);
  if(phase!=="night"||dawnTimer>0){if(!(opts&&opts.auto))toast("🌙 夜晚迎戰時才能施放「"+sk.name+"」",1500);return false;}
  if(paused||(MP.active&&MP.teamPaused)) return false;
@@ -10947,10 +10987,11 @@ function autoCastTargetOk(h,sk){
 function autoCastCheck(){
  if(!G.created||paused||phase!=="night"||dawnTimer>0) return 0;
  if(MP.active&&!MP.isHost) return 0; /* 客人自動施法由房主依其開關執行 */
+ updateLocks(); /* 2.64 先套用移動放鎖/放開重鎖，自動施法才用正確目標 */
  let casted=0;
  for(const h of activeHeroes()){
   const on=MP.active?(h.mpOwner===CHAT_PID?G.autoCast:!!h.mpAuto):G.autoCast;
-  if(!on||h.downed) continue;
+  if(!on||h.downed||h.manualNightMove) continue; /* 2.64 移動中自動施法暫停，放開恢復 */
   h.def.skills.forEach((sid,slot)=>{
    const sk=skillDef(sid);
    if(h.cds[slot]>0) return;
@@ -11100,7 +11141,7 @@ function update(dt){
   }
   const dpairs=[];
   for(const h of activeHeroes()){
-   if(h.downed||h.lock||h.defendTarget) continue;
+   if(h.downed||h.lock||h.defendTarget||h.manualNightMove) continue; /* 2.64 移動中不指派回防 */
    for(const e of hitting){
     if(taken.has(e)) continue;
     dpairs.push({h,e,d:Math.hypot(e.x-h.x,e.y-h.y)});
@@ -11125,7 +11166,7 @@ function update(dt){
   h.cds[1]=Math.max(0,h.cds[1]-dt);
   if(h.downed){h.moving=false;continue;}
   h.hp=clamp(h.hp+d.hpRegen*dt,0,d.maxHp);
-  const target=phase==="night"?(h.lock&&!h.lock.dead?h.lock:null):null;
+  const target=(phase==="night"&&!h.manualNightMove)?(h.lock&&!h.lock.dead?h.lock:null):null; /* 2.64 移動中無鎖定目標 */
   let goalX,goalY;
   if(target){
    /* v30 已鎖定：專心打自己鎖的怪，移動到攻擊距離（仍受營火圈限制） */
@@ -11189,7 +11230,7 @@ function update(dt){
   /* v29 期望速度封頂在移速內，分離推力不能把人推快過快怪 */
   const dmH=Math.hypot(desX,desY);
   {const capSp=heroMoveSpeedOf(d);if(dmH>capSp){desX=desX/dmH*capSp;desY=desY/dmH*capSp;}}
-  if(hManual){ /* 搖桿/WASD 優先（客人向量由房主套用），普攻仍自動；白天移速大 */
+  if(hManual){ /* 搖桿/WASD 優先（客人向量由房主套用）；2.64 夜晚移動中不普攻，放開選最近怪 */
    const sp=heroMoveSpeedOf(d)*Math.min(1,hMm); /* 2.56 夜晚搖桿=白天速度，多人客人向量同速 */
    desX=hIn.x/hMm*sp; desY=hIn.y/hMm*sp;
   }
@@ -11206,7 +11247,7 @@ function update(dt){
    h.y=fire.y+(h.y-fire.y)/fd*46;
   }
   clampHeroToCamp(h); /* v30 人物不出營火圈 */
-  if(target&&!target.dead){
+  if(target&&!target.dead&&!h.manualNightMove){
    const td=Math.hypot(target.x-h.x,target.y-h.y);
    if(td<h.def.range+target.r) h.face=target.x>=h.x?1:-1;
    if(h.atkTimer<=0&&td<=h.def.range+target.r) heroAttack(h,target);
@@ -17410,7 +17451,7 @@ window.__game={
  startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,dawnContinue,dawnRest,refreshDawnBar,maybeShowCloudGuide,dismissCloudGuide,
  openPause,resumeBattle,togglePause,surrender,refreshPausePanel,
  castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,damageHero,damageFire,damageEnemy,killEnemy,
- heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
+ heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,heroManualNightMove,refreshManualNightMoves,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
  createCloudAccount,loadCloudAccount,switchCloudAccount,cloudUploadNow,checkCloudSession,
