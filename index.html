@@ -759,7 +759,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.85</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.86</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1592,7 +1592,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=285; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=286; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2738,7 +2738,16 @@ function myEquipBonus(wornOverride,fast){ /* 2.42 可傳模擬穿戴組算總加
   cb=fast?fast.cb:myEquipCodexBonus(),kb=fast?fast.kb:myCampBonus();
  b.dmg+=cb.dmg+kb.dmg+(fast?fast.codex:myCodexDmgBonus()); /* 2.15 怪物圖鑑收藏傷害 */b.hp+=cb.hp+kb.hp;b.cdr+=cb.cdr+kb.cdr;b.collector=cb.collector;
  b.fireRegen+=kb.fireRegen;b.drop=kb.drop;b.petExp=kb.petExp;b.spd+=kb.spd;b.crit+=kb.crit;
- b.cozy=kb.cozy; /* v76 佈置加成跟個人走，併入總量封頂 */
+ b.cozy=kb.cozy;
+ const sc=schoolCounts(wornOverride||G.equip.worn);
+ for(const k in sc){const n=sc[k],tier=n>=8?4:(n>=6?3:(n>=4?2:(n>=2?1:0)));if(!tier)continue;
+  if(k==="blade"){b.dmg+=0.05*tier;b.crit+=0.02*tier;}
+  else if(k==="fire")b.dmg+=0.07*tier;
+  else if(k==="frost"){b.def+=0.04*tier;b.cdr+=0.02*tier;}
+  else if(k==="thunder")b.atkSpd+=0.05*tier;
+  else if(k==="poison")b.dmg+=0.06*tier;
+  else if(k==="spirit"){b.skillDmg+=0.06*tier;b.cdr+=0.02*tier;}
+  else if(k==="wind"){b.atkSpd+=0.04*tier;b.spd+=0.04*tier;}}
  return capEquipBonus(b);
 }
 function equipBonusForHero(h){
@@ -2810,6 +2819,11 @@ function rollEquipRarity(night,elite,boss,minRar){
  for(let i=0;i<6;i++){r-=w[i];if(r<=0)return i;}
  return floor;
 }
+
+/* 2.86 七流派+無流派：利刃/火焰/冰霜/閃電/劇毒/靈體/疾風 */
+const EQ_SCHOOLS={blade:{name:"利刃",ic:"⚔️"},fire:{name:"火焰",ic:"🔥"},frost:{name:"冰霜",ic:"❄️"},thunder:{name:"閃電",ic:"⚡"},poison:{name:"劇毒",ic:"☠️"},spirit:{name:"靈體",ic:"👻"},wind:{name:"疾風",ic:"🌪️"},none:{name:"無流派",ic:"◆"}};
+function rollSchool(){const k=Object.keys(EQ_SCHOOLS);return k[Math.floor(Math.random()*k.length)];}
+function schoolCounts(worn){const c={};for(const sl of EQ_SLOTS){const it=worn[sl];if(it&&it.school&&it.school!=="none")c[it.school]=(c[it.school]||0)+1;}return c;}
 function makeEquipItem(slot,rar,clsId,night){
  ensureEquip();
  const effKeys=Object.keys(EQ_EFF);
@@ -2818,7 +2832,7 @@ function makeEquipItem(slot,rar,clsId,night){
   slot:slot,rar:r,plus:0,lv:clamp(Math.round(+night)||1,1,EQ_LV_MAX),
   affixes:rollAffixes(r),uniq:r>=4?rollUnique(slot):null,rr:0,
   eff:(slot==="acc"||slot==="neck"||slot==="ring1"||slot==="ring2")?effKeys[Math.floor(Math.random()*effKeys.length)]:null,
-  wcls:EQ_WEAPON_FLAVOR[clsId]?clsId:(G.classesBy?G.classesBy.c1:"warrior"),lock:false,affLocks:[]};
+  school:rollSchool(),wcls:EQ_WEAPON_FLAVOR[clsId]?clsId:(G.classesBy?G.classesBy.c1:"warrior"),lock:false,affLocks:[]};
 }
 let nightGotBlue=false; /* 本晚是否已獲得藍裝以上（保底計數用） */
 let lastSettlementItem=null;
@@ -3339,7 +3353,12 @@ function refreshEquipPanel(){
   wornEl.appendChild(d);
  }
  bagEl.textContent="";
- const sorted=G.equip.bag.slice().sort((a,b)=>b.rar-a.rar||(b.lv||1)-(a.lv||1)||b.plus-a.plus);
+ let eqSortMode="school";try{eqSortMode=localStorage.getItem("flameEqSort")||"school";}catch(e){}
+ const schoolOrder={blade:0,fire:1,frost:2,thunder:3,poison:4,spirit:5,wind:6,none:7};
+ const sorted=G.equip.bag.slice().sort((a,b)=>{
+  if(eqSortMode==="school")return (schoolOrder[a.school||"none"]-schoolOrder[b.school||"none"])||b.rar-a.rar;
+  if(eqSortMode==="slot")return (EQ_SLOTS.indexOf(a.slot)-EQ_SLOTS.indexOf(b.slot))||b.rar-a.rar;
+  return b.rar-a.rar||(b.lv||1)-(a.lv||1);});
  for(let i=0;i<Math.max(EQ_BAG_MAX,sorted.length);i++){ /* 2.38 超出上限全顯示，不隱藏遞補 */
   const it=sorted[i];
   const c=document.createElement("button");
