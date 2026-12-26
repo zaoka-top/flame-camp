@@ -401,7 +401,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #equipJunkConfirm button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.5);
  font-size:14px;font-weight:900;font-family:inherit;cursor:pointer;color:#fff;background:rgba(0,0,0,.35);}
 #equipJunkConfirm .junkYes{background:linear-gradient(180deg,#dc2626,#7f1d1d);border-color:#fecaca;}
-#equipWorn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px;}
+#equipWorn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px;max-width:420px;margin-left:auto;margin-right:auto;} /* 2.76 十字排列 */
+#equipWorn .eqSlot:nth-child(1){grid-column:2;}
+#equipWorn .eqSlot:nth-child(8){grid-column:2;}
 .eqSlot{position:relative;background:rgba(0,0,0,.35);border:2px dashed rgba(232,182,76,.45);border-radius:12px;
  padding:8px 4px;text-align:center;font-size:11.5px;font-weight:900;color:var(--mut);min-width:0;cursor:pointer;}
 .eqSlot b{display:block;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -739,7 +741,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.75</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.76</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1005,7 +1007,7 @@ const I18N_ID={
 "圖鑑收藏加成":"Bonus koleksi","已擁有佈置":"Dekorasi dimiliki","好友":"Teman","稱號":"Gelar","尚無":"Belum ada","點我看紀錄":"Ketuk untuk rekor",
 "紅花叢":"Bunga merah","黃花叢":"Bunga kuning","紫花叢":"Bunga ungu","穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
 "分解":"Bongkar","保底裝備":"Perlengkapan jaminan","上鎖":"Kunci","解鎖":"Buka kunci","已上鎖":"Terkunci","已滿 +15":"Maks +15","確認合成":"Konfirmasi gabung",
-"武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas","紅色":"Merah",
+"武器":"Senjata","防具":"Armor","飾品":"Aksesori","頭盔":"Helm","衣服":"Baju","副手":"Tangan kedua","項鍊":"Kalung","戒指":"Cincin","鞋子":"Sepatu","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas","紅色":"Merah",
 "參觀":"Kunjungi","參觀營地":"Kunjungi kemah","私密訊息":"Pesan pribadi","刪除好友":"Hapus teman","我的好友":"Temanku","好友名單":"Daftar teman","在線":"Online","刪除":"Hapus","確認刪除？":"Hapus?","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
 "商店":"Toko","基本佈置":"Dekorasi dasar","我的佈置":"Dekorasiku","全部":"Semua",
 "完成":"Selesai","確認套用":"Terapkan","再隨機":"Acak lagi","拖曳裝飾":"Seret dekorasi",
@@ -1572,7 +1574,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=275; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=276; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2363,8 +2365,8 @@ const EQ_RAR=[
  {name:"紫色",color:"#b07fe8",dmg:0.28,hp:0.22,def:0.16,iron:20},
  {name:"金色",color:"#ffd23e",dmg:0.45,hp:0.35,def:0.25,iron:50},
  {name:"紅色",color:"#ff4d4d",dmg:0.65,hp:0.50,def:0.36,iron:120}]; /* 2.13 紅裝 */
-const EQ_SLOTS=["weapon","armor","acc"];
-const EQ_SLOT_NAME={weapon:"武器",armor:"防具",acc:"飾品"};
+const EQ_SLOTS=["helm","weapon","armor","offhand","neck","ring1","ring2","boots"]; /* 2.76 八部位 */
+const EQ_SLOT_NAME={helm:"頭盔",weapon:"武器",armor:"衣服",offhand:"副手",neck:"項鍊",ring1:"戒指",ring2:"戒指",boots:"鞋子",acc:"飾品"};
 const EQ_WEAPON_FLAVOR={warrior:{ic:"🗡️",name:"劍"},archer:{ic:"🏹",name:"弓"},mage:{ic:"🪄",name:"杖"}};
 const EQ_EFF={
  leech:{name:"吸血",ic:"🩸",vals:[0.02,0.03,0.045,0.06,0.08,0.10],cap:0.08,fmt:v=>"吸血 "+Math.round(v*100)+"%"},
@@ -2527,7 +2529,7 @@ function mergeEquipCodexData(local,cloud){
    maxLv:Math.max(L.uniq[id].maxLv,C.uniq[id].maxLv)};
  return out;
 }
-function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},wornAt:0,bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true,foldHash:"",ironLog:[],gone:[]};}
+function freshEquip(){return {worn:{helm:null,weapon:null,armor:null,offhand:null,neck:null,ring1:null,ring2:null,boots:null},wornAt:0,bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true,foldHash:"",ironLog:[],gone:[]};}
 /* 2.37 已分解/已合成消耗裝備墓碑：雲端聯集合併不可復活（老婆分解紅裝刷鐵片根源） */
 function sanitizeEquipGone(raw){const out=[],seen=new Set();
  if(Array.isArray(raw))for(const e of raw){const id=String((e&&e.id)||e||"").slice(0,40);
@@ -2568,7 +2570,7 @@ function eqSeedRand(seed){ /* 2.32 遷移詞條/獨特以裝備id固定隨機，
   return (h>>>0)/4294967296;};}
 function sanitizeEquipItem(raw){
  if(!raw||typeof raw!=="object")return null;
- const slot=EQ_SLOTS.includes(raw.slot)?raw.slot:null; if(!slot)return null;
+ const slot=raw.slot==="acc"?"neck":(EQ_SLOTS.includes(raw.slot)?raw.slot:null); if(!slot)return null;
  if(raw.set!==undefined&&raw.set!==null&&isFinite(+raw.set)&&raw.rar===undefined){
   /* 2.27反向遷移：套裝零件→舊品質裝備（強化階數換品質，餘數為強化） */
   const setIdx=clamp(Math.round(+raw.set)||0,0,19);
@@ -2618,7 +2620,7 @@ function sanitizeEquip(raw,opts){
  const goneSet=new Set(eq.gone.map(e=>e.id));
  const seen=new Set();
  for(const slot of EQ_SLOTS){
-  const r=(raw.worn||{})[slot];
+  const r=(raw.worn||{})[slot]||(slot==="neck"?(raw.worn||{}).acc:null); /* 2.76 舊飾品穿戴轉項鍊不遺失 */
   if(ignoreSet&&isSetItem(r))continue;
   const it=sanitizeEquipItem(r);
   if(it&&it.slot===slot&&!seen.has(it.id)&&!goneSet.has(it.id)){eq.worn[slot]=it;seen.add(it.id);}
@@ -2663,7 +2665,12 @@ function equipItemIcon(it){
  if(!it)return "⬜";
  if(it.uniq)return EQ_UNIQUE[it.uniq].ic;
  if(it.slot==="weapon")return EQ_WEAPON_FLAVOR[it.wcls].ic;
- if(it.slot==="armor")return "🛡️";
+ if(it.slot==="armor")return "👕";
+ if(it.slot==="helm")return "⛑️";
+ if(it.slot==="offhand")return "📖";
+ if(it.slot==="neck")return "📿";
+ if(it.slot==="ring1"||it.slot==="ring2")return "💍";
+ if(it.slot==="boots")return "🥾";
  return EQ_EFF[it.eff].ic;
 }
 function eqEmptyBonus(){return {dmg:0,hp:0,def:0,leech:0,crit:0,cdr:0,spd:0,thorn:0,
@@ -2674,8 +2681,8 @@ function equipItemBonus(it){ /* 單件加成：稀有度×強化×裝備等級×
  const b=eqEmptyBonus();
  if(!it)return b;
  const mul=Math.pow(1.1,it.plus)*(1+0.03*((it.lv||1)-1))*(it.plus>=5?1.05:1),r=EQ_RAR[it.rar];
- if(it.slot==="weapon"){b.dmg=r.dmg*mul;b.wRar=it.rar;}
- else if(it.slot==="armor"){b.hp=r.hp*mul;b.def=r.def*mul;}
+ if(it.slot==="weapon"||it.slot==="offhand"){b.dmg=r.dmg*mul*(it.slot==="offhand"?0.6:1);if(it.slot==="weapon")b.wRar=it.rar;}
+ else if(it.slot==="armor"||it.slot==="helm"||it.slot==="boots"){b.hp=r.hp*mul*0.7;b.def=r.def*mul*0.7;}
  else{const e=EQ_EFF[it.eff];b[it.eff]=Math.min(e.cap,e.vals[it.rar]*mul);}
  for(const k of (it.affixes||[]))b[k]+=eqAffixVal(k,it);
  if(it.uniq){ /* 獨特被動部分；主動效果結算時查 uniq 清單 */
@@ -2696,8 +2703,10 @@ function equipBonusOfWorn(worn,preSanitized){
   if(slot==="weapon")b.wRar=ib.wRar;
  }
  /* 套裝：3件同稀有度（綠以上）；任一件+15 套裝效果×1.15 */
- if(items.every(it=>it&&it.rar===items[0].rar)&&items[0].rar>=1){
-  const set=EQ_SET[items[0].rar];b.setRar=items[0].rar;
+ const rarCnt={};for(const it of items)if(it)rarCnt[it.rar]=(rarCnt[it.rar]||0)+1;
+ const setRar=Object.keys(rarCnt).map(Number).filter(r=>r>=1&&rarCnt[r]>=3).sort((a,b)=>b-a)[0];
+ if(setRar!==undefined){
+  const set=EQ_SET[setRar];b.setRar=setRar;
   const sm=items.some(it=>it.plus>=15)?1.15:1;
   for(const k in set.bonus)b[k]+=set.bonus[k]*sm;
  }
@@ -2774,7 +2783,7 @@ function equipPower(wornOverride,fast){ /* 簡單戰力：屬性換算＋裝備�
 }
 function equipPowerDiff(it){ /* 2.42 換上這件後總戰力實際變化（含詞條/套裝/封頂/獨特被動/圖鑑/佈置） */
  ensureEquip(); if(!it)return 0;
- const sim={weapon:G.equip.worn.weapon,armor:G.equip.worn.armor,acc:G.equip.worn.acc};
+ const sim={};for(const sl of EQ_SLOTS)sim[sl]=G.equip.worn[sl];
  sim[it.slot]=it;
  seedEquipCodexFromEquip(G.equip,G.equipCodex); /* 已擁有裝備圖鑑先點亮（含被換下的舊裝），預測與換上存檔後同基準 */
  seedEquipCodexFromEquip({worn:{},bag:[it]},G.equipCodex);
@@ -3148,9 +3157,13 @@ function equipBestCombo(){ /* 2.43 三部位加總戰力最強組合：背包+�
   cand[slot]=cand[slot].map(it=>({it:it,san:it?sanitizeEquipItem(it):null}));
  }
  let best=null;
- for(const wp of cand.weapon)for(const ap of cand.armor)for(const cp of cand.acc){
-  const items=[wp.it,ap.it,cp.it].filter(Boolean);
-  const power=equipPower({weapon:wp.san,armor:ap.san,acc:cp.san},fast);
+ const combos=[{}];
+ for(const slot of EQ_SLOTS){const top=cand[slot].slice().sort((a,b)=>((b.it?b.it.rar*100+(b.it.lv||1)+(b.it.plus||0):0)-(a.it?a.it.rar*100+(a.it.lv||1)+(a.it.plus||0):0))).slice(0,3);
+  const next=[];for(const c of combos)for(const t of top){const n=Object.assign({},c);n[slot]=t;next.push(n);}combos.splice(0,combos.length,...next);}
+ for(const combo of combos){
+  const items=EQ_SLOTS.map(sl=>combo[sl].it).filter(Boolean);
+  const wornSim={};for(const sl of EQ_SLOTS)wornSim[sl]=combo[sl].san;
+  const power=equipPower(wornSim,fast);
   const score=[power,
    items.reduce((t,it)=>t+it.rar,0),
    items.reduce((t,it)=>t+(it.lv||1),0),
@@ -3172,7 +3185,7 @@ function equipWearBest(){ /* 2.51 一鍵穿最強：既有最強組合邏輯一�
  const pool=[];for(const sl of EQ_SLOTS)if(G.equip.worn[sl])pool.push(G.equip.worn[sl]);
  for(const it of G.equip.bag)pool.push(it);
  const bestIdSet=new Set(best.items.map(it=>it.id));
- const newWorn={weapon:null,armor:null,acc:null};
+ const newWorn={};for(const sl of EQ_SLOTS)newWorn[sl]=null;
  for(const it of best.items)newWorn[it.slot]=it;
  G.equip.worn=newWorn;
  G.equip.bag=pool.filter(it=>!bestIdSet.has(it.id));
