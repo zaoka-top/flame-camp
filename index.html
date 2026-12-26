@@ -739,12 +739,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.23</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.24</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
-      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。</div></div></div>
+      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長。技能純冷卻、無消耗。</div></div></div>
     <div class="shopRow"><div class="shopIc">☁️</div>
       <div class="shopMain"><b>雲端存檔</b><div id="cloudState">創新帳號或讀取雲端後，進度自動儲存。</div>
       <div id="cloudForm">
@@ -1066,7 +1066,7 @@ const I18N_ID={
 "連續守夜——守住營火！":"Bertahan malam demi malam——jaga api unggun!","場上怪物累積中，守住營火！":"Monster di lapangan menumpuk, jaga api unggun!",
 "怪物累積中，守住營火！":"Monster menumpuk, jaga api unggun!","和隊友一起守住營火！":"Jaga api unggun bersama tim!",
 "擊敗它，守住營火":"Kalahkan dia, jaga api unggun","守住營火":"jaga api unggun","首領來襲！":"Bos datang!",
-"營火回復":"Pemulihan api","裝備掉落率":"Peluang drop perlengkapan","技能冷卻減少":"Pengurangan cooldown skill",
+"營火回復":"Pemulihan api","營火防禦":"Pertahanan api","營火血量":"HP api","裝備掉落率":"Peluang drop perlengkapan","技能冷卻減少":"Pengurangan cooldown skill",
 "移動速度":"Kecepatan gerak","暴擊率":"Peluang kritis","純裝飾・不佔佈置格":"Dekorasi saja・tidak memakai slot",
 /* 2.58 新三主題 */
 "星空草原":"Padang Rumput Bintang","秋楓山谷":"Lembah Maple Musim Gugur","糖果屋":"Rumah Permen",
@@ -1238,6 +1238,8 @@ const I18N_PATTERNS_ID=[
  [/✅ 已登入：(.+)・同步失敗・點此重試/g,"✅ Sudah login: \uE000$1\uE001・Sinkron gagal・ketuk coba lagi"],
  [/✅ 已登入：(.+)・進度自動儲存/g,"✅ Sudah login: \uE000$1\uE001・progres tersimpan otomatis"],
  [/營火回復 \+([0-9.]+)\/秒/g,"Pemulihan api +$1/detik"],
+ [/營火血量 \+([0-9.]+)%・營火防禦 \+([0-9.]+)%/g,"HP api +$1%・Pertahanan api +$2%"],
+ [/🛡️ 營火防禦 Lv(\d+)/g,"🛡️ Pertahanan api Lv$1"],
  [/裝備掉落率 \+([0-9.]+)%/g,"Peluang drop perlengkapan +$1%"],
  [/寵物經驗 \+([0-9.]+)%/g,"Pengalaman hewan +$1%"],
  [/技能冷卻減少 \+([0-9.]+)%/g,"Pengurangan cooldown skill +$1%"],
@@ -1572,7 +1574,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=323; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=324; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1676,7 +1678,7 @@ const ATTRS=[
  {key:"int",name:"智力",ic:"🔮",color:"#b07fe8",bg:"linear-gradient(180deg,#4c1d95,#2a0a52)",
   desc:"只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.1（智力1=傷害1、2=1.1、3=1.21）。成長：以法師攻擊命中累積。"},
  {key:"def",name:"防禦",ic:"🛡️",color:"#e8b64c",bg:"linear-gradient(180deg,#713f12,#422006)",
-  desc:"防禦每升 1 級，防禦值 ×1.04（防禦1=1、2=1.04、3≈1.08），受傷＝怪物攻擊÷防禦值（單下最多扣血量上限40%）；血量上限 +4（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。"},
+  desc:"營火防禦每升 1 級，防禦值 ×1.04（1級=1、2級=1.04、3級≈1.08），怪物打營火的傷害除以防禦值。成長：營火被怪物打中累積。"},
 ];
 const ATTR_NAME={str:"力量",agi:"敏捷",int:"智力",def:"防禦"};
 const MAIN_ATTR={warrior:"str",archer:"agi",mage:"int"};
@@ -2780,7 +2782,7 @@ function equipPower(wornOverride,fast){ /* 簡單戰力：屬性換算＋裝備�
  ▲▼預測與最強組合都走這裡自動同步。寵物等級上限仍綁四屬性最高（petLevelCap 不動）。 */
  const a=G.attrsBy.c1,main=a[MAIN_ATTR[(G.classesBy&&G.classesBy.c1)||"warrior"]||"str"]||1;
  const b=myEquipBonus(wornOverride,fast);
- return Math.round((Math.pow(1.1,main-1)*100+Math.pow(1.1,a.def-1)*40+a.def*6)
+ return Math.round((Math.pow(1.1,main-1)*100+Math.pow(1.1,fireDefLv()-1)*40+fireDefLv()*6) /* 3.24 戰力防禦項改營火防禦 */
   *(1+b.dmg)*(1+b.hp*0.6+b.def*0.4)+b.crit*120+b.leech*150+b.cdr*80
   +b.skillDmg*100+b.petDmg*60+b.atkSpd*100+b.critDmg*80);
 }
@@ -2875,7 +2877,7 @@ function announceEquipGain(it,prefix){
 function equipBonusText(it){
  const b=equipItemBonus(it);
  if(it.slot==="weapon")return "傷害 +"+Math.round(b.dmg*100)+"%";
- if(it.slot==="armor")return "血量 +"+Math.round(b.hp*100)+"%・防禦 +"+Math.round(b.def*100)+"%";
+ if(it.slot==="armor")return "營火血量 +"+Math.round(b.hp*100)+"%・營火防禦 +"+Math.round(b.def*100)+"%"; /* 3.24 防具改加營火 */
  return EQ_EFF[it.eff].fmt(b[it.eff]);
 }
 function spawnGroundDrop(it,x,y){
@@ -8523,7 +8525,19 @@ function derivedFor(clsId,attrsOverride,key,eqBonus){
  };
 }
 function fireLv(){return (G.fireLvRec&&G.fireLvRec.lv)||1;}
-function fireMax(){return Math.round(40*Math.pow(1.1,fireLv()-1));} /* 2.94 營火等級每級血量x1.1 */ /* v33 火焰血量40（模擬微調：30時第二輪推不遠） */
+function fireMax(){const b=(typeof myEquipBonus==="function"&&G.equip)?myEquipBonus():null; /* 3.24 防具血量%改加營火血量 */
+ return Math.round(40*Math.pow(1.1,fireLv()-1)*(1+(b?b.hp||0:0)));} /* 2.94 營火等級每級血量x1.1 */
+/* 3.24 人物防禦移給營火：舊人物防禦等級轉為營火防禦起始等級，營火被打累積成長 */
+function fireDefLv(){const old=(G.attrsBy&&G.attrsBy.c1&&G.attrsBy.c1.def)||1;
+ return Math.max(1,G.fireDefLv||1,old);}
+function fireDefVal(){const b=(typeof myEquipBonus==="function"&&G.equip)?myEquipBonus():null; /* 3.24 防具防禦%改加營火防禦 */
+ return Math.pow(1.04,fireDefLv()-1)*(1+(b?b.def||0:0));}
+function addFireDefGrowth(){if(!G.fireDefLv)G.fireDefLv=fireDefLv();
+ G.fireDefProg=(G.fireDefProg||0)+3;
+ let need=45+(G.fireDefLv-1)*15;
+ while(G.fireDefProg>=need){G.fireDefProg-=need;G.fireDefLv++;
+  addFloat(fire.x,fire.y-96,"🛡️ 營火防禦 Lv"+G.fireDefLv,"#e8b64c",18);
+  need=45+(G.fireDefLv-1)*15;}}
 function fireRegen(){return 0.04;} /* v33 依火焰血量等比 */
 /* ---------- 累積成長：攻擊命中長攻擊屬性、被打長防禦，進度滿自動 +1 ---------- */
 /* 門檻：攻擊屬性第一級 48 進度（主屬性 +3/命中，約 16 次命中；原定 75 時戰士近戰
@@ -9033,7 +9047,7 @@ function buildCultivatePanel(){
    btns.appendChild(b); btnEls[c.id]=b;
   }
   const attrEls={};
-  for(const at of ATTRS){
+  for(const at of ATTRS){if(at.key==="def")continue; /* 3.24 防禦移給營火，人物面板不顯示 */
    const row=document.createElement("div"); row.className="cultAttr";
    row.innerHTML='<span class="attrLab">'+at.name+'<span class="attrLv">1</span></span>'+
     '<span class="attrBar"><i style="width:0;background:'+at.color+'"></i></span>';
@@ -9098,7 +9112,7 @@ function refreshCultivatePanel(){
   const el=cultivateCardEls[h.key]; if(!el) continue;
   el.clsEl.textContent=h.def.ic+h.def.name;
   if(el.dmgEl){const dv=heroDerived(h);
-   el.dmgEl.textContent="⚡戰力 "+equipPower()+"・普攻傷害 "+dv.atk.toFixed(2)+"・血量 "+dv.maxHp+"・防禦值 "+dv.defVal.toFixed(2);}
+   el.dmgEl.textContent="⚡戰力 "+equipPower()+"・普攻傷害 "+dv.atk.toFixed(2);} /* 3.24 人物血量/防禦值移除（防禦移給營火） */
   for(const c of CLASSES){
    el.btnEls[c.id].classList.toggle("sel",h.cls===c.id);
    el.btnEls[c.id].disabled=phase!=="day";
@@ -9115,6 +9129,7 @@ function refreshCultivatePanel(){
   const attrs=G.attrsBy[h.key]||freshAttrs();
   const prog=(G.progBy&&G.progBy[h.key])||freshProgress();
   for(const at of ATTRS){
+   if(at.key==="def")continue; /* 3.24 防禦移給營火 */
    const ae=el.attrEls[at.key]; if(!ae) continue;
    const need=growthNeed(at.key,attrs[at.key]);
    const cur=clamp(prog[at.key]||0,0,need);
@@ -9949,8 +9964,11 @@ function buildHUD(){
 }
 function nightEnemyTotal(n){const base=16+n*5; /* 2.35 首領夜同公式，首領在佇列額外+1 */
  const solo=Math.max(6,Math.round(base*0.45));
- /* v64 多人縮放：每多1人怪物數量+60%（血量見 makeEnemy +40%/人，攻擊不變） */
- return MP.active?Math.round(solo*(1+0.6*(mpCount()-1))):solo;}
+ /* 3.24 怪數上限40（含首領）：之後只變強不變多；多人上限照比例放大 */
+ const bossExtra=(n%5===0)?1:0;
+ if(!MP.active)return Math.min(solo,40-bossExtra);
+ const cap=Math.round(40*(1+0.6*(mpCount()-1)))-bossExtra;
+ return Math.min(Math.round(solo*(1+0.6*(mpCount()-1))),cap);}
 
 /* ---------- v72 房間權限／組隊暫停／快速過夜請求 ---------- */
 function sanitizeRoomSettings(v){
@@ -10700,7 +10718,8 @@ function damageHero(h,raw,magic){ return; /* 3.13 角色不扣血不死亡 */
 }
 function damageFire(raw,src){
  if(phase!=="night") return;
- const dmg=raw*0.7; /* v60 單人只能鎖一隻，營火受傷×0.7，避免沒鎖的怪瞬間滅火 */
+ const dmg=raw*0.7/fireDefVal(); /* v60 營火受傷×0.7；3.24 再除以營火防禦值 */
+ addFireDefGrowth(); /* 3.24 營火被打累積防禦成長 */
  fire.hp-=dmg; fire.hurtFlash=0.4;
  if(!G.fireLvRec)G.fireLvRec={lv:1,prog:0};
  G.fireLvRec.prog=(G.fireLvRec.prog||0)+1;
@@ -17471,7 +17490,7 @@ window.__game={
  SLOT_IDS,SLOT_NAMES,DEFAULT_CLASSES,setHeroClass,syncHeroClasses,heroByKey,heroLabel,
  sanitizeGender,myGender,setGender,aWarrior,aArcher,aMage,aface,mpSanitizeProfile,chatIdentity,syncFriendLayouts,
  buildHUD,buildCultivatePanel,refreshCultivatePanel,enemyPoolForNight,newMonsterForNight,variantDefForNight,buildNightQueue,
- growthNeed,addGrowth,recordAttackHit,recordDefenseHit,MAIN_ATTR,skillDamage,skillDef,
+ growthNeed,addGrowth,recordAttackHit,recordDefenseHit,MAIN_ATTR,skillDamage,skillDef,fireDefLv,fireDefVal,addFireDefGrowth,
  get floats(){return floats;},
  startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,dawnContinue,dawnRest,refreshDawnBar,maybeShowCloudGuide,dismissCloudGuide,
  openPause,resumeBattle,togglePause,surrender,refreshPausePanel,
@@ -17555,5 +17574,13 @@ window.__game={
  screenToWorldPoint,setupCamZoom,drawBroadleaf,treeSprite,PERIM_TREES,
 };
 </script>
-<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){var atk=(2*Math.pow(1.1,fireLv()-1)).toFixed(1);var hp=Math.ceil(fire.hp);var hpPct=Math.min(100,fire.hp/fireMax()*100);el.innerHTML="<div style=\"font-size:20px;font-weight:900\">營火 🔥</div><div style=\"text-align:center;font-size:64px;line-height:1.2\">🔥</div><div style=\"display:flex;align-items:center;gap:10px;margin-top:8px\"><span style=\"width:70px\">攻擊 "+atk+"</span><div style=\"flex:1;height:12px;background:#222;border-radius:6px;overflow:hidden\"><div style=\"height:100%;width:"+Math.min(100,atk*10)+"%;background:#ffd23e\"></div></div></div><div style=\"display:flex;align-items:center;gap:10px;margin-top:8px\"><span style=\"width:70px\">血量 "+hp+"</span><div style=\"flex:1;height:12px;background:#222;border-radius:6px;overflow:hidden\"><div style=\"height:100%;width:"+hpPct+"%;background:#ff8a3d\"></div></div></div>";}},800);</script></body>
+<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){
+var atk=2*Math.pow(1.1,fireLv()-1);var hp=Math.ceil(fire.hp);var hpPct=Math.min(100,fire.hp/fireMax()*100);
+var def=(typeof fireDefVal==="function")?fireDefVal():1;
+function row(name,val,pct,color){return "<div style=\"display:flex;align-items:center;gap:10px;margin-top:8px\"><span style=\"width:44px\">"+name+"</span><div style=\"flex:1;height:12px;background:#222;border-radius:6px;overflow:hidden\"><div style=\"height:100%;width:"+Math.min(100,Math.max(0,pct))+"%;background:"+color+"\"></div></div><span style=\"width:52px;text-align:right;font-weight:800\">"+val+"</span></div>";}
+el.innerHTML="<div style=\"font-size:20px;font-weight:900\">營火 🔥</div><div style=\"text-align:center;font-size:64px;line-height:1.2\">🔥</div>"
++row("攻擊",atk.toFixed(1),atk*10,"#ffd23e")
++row("血量",hp,hpPct,"#ff8a3d")
++row("防禦",def.toFixed(2),def*25,"#e8b64c");
+}},800);</script></body>
 </html>
