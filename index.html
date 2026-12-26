@@ -632,7 +632,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.44</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.45</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -952,7 +952,9 @@ const I18N_PATTERNS_ID=[
  [/✨異色/g,"✨Langka"],[/🌟金光/g,"🌟Cahaya emas"],[/👑皇冠/g,"👑Mahkota"],
  [/・傷害\+([0-9.]+)%/g,"・damage +$1%"],
  [/・全成就/g,"・Semua prestasi"],
- [/每隻傷害約普攻 (\d+)%（合計 (\d+)%）/g,"tiap hewan ±$1% serangan (total $2%)"]
+ [/每隻傷害約普攻 (\d+)%（合計 (\d+)%）/g,"tiap hewan ±$1% serangan (total $2%)"],
+ [/已達上限・提升屬性解鎖/g,"Batas tercapai・naikkan atribut untuk membuka"],
+ [/寵物等級上限 Lv(\d+)（最高屬性）/g,"Batas level hewan Lv$1 (atribut tertinggi)"]
 ];
 let LANG="zh";
 try{
@@ -1044,7 +1046,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=244; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=245; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1249,6 +1251,13 @@ function petShiny(type){return codexKills(type)>=1000;} /* v74 異色門檻 */
 function petGlow(type){return codexKills(type)>=5000;} /* 2.15 5000殺寵物金光 */
 function petCrown(type){return codexKills(type)>=10000;} /* 2.15 10000殺寵物皇冠 */
 function petExpNeed(lv){return Math.round(30*Math.pow(1.35,Math.max(1,lv)-1));}
+/* 2.45 寵物有效等級上限＝四屬性最高等級（換職業不掉）；經驗照累積，屬性升級自動解鎖 */
+function petLevelCap(attrs){
+ const a=attrs||(typeof G!=="undefined"&&G&&G.attrsBy&&G.attrsBy.c1)||{};
+ return Math.max(1,Math.round(+a.str)||1,Math.round(+a.agi)||1,Math.round(+a.int)||1,Math.round(+a.def)||1);
+}
+function petEffLv(type){ensureCodex();const rec=G.codex.pets[type];return rec?Math.min(rec.lv,petLevelCap()):1;}
+function petCapForHero(h){return petLevelCap(h&&h.mpAttrs?h.mpAttrs:null);}
 const PET_DMG_RATIO=[0,0.25,0.18,0.15]; /* v66 依出戰數量：合計 25/36/45% */
 const PET_OFFSETS=[[-38,10],[38,14],[-4,40]]; /* v66 三隻跟隨偏移，不重疊 */
 function petKindsUnlocked(cx){
@@ -1306,14 +1315,17 @@ function addPetExp(type,amount){
  if(!type||!(amount>0))return 0;
  ensureCodex();
  const pet=G.codex.pets[type]; if(!pet)return 0;
- pet.exp+=amount; let ups=0;
+ pet.exp+=amount; let ups=0; const cap=petLevelCap(),effBefore=Math.min(pet.lv,cap);
  while(pet.exp>=petExpNeed(pet.lv)){
   pet.exp-=petExpNeed(pet.lv); pet.lv++; ups++;
+ }
+ const effAfter=Math.min(pet.lv,cap);
+ if(effAfter>effBefore){
   const def=enemyDefByType(type);
-  toast("🐾 寵物"+(def?def.name:"")+" 升到 Lv"+pet.lv+"！傷害 ×1.1",3600);
+  toast("🐾 寵物"+(def?def.name:"")+" 升到 Lv"+effAfter+"！傷害 ×1.1",3600);
   SFX.fanfare();
  }
- if(ups)for(const p of (heroes[0].pets||[]))if(p.type===type)p.lv=pet.lv;
+ if(ups)for(const p of (heroes[0].pets||[]))if(p.type===type)p.lv=effAfter;
  return ups;
 }
 function makePet(type,lv,shiny,x,y){
@@ -1334,11 +1346,11 @@ function syncDisplayPets(){
   if(!p){
    const a=(i/Math.max(1,want.length))*Math.PI*2+0.6;
    const r=185+(i%3)*28;
-   p=makePet(type,G.codex.pets[type].lv,petShiny(type),
+   p=makePet(type,petEffLv(type),petShiny(type),
     fire.x+Math.cos(a)*r,fire.y+Math.sin(a)*r*0.82);
    p.homeA=a; p.homeR=r; p.wanderT=rnd(0,2); p.display=true;
   }
-  p.lv=G.codex.pets[type].lv; p.shiny=petShiny(type); p.glow=petGlow(type); p.crown=petCrown(type);
+  p.lv=petEffLv(type); p.shiny=petShiny(type); p.glow=petGlow(type); p.crown=petCrown(type);
   p.tint=p.shiny?"#ffd23e":null;
   return p;
  });
@@ -1352,9 +1364,9 @@ function syncLocalPets(){
  const old={}; for(const p of (h.pets||[]))old[p.type]=p;
  h.pets=types.map((type,i)=>{
   const rec=G.codex.pets[type]; let p=old[type];
-  if(!p)p=makePet(type,rec.lv,petShiny(type),
+  if(!p)p=makePet(type,petEffLv(type),petShiny(type),
    h.x+PET_OFFSETS[i][0],h.y+PET_OFFSETS[i][1]);
-  p.lv=rec.lv; p.shiny=petShiny(type); p.glow=petGlow(type); p.crown=petCrown(type); p.tint=p.shiny?"#ffd23e":null;
+  p.lv=petEffLv(type); p.shiny=petShiny(type); p.glow=petGlow(type); p.crown=petCrown(type); p.tint=p.shiny?"#ffd23e":null;
   p.slot=i;
   return p;
  });
@@ -1366,7 +1378,7 @@ function syncLocalPet(){const ps=syncLocalPets();return ps[0]||null;}
 function myPetsProfile(){
  ensureCodex();
  return G.codex.activePets.filter(t=>petUnlocked(t)).slice(0,3)
-  .map(t=>({t:t,lv:G.codex.pets[t].lv,sh:petShiny(t)?1:0,gl:petGlow(t)?1:0,cr:petCrown(t)?1:0}));
+  .map(t=>({t:t,lv:petEffLv(t),sh:petShiny(t)?1:0,gl:petGlow(t)?1:0,cr:petCrown(t)?1:0}));
 }
 function setActivePet(type){
  ensureCodex();
@@ -1494,7 +1506,7 @@ function refreshCodexPanel(){
    const type=G.codex.activePets[i];
    d.className="petSlot"+(type?" on":(i<slots?"":" locked"));
    const b=document.createElement("b");
-   b.textContent=type?("🐾 "+enemyDefByType(type).name+" Lv"+G.codex.pets[type].lv)
+   b.textContent=type?("🐾 "+enemyDefByType(type).name+" Lv"+petEffLv(type))
     :(i<slots?"空格・點寵物出戰":"🔒 第 "+(i+1)+" 格");
    d.appendChild(b);
    const sm=document.createElement("span");
@@ -1505,7 +1517,7 @@ function refreshCodexPanel(){
  }
  if(noteEl){
   const n=G.codex.activePets.length;
-  noteEl.textContent="🐾 圖鑑收藏加成：傷害 +"+(myCodexDmgBonus()*100).toFixed(1)+"%・"+(n?("目前帶 "+n+" 隻・每隻傷害約普攻 "+
+  noteEl.textContent="🐾 圖鑑收藏加成：傷害 +"+(myCodexDmgBonus()*100).toFixed(1)+"%・寵物等級上限 Lv"+petLevelCap()+"（最高屬性）・"+(n?("目前帶 "+n+" 隻・每隻傷害約普攻 "+
    Math.round(PET_DMG_RATIO[n]*100)+"%（合計 "+
    Math.round(PET_DMG_RATIO[n]*n*100)+"%）")
    :"點已解鎖寵物出戰（1隻25%・2隻各18%・3隻各15%）");
@@ -1553,11 +1565,11 @@ function refreshCodexPanel(){
    petLine.appendChild(btn);
    const need=petExpNeed(rec.lv),expInt=Math.floor(rec.exp||0);
    const lv=document.createElement("div");
-   lv.textContent="Lv"+rec.lv+(kills>=1000?" ✨異色":"")+(kills>=5000?" 🌟金光":"")+(kills>=10000?" 👑皇冠":"")+"・傷害+"+(codexTierBonus(kills)*100).toFixed(1)+"%";
+   lv.textContent="Lv"+petEffLv(type)+(rec.lv>petLevelCap()?"・已達上限・提升屬性解鎖":"")+(kills>=1000?" ✨異色":"")+(kills>=5000?" 🌟金光":"")+(kills>=10000?" 👑皇冠":"")+"・傷害+"+(codexTierBonus(kills)*100).toFixed(1)+"%";
    petLine.appendChild(lv);
    const pbar=document.createElement("div"); pbar.className="codexPetBar";
    const pfill=document.createElement("i");
-   pfill.style.width=clamp(expInt/Math.max(1,need)*100,0,100)+"%";
+   pfill.style.width=(rec.lv>petLevelCap()?100:clamp(expInt/Math.max(1,need)*100,0,100))+"%";
    pbar.appendChild(pfill); petLine.appendChild(pbar);
 
   }else petLine.textContent="打滿 100 解鎖寵物";
@@ -1567,7 +1579,7 @@ function refreshCodexPanel(){
   /* 用既有怪物繪製函式畫小圖；未遇見剪影、異色色相偏移＋金圈 */
   try{
    const g=cv.getContext("2d");
-   const fake=makePet(type,rec.lv,kills>=1000,36,50);
+   const fake=makePet(type,petEffLv(type),kills>=1000,36,50);
    fake.walkPhase=1.3;
    if(seen&&kills>=1000){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
    g.save(); g.scale(2,2); g.translate(36,50); g.scale(0.62,0.62); g.translate(-36,-50);
@@ -1675,7 +1687,7 @@ function updatePets(dt){
    const td=Math.hypot(target.x-p.x,target.y-p.y);
    if(td<=trait.range+target.r){
     p.atkCd=trait.cd; p.atkAnim=0.3;
-    const dmg=petDamage(heroDerived(h).atk,p.type,p.lv,pets.length)*(1+equipBonusForHero(h).petDmg); /* v73 詞條/套裝寵物傷害 */
+    const dmg=petDamage(heroDerived(h).atk,p.type,Math.min(p.lv,petCapForHero(h)),pets.length)*(1+equipBonusForHero(h).petDmg); /* v73 詞條/套裝寵物傷害 */
     awardPetExp(h,p,2); /* 寵物命中 +2 經驗（該隻） */
     if(trait.slow&&!target.dead)target.slow=Math.max(target.slow||0,trait.slow);
     spawnParticles(target.x,target.y-14,p.shiny?"#ffd23e":"#b7e4a8",5,120,0.35,3);
@@ -4866,7 +4878,7 @@ function addGrowth(hero,key,amount,opts){
   if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
    hero.hp=clamp(hero.hp+10,0,d.maxHp); /* v33 防禦升級血量上限+10，升級當下回+10 */
   if(!(opts&&opts.silent)){
-   addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+attrs[key],"#ffd23e",19);
+   addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+attrs[key],"#ffd23e",19); if(typeof syncLocalPets==="function"&&hero===heroes[0])syncLocalPets(); /* 2.45 屬性升級寵物自動解鎖 */
    spawnParticles(hero.x,hero.y-40,"#ffd23e",16,150,0.7,3.5);
    SFX.fanfare();
   }
@@ -11043,7 +11055,7 @@ function mpSanitizeProfile(m){
    for(const q of src){
     if(out.length>=3)break;
     if(q&&enemyDefByType(q.t)&&!out.some(x=>x.t===q.t))
-     out.push({t:q.t,lv:cl(q.lv,1,999),sh:q.sh?1:0,gl:q.gl?1:0,cr:q.cr?1:0});
+     out.push({t:q.t,lv:Math.min(cl(q.lv,1,999),Math.max(a[0],a[1],a[2],a[3],1)),sh:q.sh?1:0,gl:q.gl?1:0,cr:q.cr?1:0});
    }
    return out;})()};
 }
@@ -11606,7 +11618,7 @@ window.__game={
  chat:CHAT,chatConnect,chatHandleMessage,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
  MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpGuestApplySnapshot,mpProfile,
  mpReturnToLobby,mpGuestLeaveBattle,mpRemovePlayer,castSkillHero,heroDerived,chatPresenceMembers,chatBroadcast,
- PET_TRAITS,CODEX_GOALS,freshCodex,sanitizeCodex,ensureCodex,recordCodexKill,addPetExp,petDamage,petExpNeed,
+ PET_TRAITS,CODEX_GOALS,freshCodex,sanitizeCodex,ensureCodex,recordCodexKill,addPetExp,petLevelCap,petEffLv,petCapForHero,petDamage,petExpNeed,
  petUnlocked,petShiny,petGlow,petCrown,myCodexDmgBonus,codexTierBonus,myEquipBonus,setActivePet,syncLocalPet,syncLocalPets,refreshCodexPanel,updatePets,drawPetUnit,drawMonster,markSeen,
  petSlotCount,petSlotCountFor,petKindsUnlocked,checkPetSlotUnlocks,myPetsProfile,awardPetExp,awardAllPetsExp,
  get displayPets(){return displayPets;},PET_DMG_RATIO,PET_OFFSETS,
