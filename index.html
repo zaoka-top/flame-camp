@@ -94,7 +94,6 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .skBtn .cdMask{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.68);height:0%;pointer-events:none;}
 .skBtn .cdNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none;}
-.skBtn.noMp{filter:grayscale(.7) brightness(.65);}
 .skBtn.heroDown{filter:grayscale(1) brightness(.55);}
 /* 自動施法開關：技能區左邊圓鈕位置，同尺寸圓形 */
 #btnAutoCast{width:42px;height:42px;border-radius:50%;cursor:pointer;
@@ -739,12 +738,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.62</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.63</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
-      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.1、血量 +10。</div></div></div>
+      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。</div></div></div>
     <div class="shopRow"><div class="shopIc">☁️</div>
       <div class="shopMain"><b>雲端存檔</b><div id="cloudState">創新帳號或讀取雲端後，進度自動儲存。</div>
       <div id="cloudForm">
@@ -977,7 +976,7 @@ const I18N_ID={
 "選職業入夜守營火，連續守夜直到失敗回大廳。":"Pilih kelas dan jaga api di malam hari, bertahan sampai gagal lalu kembali ke lobi.",
 "攻擊命中與被打都會累積屬性成長，永久保留。":"Menyerang dan terkena serangan menumbuhkan atribut, permanen.",
 "職業":"Kelas","大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。":"Pilih Prajurit/Pemanah/Penyihir di lobi; terkunci semalam, ganti setelah gagal.",
-"屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.1、血量 +10。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,1, HP +10 per level.",
+"屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
 "雲端存檔":"Simpan awan","創新帳號或讀取雲端後，進度自動儲存。":"Setelah buat akun / muat awan, progres tersimpan otomatis.",
 "帳號":"Akun","密碼":"Kata sandi","創新帳號":"Buat akun","讀取雲端":"Muat awan","切換帳號":"Ganti akun",
 "立即同步":"Sinkron sekarang","重試同步":"Coba sinkron lagi","重新登入同步":"Login & sinkron lagi","同步中…":"Menyinkronkan…","已同步":"Tersinkron","同步失敗・點此重試":"Sinkron gagal・ketuk coba lagi","帳號已在其他裝置登入":"Akun login di perangkat lain","這台進度未同步":"Progres perangkat ini belum tersinkron","已登入":"Sudah login","進度自動儲存":"progres tersimpan otomatis",
@@ -1017,6 +1016,10 @@ const I18N_ID={
 "雷霆巨鳥":"Burung petir","遠古樹人":"Pohon kuno",
 "雪山雪怪":"Yeti gunung salju","沙漠木乃伊":"Mumi gurun","火焰精靈":"Roh api","暗影獵手":"Pemburu bayangan","雷霆獅鷲":"Griffin petir","沼澤巨鱷":"Buaya rawa raksasa","水晶魔像":"Golem kristal","血月狼王":"Raja serigala bulan darah","虛空行者":"Pengembara kehampaan","遠古巨龍":"Naga kuno",
 "雪山雪怪殺手":"Pemburu Yeti gunung salju","雪山雪怪剋星":"Musuh Yeti gunung salju","雪山雪怪傳說":"Legenda Yeti gunung salju","沙漠木乃伊殺手":"Pemburu Mumi gurun","沙漠木乃伊剋星":"Musuh Mumi gurun","沙漠木乃伊傳說":"Legenda Mumi gurun","火焰精靈殺手":"Pemburu Roh api","火焰精靈剋星":"Musuh Roh api","火焰精靈傳說":"Legenda Roh api","暗影獵手殺手":"Pemburu Pemburu bayangan","暗影獵手剋星":"Musuh Pemburu bayangan","暗影獵手傳說":"Legenda Pemburu bayangan","雷霆獅鷲殺手":"Pemburu Griffin petir","雷霆獅鷲剋星":"Musuh Griffin petir","雷霆獅鷲傳說":"Legenda Griffin petir","沼澤巨鱷殺手":"Pemburu Buaya rawa raksasa","沼澤巨鱷剋星":"Musuh Buaya rawa raksasa","沼澤巨鱷傳說":"Legenda Buaya rawa raksasa","水晶魔像殺手":"Pemburu Golem kristal","水晶魔像剋星":"Musuh Golem kristal","水晶魔像傳說":"Legenda Golem kristal","血月狼王殺手":"Pemburu Raja serigala bulan darah","血月狼王剋星":"Musuh Raja serigala bulan darah","血月狼王傳說":"Legenda Raja serigala bulan darah","虛空行者殺手":"Pemburu Pengembara kehampaan","虛空行者剋星":"Musuh Pengembara kehampaan","虛空行者傳說":"Legenda Pengembara kehampaan","遠古巨龍殺手":"Pemburu Naga kuno","遠古巨龍剋星":"Musuh Naga kuno","遠古巨龍傳說":"Legenda Naga kuno",
+/* 2.63 翻譯員工實跑補漏：寵物特性/創角提示/屬性詳述（含新防禦公式） */
+"平衡型，穩定幫打":"Tipe seimbang, membantu dengan stabil","命中緩速怪物":"Serangan memperlambat monster","重擊，傷害高":"Pukulan berat, damage tinggi","遠程法術攻擊":"Serangan sihir jarak jauh","快速撲咬":"Terjangan gigitan cepat","靈活快攻":"Serangan cepat dan lincah","無視距離，隔空攻擊":"Menyerang dari jauh, tanpa batas jarak","攻速慢，傷害最高":"Serangan lambat, damage tertinggi","吸血回復主人":"Menghisap darah, menyembuhkan tuan","暗黑重劍，高傷害":"Pedang besar kegelapan, damage tinggi","遠程毒孢子":"Spora racun jarak jauh","衝撞重擊":"Tabrakan pukulan berat","毒尾緩速":"Ekor racun memperlambat","遠程冰霜緩速":"Es jarak jauh memperlambat","熔岩重拳，傷害極高":"Pukulan lava, damage sangat tinggi","極速連刺":"Tusukan beruntun sangat cepat","遠程雷擊":"Sambaran petir jarak jauh","遠古重擊，傷害最高":"Pukulan purba, damage tertinggi",
+"先創角才能傳訊和進房間":"Buat karakter dulu untuk chat dan masuk ruangan","先創角才能傳訊":"Buat karakter dulu untuk chat",
+"只對戰士有用：力量每升 1 級，戰士普攻與技能傷害 ×1.1（力量1=傷害1、2=1.1、3=1.21）。成長：以戰士攻擊命中累積。":"Hanya untuk Prajurit: tiap naik 1 level Kekuatan, damage serangan & skill Prajurit ×1,1 (Kekuatan 1 = damage 1, 2 = 1,1, 3 = 1,21). Tumbuh dari serangan Prajurit yang kena.","只對弓箭手有用：敏捷每升 1 級，弓箭手普攻與技能傷害 ×1.1（敏捷1=傷害1、2=1.1、3=1.21）。成長：以弓箭手攻擊命中累積。":"Hanya untuk Pemanah: tiap naik 1 level Kelincahan, damage serangan & skill Pemanah ×1,1 (Kelincahan 1 = damage 1, 2 = 1,1, 3 = 1,21). Tumbuh dari serangan Pemanah yang kena.","只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.1（智力1=傷害1、2=1.1、3=1.21）。成長：以法師攻擊命中累積。":"Hanya untuk Penyihir: tiap naik 1 level Kecerdasan, damage serangan & skill Penyihir ×1,1 (Kecerdasan 1 = damage 1, 2 = 1,1, 3 = 1,21). Tumbuh dari serangan Penyihir yang kena.","防禦每升 1 級，防禦值 ×1.04（防禦1=1、2=1.04、3≈1.08），受傷＝怪物攻擊÷防禦值（單下最多扣血量上限40%）；血量上限 +4（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。":"Tiap naik 1 level Pertahanan, nilai bertahan ×1,04 (Pertahanan 1 = 1, 2 = 1,04, 3 ≈ 1,08); damage diterima = serangan monster ÷ nilai bertahan (satu serangan maks 40% HP maks); HP maks +4 (Pertahanan 1 = 30). Tumbuh saat terkena serangan monster (ditahan perisai juga dihitung).",
 "雪拳重擊，命中緩速":"Pukulan salju, memperlambat","繃帶纏繞，命中緩速":"Lilitan perban, memperlambat","遠程火焰彈":"Bola api jarak jauh","極速連斬":"Tebasan sangat cepat","俯衝爪擊，傷害高":"Cakar menukik, damage tinggi","死亡翻滾，重擊":"Gulingan maut, pukulan berat","水晶重拳，傷害極高":"Pukulan kristal, damage sangat tinggi","血月撕咬，吸血回復主人":"Gigitan bulan darah, menyembuhkan tuan","遠程虛空彈":"Bola kehampaan jarak jauh","龍息噴吐，傷害最高":"Napas naga, damage tertinggi","尚未遇見":"Belum ditemui",
 "打滿 100 解鎖寵物":"100 kill untuk buka hewan","點我出戰":"Ketuk: bertarung",
 "出戰中（點我休息）":"Bertarung (ketuk: istirahat)","空格・點寵物出戰":"Kosong・ketuk hewan",
@@ -1568,7 +1571,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=262; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=263; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1672,7 +1675,7 @@ const ATTRS=[
  {key:"int",name:"智力",ic:"🔮",color:"#b07fe8",bg:"linear-gradient(180deg,#4c1d95,#2a0a52)",
   desc:"只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.1（智力1=傷害1、2=1.1、3=1.21）。成長：以法師攻擊命中累積。"},
  {key:"def",name:"防禦",ic:"🛡️",color:"#e8b64c",bg:"linear-gradient(180deg,#713f12,#422006)",
-  desc:"防禦每升 1 級，防禦值 ×1.1（防禦1=1、2=1.1、3=1.21），受傷＝怪物攻擊÷防禦值；血量上限固定 +10（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。"},
+  desc:"防禦每升 1 級，防禦值 ×1.04（防禦1=1、2=1.04、3≈1.08），受傷＝怪物攻擊÷防禦值（單下最多扣血量上限40%）；血量上限 +4（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。"},
 ];
 const ATTR_NAME={str:"力量",agi:"敏捷",int:"智力",def:"防禦"};
 const MAIN_ATTR={warrior:"str",archer:"agi",mage:"int"};
@@ -1687,29 +1690,29 @@ const SLOT_GUARD=[
 ];
 
 const SKILLS=[ /* v36 技能冷卻×1.5；技能傷害＝普攻傷害×mult（普攻傷害由職業主屬性決定，每級×1.1） */
- {id:"whirl",name:"旋風斬",ic:"🌀",attr:"str",mp:10,cd:9,kind:"aoe",magic:false,mult:1.08,radius:118,
+ {id:"whirl",name:"旋風斬",ic:"🌀",attr:"str",mp:0,cd:9,kind:"aoe",magic:false,mult:1.08,radius:118,
   desc:"橫掃周圍一圈敵人並擊退。傷害＝普攻傷害×1.08。"},
- {id:"quake",name:"大地重擊",ic:"🌋",attr:"def",mp:14,cd:13.5,kind:"quake",magic:false,mult:0.75,radius:112,
+ {id:"quake",name:"大地重擊",ic:"🌋",attr:"def",mp:0,cd:13.5,kind:"quake",magic:false,mult:0.75,radius:112,
   desc:"重擊地面震暈周圍敵人並獲得護盾（護盾＝普攻傷害×2）。傷害＝普攻傷害×0.75。"},
- {id:"arrows",name:"多重箭雨",ic:"🏹",attr:"agi",mp:16,cd:13.5,kind:"arrows",magic:false,mult:0.48,
+ {id:"arrows",name:"多重箭雨",ic:"🏹",attr:"agi",mp:0,cd:13.5,kind:"arrows",magic:false,mult:0.48,
   desc:"朝目標區域射出 7 支箭，落地小範圍傷害。每箭＝普攻傷害×0.48。"},
- {id:"poison",name:"毒箭",ic:"☠️",attr:"agi",mp:10,cd:10.5,kind:"dot",magic:false,mult:0.66,
+ {id:"poison",name:"毒箭",ic:"☠️",attr:"agi",mp:0,cd:10.5,kind:"dot",magic:false,mult:0.66,
   desc:"射出毒箭命中目標，之後中毒持續掉血 4 秒。直擊＝普攻傷害×0.66，毒傷＝普攻傷害×0.35/秒。"},
- {id:"fireball",name:"火球爆裂",ic:"🔥",attr:"int",mp:12,cd:7.5,kind:"projectile",magic:true,mult:1.26,
+ {id:"fireball",name:"火球爆裂",ic:"🔥",attr:"int",mp:0,cd:7.5,kind:"projectile",magic:true,mult:1.26,
   desc:"射出爆裂火球，命中時範圍爆炸。傷害＝普攻傷害×1.26。"},
- {id:"frost",name:"冰霜新星",ic:"❄️",attr:"int",mp:14,cd:12,kind:"frost",magic:true,mult:0.9,radius:128,
+ {id:"frost",name:"冰霜新星",ic:"❄️",attr:"int",mp:0,cd:12,kind:"frost",magic:true,mult:0.9,radius:128,
   desc:"寒氣以自身為中心爆發，傷害並緩速周圍敵人、短暫凍結。傷害＝普攻傷害×0.9。"},
 ];
 const SKILL_BY_ID={}; for(const sk of SKILLS) SKILL_BY_ID[sk.id]=sk;
 const CLASSES=[
  {id:"warrior",name:"戰士",ic:"⚔️",short:"戰",role:"近戰坦克・守在營火圈前排",basic:"近戰大劍揮砍",
-  attrText:"力量",bonus:"傷害由力量決定（每級×1.1）",weapon:"greatsword",ranged:false,range:92,
+  attrText:"力量",bonus:"傷害由力量決定（每級×1.1）",weapon:"greatsword",ranged:false,range:92,lockR:185,
   skills:["whirl","quake"],guardA:-Math.PI/2,guardR:108,formOff:[0,-62]},
  {id:"archer",name:"弓箭手",ic:"🏹",short:"弓",role:"遠程射手",basic:"遠程射箭（射程最遠）",
-  attrText:"敏捷",bonus:"傷害由敏捷決定（每級×1.1）",weapon:"bow",ranged:true,range:285,
+  attrText:"敏捷",bonus:"傷害由敏捷決定（每級×1.1）",weapon:"bow",ranged:true,range:330,lockR:300, /* 2.63 弓射程330/鎖定300 */
   skills:["arrows","poison"],guardA:Math.PI*0.82,guardR:90,formOff:[-56,36]},
  {id:"mage",name:"法師",ic:"🔮",short:"法",role:"遠程法術",basic:"遠程法術彈",
-  attrText:"智力",bonus:"傷害由智力決定（每級×1.1）",weapon:"staff",ranged:true,range:250,
+  attrText:"智力",bonus:"傷害由智力決定（每級×1.1）",weapon:"staff",ranged:true,range:300,lockR:270, /* 2.63 法射程300/鎖定270 */
   skills:["fireball","frost"],guardA:Math.PI*0.18,guardR:90,formOff:[56,36]},
 ];
 const CLASS_BY_ID={}; for(const c of CLASSES) CLASS_BY_ID[c.id]=c;
@@ -2695,7 +2698,7 @@ function equipBonusOfWorn(worn,preSanitized){
   for(const k in set.bonus)b[k]+=set.bonus[k]*sm;
  }
  /* 總量封頂（理論最強受控） */
- b.dmg=Math.min(b.dmg,2.5);b.hp=Math.min(b.hp,1.8);b.def=Math.min(b.def,1.5);
+ b.dmg=Math.min(b.dmg,2.5);b.hp=Math.min(b.hp,0.8);b.def=Math.min(b.def,0.5); /* 2.63 裝備血量上限+80%/防禦+50% */
  b.leech=Math.min(b.leech,EQ_EFF.leech.cap);b.crit=Math.min(b.crit,0.35);
  b.cdr=Math.min(b.cdr,0.25);b.spd=Math.min(b.spd,0.20);
  b.thorn=Math.min(b.thorn,EQ_EFF.thorn.cap);
@@ -2705,7 +2708,7 @@ function equipBonusOfWorn(worn,preSanitized){
  return b;
 }
 function capEquipBonus(b){ /* v75 圖鑑加成併入後再套既有總量封頂 */
- b.dmg=Math.min(b.dmg,2.5);b.hp=Math.min(b.hp,1.8);b.def=Math.min(b.def,1.5);
+ b.dmg=Math.min(b.dmg,2.5);b.hp=Math.min(b.hp,0.8);b.def=Math.min(b.def,0.5); /* 2.63 裝備血量上限+80%/防禦+50% */
  b.leech=Math.min(b.leech,EQ_EFF.leech.cap);b.crit=Math.min(b.crit,0.35);
  b.cdr=Math.min(b.cdr,0.25);b.spd=Math.min(b.spd,0.20);
  b.thorn=Math.min(b.thorn,EQ_EFF.thorn.cap);
@@ -2740,7 +2743,7 @@ function sanitizeEquipBonus(raw){ /* 多人 profile 加成摘要（防作弊封�
  const b=eqEmptyBonus();
  if(!raw||typeof raw!=="object")return b;
  const cl=(v,hi)=>clamp(+v||0,0,hi);
- b.dmg=cl(raw.dmg,2.5);b.hp=cl(raw.hp,1.8);b.def=cl(raw.def,1.5);
+ b.dmg=cl(raw.dmg,2.5);b.hp=cl(raw.hp,0.8);b.def=cl(raw.def,0.5); /* 2.63 同步封頂 */
  b.leech=cl(raw.leech,EQ_EFF.leech.cap);b.crit=cl(raw.crit,0.35);
  b.cdr=cl(raw.cdr,0.25);b.spd=cl(raw.spd,0.20);
  b.thorn=cl(raw.thorn,EQ_EFF.thorn.cap);
@@ -5055,8 +5058,7 @@ function drawThemePreview(cv,themeId){ /* 2.53 主題預覽卡小圖：地面/�
   const dirt=g.createRadialGradient(W/2,H*0.66,3,W/2,H*0.66,34);
   art.dirtDay.forEach((c,i)=>dirt.addColorStop(i/(art.dirtDay.length-1),c));
   g.fillStyle=dirt;g.beginPath();g.ellipse(W/2,H*0.68,36,15,0,0,7);g.fill();
-  g.strokeStyle=art.carpetDay;g.lineWidth=3;
-  g.beginPath();g.ellipse(W/2,H*0.68,17,7.5,0,0,7);g.stroke();
+  /* 2.63 預覽小圖地毯圈同步移除 */
   /* 周遭景物：森林闊葉／雪原松樹／櫻花粉冠 */
   for(const [tx,ts] of [[16,0.62],[W-16,0.62],[30,0.42],[W-30,0.42]]){
    if(themeId==="xmas")drawPine(g,tx,H*0.66,ts*0.95,false,themeId);
@@ -8461,11 +8463,10 @@ function setHeroClass(idx,clsId){
  if(h.cls===clsId) return true;
  const oldD=heroDerived(h);
  const hpP=h.hp===null?1:clamp(h.hp/oldD.maxHp,0,1);
- const mpP=h.mp===null?1:clamp(h.mp/oldD.maxMp,0,1);
  G.classesBy[h.key]=clsId; h.cls=clsId; h.def=classDef(clsId);
  const newD=heroDerived(h);
  h.hp=Math.max(1,Math.round(newD.maxHp*hpP));
- h.mp=Math.round(newD.maxMp*mpP);
+ h.mp=0;
  h.cds=[0,0]; h.target=null; h.shield=0; h.downed=false;
  buildHUD(); refreshCultivatePanel(); refreshCultivatePanel(); refreshHUD(); refreshPhaseUI();
  toast("🎭 改為 "+h.def.ic+" "+h.def.name+"（屬性與進度保留）",2000);
@@ -8488,21 +8489,21 @@ function derivedFor(clsId,attrsOverride,key,eqBonus){
  const a=attrsOverride||(key&&G.attrsBy[key])||G.attrsBy[clsId]||freshAttrs();
  /* v33 小數字×1.1成長：普攻傷害只由職業主屬性決定（戰士力量/弓箭手敏捷/法師智力），
     等級1=1，每升1級×1.1；其他屬性對該職業完全無效。
-    防禦值=1.1^(防禦等級-1)，受傷=怪物攻擊÷防禦值；血量上限=20+防禦等級×10。
-    攻速/移速/魔力固定，無暴擊/閃避/抗性/冷卻縮減/血量自然回復。 */
+    2.63 平衡A：防禦值=1.04^(防禦等級-1)，受傷=怪物攻擊÷防禦值（單下上限=血量上限40%）；
+    血量上限=26+防禦等級×4（防1=30不變）。攻速/移速固定，技能純冷卻。 */
  const mainKey=MAIN_ATTR[clsId]||"str";
  const eq=eqBonus||equipBonusOfWorn(null); /* v70 裝備加成百分比掛現有屬性（乘算） */
  const dmg=Math.pow(1.1,Math.max(1,a[mainKey])-1)*(1+eq.dmg);
- const defVal=Math.pow(1.1,Math.max(1,a.def)-1)*(1+eq.def);
+ const defVal=Math.pow(1.04,Math.max(1,a.def)-1)*(1+eq.def); /* 2.63 防禦每級×1.04 */
  return {
-  maxHp:Math.round((20+Math.max(1,a.def)*10)*(1+eq.hp)),
-  maxMp:50,
+  maxHp:Math.round((26+Math.max(1,a.def)*4)*(1+eq.hp)), /* 2.63 血量26+防×4，防1=30 */
+  maxMp:0, /* 2.63 技能純冷卻：欄位保留相容舊存檔/snapshot */
   atk:dmg,patk:dmg,matk:dmg,
   def:defVal,defVal,
   critRate:eq.crit,critDmg:1.5+eq.critDmg,leech:eq.leech,thorn:eq.thorn,
   atkSpeed:(1/1.27)*(1+eq.atkSpd), /* 普攻間隔約1.27秒＋詞條/獨特攻速 */
   moveSpeed:73.92*(1+eq.spd), /* v61 單人移速加快1.5倍（49.28×1.5）＋v70 飾品移速 */
-  dodge:0,hpRegen:0,mpRegen:2,cdr:eq.cdr,resist:0,
+  dodge:0,hpRegen:0,mpRegen:0,cdr:eq.cdr,resist:0,
  };
 }
 function fireMax(){return 40;} /* v33 火焰血量40（模擬微調：30時第二輪推不遠） */
@@ -8524,7 +8525,7 @@ function addGrowth(hero,key,amount,opts){
   while(hero.mpProg[key]>=growthNeed(key,hero.mpAttrs[key])){
    hero.mpProg[key]-=growthNeed(key,hero.mpAttrs[key]); hero.mpAttrs[key]++; ups2++;
    if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
-    hero.hp=clamp(hero.hp+10,0,heroDerived(hero).maxHp);
+    hero.hp=clamp(hero.hp+4,0,heroDerived(hero).maxHp); /* 2.63 血量上限每級+4 */
    addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+hero.mpAttrs[key],"#ffd23e",19);
   }
   if(MP.active&&MP.isHost&&hero.mpOwner){
@@ -8543,7 +8544,7 @@ function addGrowth(hero,key,amount,opts){
   attrs[key]++; ups++;
   const d=heroDerived(hero);
   if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
-   hero.hp=clamp(hero.hp+10,0,d.maxHp); /* v33 防禦升級血量上限+10，升級當下回+10 */
+   hero.hp=clamp(hero.hp+4,0,d.maxHp); /* 2.63 防禦升級血量上限+4，升級當下回+4 */
   if(!(opts&&opts.silent)){
    addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+attrs[key],"#ffd23e",19); if(typeof syncLocalPets==="function"&&hero===heroes[0])syncLocalPets(); /* 2.45 屬性升級寵物自動解鎖 */
    spawnParticles(hero.x,hero.y-40,"#ffd23e",16,150,0.7,3.5);
@@ -8567,8 +8568,8 @@ function skillDamage(hero,sk){
 function clampHeroStats(h){
  const d=heroDerived(h);
  if(h.hp===null||!isFinite(h.hp)) h.hp=d.maxHp;
- if(h.mp===null||!isFinite(h.mp)) h.mp=d.maxMp;
- h.hp=clamp(h.hp,0,d.maxHp); h.mp=clamp(h.mp,0,d.maxMp);
+ h.mp=0; /* 2.63 舊存檔數值直接歸零 */
+ h.hp=clamp(h.hp,0,d.maxHp); /* 2.63 新血量公式下舊存檔血量 clamp，不溢出上限 */
  h.shield=clamp(h.shield||0,0,d.maxHp*0.6);
  h.downed=h.hp<=0;
  return d;
@@ -8850,6 +8851,10 @@ let toastT=null;
 function toast(msg,ms){
  const el=$("toast"); el.textContent=msg; el.classList.add("show");
  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),ms||2400);
+}
+function hideToast(){ /* 2.63 投降成功清掉「還沒投降」殘留提示 */
+ const el=$("toast"); if(el)el.classList.remove("show");
+ if(toastT){clearTimeout(toastT);toastT=null;}
 }
 let bannerT=null;
 function banner(t,s,ms){
@@ -10209,7 +10214,6 @@ function refreshHUD(){
   const num=cd>0?String(Math.ceil(cd)):"";
   if(s._num!==num){s._num=num;s.num.textContent=num;}
   s.btn.classList.toggle("heroDown",s.hero.downed);
-  s.btn.classList.toggle("noMp",!s.hero.downed&&s.hero.mp<s.sk.mp);
  }
 }
 
@@ -10243,9 +10247,9 @@ function resetRunToNight1(){
 /* ---------- 夜晚進攻流程 ---------- */
 function makeEnemy(def,x,y,night,elite,boss){
  /* v33 小數字尺度：怪物血量每晚×1.10、攻擊每晚×1.07（配合傷害每級×1.1）；
-    精英血×2.6攻×1.5、Boss血×4攻×1.4 */
+    精英血×2.6攻×1.5、Boss血×4攻×1.6（2.63） */
  const hpMul=Math.pow(1.10,night-1)*(elite?2.6:1)*(boss?4:1)*0.5*(MP.active?(1+0.4*(mpCount()-1)):1); /* v64 多人怪血每多1人+40% */
- const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.4:1)*0.75; /* v60 單人怪攻×0.75 */
+ const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.6:1)*0.75; /* 2.63 首領攻擊倍率1.6 */ /* v60 單人怪攻×0.75 */
  const e={id:++enemySeq,type:def.type,name:def.name||def.type,tint:def.tint||null,variant:def.variant||0,x,y,vx:0,vy:0,r:def.r*(elite?1.25:1)*(boss?1.75:1),
   maxHp:+(def.hp*hpMul).toFixed(2),atk:+(def.atk*atkMul).toFixed(3),spd:def.spd*1.12*0.6375*rnd(0.88,1.1), /* v35 怪物移速再慢約15%（v28的0.75×0.85） */
   range:def.range,ranged:!!def.ranged,magic:!!def.magic,
@@ -10417,10 +10421,10 @@ function dawn(){
   if(h.downed){h.hp=Math.round(d.maxHp*0.10);h.downed=false; /* v31 陣亡黎明只以10%血復活 */
    addFloat(h.x,h.y-42,"🌅 復活","#ffdf8e",16);}
   else h.hp=clamp(h.hp+d.maxHp*0.10,0,d.maxHp); /* v31 黎明只回復10%（原35%） */
-  h.mp=d.maxMp; h.shield=0; h.target=null; h.cds=[0,0];
+  h.mp=0; h.shield=0; h.target=null; h.lock=null; h.defendTarget=null; h.cds=[0,0];
+  h.vx=h.vy=0; h.tx=h.x; h.ty=h.y; /* 2.63 黎明停留當下位置，不瞬移回營火下方 */
  }
  fire.hp=clamp(fire.hp+fireMax()*0.15,0,fireMax());
- placeHeroesAtGuard();
  refreshPhaseUI(); refreshHUD(); refreshInfo();
  if(MP.active&&MP.isHost){mpFlushGrowth();mpBroadcastEvent("dawn",{night:G.night,cleared:cleared});mpSendSnapshot();}
  banner("🌅 黎明・守住第 "+cleared+" 晚",MP.active
@@ -10562,6 +10566,7 @@ function surrender(){
   return false;
  }
  resetSurrenderConfirm();
+ hideToast(); /* 2.63 投降成功：清掉「還沒投降：再點一次」toast，不殘留到大廳 */
  cultivateReturnToPause=false;
  hideActionPrompt();
  particles=[];floats=[];arcs=[];
@@ -10649,7 +10654,7 @@ function damageHero(h,raw,magic){
  if(gh&&timeNow>=(h.eqShieldCd||0)){h.eqShieldCd=timeNow+8;
   h.shield=(h.shield||0)+d.maxHp*0.05*gh;
   addFloat(h.x,h.y-54,"🗿護盾","#9fd8ff",13);}
- let dmg=raw/d.defVal; /* v33 受傷＝怪物攻擊÷防禦值（物理魔法相同，無隨機浮動） */
+ let dmg=Math.min(raw/d.defVal,d.maxHp*0.40); /* 2.63 受傷＝攻擊÷防禦值，單下上限=血量上限40%（護盾吸收前封頂） */
  if(h.shield>0){
   const absorbed=Math.min(h.shield,dmg);
   h.shield-=absorbed; dmg-=absorbed;
@@ -10741,7 +10746,7 @@ function updateLocks(){
    /* v37 不搶別人正在回防的那隻（一隻怪只被一人鎖） */
    if(activeHeroes().some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
    const d=Math.hypot(e.x-h.x,e.y-h.y);
-   if(d<=LOCK_R) pairs.push({h,e,d});
+   if(d<=(h.def.lockR||LOCK_R)) pairs.push({h,e,d}); /* 2.63 職業鎖定範圍 */
   }
  }
  pairs.sort((a,b)=>a.d-b.d);
@@ -10819,11 +10824,11 @@ function explode(p){
  }
 }
 function castSkill(heroIdx,slot,opts){
- if(MP.active&&!MP.isHost){ /* 客人：送操作給房主，本地先扣冷卻/魔力求手感，snapshot 校正 */
+ if(MP.active&&!MP.isHost){ /* 客人：送操作給房主，本地先扣冷卻求手感，snapshot 校正（2.63 技能純冷卻） */
   const h=heroes[0]; if(!h||h.downed||phase!=="night"||dawnTimer>0||MP.teamPaused)return false;
   const sk0=skillDef(h.def.skills[slot]);
-  if(h.cds[slot]>0||h.mp<sk0.mp)return false;
-  h.cds[slot]=skillCdMax(h,sk0); h.mp-=sk0.mp; h.atkAnim=0.4; SFX.skill();
+  if(h.cds[slot]>0)return false;
+  h.cds[slot]=skillCdMax(h,sk0); h.atkAnim=0.4; SFX.skill();
   mpSendInput(true);
   return chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_skill",{pid:CHAT_PID,slot:slot,s:MP.session});
  }
@@ -10837,14 +10842,12 @@ function castSkillHero(h,slot,opts){
  if(paused||(MP.active&&MP.teamPaused)) return false;
  if(h.downed){if(!(opts&&opts.auto))toast(h.def.name+"已陣亡，無法施放「"+sk.name+"」",1500);return false;}
  if(h.cds[slot]>0) return false;
- if(h.mp<sk.mp){if(!(opts&&opts.auto))toast(h.def.name+"魔力不足（「"+sk.name+"」需要 "+sk.mp+"）",1700);return false;}
  const needTarget=(sk.kind==="dot");
  const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420); /* v30 技能以自己鎖定的怪為主目標 */
  if(needTarget&&(!t||Math.hypot(t.x-h.x,t.y-h.y)>380)){
   if(!(opts&&opts.auto))toast("附近沒有目標，「"+sk.name+"」未施放",1300);return false;
  }
- h.mp-=sk.mp;
- h.cds[slot]=skillCdMax(h,sk);
+ h.cds[slot]=skillCdMax(h,sk); /* 2.63 技能純冷卻，無消耗 */
  h.atkAnim=0.4;
  if(h.def.ranged){h.rootT=Math.max(h.rootT||0,0.5);h.vx=0;h.vy=0;} /* v37 弓/法技能施放同樣短硬直站定 */
  const d=heroDerived(h), raw=skillDamage(h,sk);
@@ -10925,7 +10928,7 @@ function toggleAutoCast(){
  if(MP.active&&!MP.isHost)mpSendInput(true);
  return G.autoCast;
 }
-/* 有效目標判斷：範圍技能附近要有怪、遠程技能目標要在射程內，避免空放浪費魔力與冷卻 */
+/* 有效目標判斷：範圍技能附近要有怪、遠程技能目標要在射程內，避免空放浪費冷卻 */
 function autoCastTargetOk(h,sk){
  /* v30 範圍技能可打附近多隻；單體/指向技能只對自己鎖定的怪自動施放 */
  if(sk.kind==="dot"||sk.kind==="arrows"||sk.kind==="projectile"){
@@ -10950,7 +10953,7 @@ function autoCastCheck(){
   if(!on||h.downed) continue;
   h.def.skills.forEach((sid,slot)=>{
    const sk=skillDef(sid);
-   if(h.cds[slot]>0||h.mp<sk.mp) return;
+   if(h.cds[slot]>0) return;
    if(!autoCastTargetOk(h,sk)) return;
    if(castSkillHero(h,slot,{auto:true})){casted++;autoCastCount++;}
   });
@@ -11122,16 +11125,16 @@ function update(dt){
   h.cds[1]=Math.max(0,h.cds[1]-dt);
   if(h.downed){h.moving=false;continue;}
   h.hp=clamp(h.hp+d.hpRegen*dt,0,d.maxHp);
-  h.mp=clamp(h.mp+d.mpRegen*dt,0,d.maxMp);
   const target=phase==="night"?(h.lock&&!h.lock.dead?h.lock:null):null;
   let goalX,goalY;
   if(target){
    /* v30 已鎖定：專心打自己鎖的怪，移動到攻擊距離（仍受營火圈限制） */
    const td=Math.hypot(target.x-h.x,target.y-h.y)||1;
    if(h.def.ranged){
-    const want=200;
+    /* 2.63 遠程站位：弓想站250、太近<150後退；法225/<140 */
+    const want=h.def.id==="archer"?250:225, back=h.def.id==="archer"?150:140;
     if(td>want+24){goalX=target.x-(target.x-h.x)/td*want;goalY=target.y-(target.y-h.y)/td*want;}
-    else if(td<118){goalX=h.x-(target.x-h.x)/td*90;goalY=h.y-(target.y-h.y)/td*90;}
+    else if(td<back){goalX=h.x-(target.x-h.x)/td*90;goalY=h.y-(target.y-h.y)/td*90;}
     else{goalX=h.x;goalY=h.y;}
    }else if(td>h.def.range+target.r){
     /* 2.34 戰士未進射程直接朝怪接近（站在自己這側64處）：
@@ -11148,12 +11151,11 @@ function update(dt){
    goalX=h.defendTarget.x; goalY=h.defendTarget.y;
   }else if(hManual){
    goalX=h.x; goalY=h.y; /* 手動移動在下方直接套用 */
-  }else if(MP.active&&h.guardX!==undefined){
-   goalX=h.guardX; goalY=h.guardY;
-  }else if(phase==="day"&&h===heroes[0]&&!MP.active){
-   goalX=h.x; goalY=h.y; /* 2.02 白天自由逛，不自動回站位 */
+  }else if(MP.active&&h.guardX!==undefined&&h.mpOwner&&h.mpOwner!==CHAT_PID){
+   goalX=h.guardX; goalY=h.guardY; /* 多人遠端客人站位邏輯保留（房主端模擬） */
   }else{
-   goalX=fire.x; goalY=fire.y+95;
+   goalX=h.x; goalY=h.y; /* 2.63 放開搖桿停原地（白天/夜晚皆然），不自動跑回營火正下方；
+      自動迎擊仍靠職業lockR鎖定＋回防指派打營火怪，站原地普攻進範圍的怪 */
   }
   /* 2.61修 白天目標點夾480橢圓(同clampHeroToCamp)、夜晚夾CAMP_R:
      舊版一律夾275,白天逛到外圍(>275)放開時goal=h.x原地被夾回275圈邊,
@@ -11194,7 +11196,9 @@ function update(dt){
   if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 弓/法出手硬直站定，搖桿也推不動 */
   /* 2.61 電腦白天大廳移動不順: 舊平滑7.5起步到90%速要0.32秒/放開滑36px, 鍵盤像拖泥帶水。
      白天自由逛改22(0.10秒/滑約14px), 夜晚手動12, 自動回防/追怪維持7.5; 移速300不變。 */
-  moveUnit(h,desX,desY,dt,(phase==="day"&&h===heroes[0]&&!MP.active)?22:(hManual?12:7.5));
+  /* 2.63 無目標無手動=停原地：煞車平滑22（放開滑約14px就停，不再用7.5滑36px像自動跑走） */
+  const idleStay=!target&&!h.defendTarget&&!hManual;
+  moveUnit(h,desX,desY,dt,((phase==="day"&&h===heroes[0]&&!MP.active)||idleStay)?22:(hManual?12:7.5));
   /* 不站進火堆 */
   const fd=Math.hypot(h.x-fire.x,h.y-fire.y);
   if(fd<46&&fd>0.01){
@@ -14700,12 +14704,7 @@ function drawFlame(g){ /* 2.53 火焰色跟主題：森林暖橙／雪原金紅�
  g.fillStyle=glow;g.save();g.translate(fx,fy);g.scale(1,0.55);
  g.beginPath();g.arc(0,0,R,0,7);g.fill();g.restore();
  g.restore();
- if(fire.hurtFlash>0){
-  g.fillStyle="rgba(255,60,60,0.35)";
-  g.beginPath();g.arc(fx,fy-26*fs,42*fs,0,7);g.fill();
-  g.strokeStyle="rgba(255,80,80,0.9)";g.lineWidth=3;
-  g.beginPath();g.arc(fx,fy-26*fs,42*fs,0,7);g.stroke();
- }
+ /* 2.63 營火受傷紅閃圈同步移除（受傷仍有⚠️與血條/飄字提示） */
  const lean=Math.sin(t*3.1)*3.4+Math.sin(t*7.3)*1.4;
  const layer=(w,h,ox,col,ph)=>{
   const fh=h*fs*(1+Math.sin(t*6.4+ph)*0.07),fw=w*fs,ln=lean*(h/80);
@@ -14740,7 +14739,7 @@ function drawHeroUnit(g,h){
  /* 守護站位光圈（夜晚無怪時回守營火） */
  drawHero(g,h.x,h.y,0.46, /* v27 場景繪製縮小一半 */h.face,h.walkPhase,h.moving,h.atkAnim,h.hurtFlash,
   h.cls,null,h.def.weapon,h.gender||(h===heroes[0]?myGender():"m"));
- /* 血條＋魔力條＋職業圖示 */
+ /* 血條＋職業圖示（2.63 藍條移除） */
  const w=46,by=h.y-86;
  g.fillStyle="rgba(10,6,18,0.78)";rr(g,h.x-w/2-1.5,by-1.5,w+3,10,5);g.fill();
  g.strokeStyle="rgba(232,182,76,0.55)";g.lineWidth=1;rr(g,h.x-w/2-1.5,by-1.5,w+3,10,5);g.stroke();
@@ -14753,10 +14752,6 @@ function drawHeroUnit(g,h){
   g.fillStyle="rgba(160,210,255,0.9)";
   rr(g,h.x-w/2,by,w*clamp(h.shield/d.maxHp,0,1),3,2);g.fill();
  }
- g.fillStyle="rgba(0,0,0,0.6)";rr(g,h.x-w/2-1,by+9,w+2,6,3);g.fill();
- g.fillStyle="#4a90e2";
- const mpP=clamp(h.mp/d.maxMp,0,1);
- if(mpP>0){rr(g,h.x-w/2,by+10,w*mpP,4,2);g.fill();}
  g.font="13px sans-serif";g.textAlign="center";
  g.font="bold 13px sans-serif";g.fillText((h.idx+1)+h.def.ic,h.x-w/2-13,by+8);
  if(MP.active&&h.mpName){ /* v64 多人名字標籤在血條上方，不遮血條；自己綠名＋▼ */
@@ -14981,12 +14976,7 @@ function drawStaticBG(g,night,themeId){
    g.beginPath();g.ellipse(sx-4,sy-3,7,3,da,0,7);g.fill();
   }
  }
- /* 中央地毯圈（營火周圍） */
- g.strokeStyle=night?sart.carpetNight:sart.carpetDay;g.lineWidth=10;
- g.beginPath();g.arc(CX,CY,92,0,7);g.stroke();
- g.strokeStyle=sart.carpetTrim;g.lineWidth=2.4;
- g.beginPath();g.arc(CX,CY,99,0,7);g.stroke();
- g.beginPath();g.arc(CX,CY,85,0,7);g.stroke();
+ /* 2.63 Chen 定：火焰周遭紅色地毯圈（含金飾邊）移除 */
  /* 腳印＋草簇（圈內） */
  for(let i=0;i<46;i++){
   const a=hash2(i,101)*Math.PI*2,r=44+Math.sqrt(hash2(i,103))*(CAMP_R-64);
@@ -15950,7 +15940,7 @@ function startGame(){
  G.created=true;
  if(!wasCreated){ /* 2.51 創角選的職業/造型生效 */
   G.classesBy.c1=createClsSel;G.gender=createGenderSel;G.genderAt=Date.now();
-  syncHeroClasses();}
+  syncHeroClasses(); buildHUD(); /* 2.63 套用創角職業後重建技能鈕（上方 buildHUD 在套用前、還是預設戰士），冷卻遮罩才用本職業 CD */}
  const wasDeleted=justDeleted; justDeleted=false;
  $("deletedNote").classList.remove("show");
  G.night=1;
@@ -17015,7 +17005,7 @@ function mpSendSnapshot(){
    pets:(h.pets||[]).map(p=>({t:p.type,lv:p.lv,sh:p.shiny?1:0})),
    pet:(h.pets&&h.pets[0])?{t:h.pets[0].type,lv:h.pets[0].lv,sh:h.pets[0].shiny?1:0}:null})),
   h:MP.heroes.map(h=>[h.mpOwner,Math.round(h.x),Math.round(h.y),
-   Math.round(h.hp*10),Math.round(h.mp),h.face,h.moving?1:0,h.downed?1:0,
+   Math.round(h.hp*10),0/*2.63 佔位欄位，相容舊版snapshot*/,h.face,h.moving?1:0,h.downed?1:0,
    Math.round(h.atkAnim*10),Math.round(h.cds[0]*10),Math.round(h.cds[1]*10),
    Math.round((h.shield||0)*10),h.lock?h.lock.id:0,
    (h.pets||[]).map(p=>[p.type,p.lv,p.shiny?1:0,Math.round(p.x),Math.round(p.y),p.face])]),
