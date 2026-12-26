@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.20</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.21</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=320; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=321; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -17555,5 +17555,5 @@ window.__game={
  screenToWorldPoint,setupCamZoom,drawBroadleaf,treeSprite,PERIM_TREES,
 };
 </script>
-<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){var need=Math.round(30*Math.pow(1.2,fireLv()-1));var prog=(G.fireLvRec&&G.fireLvRec.prog)||0;var atk=(2*Math.pow(1.1,fireLv()-1)).toFixed(1);el.innerHTML="<b>🔥 營火 Lv"+fireLv()+"</b>・血量 "+Math.ceil(fire.hp)+"/"+fireMax()+"<br>攻擊力 "+atk+"・每2秒噴火1次<br>成長進度 "+prog+"/"+need+"・每級血量攻擊×1.1";}},800);</script></body>
+<script>setInterval(function(){var el=document.getElementById("fireInfo");if(el&&typeof fireLv==="function"){var need=Math.round(30*Math.pow(1.2,fireLv()-1));var prog=(G.fireLvRec&&G.fireLvRec.prog)||0;var atk=(2*Math.pow(1.1,fireLv()-1)).toFixed(1);var hpPct=Math.min(100,fire.hp/fireMax()*100);var progPct=Math.min(100,prog/need*100);el.innerHTML="<div style=\"font-size:20px;font-weight:900\">營火 🔥 Lv"+fireLv()+"</div><div style=\"text-align:center;font-size:64px;line-height:1.2\">🔥</div><div>每2秒噴火1次・每級血量攻擊×1.1</div><div style=\"margin-top:8px\">血量 "+Math.ceil(fire.hp)+"</div><div style=\"height:14px;background:#333;border-radius:7px;overflow:hidden\"><div style=\"height:100%;width:"+hpPct+"%;background:#ff8a3d\"></div></div><div style=\"margin-top:8px\">攻擊 "+atk+"</div><div style=\"height:14px;background:#333;border-radius:7px;overflow:hidden\"><div style=\"height:100%;width:"+Math.min(100,atk*10)+"%;background:#ffd23e\"></div></div><div style=\"margin-top:8px\">成長進度</div><div style=\"height:14px;background:#333;border-radius:7px;overflow:hidden\"><div style=\"height:100%;width:"+progPct+"%;background:#57c96b\"></div></div>";}},800);</script></body>
 </html>
