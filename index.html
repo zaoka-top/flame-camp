@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.70</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.71</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1190,7 +1190,7 @@ const I18N_ID={
 "⚠️ 未同步進度無法上傳，已中止切換，請檢查網路後再試":"⚠️ Progres belum tersinkron tidak bisa diunggah, ganti akun dibatalkan, periksa jaringan lalu coba lagi",
 "⚠️ 進度已變更，請重新操作":"⚠️ Progres sudah berubah, silakan ulangi",
 "⚠️ 雲端密碼不對，進度只存在本機":"⚠️ Kata sandi awan salah, progres hanya di perangkat ini",
-"⚠️ 帳號已在其他裝置登入，這台進度未同步，請重新登入同步":"⚠️ Akun login di perangkat lain, progres perangkat ini belum tersinkron, silakan login & sinkron lagi",
+"⚠️ 帳號已在其他裝置登入，這台進度已清除，重新登入可讀回伺服器進度":"⚠️ Akun login di perangkat lain, progres perangkat ini dihapus, login lagi untuk membaca progres server",
 "⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。":"⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun.",
 /* 2.61 翻譯員工實跑補漏：技能/自動施法 title、裝備與寵物 toast、戰鬥中不能操作系列 */
 "開啟後技能冷卻完成且有目標時自動施放":"Saat aktif, skill otomatis dipakai setelah cooldown selesai dan ada target",
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=270; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=271; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -9309,7 +9309,8 @@ function cloudKicked(){
  if(cloudRetryTimer){clearTimeout(cloudRetryTimer);cloudRetryTimer=null;}
  if(cloudAcct){cloudAcct.kicked=true;delete cloudAcct.session;setCloudAcct(cloudAcct);}
  setCloudSync("kicked");
- toast("⚠️ 帳號已在其他裝置登入，這台進度未同步，請重新登入同步",6000);
+ try{resetLocalToBlank();}catch(e){} /* 2.71 被踢這台進度歸0，伺服器進度保留，重新登入讀回 */
+ toast("⚠️ 帳號已在其他裝置登入，這台進度已清除，重新登入可讀回伺服器進度",6000);
  refreshInfo();}
 function reloginCloudSync(){
  if(!cloudAcct)return Promise.resolve(false);
