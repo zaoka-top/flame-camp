@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.11</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.12</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=311; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=312; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -11283,7 +11283,7 @@ function update(dt){
  /* 怪物 */
  if(phase==="night"){
   window.__fireSprayT=(window.__fireSprayT||0)-dt;
-  if(window.__fireSprayT<=0){window.__fireSprayT=2;let best=null,bd=1e9;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-fire.x,e.y-fire.y);if(d<bd){bd=d;best=e;}}if(best&&bd<260){damageEnemy(best,2*Math.pow(1.1,fireLv()-1),true,null,0,heroes[0],true);spawnParticles(best.x,best.y-20,"#ff8a3d",10,120,0.5,4);}} /* 3.11 營火噴火 */
+  if(window.__fireSprayT<=0){window.__fireSprayT=2;let best=null,bd=1e9;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-fire.x,e.y-fire.y);if(d<bd){bd=d;best=e;}}if(best&&bd<260){{const a=Math.atan2(best.y-fire.y,best.x-fire.x);projectiles.push({x:fire.x,y:fire.y-20,px:fire.x,py:fire.y-20,vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:10,dmg:2*Math.pow(1.1,fireLv()-1),magic:true,from:"hero",color:"#ff8a3d",life:1.2,aoe:30,srcHero:heroes[0]});}}} /* 3.11 營火噴火 */
   for(const e of enemies){
    if(e.dead) continue;
    if(e.dotT>0){
