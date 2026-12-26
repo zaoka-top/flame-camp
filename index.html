@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.60</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.61</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1158,9 +1158,35 @@ const I18N_ID={
 "⚠️ 進度已變更，請重新操作":"⚠️ Progres sudah berubah, silakan ulangi",
 "⚠️ 雲端密碼不對，進度只存在本機":"⚠️ Kata sandi awan salah, progres hanya di perangkat ini",
 "⚠️ 帳號已在其他裝置登入，這台進度未同步，請重新登入同步":"⚠️ Akun login di perangkat lain, progres perangkat ini belum tersinkron, silakan login & sinkron lagi",
-"⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。":"⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun."
+"⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。":"⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun.",
+/* 2.61 翻譯員工實跑補漏：技能/自動施法 title、裝備與寵物 toast、戰鬥中不能操作系列 */
+"開啟後技能冷卻完成且有目標時自動施放":"Saat aktif, skill otomatis dipakai setelah cooldown selesai dan ada target",
+"點名字加好友":"Ketuk nama untuk tambah teman",
+"多重箭雨":"Hujan Panah","毒箭":"Panah Racun","火球爆裂":"Ledakan Bola Api","冰霜新星":"Nova Es",
+"劍":"Pedang","弓":"Busur","杖":"Tongkat",
+"還沒解鎖：打滿 100 隻才能當寵物":"Belum terbuka: kalahkan 100 monster untuk menjadikannya hewan peliharaan",
+"🐾 出戰已滿 3 隻，先點一隻出戰中的取消":"🐾 Sudah 3 hewan bertarung, ketuk satu yang aktif untuk membatalkan",
+"🔴 紅裝已是最高階，不能合成":"🔴 Item merah sudah tingkat tertinggi, tidak bisa digabung",
+"🎒 背包滿了，先分解一些裝備":"🎒 Tas penuh, bongkar beberapa perlengkapan dulu",
+"🎲 這件裝備沒有詞條可重洗（藍裝以上才有）":"🎲 Item ini tidak punya sifat untuk diacak ulang (hanya biru ke atas)",
+"🤖 自動施法：開（技能冷卻完成且有目標時自動施放）":"🤖 Skill otomatis: NYALA (dipakai otomatis setelah cooldown selesai dan ada target)",
+"🤖 自動施法：關（改回手動按技能）":"🤖 Skill otomatis: MATI (kembali manual)",
+"🌙 戰鬥中不能合成，回大廳再處理":"🌙 Tidak bisa gabung saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能重洗，回大廳再處理":"🌙 Tidak bisa acak ulang saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能換裝，回大廳再換":"🌙 Tidak bisa ganti perlengkapan saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能分解，回大廳再處理":"🌙 Tidak bisa bongkar saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能強化，回大廳再處理":"🌙 Tidak bisa perkuat saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能買裝飾，回大廳再來":"🌙 Tidak bisa beli dekorasi saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能切換佈置，回大廳再來":"🌙 Tidak bisa ganti dekorasi saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能隨機佈置，回大廳再來":"🌙 Tidak bisa dekorasi acak saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能佈置，回大廳再拖":"🌙 Tidak bisa mengatur dekorasi saat bertarung, kembali ke lobi dulu",
+"🌙 戰鬥中不能參觀，回大廳再去":"🌙 Tidak bisa berkunjung saat bertarung, kembali ke lobi dulu",
+"戰鬥中不能改房間設定":"Tidak bisa ubah pengaturan ruangan saat bertarung"
 };
 const I18N_PATTERNS_ID=[
+ /* 2.61 全句pattern須在通用「N隻/背包全部上鎖」之前，否則先被改字不命中 */
+ [/🐾 寵物出戰格解鎖：第 (\d+) 格！到 📖 圖鑑點寵物出戰（最多 3 隻）/g,"🐾 Slot hewan bertarung terbuka: slot $1! Ketuk hewan di 📖 Buku untuk bertarung (maks 3)"],
+ [/🎒 背包滿了（背包全部上鎖），/g,"🎒 Tas penuh (semua terkunci), "],
  /* 2.60 切換帳號防污染：確認文案（帳號名/夜數參數化，須在通用「第X晚」pattern之前） */
  [/⚠️ 這台目前的進度屬於帳號「(.+?)」（最高第 (\d+) 晚）。\n新帳號「(.+?)」會從零開始，不會帶入這份進度；「(.+?)」的進度保留在雲端，之後讀取雲端可拿回。\n確定建立空白新帳號嗎？\n⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。/g,"⚠️ Progres di perangkat ini milik akun \"\uE000$1\uE001\" (rekor malam $2).\nAkun baru \"\uE000$3\uE001\" mulai dari nol, progres ini tidak dibawa; progres \"\uE000$4\uE001\" tetap di awan dan bisa dimuat lagi nanti.\nBuat akun baru kosong?\n⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun."],
  [/⚠️ 這台目前的進度屬於帳號「(.+?)」（最高第 (\d+) 晚）。\n切換到「(.+?)」只會讀取「(.+?)」的雲端進度，不會合併「(.+?)」的進度；「(.+?)」的進度保留在雲端。\n確定切換嗎？\n⚠️ 注意：這台有未同步進度無法上傳，切換後未同步部分會遺失。/g,"⚠️ Progres di perangkat ini milik akun \"\uE000$1\uE001\" (rekor malam $2).\nGanti ke \"\uE000$3\uE001\" hanya memuat progres awan \"\uE000$4\uE001\", tidak menggabungkan progres \"\uE000$5\uE001\"; progres \"\uE000$6\uE001\" tetap di awan.\nYakin ganti akun?\n⚠️ Perhatian: ada progres belum tersinkron yang tidak bisa diunggah, bagian yang belum tersinkron akan hilang setelah ganti akun."],
@@ -1386,6 +1412,18 @@ const I18N_PATTERNS_ID=[
  [/已達上限・提升屬性解鎖/g,"Batas tercapai・naikkan atribut untuk membuka"],
  [/寵物等級上限 Lv(\d+)（最高屬性）/g,"Batas level hewan Lv$1 (atribut tertinggi)"],
  [/保底裝備/g,"Perlengkapan jaminan"],
+ /* 2.61 翻譯員工實跑補漏：技能 title 全句（職業「技能」：說明）、寵物格/鐵片不足/合成成功/背包滿自動分解 */
+ [/戰士「旋風斬」：橫掃周圍一圈敵人並擊退。傷害＝普攻傷害×1\.08。/g,"Prajurit「Tebasan Puting Beliung」: menyapu musuh di sekitar dan mendorongnya. Damage = damage serangan ×1,08."],
+ [/戰士「大地重擊」：重擊地面震暈周圍敵人並獲得護盾（護盾＝普攻傷害×2）。傷害＝普攻傷害×0\.75。/g,"Prajurit「Hantaman Bumi」: menghantam tanah, membuat musuh sekitar pusing dan mendapat perisai (perisai = damage serangan ×2). Damage = damage serangan ×0,75."],
+ [/弓箭手「多重箭雨」：朝目標區域射出 7 支箭，落地小範圍傷害。每箭＝普攻傷害×0\.48。/g,"Pemanah「Hujan Panah」: menembakkan 7 panah ke area target, damage area kecil saat mendarat. Per panah = damage serangan ×0,48."],
+ [/弓箭手「毒箭」：射出毒箭命中目標，之後中毒持續掉血 4 秒。直擊＝普攻傷害×0\.66，毒傷＝普攻傷害×0\.35\/秒。/g,"Pemanah「Panah Racun」: panah beracun mengenai target, lalu racun mengurangi HP selama 4 detik. Serangan langsung = damage serangan ×0,66, racun = damage serangan ×0,35/detik."],
+ [/法師「火球爆裂」：射出爆裂火球，命中時範圍爆炸。傷害＝普攻傷害×1\.26。/g,"Penyihir「Ledakan Bola Api」: bola api meledak di area. Damage = damage serangan ×1,26."],
+ [/法師「冰霜新星」：寒氣以自身為中心爆發，傷害並緩速周圍敵人、短暫凍結。傷害＝普攻傷害×0\.9。/g,"Penyihir「Nova Es」: hawa dingin meledak dari diri sendiri, melukai dan memperlambat musuh sekitar, membekukan sebentar. Damage = damage serangan ×0,9."],
+ [/🔩 鐵片不足：重洗需要 (\d+)，目前 (\d+)/g,"🔩 Besi tidak cukup: acak ulang butuh $1, sekarang $2"],
+ [/🔩 鐵片不足：強化需要 (\d+)，目前 (\d+)/g,"🔩 Besi tidak cukup: perkuat butuh $1, sekarang $2"],
+ [/🧩 合成成功！/g,"🧩 Gabung berhasil! "],
+ [/🎒 背包滿了，/g,"🎒 Tas penuh, "],
+ [/ 自動分解成 🔩(\d+) 鐵片/g," otomatis dibongkar jadi 🔩$1 besi"],
  /* 通用「N 晚」必須放最後：具體pattern（個人最高/結束本輪等）先跑，剩下才用這個 */
  [/(\d+) 晚/g,"$1 malam"]
 ];
@@ -1485,7 +1523,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=260; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=261; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -9923,7 +9961,7 @@ const keys={}; const input={x:0,y:0};
 window.addEventListener("keydown",e=>{
  if(e.target&&e.target.tagName==="INPUT") return;
  const lk=e.key.toLowerCase();
- keys[lk]=true;
+ keys[lk]=true; if(e.code)keys[e.code]=true; /* 2.61 電腦: e.code並行, 輸入法/鍵盤佈局不影響WASD */
  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(lk)) e.preventDefault();
  if(e.key==="Escape"){
   if(phase==="night"&&$("pauseWrap").classList.contains("open")){resumeBattle();return;}
@@ -9940,13 +9978,14 @@ window.addEventListener("keydown",e=>{
   castSkill(0,+e.key-1); return;
  }
 });
-window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.code)keys[e.code]=false;});
+window.addEventListener("blur",()=>{for(const k in keys)keys[k]=false;input.x=0;input.y=0;}); /* 2.61 切視窗不卡鍵滑行 */
 function readKeys(){
  let x=0,y=0;
- if(keys["a"]||keys["arrowleft"]) x-=1;
- if(keys["d"]||keys["arrowright"]) x+=1;
- if(keys["w"]||keys["arrowup"]) y-=1;
- if(keys["s"]||keys["arrowdown"]) y+=1;
+ if(keys["a"]||keys["KeyA"]||keys["arrowleft"]||keys["ArrowLeft"]) x-=1;
+ if(keys["d"]||keys["KeyD"]||keys["arrowright"]||keys["ArrowRight"]) x+=1;
+ if(keys["w"]||keys["KeyW"]||keys["arrowup"]||keys["ArrowUp"]) y-=1;
+ if(keys["s"]||keys["KeyS"]||keys["arrowdown"]||keys["ArrowDown"]) y+=1;
  return {x,y};
 }
 function setupJoystick(){ /* v60 單人左下小搖桿：手動走位，普攻自動 */
@@ -10114,9 +10153,16 @@ function update(dt){
   }else{
    goalX=fire.x; goalY=fire.y+95;
   }
-  /* 目標點不超出營火圈 */
-  {const dc=Math.hypot(goalX-fire.x,goalY-fire.y);
-   if(dc>CAMP_R){goalX=fire.x+(goalX-fire.x)/dc*CAMP_R;goalY=fire.y+(goalY-fire.y)/dc*CAMP_R;}}
+  /* 2.61修 白天目標點夾480橢圓(同clampHeroToCamp)、夜晚夾CAMP_R:
+     舊版一律夾275,白天逛到外圍(>275)放開時goal=h.x原地被夾回275圈邊,
+     角色自動跑回最遠約205px;平滑22讓拉回更快更明顯。參觀/大廳同為白天單人路徑一併修。 */
+  if(phase==="day"){
+   const dc=Math.hypot(goalX-fire.x,(goalY-fire.y)/0.92);
+   if(dc>480){goalX=fire.x+(goalX-fire.x)/dc*480;goalY=fire.y+(goalY-fire.y)/dc*480;}
+  }else{
+   const dc=Math.hypot(goalX-fire.x,goalY-fire.y);
+   if(dc>CAMP_R){goalX=fire.x+(goalX-fire.x)/dc*CAMP_R;goalY=fire.y+(goalY-fire.y)/dc*CAMP_R;}
+  }
   const gdx=goalX-h.x,gdy=goalY-h.y,gd=Math.hypot(gdx,gdy);
   let desX=0,desY=0;
   if(gd>10){
@@ -10144,7 +10190,9 @@ function update(dt){
    desX=hIn.x/hMm*sp; desY=hIn.y/hMm*sp;
   }
   if(h.rootT>0){desX=0;desY=0;h.vx=0;h.vy=0;} /* v37 弓/法出手硬直站定，搖桿也推不動 */
-  moveUnit(h,desX,desY,dt,7.5);
+  /* 2.61 電腦白天大廳移動不順: 舊平滑7.5起步到90%速要0.32秒/放開滑36px, 鍵盤像拖泥帶水。
+     白天自由逛改22(0.10秒/滑約14px), 夜晚手動12, 自動回防/追怪維持7.5; 移速300不變。 */
+  moveUnit(h,desX,desY,dt,(phase==="day"&&h===heroes[0]&&!MP.active)?22:(hManual?12:7.5));
   /* 不站進火堆 */
   const fd=Math.hypot(h.x-fire.x,h.y-fire.y);
   if(fd<46&&fd>0.01){
@@ -10159,6 +10207,7 @@ function update(dt){
   }
  }
 
+ teamCenter.x=heroes[0].x; teamCenter.y=heroes[0].y; /* 2.61 相機用移動後位置, 不再慢一幀抖動 */
  updatePets(dt); /* v65 寵物跟隨＋自動攻擊（白天跟隨、夜晚幫打） */
  updateDrops(dt); /* v70 地上裝備磁吸撿取 */
  /* 自動施法：每 0.15 秒檢查一次（暫停/黎明過場/無目標時不空放） */
@@ -14413,7 +14462,7 @@ function openPanel(id){
 /* ---------- 主迴圈（單一 rAF＋看門狗備援＋錯誤浮層） ---------- */
 const cv=$("cv"),ctx=cv.getContext("2d",{alpha:false}); /* v49 不透明畫布，合成更省電 */
 let renderScale=1,lastFrameAt=performance.now(),lastT=performance.now(),frameEMA=16;
-const IS_MOBILE=(typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches)||window.innerWidth<900; /* v48 手機省電模式 */
+const IS_MOBILE=(typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches); /* 2.61 只看觸控指標: 電腦窄視窗(<900)舊版誤鎖24fps移動頓挫; 手機維持24fps省電 */
 function resize(){
  const dpr=Math.min(window.devicePixelRatio||1,2)*renderScale; /* v68 手機DPR上限2求清晰，過熱靠renderScale自動降級 */
  viewW=cv.clientWidth||window.innerWidth;
