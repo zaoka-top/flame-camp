@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.91</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.92</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=291; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=292; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -3367,12 +3367,15 @@ function refreshEquipPanel(){
   const aLocked=(it.affLocks||[]).includes(k);
   ad.className="eqAffix"+(aLocked?" affLocked":"");
   const sp=document.createElement("span");
-  sp.textContent="🎲 詞條："+EQ_AFFIX[k].fmt(eqAffixVal(k,it))+"（上限 "+Math.round(EQ_AFFIX[k].cap*100)+"%）"+(aLocked?" 🔒":"");
+  sp.textContent="🎲 詞條："+EQ_AFFIX[k].fmt(eqAffixVal(k,it))+"（上限 "+Math.round(EQ_AFFIX[k].cap*100)+"%）"; /* 2.92 詞條右邊不加鎖 */
    {const pct=eqAffixVal(k,it)/EQ_AFFIX[k].cap; /* 2.90 詞條顏色四階：<40白 40-69藍 70-89紫 90+金最完美 */
     sp.style.color=pct>=1?"#ffd23e":pct>=0.7?"#d8b4ff":pct>=0.4?"#8ecbff":"#e8e8e8"; /* 金=100%完美 */
     sp.style.fontWeight="900";}
   const lb=document.createElement("button");lb.className="eqAffixLock";
-  lb.textContent=aLocked?"🔒 已鎖":"未鎖"; /* 2.91 鎖頭人性化：一眼分已鎖未鎖 */
+  lb.innerHTML=aLocked
+    ?'<svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="#ffd23e" stroke-width="2.4"/><rect x="4" y="11" width="16" height="10" rx="2" fill="#f5b301"/><circle cx="12" cy="16" r="2" fill="#5a3a00"/></svg>'
+    :'<svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 11V7a5 5 0 0 1 9.9-1" fill="none" stroke="#9aa3b2" stroke-width="2.4"/><rect x="4" y="11" width="16" height="10" rx="2" fill="#6b7280"/><circle cx="12" cy="16" r="2" fill="#222"/></svg>';
+   lb.title=aLocked?"已鎖":"未鎖"; /* 2.92 鎖打開灰/鎖關起金，外框按鈕 */
   lb.setAttribute("aria-label",aLocked?"解鎖詞條":"上鎖詞條");
   lb.addEventListener("click",()=>{audio();equipToggleAffixLock(it.id,k);});
   ad.appendChild(sp);ad.appendChild(lb);
