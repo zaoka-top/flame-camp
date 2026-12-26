@@ -631,7 +631,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.48</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.49</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1044,7 +1044,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=248; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=249; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1211,7 +1211,7 @@ const PET_TRAITS={
 function petTrait(type){return PET_TRAITS[type]||PET_TRAITS.slime;}
 function enemyDefByType(type){return ENEMY_TYPES.find(t=>t.type===type)||null;}
 function freshCodex(){
- const cx={kills:{},seen:{},pets:{},activePet:null,activePets:[]};
+ const cx={kills:{},seen:{},pets:{},activePet:null,activePets:[],activeAt:0}; /* 2.49 出戰陣容時間戳 */
  for(const t of ENEMY_TYPES){cx.kills[t.type]=0;cx.pets[t.type]={lv:1,exp:0};}
  return cx;
 }
@@ -1234,6 +1234,7 @@ function sanitizeCodex(raw){
     cx.activePets.push(t);
   }
   cx.activePet=cx.activePets[0]||null; /* 相容鏡像 */
+  cx.activeAt=clamp(Math.round(+raw.activeAt)||0,0,9999999999999);
  }
  return cx;
 }
@@ -1398,6 +1399,7 @@ function setActivePet(type){
   toast("🐾 "+def.name+" 出戰！（"+list.length+"/3 隻）",3000);
  }
  G.codex.activePet=list[0]||null;
+ G.codex.activeAt=Date.now(); /* 2.49 出戰/取消蓋戳，合併較新陣容勝出含空位 */
  syncLocalPets(); save(); refreshCodexPanel();
  SFX.click();
  return true;
@@ -1967,7 +1969,7 @@ function sanitizeEquipItem(raw){
   return {id:migId,
    slot:slot,rar:rar2,plus:Math.min(EQ_PLUS_MAX,p-base),
    lv:clamp(setIdx+1,1,EQ_LV_MAX),affixes:affOut,uniq:uniq,rr:0,
-   eff:slot==="acc"?"leech":null,wcls:"warrior",lock:false,affLocks:[]};
+   eff:slot==="acc"?"leech":null,wcls:"warrior",lock:false,affLocks:[],modAt:0};
  }
  const rar=clamp(Math.round(+raw.rar)||0,0,5);
  const aff=[]; /* v73 詞條（舊裝備無詞條、Lv1，不遺失不降級） */
@@ -1980,7 +1982,8 @@ function sanitizeEquipItem(raw){
   uniq:rar>=4&&EQ_UNIQUE[raw.uniq]&&EQ_UNIQUE[raw.uniq].slot===slot?raw.uniq:null,
   rr:clamp(Math.round(+raw.rr)||0,0,999),
   eff:slot==="acc"&&EQ_EFF[raw.eff]?raw.eff:(slot==="acc"?"leech":null),
-  wcls:EQ_WEAPON_FLAVOR[raw.wcls]?raw.wcls:"warrior",lock:!!raw.lock};
+  wcls:EQ_WEAPON_FLAVOR[raw.wcls]?raw.wcls:"warrior",lock:!!raw.lock,
+  modAt:clamp(Math.round(+raw.modAt)||0,0,9999999999999)}; /* 2.49 裝備修改時間戳 */
 }
 function sanitizeEquip(raw,opts){
  const eq=freshEquip(); if(!raw||typeof raw!=="object")return eq;
@@ -2365,7 +2368,7 @@ function equipReroll(id){ /* 花鐵片重洗全部詞條，必定換新不重複
    if(locked.includes(k))return k;
    return pool.splice(Math.floor(Math.random()*pool.length),1)[0];});
   it.affLocks=locked;}
- it.rr=(it.rr||0)+1;
+ it.rr=(it.rr||0)+1; it.modAt=Date.now(); /* 2.49 重洗蓋戳 */
  clampHeroStats(heroes[0]);
  toast("🎲 重洗完成："+it.affixes.map(k=>EQ_AFFIX[k].fmt(eqAffixVal(k,it))).join("・"),4200);
  SFX.fanfare(); save(); refreshEquipPanel(); refreshCultivatePanel();
@@ -2407,7 +2410,7 @@ function equipUnequip(slot){
 function equipToggleLock(id){ /* 2.40 裝備上鎖/解鎖：上鎖不被分解，穿上/強化/重洗不受影響 */
  ensureEquip();
  const f=findEquipItem(id); if(!f)return false;
- f.item.lock=!f.item.lock;
+ f.item.lock=!f.item.lock; f.item.modAt=Date.now(); /* 2.49 上鎖/解鎖蓋戳，解鎖不被舊存檔蓋回 */
  toast(f.item.lock?("🔒 "+equipItemName(f.item)+" 已上鎖，不會被分解")
   :("🔓 "+equipItemName(f.item)+" 已解鎖"),2600);
  SFX.click(); save(); refreshEquipPanel();
@@ -2419,6 +2422,7 @@ function equipToggleAffixLock(id,key){ /* 2.41 詞條單獨上鎖/解鎖，與�
  if(!Array.isArray(f.item.affLocks))f.item.affLocks=[];
  const i=f.item.affLocks.indexOf(key);
  if(i>=0)f.item.affLocks.splice(i,1); else f.item.affLocks.push(key);
+ f.item.modAt=Date.now(); /* 2.49 詞條鎖蓋戳 */
  const locked=i<0;
  toast(locked?"🔒 詞條已上鎖，重洗時保留":"🔓 詞條已解鎖",2200);
  SFX.click(); save(); refreshEquipPanel();
@@ -2574,7 +2578,7 @@ function equipEnhance(id){ /* 必定成功、上限+15，+5/+10/+15 里程碑特
  if(it.plus>=EQ_PLUS_MAX){toast("⭐ 已強化到上限 +"+EQ_PLUS_MAX,2600);return false;}
  const cost=equipEnhanceCost(it);
  if(G.equip.iron<cost){toast("🔩 鐵片不足：強化需要 "+cost+"，目前 "+G.equip.iron,3200);return false;}
- addIron(-cost,"強化"); it.plus++;
+ addIron(-cost,"強化"); it.plus++; it.modAt=Date.now(); /* 2.49 強化蓋戳，合併取較新整件 */
  clampHeroStats(heroes[0]);
  const mile=it.plus===5?"（里程碑：加成額外+5%）":it.plus===10?"（里程碑：詞條數值+20%）":
   it.plus===15?"（里程碑：獨特/套裝強化）":"";
@@ -3373,8 +3377,10 @@ function mergeCampData(local,cloud,preferCloud){
  for(let i=0;i<3;i++){
   const ls=campSetScore(L.sets[i]),cs=campSetScore(C.sets[i]);
   let src;
-  if(cs>ls)src=C; else if(ls>cs)src=L;
-  else if(C.setAt[i]!==L.setAt[i])src=C.setAt[i]>L.setAt[i]?C:L;
+  /* 2.49 有時間戳以較新佈置為準（收起裝飾不被擺較多的舊存檔蓋回）；
+     兩邊皆無戳才比件數分數（舊存檔相容） */
+  if(L.setAt[i]>0||C.setAt[i]>0)src=C.setAt[i]>L.setAt[i]?C:L;
+  else if(cs>ls)src=C; else if(ls>cs)src=L;
   else src=preferCloud?C:L;
   sets.push(src.sets[i].map(q=>({id:q.id,x:q.x,y:q.y})));
   setAt.push(Math.max(L.setAt[i],C.setAt[i]));
@@ -4658,18 +4664,33 @@ function mergeEquipData(local,cloud,preferCloud,localVer,cloudVer){
     舊邏輯本機空缺拿雲端補→換下後自動同步自己穿上。兩邊皆無戳(舊存檔)維持本機優先補雲端。 */
  const wornSrc=(L.wornAt>0||C.wornAt>0)?(C.wornAt>L.wornAt?C:L):null;
  out.wornAt=Math.max(L.wornAt||0,C.wornAt||0);
+ /* 2.49 同id取modAt較新整件（強化/重洗/解鎖不被舊存檔蓋掉）；
+    兩邊皆無戳維持本機優先（舊存檔相容）；同戳取強化較高者防倒退 */
+ const bestById=new Map();
+ for(const src of [C,L]){ /* 先雲端後本機：同條件本機覆蓋=本機優先 */
+  const all=[...EQ_SLOTS.map(sl=>src.worn[sl]).filter(Boolean),...src.bag];
+  for(const it of all){
+   if(goneSet.has(it.id))continue;
+   const old=bestById.get(it.id);
+   if(!old||(it.modAt||0)>(old.modAt||0)
+    ||((it.modAt||0)===(old.modAt||0)&&(it.plus||0)>(old.plus||0)))
+    bestById.set(it.id,it);
+  }
+ }
+ const best=id=>bestById.get(id)||null;
  for(const slot of EQ_SLOTS){
-  const it=wornSrc?(wornSrc.worn[slot]&&!goneSet.has(wornSrc.worn[slot].id)?wornSrc.worn[slot]:null)
-   :((L.worn[slot]&&!goneSet.has(L.worn[slot].id))?L.worn[slot]
-   :(C.worn[slot]&&!goneSet.has(C.worn[slot].id))?C.worn[slot]:null);
-  if(it&&!seen.has(it.id)){out.worn[slot]=it;seen.add(it.id);}
+  const pick=wornSrc?wornSrc.worn[slot]
+   :(L.worn[slot]||C.worn[slot]);
+  const it=pick?best(pick.id):null;
+  if(it&&it.slot===slot&&!seen.has(it.id)){out.worn[slot]=it;seen.add(it.id);}
  }
  for(const src of [L,C]){
   for(const slot of EQ_SLOTS){
-   const it=src.worn[slot];
-   if(it&&!seen.has(it.id)&&!goneSet.has(it.id)){out.bag.push(it);seen.add(it.id);}
+   const raw=src.worn[slot]; const it=raw?best(raw.id):null;
+   if(it&&!seen.has(it.id)){out.bag.push(it);seen.add(it.id);}
   }
-  for(const it of src.bag)if(!seen.has(it.id)&&!goneSet.has(it.id)){out.bag.push(it);seen.add(it.id);}
+  for(const raw of src.bag){const it=best(raw.id);
+   if(it&&!seen.has(it.id)){out.bag.push(it);seen.add(it.id);}}
  }
  /* 2.33 鐵片合併：有時間戳者以較新為準（花掉不復活）；一邊有戳一邊無戳→有戳勝
     （舊邏輯此情況取高，老婆花掉的鐵片被舊雲端高值復活）；兩邊皆無戳才取高並蓋戳定案 */
@@ -4682,18 +4703,18 @@ function mergeEquipData(local,cloud,preferCloud,localVer,cloudVer){
   for(const e of [...L.ironLog,...C.ironLog]){const k=e.t+"|"+e.d+"|"+e.why;
    if(!seenLog.has(k)){seenLog.add(k);logs.push(e);}}
   out.ironLog=logs.sort((a,b)=>a.t-b.t).slice(-20);}
- {const lockedIds=new Set(); /* 2.40 同id任一邊上鎖取上鎖 */
+ {const lockedIds=new Set(); /* 2.49 只有無戳舊裝備才聯集上鎖；有戳以較新整件為準，解鎖不復活 */
   for(const src of [L,C]){for(const slot of EQ_SLOTS)if(src.worn[slot]&&src.worn[slot].lock)lockedIds.add(src.worn[slot].id);
    for(const it of src.bag)if(it.lock)lockedIds.add(it.id);}
-  for(const slot of EQ_SLOTS)if(out.worn[slot]&&lockedIds.has(out.worn[slot].id))out.worn[slot].lock=true;
-  for(const it of out.bag)if(lockedIds.has(it.id))it.lock=true;}
+  for(const slot of EQ_SLOTS)if(out.worn[slot]&&!out.worn[slot].modAt&&lockedIds.has(out.worn[slot].id))out.worn[slot].lock=true;
+  for(const it of out.bag)if(!it.modAt&&lockedIds.has(it.id))it.lock=true;}
  {const affLockMap=new Map(); /* 2.41 同裝備詞條鎖聯集，過濾已不存在詞條 */
   for(const src of [L,C]){
    const all=[...EQ_SLOTS.map(sl=>src.worn[sl]).filter(Boolean),...src.bag];
    for(const it of all)for(const k of (it.affLocks||[])){
     if(!affLockMap.has(it.id))affLockMap.set(it.id,new Set());
     affLockMap.get(it.id).add(k);}}
-  const applyAffLocks=it=>{if(it&&affLockMap.has(it.id))
+  const applyAffLocks=it=>{if(it&&!it.modAt&&affLockMap.has(it.id)) /* 2.49 有戳整件為準 */
    it.affLocks=[...affLockMap.get(it.id)].filter(k=>(it.affixes||[]).includes(k));};
   for(const slot of EQ_SLOTS)applyAffLocks(out.worn[slot]);
   for(const it of out.bag)applyAffLocks(it);}
@@ -4713,7 +4734,7 @@ function defaultState(){
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
   heroHp:{},heroMp:{},night:1,bestNight:0,bestNightTeam:0,
   kills:0,deaths:0,version:GAME_VER,codex:freshCodex(),equip:freshEquip(),
-  equipCodex:freshEquipCodex(),camp:freshCamp(),friends:[],v15Migrated:true,v16Migrated:true};
+  equipCodex:freshEquipCodex(),camp:freshCamp(),friends:[],friendsGone:[],v15Migrated:true,v16Migrated:true};
 }
 let G=defaultState();
 let phase="day";           /* day | night（含黎明過場 dawnTimer>0） | over */
@@ -4981,6 +5002,10 @@ function load(){
    G.equip.ironLog.push({t:G.equip.ironAt,d:g,why:"套裝材料折算"});G.equip.ironLog=G.equip.ironLog.slice(-20);}
   save._ironVal=G.equip.iron; /* v70 舊存檔無裝備欄位→空背包 */
   G.equipCodex=sanitizeEquipCodex(sv.equipCodex); /* v75 舊存檔無裝備圖鑑→現有裝備自動點亮 */
+  G.friends=sanitizeFriends(sv.friends);
+  G.friendsGone=sanitizeFriendsGone(sv.friendsGone); /* 2.49 讀檔套墓碑 */
+  {const gm=new Map(G.friendsGone.map(e=>[e.name,e.t]));
+   G.friends=G.friends.filter(f=>{const gt=gm.get(f.name);return !gt||(f.at||0)>gt;});}
   G.camp=sanitizeCamp(sv.camp); ensureCamp(); /* v76 舊存檔無佈置→光禿禿從零（不補發） */
   seedEquipCodexFromEquip(G.equip,G.equipCodex);
   G.kills=Math.max(0,Math.round(+G.kills)||0);
@@ -5517,27 +5542,46 @@ function mergeProgressData(local,cloud){
    :(lp.lv>cp.lv?{lv:lp.lv,exp:lp.exp}:{lv:lp.lv,exp:Math.max(lp.exp,cp.exp)});
  }
  const preferCloud=progressScore(cloud)>progressScore(local);
- /* v66 出戰聯集：進度較高邊優先序，補另一邊，只含已解鎖且不超過格數 */
- const order=preferCloud?[...ccx.activePets,...lcx.activePets]
-  :[...lcx.activePets,...ccx.activePets];
+ /* 2.49 出戰陣容以activeAt較新一邊為準（含取消後的空位，不再聯集復活）；
+    兩邊皆無戳維持舊聯集行為（舊存檔相容） */
  const cap=petSlotCountFor(mcx,out.bestNight);
  mcx.activePets=[];
- for(const t of order){
-  if(mcx.activePets.length>=cap)break;
-  if(mcx.kills[t]>=100&&!mcx.activePets.includes(t))mcx.activePets.push(t);
+ if(lcx.activeAt>0||ccx.activeAt>0){
+  const src=ccx.activeAt>lcx.activeAt?ccx:lcx;
+  mcx.activeAt=Math.max(lcx.activeAt,ccx.activeAt);
+  for(const t of src.activePets){
+   if(mcx.activePets.length>=cap)break;
+   if(mcx.kills[t]>=100&&!mcx.activePets.includes(t))mcx.activePets.push(t);
+  }
+ }else{
+  const order=preferCloud?[...ccx.activePets,...lcx.activePets]
+   :[...lcx.activePets,...ccx.activePets];
+  for(const t of order){
+   if(mcx.activePets.length>=cap)break;
+   if(mcx.kills[t]>=100&&!mcx.activePets.includes(t))mcx.activePets.push(t);
+  }
  }
  mcx.activePet=mcx.activePets[0]||null;
  out.codex=mcx;
  out.equip=mergeEquipData(local.equip,cloud.equip,preferCloud,local.version,cloud.version); /* v70 裝備聯集合併不遺失 */
  out.equipCodex=mergeEquipCodexData(local.equipCodex,cloud.equipCodex); /* v75 圖鑑取高/聯集 */
  out.camp=mergeCampData(local.camp,cloud.camp,preferCloud); /* v76 已購聯集/佈置取高側/幣防複製 */
- { /* 2.02 好友聯集：同名取 seenAt 較新佈置 */
+ { /* 2.49 好友聯集＋刪除墓碑：墓碑新於成為好友時間則不復活；重新加好友(at較新)保留 */
+  out.friendsGone=sanitizeFriendsGone([...(local.friendsGone||[]),...(cloud.friendsGone||[])]);
+  const goneMap=new Map(out.friendsGone.map(e=>[e.name,e.t]));
   const map=new Map();
   for(const f of [...sanitizeFriends(local.friends),...sanitizeFriends(cloud.friends)]){
    const old=map.get(f.name);
-   if(!old||f.seenAt>old.seenAt)map.set(f.name,f);
+   if(!old)map.set(f.name,f);
+   else{ /* at(成為好友時間)新者為主體，layout取seenAt較新者 */
+    const main=(f.at||0)>(old.at||0)?f:old;
+    const lay=f.seenAt>old.seenAt?f:old;
+    map.set(f.name,Object.assign({},main,{layout:lay.layout,seenAt:lay.seenAt,
+     gender:lay.gender,cls:lay.cls,at:Math.max(f.at||0,old.at||0)}));}
   }
-  out.friends=[...map.values()].slice(0,50);
+  out.friends=[...map.values()]
+   .filter(f=>{const gt=goneMap.get(f.name);return !gt||(f.at||0)>gt;})
+   .slice(0,50);
  }
  seedEquipCodexFromEquip(out.equip,out.equipCodex);
  out.created=true;
@@ -10232,11 +10276,25 @@ function sanitizeFriends(raw){
   if(!name||seen.has(name))continue; seen.add(name);
   out.push({name:name,layout:Array.isArray(f.layout)?sanitizeCampLayout(f.layout):null,
    gender:sanitizeGender(f.gender),cls:CLASS_BY_ID[f.cls]?f.cls:"warrior",
-   seenAt:Math.max(0,Math.round(+f.seenAt)||0)});
+   seenAt:Math.max(0,Math.round(+f.seenAt)||0),
+   at:Math.max(0,Math.round(+f.at)||0)}); /* 2.49 成為好友時間，與刪除墓碑比新舊 */
   if(out.length>=50)break;
  }
  return out;
 }
+function sanitizeFriendsGone(raw){ /* 2.49 刪好友墓碑：雲端聯集合併不復活 */
+ const out=[],seen=new Map();
+ if(Array.isArray(raw))for(const e of raw){
+  const name=String((e&&e.name)||"").trim().slice(0,10);
+  const t=Math.max(0,Math.round(+(e&&e.t))||0);
+  if(!name||!t)continue;
+  if(!seen.has(name)||t>seen.get(name))seen.set(name,t);
+ }
+ for(const [name,t] of seen)out.push({name:name,t:t});
+ return out.sort((a,b)=>a.t-b.t).slice(-100);}
+function markFriendGone(name){
+ if(!Array.isArray(G.friendsGone))G.friendsGone=[];
+ G.friendsGone=sanitizeFriendsGone([...G.friendsGone,{name:name,t:Date.now()}]);}
 function ensureFriends(){if(!Array.isArray(G.friends))G.friends=[];return G.friends;}
 function friendOnlineMember(name){
  if(typeof CHAT==="undefined")return null;
@@ -10262,6 +10320,7 @@ function syncFriendLayouts(){ /* 在線好友佈置自動更新記住 */
 function addFriend(rawName){return sendFriendRequest(rawName);} /* 好友改邀請制：對方同意才互加 */
 let friendDelArm=null;
 function removeFriend(name){
+ markFriendGone(name); /* 2.49 墓碑防合併復活 */
  G.friends=ensureFriends().filter(f=>f.name!==name);
  mailSend(name,"delete","").catch(()=>{}); /* 對方同步消失 */
  if(visitCamp&&visitCamp.name===name)leaveVisit();
@@ -10400,7 +10459,7 @@ function addFriendLocal(name){
  const list=ensureFriends();
  const m=friendOnlineMember(name);
  let f=list.find(x=>x.name===name);
- if(!f){f={name:name,layout:null,seenAt:0};list.push(f);}
+ if(!f){f={name:name,layout:null,seenAt:0,at:Date.now()};list.push(f);} /* 2.49 重新加好友時間新於墓碑則保留 */
  if(m){f.gender=sanitizeGender(m.gender);if(CLASS_BY_ID[m.cls])f.cls=m.cls;}
  if(m&&Array.isArray(m.camp)){f.layout=sanitizeCampLayout(m.camp);f.seenAt=Date.now();}
  save();refreshFriendsUI();
@@ -10446,6 +10505,7 @@ function pollMail(){
     addFriendLocal(from);
     toast("👥 "+from+" 同意了，你們成為好友",4600);notify++;
    }else if(r.kind==="delete"&&from){
+    markFriendGone(from); /* 2.49 對方刪除也記墓碑 */
     if(ensureFriends().some(f=>f.name===from)){
      G.friends=ensureFriends().filter(f=>f.name!==from);
      if(visitCamp&&visitCamp.name===from)leaveVisit();
