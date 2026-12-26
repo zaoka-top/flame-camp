@@ -717,7 +717,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div id="dayBar">
     <div id="dayBtns">
       <button class="bigBtn" id="btnNight">🌙 入夜迎戰<small id="nightSub">連續守夜・第 1 晚</small></button>
-      <button class="bigBtn" id="btnCultivate">📈 角色栽培<small>選職業・看屬性</small></button>
+      <button class="bigBtn" id="btnCultivate">🔥 角色與營火<small>選職業・看屬性</small></button>
     </div>
   </div>
 
@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.00</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.01</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -904,7 +904,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div class="sub" id="pauseInfo">本輪第 1 晚</div>
     <div class="pauseBtns">
       <button class="pBtn" id="btnResume">▶️ 繼續戰鬥</button>
-      <button class="pBtn" id="btnPauseCultivate">📈 角色栽培<small>關閉後回到暫停</small></button>
+      <button class="pBtn" id="btnPauseCultivate">🔥 角色與營火<small>關閉後回到暫停</small></button>
       <button class="pBtn warn" id="btnSurrender">🏳️ 投降<small>回到第 1 晚・屬性與進度保留</small></button>
     </div>
     <div class="lockNote">🔒 戰鬥中鎖定</div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=300; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=301; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -15666,9 +15666,6 @@ function drawWorld(g,w,h){
   glow.addColorStop(0.5,"rgba("+wart.glow[1]+","+(0.10*hpP+0.06)+")");
   glow.addColorStop(1,"rgba("+wart.glow[2]+",0)");
   g.fillStyle=glow;g.beginPath();g.arc(fx,fy,lightR,0,7);g.fill();
-  g.save();g.font="bold 13px sans-serif";g.textAlign="center";g.fillStyle="#ffd23e";g.strokeStyle="rgba(0,0,0,.7)";g.lineWidth=3;
-  const fireTxt="🔥 Lv"+fireLv()+" "+Math.ceil(fire.hp)+"/"+fireMax();
-  g.strokeText(fireTxt,fx,fy-52);g.fillText(fireTxt,fx,fy-52);g.restore();
   for(const hh of activeHeroes()){
    if(hh.downed) continue;
    const hx=hh.x*cam.zoom+ox,hy=(hh.y-16)*cam.zoom+oy;
