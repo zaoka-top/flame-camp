@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.241</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.242</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1574,7 +1574,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3241; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3242; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -10375,6 +10375,7 @@ function beginNight(){
  return true;
 }
 function startNight(){
+ if(typeof resetCamUser==="function")resetCamUser(); /* 3.242 入夜鏡頭回正 */
  endThemePreview(false); /* 2.54 入夜還原預覽，用存檔主題迎戰 */
  if(typeof visitCamp!=="undefined"&&visitCamp){visitCamp=null;refreshVisitBar();} /* 2.02 入夜回自己營地 */
  placeHeroesAtGuard();
@@ -10811,7 +10812,7 @@ function updateLocks(){
   /* v37 回防優先：已指派回防打營火怪的角色只鎖那隻，不被路過的怪帶走；
      2.64 放開移動的一次性重鎖不受回防指派限制，選最近的怪 */
   const relock=!!h.relockNearest;
-  const dt=(!relock&&h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero&&isHittingFire(h.defendTarget))?h.defendTarget:null;
+  const dt=(!relock&&h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero)?h.defendTarget:null; /* 3.242 回防目標不限正在打營火 */
   for(const e of enemies){
    if(e.dead||e.lockHero||e.lockBreakT>0) continue;
    if(dt&&e!==dt) continue;
@@ -10821,10 +10822,10 @@ function updateLocks(){
    /* 2.64 重鎖範圍取鎖定範圍與普攻射程較大者（弓330/法300射程內最近怪可直接鎖打）；
       一般自動鎖定維持 2.63 職業 lockR 不變 */
    const lockRange=relock?Math.max(h.def.lockR||LOCK_R,h.def.range+e.r):(h.def.lockR||LOCK_R);
-   if(d<=lockRange) pairs.push({h,e,d});
+   if(d<=lockRange) pairs.push({h,e,d,fd:enemyFireDist(e)}); /* 3.242 以離營火距離排序 */
   }
  }
- pairs.sort((a,b)=>a.d-b.d); /* 最近配對優先 */
+ pairs.sort((a,b)=>(a.fd-b.fd)||(a.d-b.d)); /* 3.242 最靠近營火的怪優先，其次離人物近 */
  for(const pr of pairs){
   if(pr.h.lock||pr.e.lockHero||pr.h.downed||pr.e.dead||pr.h.manualNightMove) continue;
   pr.h.lock=pr.e; pr.e.lockHero=pr.h;
@@ -11170,7 +11171,7 @@ function update(dt){
  /* v37 回防指派：未鎖定的角色主動去鎖正在打營火的未鎖怪，不回守衛站位乾等。
     一隻怪只指派一人（最近優先、保留既有指派防抖動），其他人找下一隻或待命。 */
  if(phase==="night"){
-  const hitting=enemies.filter(e=>!e.dead&&!e.lockHero&&isHittingFire(e));
+  const hitting=enemies.filter(e=>!e.dead&&!e.lockHero); /* 3.242 主動迎擊：所有未鎖怪都可指派，依離營火距離選 */
   const taken=new Set();
   for(const h of activeHeroes()){
    const e=h.defendTarget;
@@ -11182,10 +11183,10 @@ function update(dt){
    if(h.downed||h.lock||h.defendTarget||h.manualNightMove) continue; /* 2.64 移動中不指派回防 */
    for(const e of hitting){
     if(taken.has(e)) continue;
-    dpairs.push({h,e,d:Math.hypot(e.x-h.x,e.y-h.y)});
+    dpairs.push({h,e,d:Math.hypot(e.x-h.x,e.y-h.y),fd:enemyFireDist(e)});
    }
   }
-  dpairs.sort((a,b)=>a.d-b.d);
+  dpairs.sort((a,b)=>(a.fd-b.fd)||(a.d-b.d)); /* 3.242 最靠近營火優先 */
   for(const pr of dpairs){
    if(pr.h.defendTarget||taken.has(pr.e)) continue;
    pr.h.defendTarget=pr.e; taken.add(pr.e);
@@ -11210,10 +11211,9 @@ function update(dt){
    /* v30 已鎖定：專心打自己鎖的怪，移動到攻擊距離（仍受營火圈限制） */
    const td=Math.hypot(target.x-h.x,target.y-h.y)||1;
    if(h.def.ranged){
-    /* 2.63 遠程站位：弓想站250、太近<150後退；法225/<140 */
-    const want=h.def.id==="archer"?250:225, back=h.def.id==="archer"?150:140;
+    /* 3.242 人物不受傷，拿掉遠程後退：弓站250、法225，太遠才前進，怪貼身站定打 */
+    const want=h.def.id==="archer"?250:225;
     if(td>want+24){goalX=target.x-(target.x-h.x)/td*want;goalY=target.y-(target.y-h.y)/td*want;}
-    else if(td<back){goalX=h.x-(target.x-h.x)/td*90;goalY=h.y-(target.y-h.y)/td*90;}
     else{goalX=h.x;goalY=h.y;}
    }else if(td>h.def.range+target.r){
     /* 2.34 戰士未進射程直接朝怪接近（站在自己這側64處）：
@@ -13513,6 +13513,7 @@ function setupCamZoom(){
   return {x:(e.clientX-r.left)*((viewW||r.width)/(r.width||viewW||1)),
           y:(e.clientY-r.top)*((viewH||r.height)/(r.height||viewH||1))};};
  el.addEventListener("pointerdown",e=>{
+  if(typeof phase!=="undefined"&&phase==="night")return; /* 3.242 夜晚鎖鏡頭：戰鬥中雙指不觸發縮放，點太快不跑掉 */
   if(isInteractive(e))return; /* v88 上方選項區空白處也能雙指縮放，按鈕本身照常點 */
   pts.set(e.pointerId,toView(e));
   if(pts.size===2){
@@ -13536,6 +13537,9 @@ function setupCamZoom(){
    const a=[...pts.values()].slice(0,2);
    const d=Math.max(48,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));
    const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+   /* 3.242 白天誤觸防護：雙指真的捏合(距離變化>12%)或拖動(>24px)才算縮放，快速點按不觸發 */
+   if(!camPinch.active&&Math.abs(d/camPinch.d0-1)<0.12&&Math.hypot(mid.x-camPinch.mid0.x,mid.y-camPinch.mid0.y)<24)return;
+   camPinch.active=true;
    /* 起始中點下的世界座標為錨點：雙指拖動＝平移、捏合＝縮放 */
    setCamZoomAt(camPinch.scale0*d/camPinch.d0,mid.x,mid.y,camPinch.world0);
   }else if(camMousePan&&camMousePan.pid===e.pointerId){
@@ -13551,7 +13555,7 @@ function setupCamZoom(){
  const up=e=>{
   const wasPinch=!!camPinch;
   /* 2.05 iPhone 點太快：第二指短暫碰到就放開（<220ms）視為誤觸，鏡頭還原不跑掉 */
-  if(camPinch&&performance.now()-camPinch.t0<220){
+  if(camPinch&&(!camPinch.active||performance.now()-camPinch.t0<220)){ /* 3.242 未真正捏合的雙指碰觸一律還原 */
    camUser.scale=camPinch.scale0;camUser.panX=camPinch.panX0;camUser.panY=camPinch.panY0;
    clampCamPan();
   }
@@ -15532,7 +15536,8 @@ function drawWorld(g,w,h){
  const t=timeNow;
  /* 相機：營火與隊伍中心之間；v79 縮小越接近全景，焦點越收回營地中心置中 */
  clampCamPan();
- if(phase==="night"){camUser.panX*=0.9;camUser.panY*=0.9;if(Math.abs(camUser.panX)<2)camUser.panX=0;if(Math.abs(camUser.panY)<2)camUser.panY=0;} /* 2.98 夜晚鏡頭自動回正 */
+ if(phase==="night"){camUser.panX*=0.9;camUser.panY*=0.9;if(Math.abs(camUser.panX)<2)camUser.panX=0;if(Math.abs(camUser.panY)<2)camUser.panY=0;
+  camUser.scale+=(1-camUser.scale)*0.12;if(Math.abs(camUser.scale-1)<0.01)camUser.scale=1;} /* 2.98 夜晚鏡頭自動回正；3.242 縮放也回正 */
  let focusX=fire.x*0.42+teamCenter.x*0.58;
  let focusY=fire.y*0.42+teamCenter.y*0.58;
  if(window.__camFX===undefined){window.__camFX=focusX;window.__camFY=focusY;}
