@@ -739,7 +739,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v2.75</span></div>
+    <div class="sub">目前版本 <span id="verTag">v2.76</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1572,7 +1572,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=275; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
+const GAME_VER=276; /* 2.01起新編號：內部值=主版*100+次版（2.01=201，2.99後3.00=300） */
 function verLabel(v){return v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v);}
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2568,7 +2568,7 @@ function eqSeedRand(seed){ /* 2.32 遷移詞條/獨特以裝備id固定隨機，
   return (h>>>0)/4294967296;};}
 function sanitizeEquipItem(raw){
  if(!raw||typeof raw!=="object")return null;
- const slot=EQ_SLOTS.includes(raw.slot)?raw.slot:null; if(!slot)return null;
+ const slotMap={neck:"acc",ring1:"acc",ring2:"acc",helm:"armor",boots:"armor",offhand:"weapon"}; const slot=EQ_SLOTS.includes(raw.slot)?raw.slot:(slotMap[raw.slot]||null); if(!slot)return null; /* 調回2.75：八部位裝備轉回三部位不遺失 */
  if(raw.set!==undefined&&raw.set!==null&&isFinite(+raw.set)&&raw.rar===undefined){
   /* 2.27反向遷移：套裝零件→舊品質裝備（強化階數換品質，餘數為強化） */
   const setIdx=clamp(Math.round(+raw.set)||0,0,19);
@@ -2623,6 +2623,12 @@ function sanitizeEquip(raw,opts){
   const it=sanitizeEquipItem(r);
   if(it&&it.slot===slot&&!seen.has(it.id)&&!goneSet.has(it.id)){eq.worn[slot]=it;seen.add(it.id);}
  }
+ for(const extra of ["helm","offhand","neck","ring1","ring2","boots"]){
+  const r=(raw.worn||{})[extra]; if(!r)continue;
+  const it=sanitizeEquipItem(r);
+  if(it&&!seen.has(it.id)&&!goneSet.has(it.id)){
+   if(!eq.worn[it.slot])eq.worn[it.slot]=it; else eq.bag.push(it);
+   seen.add(it.id);}}
  if(Array.isArray(raw.bag))for(const r of raw.bag){
   if(ignoreSet&&isSetItem(r))continue;
   const it=sanitizeEquipItem(r);
