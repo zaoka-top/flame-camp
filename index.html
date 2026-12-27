@@ -748,7 +748,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.251</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.252</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -887,9 +887,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <span>🧹 篩選自動轉鐵片：</span>
       <label>Lv <input id="eqFilterLv" type="number" min="0" max="9999" step="1" value="0"> 以下</label>
       <label><select id="eqFilterRar">
-        <option value="0">品質關閉</option><option value="1">普通以下</option><option value="2">魔法以下</option>
-        <option value="3">稀有以下</option><option value="4">史詩以下</option><option value="5">傳奇以下</option>
-        <option value="6">神話以下</option><option value="7">遠古以下</option>
+        <option value="0" style="color:#ffe9b8">品質關閉</option><option value="1" style="color:#e8e8e8">普通以下</option><option value="2" style="color:#57c96b">魔法以下</option>
+        <option value="3" style="color:#4da3ff">稀有以下</option><option value="4" style="color:#b07fe8">史詩以下</option><option value="5" style="color:#ff8a3d">傳奇以下</option>
+        <option value="6" style="color:#ff4d4d">神話以下</option><option value="7" style="color:#2ee6d6">遠古以下</option>
       </select></label>
       <span style="opacity:.75">不朽保留</span>
     </div>
@@ -1593,7 +1593,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3251; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3252; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
