@@ -428,7 +428,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #equipDetail .eqDetClose{flex:0 0 auto;min-width:76px;min-height:44px;padding:8px 12px;border-radius:11px;
  border:1.5px solid rgba(232,182,76,.8);background:rgba(0,0,0,.45);color:#ffe9a3;
  font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;}
-#equipDetail .eqAffix{color:#9fd8ff;display:flex;align-items:center;gap:8px;}
+#equipDetail .affRainbow{background:linear-gradient(90deg,#ff6b6b,#ffb03d,#ffe27a,#7be495,#4dd0e1,#b07fe8,#ff6ee7,#ff6b6b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:affRainbowMove 1.6s linear infinite;}
+@keyframes affRainbowMove{to{background-position:200% 0;}}
+.eqAffix{color:#9fd8ff;display:flex;align-items:center;gap:8px;}
 #equipDetail .eqAffix>span{flex:1;min-width:0;}
 #equipDetail .eqAffix.affLocked{color:#ffd98a;}
 #equipDetail .eqAffixLock{flex:0 0 auto;min-width:44px;min-height:36px;border-radius:9px;
@@ -749,7 +751,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.257</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.258</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1600,7 +1602,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3257; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3258; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2555,9 +2557,12 @@ function rollUnique(slot){
  const pool=Object.keys(EQ_UNIQUE).filter(k=>EQ_UNIQUE[k].slot===slot);
  return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
 }
+function rollAffPct(){return (1+Math.floor(Math.random()*100))/100;} /* 3.258 詞綴數值1%~100%隨機 */
+function eqAffixPct(k,it){const i=(it.affixes||[]).indexOf(k);
+ return i>=0&&Array.isArray(it.affPcts)&&it.affPcts[i]>0?it.affPcts[i]:1;} /* 舊裝備無紀錄=100%不倒退 */
 function eqAffixVal(k,it){
  const a=EQ_AFFIX[k];if(!a||it.rar<2)return 0;
- return Math.min(a.cap,a.vals[it.rar-2]*(1+0.02*(it.lv-1))*(it.plus>=10?1.2:1));
+ return Math.min(a.cap,a.vals[it.rar-2]*(1+0.02*(it.lv-1))*(it.plus>=10?1.2:1))*eqAffixPct(k,it);
 }
 /* v75 裝備圖鑑：3部位×5稀有度＋7獨特＝22格，拿到過永久點亮（分解/合成消耗不熄滅）。
    加成：每格傷害+0.5%（22格共+11%）；武器全集傷害+3%、防具全集血量+3%、
@@ -2743,6 +2748,8 @@ function sanitizeEquipItem(raw){
  return {id:String(raw.id||("eq"+Math.random().toString(36).slice(2,10))).slice(0,40),
   slot:slot,rar:rar,plus:clamp(Math.round(+raw.plus)||0,0,EQ_PLUS_MAX),
   lv:clamp(Math.round(+raw.lv)||1,1,EQ_LV_MAX),affixes:aff,affLocks:affLocks,
+  affPcts:aff.map((k,i)=>{const v=Array.isArray(raw.affPcts)?+raw.affPcts[(raw.affixes||[]).indexOf(k)]:NaN;
+   return v>0?clamp(Math.round(v*100)/100,0.01,1):1;}), /* 3.258 舊裝備=100% */
   uniq:rar>=4&&EQ_UNIQUE[raw.uniq]&&EQ_UNIQUE[raw.uniq].slot===slot?raw.uniq:null,
   rr:clamp(Math.round(+raw.rr)||0,0,999),
   eff:slot==="acc"&&EQ_EFF[raw.eff]?raw.eff:(slot==="acc"?"leech":null),
@@ -2961,9 +2968,10 @@ function makeEquipItem(slot,rar,clsId,night){
  ensureEquip();
  const effKeys=Object.keys(EQ_EFF);
  const r=clamp(Math.round(+rar)||0,0,7); /* 3.243 八品質 */
+ const affs=rollAffixes(r);
  return {id:"eq"+(G.equip.seq++)+"_"+Math.random().toString(36).slice(2,8),
   slot:slot,rar:r,plus:0,lv:clamp(Math.round(+night)||1,1,EQ_LV_MAX),
-  affixes:rollAffixes(r),uniq:r>=4?rollUnique(slot):null,rr:0,
+  affixes:affs,affPcts:affs.map(()=>rollAffPct()),uniq:r>=4?rollUnique(slot):null,rr:0,
   eff:slot==="acc"?effKeys[Math.floor(Math.random()*effKeys.length)]:null,
   wcls:EQ_WEAPON_FLAVOR[clsId]?clsId:(G.classesBy?G.classesBy.c1:"warrior"),lock:false,affLocks:[]};
 }
@@ -3165,6 +3173,8 @@ function equipReroll(id){ /* 花鐵片重洗全部詞條，必定換新不重複
  addIron(-cost,"重洗詞條");
  { /* 2.41 鎖定詞條原位保留；未鎖排除全部舊詞條換新，不與鎖定重複 */
   const pool=Object.keys(EQ_AFFIX).filter(k=>!it.affixes.includes(k));
+  const oldPcts=it.affixes.map(k=>eqAffixPct(k,it));
+  it.affPcts=it.affixes.map((k,i)=>locked.includes(k)?oldPcts[i]:rollAffPct());
   it.affixes=it.affixes.map(k=>{
    if(locked.includes(k))return k;
    return pool.splice(Math.floor(Math.random()*pool.length),1)[0];});
@@ -3556,9 +3566,10 @@ function refreshEquipPanel(){
   const aLocked=(it.affLocks||[]).includes(k);
   ad.className="eqAffix"+(aLocked?" affLocked":"");
   const sp=document.createElement("span");
-  sp.textContent="🎲 詞條："+EQ_AFFIX[k].fmt(eqAffixVal(k,it))+"（上限 "+Math.round(EQ_AFFIX[k].cap*100)+"%）"; /* 2.92 詞條右邊不加鎖 */
-   {const pct=eqAffixVal(k,it)/EQ_AFFIX[k].cap; /* 2.90 詞條顏色四階：<40白 40-69藍 70-89紫 90+金最完美 */
-    sp.style.color=pct>=1?"#ffd23e":pct>=0.7?"#d8b4ff":pct>=0.4?"#8ecbff":"#e8e8e8"; /* 金=100%完美 */
+  sp.textContent="🎲 詞條："+EQ_AFFIX[k].fmt(eqAffixVal(k,it))+"（"+Math.round(eqAffixPct(k,it)*100)+"%）"; /* 3.258 顯示隨機百分比 */
+   {const pct=eqAffixPct(k,it); /* 3.258 六色分級：白1-20綠21-40藍41-60紫61-80金81-99彩虹100 */
+    if(pct>=1)sp.className="affRainbow";
+    else sp.style.color=pct>=0.81?"#ffd23e":pct>=0.61?"#d8b4ff":pct>=0.41?"#8ecbff":pct>=0.21?"#7be495":"#e8e8e8";
     sp.style.fontWeight="900";}
   const lb=document.createElement("button");lb.className="eqAffixLock";
   lb.innerHTML=aLocked
