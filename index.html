@@ -749,7 +749,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.256</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.257</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1600,7 +1600,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3256; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3257; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1817,7 +1817,7 @@ function variantDefForNight(night){
 function enemyPoolForNight(night){
  const n=Math.max(1,Math.floor(night)||1),pool=[];
  for(let i=0;i<n;i++) pool.push(i<ENEMY_TYPES.length?ENEMY_TYPES[i]:variantDefForNight(i+1));
- return pool;
+ return pool.slice(-30); /* 3.257 出怪池只留最近30種，弱怪自然退場 */
 }
 function newMonsterForNight(night){const pool=enemyPoolForNight(night);return pool[pool.length-1];}
 
@@ -2809,7 +2809,7 @@ function ensureEquip(){
 }
 function equipItemName(it){
  if(!it)return "";
- const base=it.uniq?EQ_UNIQUE[it.uniq].name:(EQ_RAR[it.rar].name+(it.slot==="weapon"
+ const base=it.uniq?(EQ_UNIQUE[it.uniq].name+"（"+EQ_RAR[it.rar].name+"・"+EQ_SLOT_NAME[it.slot]+"）"):(EQ_RAR[it.rar].name+(it.slot==="weapon"
   ?EQ_WEAPON_FLAVOR[it.wcls].name:EQ_SLOT_NAME[it.slot]));
  return base+" Lv"+(it.lv||1)+(it.plus>0?" +"+it.plus:"");
 }
@@ -10146,10 +10146,10 @@ function buildHUD(){
 }
 function nightEnemyTotal(n){const base=16+n*5; /* 2.35 首領夜同公式，首領在佇列額外+1 */
  const solo=Math.max(6,Math.round(base*0.45));
- /* 3.24 怪數上限40（含首領）：之後只變強不變多；多人上限照比例放大 */
+ /* 3.257 怪數上限30（含首領）：之後只變強不變多；多人上限照比例放大 */
  const bossExtra=1; /* 3.249 首領每一晚都出現，怪數上限含首領 */
- if(!MP.active)return Math.min(solo,40-bossExtra);
- const cap=Math.round(40*(1+0.6*(mpCount()-1)))-bossExtra;
+ if(!MP.active)return Math.min(solo,30-bossExtra);
+ const cap=Math.round(30*(1+0.6*(mpCount()-1)))-bossExtra;
  return Math.min(Math.round(solo*(1+0.6*(mpCount()-1))),cap);}
 
 /* ---------- v72 房間權限／組隊暫停／快速過夜請求 ---------- */
