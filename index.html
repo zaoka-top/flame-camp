@@ -748,7 +748,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.250</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.251</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -887,10 +887,11 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <span>🧹 篩選自動轉鐵片：</span>
       <label>Lv <input id="eqFilterLv" type="number" min="0" max="9999" step="1" value="0"> 以下</label>
       <label><select id="eqFilterRar">
-        <option value="0">品質關閉</option><option value="1">魔法以下</option><option value="2">稀有以下</option>
-        <option value="3">史詩以下</option><option value="4">傳奇以下</option><option value="5">神話以下</option>
+        <option value="0">品質關閉</option><option value="1">普通以下</option><option value="2">魔法以下</option>
+        <option value="3">稀有以下</option><option value="4">史詩以下</option><option value="5">傳奇以下</option>
+        <option value="6">神話以下</option><option value="7">遠古以下</option>
       </select></label>
-      <span style="opacity:.75">遠古/不朽永遠保留</span>
+      <span style="opacity:.75">不朽保留</span>
     </div>
     <div id="equipJunkConfirm" style="display:none"></div>
     <div id="equipSetLine"></div>
@@ -1012,7 +1013,7 @@ const I18N_ID={
 "套用誰的營火佈置":"Dekorasi kemah siapa yang dipakai",
 "怪物":"Monster","裝備":"Perlengkapan",
 "打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・500: gelar+bingkai emas・1000: warna langka",
-"收集1次+傷害0.5%・10次+0.5%・50次+1%・200次+1%・1000次+1.5%（每格全滿+4.5%）・部位全集另有加成":"Koleksi 1x damage +0,5%・10x +0,5%・50x +1%・200x +1%・1000x +1,5% (tiap kotak penuh +4,5%)・bonus koleksi lengkap","下一階":"Tingkat berikutnya","全滿":"Penuh","收集":"Koleksi",
+"收集1次+傷害0.5%・10次+0.5%・50次+1%・200次+1%・1000次+1.5%（每格全滿+4.5%）・部位全集另有加成":"Koleksi 1x damage +0,5%・10x +0,5%・50x +1%・200x +1%・1000x +1,5% (tiap kotak penuh +4,5%)・bonus koleksi lengkap","普通以下":"Biasa ke bawah","魔法以下":"Sihir ke bawah","稀有以下":"Langka ke bawah","史詩以下":"Epik ke bawah","傳奇以下":"Legenda ke bawah","神話以下":"Mitos ke bawah","遠古以下":"Kuno ke bawah","不朽保留":"Abadi disimpan","下一階":"Tingkat berikutnya","全滿":"Penuh","收集":"Koleksi",
 "一鍵分解白綠":"Bongkar putih+hijau","一鍵分解雜物":"Bongkar barang sisa","確認分解":"Konfirmasi bongkar","篩選自動轉鐵片":"Filter otomatis jadi besi","品質關閉":"Kualitas mati","魔法以下":"Di bawah sihir","稀有以下":"Di bawah langka","史詩以下":"Di bawah epik","傳奇以下":"Di bawah legendaris","神話以下":"Di bawah mitos","遠古/不朽永遠保留":"Kuno/abadi selalu disimpan","篩選自動分解":"Filter bongkar otomatis","篩選設定":"Pengaturan filter","含神話裝備":"Termasuk perlengkapan mitos","含強化裝備":"Termasuk perlengkapan yang ditingkatkan","強化花的鐵片不退":"Besi peningkatan tidak kembali","含獨特裝備":"Termasuk perlengkapan unik","拆了不能反悔":"Tidak bisa dibatalkan","取消分解":"Batal bongkar","沒有雜物可分解":"Tidak ada barang sisa","最強組合":"Kombinasi terkuat","身上穿的":"Yang dipakai","🧩 一鍵合成":"🧩 Sintesis semua","點一件裝備看數值":"Ketuk perlengkapan untuk detail","✕ 收起":"✕ Tutup","收起":"Tutup",
 "100殺解鎖寵物+傷害0.5%・500殺稱號金框+0.5%・1000殺異色+1%・5000殺剋星金光+1%・10000殺傳說皇冠+1.5%":"100 kill: hewan+damage 0,5%・500: gelar+bingkai emas+0,5%・1000: warna langka+1%・5000: cahaya emas+1%・10000: legenda+mahkota+1,5%",
 "打怪掉裝備（普通 8%・精英 25%・首領 60%）・連 3 晚沒藍裝以上，第 4 晚結算保底藍裝以上・裝備靠打，多餘的分解換鐵片":"Monster menjatuhkan perlengkapan (biasa 8%・elit 25%・bos 60%)・3 malam tanpa biru ke atas, malam ke-4 pasti dapat biru ke atas・bongkar yang berlebih jadi besi",
@@ -1592,7 +1593,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3250; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3251; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2687,7 +2688,7 @@ function sanitizeEquip(raw,opts){
  eq.wornAt=clamp(Math.round(+raw.wornAt)||0,0,9999999999999); /* 2.47 穿戴安排時間戳 */
  eq.pity=clamp(Math.round(+raw.pity)||0,0,99);
  eq.filter={lv:clamp(Math.round(+(raw.filter&&raw.filter.lv))||0,0,9999),
-  rar:clamp(Math.round(+(raw.filter&&raw.filter.rar))||0,0,5)}; /* 3.247 篩選設定，品質最高設到神話以下 */
+  rar:clamp(Math.round(+(raw.filter&&raw.filter.rar))||0,0,7)}; /* 3.251 篩選設定，品質最高設到遠古以下 */
  eq.seq=clamp(Math.round(+raw.seq)||1,1,99999999);
  eq.migrated227=true;
  return eq;
@@ -2861,8 +2862,8 @@ function makeEquipItem(slot,rar,clsId,night){
 }
 let nightGotBlue=false; /* 本晚是否已獲得藍裝以上（保底計數用） */
 let autoFilterCount=0,autoFilterIron=0; /* 3.247 篩選自動轉鐵片彙總，結算顯示 */
-function equipFilterHit(it){ /* 3.247 任一條件符合就轉；遠古/不朽永遠不自動轉 */
- const f=G.equip&&G.equip.filter; if(!f||it.rar>=6)return false;
+function equipFilterHit(it){ /* 3.251 任一條件符合就轉；遠古可設定轉，不朽永遠保留。rar值=選的品質+1（史詩以下=4，轉史詩/稀有/魔法/普通） */
+ const f=G.equip&&G.equip.filter; if(!f||it.rar>=7)return false;
  return (f.lv>0&&(it.lv||1)<=f.lv)||(f.rar>0&&it.rar<f.rar);}
 let lastSettlementItem=null;
 function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回傳 "bag"|"iron" */
@@ -3326,7 +3327,10 @@ function equipEnhance(id){equipConfirmArm=null; /* 必定成功、上限+15，+5
 function refreshEquipPanel(){
  {const fl=$("eqFilterLv"),fr=$("eqFilterRar");ensureEquip();
   if(fl&&document.activeElement!==fl)fl.value=G.equip.filter.lv||0;
-  if(fr)fr.value=String(G.equip.filter.rar||0);}
+  if(fr){fr.value=String(G.equip.filter.rar||0);
+   const rv=G.equip.filter.rar||0;
+   fr.style.borderColor=rv?EQ_RAR[rv-1].color:""; /* 3.251 框框顏色跟選的品質走 */
+   fr.style.color=rv?EQ_RAR[rv-1].color:"";}}
  const wornEl=$("equipWorn"),bagEl=$("equipBag"),detEl=$("equipDetail");
  if(!wornEl||!bagEl||!detEl)return;
  ensureEquip();
@@ -15953,9 +15957,11 @@ function bindUI(){
  $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
  {const fl=$("eqFilterLv"),fr=$("eqFilterRar");
   const applyFilter=()=>{ensureEquip();
-   G.equip.filter={lv:clamp(Math.round(+fl.value)||0,0,9999),rar:clamp(Math.round(+fr.value)||0,0,5)};
+   G.equip.filter={lv:clamp(Math.round(+fl.value)||0,0,9999),rar:clamp(Math.round(+fr.value)||0,0,7)};
    fl.value=G.equip.filter.lv; save();
-   toast("🧹 篩選設定：Lv"+G.equip.filter.lv+" 以下"+(G.equip.filter.rar?"・"+EQ_RAR[G.equip.filter.rar].name+"以下":"")+"自動轉鐵片",3000);};
+   const rv=G.equip.filter.rar;
+   fr.style.borderColor=rv?EQ_RAR[rv-1].color:"";fr.style.color=rv?EQ_RAR[rv-1].color:"";
+   toast("🧹 篩選設定：Lv"+G.equip.filter.lv+" 以下"+(rv?"・"+EQ_RAR[rv-1].name+"以下":"")+"自動轉鐵片",3000);};
   if(fl)fl.addEventListener("change",applyFilter);
   if(fr)fr.addEventListener("change",applyFilter);}
  if($("btnEquipBest"))$("btnEquipBest").addEventListener("click",()=>{audio();equipWearBest();});
