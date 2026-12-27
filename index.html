@@ -749,7 +749,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.255</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.256</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1600,7 +1600,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3255; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3256; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2075,6 +2075,72 @@ function switchCodexTab(tab){
  refreshCodexPanel();
  return codexTab;
 }
+function drawEquipCodexIcon(cv,slot,rar,got){ /* 3.256 裝備圖鑑手繪圖示：劍/盾/寶石，品質同色 */
+ const c=cv.getContext("2d");if(!c)return;
+ const col=got?EQ_RAR[rar].color:"#555";
+ c.clearRect(0,0,64,52);c.save();c.translate(32,26);
+ if(got&&rar>=5){const g=c.createRadialGradient(0,0,2,0,0,26);
+  g.addColorStop(0,col+"66");g.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=g;c.beginPath();c.arc(0,0,26,0,7);c.fill();}
+ c.lineJoin="round";c.lineCap="round";
+ if(slot==="weapon"){
+  c.rotate(-.7);
+  const bg=c.createLinearGradient(-6,-24,8,14);
+  bg.addColorStop(0,"#ffffff");bg.addColorStop(.45,got?"#dfe8f4":"#888");bg.addColorStop(1,col);
+  c.beginPath();c.moveTo(0,-25);c.lineTo(6,-10);c.lineTo(4,12);c.lineTo(-4,12);c.lineTo(-6,-10);
+  c.closePath();c.fillStyle=bg;c.fill();c.strokeStyle=ART_OUT;c.lineWidth=2.4;c.stroke();
+  c.strokeStyle="rgba(60,80,110,.7)";c.lineWidth=1.8;
+  c.beginPath();c.moveTo(0,-20);c.lineTo(0,10);c.stroke();
+  c.beginPath();c.moveTo(-13,12);c.lineTo(13,12);c.lineTo(10,18);c.lineTo(-10,18);c.closePath();
+  const gg=c.createLinearGradient(-13,12,13,18);
+  gg.addColorStop(0,"#ffe27a");gg.addColorStop(1,"#b8860b");
+  c.fillStyle=got?gg:"#777";c.fill();c.strokeStyle=ART_OUT;c.lineWidth=2.2;c.stroke();
+  c.fillStyle="#6e4a2a";c.fillRect(-3.4,18,6.8,9);
+  c.strokeStyle=ART_OUT;c.lineWidth=2;c.strokeRect(-3.4,18,6.8,9);
+  c.beginPath();c.arc(0,30,5,0,7);c.fillStyle=col;c.fill();
+  c.strokeStyle=ART_OUT;c.lineWidth=2.2;c.stroke();
+  c.beginPath();c.arc(-1.6,28.4,1.7,0,7);c.fillStyle="rgba(255,255,255,.9)";c.fill();
+ }else if(slot==="armor"){
+  const sg=c.createLinearGradient(-20,-22,20,24);
+  sg.addColorStop(0,"#ffffff");sg.addColorStop(.35,col);sg.addColorStop(1,"#2a1c40");
+  c.beginPath();c.moveTo(0,-23);
+  c.quadraticCurveTo(12,-18,20,-19);c.quadraticCurveTo(21,4,12,16);
+  c.quadraticCurveTo(6,23,0,25);c.quadraticCurveTo(-6,23,-12,16);
+  c.quadraticCurveTo(-21,4,-20,-19);c.quadraticCurveTo(-12,-18,0,-23);c.closePath();
+  c.fillStyle=sg;c.fill();c.strokeStyle=ART_OUT;c.lineWidth=2.6;c.stroke();
+  c.beginPath();c.moveTo(0,-17);
+  c.quadraticCurveTo(9,-13,15,-14);c.quadraticCurveTo(16,3,9,12);
+  c.quadraticCurveTo(4,17,0,19);c.quadraticCurveTo(-4,17,-9,12);
+  c.quadraticCurveTo(-16,3,-15,-14);c.quadraticCurveTo(-9,-13,0,-17);c.closePath();
+  c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;c.stroke();
+  c.strokeStyle="rgba(20,12,36,.55)";c.lineWidth=2.4;
+  c.beginPath();c.moveTo(0,-17);c.lineTo(0,19);c.stroke();
+  c.beginPath();c.arc(0,-2,6.5,0,7);
+  const cg=c.createRadialGradient(-2,-4,1,0,-2,7);
+  cg.addColorStop(0,"#fff");cg.addColorStop(1,col);
+  c.fillStyle=cg;c.fill();c.strokeStyle=ART_OUT;c.lineWidth=2.2;c.stroke();
+  c.fillStyle="rgba(255,255,255,.85)";
+  c.beginPath();c.ellipse(-9,-12,5,3,-.6,0,7);c.fill();
+ }else{
+  const dg=c.createLinearGradient(-18,-16,18,22);
+  dg.addColorStop(0,"#ffffff");dg.addColorStop(.4,col);dg.addColorStop(1,"#241238");
+  c.beginPath();c.moveTo(-17,-10);c.lineTo(-8,-19);c.lineTo(8,-19);c.lineTo(17,-10);
+  c.lineTo(0,22);c.closePath();
+  c.fillStyle=dg;c.fill();c.strokeStyle=ART_OUT;c.lineWidth=2.6;c.stroke();
+  c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=2;
+  c.beginPath();c.moveTo(-17,-10);c.lineTo(17,-10);c.stroke();
+  c.beginPath();c.moveTo(-8,-19);c.lineTo(-5,-10);c.lineTo(0,22);c.stroke();
+  c.beginPath();c.moveTo(8,-19);c.lineTo(5,-10);c.lineTo(0,22);c.stroke();
+  c.beginPath();c.moveTo(-5,-10);c.lineTo(5,-10);c.stroke();
+  c.fillStyle="rgba(255,255,255,.95)";
+  c.beginPath();c.ellipse(-8,-14,4.4,2.4,-.5,0,7);c.fill();
+  if(got&&rar>=6){c.strokeStyle="#fff";c.lineWidth=2;
+   [[14,-16],[-15,2]].forEach(function(sp){
+    c.beginPath();c.moveTo(sp[0]-5,sp[1]);c.lineTo(sp[0]+5,sp[1]);
+    c.moveTo(sp[0],sp[1]-5);c.lineTo(sp[0],sp[1]+5);c.stroke();});}
+ }
+ c.restore();
+}
 function refreshEquipCodexPanel(){
  const grid=$("equipCodexGrid"),bonusEl=$("equipCodexBonus");
  if(!grid)return;
@@ -2110,8 +2176,9 @@ function refreshEquipCodexPanel(){
   cell.className="eqCodexCell"+(got?"":" locked");
   cell.dataset.slot=slot;cell.dataset.rar=String(r);
   if(got)cell.style.borderColor=EQ_RAR[r].color;
-  const ic=document.createElement("div");ic.className="eqIc";
-  ic.textContent=slotIcon[slot];cell.appendChild(ic);
+  const ic=document.createElement("canvas");ic.className="eqIc";ic.width=64;ic.height=52;
+  ic.style.width="56px";ic.style.height="46px";
+  cell.appendChild(ic);drawEquipCodexIcon(ic,slot,r,got);
   const nm=document.createElement("div");nm.className="eqCodexName";
   nm.textContent=got?(EQ_RAR[r].name+EQ_SLOT_NAME[slot]):"？？？";
   if(got)nm.style.color=EQ_RAR[r].color;
