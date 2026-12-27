@@ -748,7 +748,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.249</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.250</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -866,7 +866,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <div id="codexGrid"></div>
     </div>
     <div id="equipCodexPage" style="display:none;">
-      <div class="sub">收集次數五階成就 1/10/50/200/1000・每格全滿傷害+2%・部位全集另有加成</div>
+      <div class="sub">收集1次+傷害0.5%・10次+0.5%・50次+1%・200次+1%・1000次+1.5%（每格全滿+4.5%）・部位全集另有加成</div>
       <div id="equipCodexBonus"></div>
       <div class="codexTabs" style="margin:8px 0;">
         <button class="codexTab" id="eqSortSlot">🗡️ 依部位排序</button>
@@ -1012,7 +1012,7 @@ const I18N_ID={
 "套用誰的營火佈置":"Dekorasi kemah siapa yang dipakai",
 "怪物":"Monster","裝備":"Perlengkapan",
 "打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・500: gelar+bingkai emas・1000: warna langka",
-"收集次數五階成就 1/10/50/200/1000・每格全滿傷害+2%・部位全集另有加成":"Prestasi 5 tingkat 1/10/50/200/1000・tiap kotak penuh damage +2%・bonus koleksi lengkap","下一階":"Tingkat berikutnya","全滿":"Penuh","收集":"Koleksi",
+"收集1次+傷害0.5%・10次+0.5%・50次+1%・200次+1%・1000次+1.5%（每格全滿+4.5%）・部位全集另有加成":"Koleksi 1x damage +0,5%・10x +0,5%・50x +1%・200x +1%・1000x +1,5% (tiap kotak penuh +4,5%)・bonus koleksi lengkap","下一階":"Tingkat berikutnya","全滿":"Penuh","收集":"Koleksi",
 "一鍵分解白綠":"Bongkar putih+hijau","一鍵分解雜物":"Bongkar barang sisa","確認分解":"Konfirmasi bongkar","篩選自動轉鐵片":"Filter otomatis jadi besi","品質關閉":"Kualitas mati","魔法以下":"Di bawah sihir","稀有以下":"Di bawah langka","史詩以下":"Di bawah epik","傳奇以下":"Di bawah legendaris","神話以下":"Di bawah mitos","遠古/不朽永遠保留":"Kuno/abadi selalu disimpan","篩選自動分解":"Filter bongkar otomatis","篩選設定":"Pengaturan filter","含神話裝備":"Termasuk perlengkapan mitos","含強化裝備":"Termasuk perlengkapan yang ditingkatkan","強化花的鐵片不退":"Besi peningkatan tidak kembali","含獨特裝備":"Termasuk perlengkapan unik","拆了不能反悔":"Tidak bisa dibatalkan","取消分解":"Batal bongkar","沒有雜物可分解":"Tidak ada barang sisa","最強組合":"Kombinasi terkuat","身上穿的":"Yang dipakai","🧩 一鍵合成":"🧩 Sintesis semua","點一件裝備看數值":"Ketuk perlengkapan untuk detail","✕ 收起":"✕ Tutup","收起":"Tutup",
 "100殺解鎖寵物+傷害0.5%・500殺稱號金框+0.5%・1000殺異色+1%・5000殺剋星金光+1%・10000殺傳說皇冠+1.5%":"100 kill: hewan+damage 0,5%・500: gelar+bingkai emas+0,5%・1000: warna langka+1%・5000: cahaya emas+1%・10000: legenda+mahkota+1,5%",
 "打怪掉裝備（普通 8%・精英 25%・首領 60%）・連 3 晚沒藍裝以上，第 4 晚結算保底藍裝以上・裝備靠打，多餘的分解換鐵片":"Monster menjatuhkan perlengkapan (biasa 8%・elit 25%・bos 60%)・3 malam tanpa biru ke atas, malam ke-4 pasti dapat biru ke atas・bongkar yang berlebih jadi besi",
@@ -1592,7 +1592,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3249; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3250; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2497,7 +2497,7 @@ function ensureEquipCodex(){
  return G.equipCodex;
 }
 const EQ_CODEX_GOALS=[1,10,50,200,1000]; /* 3.248 裝備圖鑑五階：以拿到次數計，永久成就 */
-const EQ_CODEX_BONUS=[0.005,0.0025,0.0025,0.005,0.005]; /* 每階傷害累加，一格全滿+2% */
+const EQ_CODEX_BONUS=[0.005,0.005,0.01,0.01,0.015]; /* 3.250 每階傷害累加，一格全滿+4.5%，同怪物圖鑑 */
 function equipCodexTier(n){let t=0;for(const g of EQ_CODEX_GOALS)if(n>=g)t++;return t;}
 function equipCodexTierBonus(n){let b=0;EQ_CODEX_GOALS.forEach((g,i)=>{if(n>=g)b+=EQ_CODEX_BONUS[i];});return b;}
 function equipCodexBonus(cx){
