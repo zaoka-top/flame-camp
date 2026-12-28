@@ -753,7 +753,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.273</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.274</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1622,7 +1622,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3273; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3274; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8657,7 +8657,7 @@ let paused=false;
 let timeNow=0;
 const fire={x:CX,y:CY,hp:40,hurtFlash:0}; /* v33 火焰血量小數字尺度 */
 const teamCenter={x:CX,y:CY+70};
-let enemies=[],projectiles=[],particles=[],floats=[],drops=[],arcs=[];
+let enemies=[],projectiles=[],particles=[],floats=[],drops=[],arcs=[],rings=[]; /* 3.274 技能光圈 */
 let enemySeq=0;
 let spawnQueue=[],spawnTimer=0,spawnClock=0,nightTotal=0,nightKills=0,runKills=0;
 const SPAWN_WINDOW=15,SPAWN_SAFETY_CAP=300; /* 2.35 每批15秒內全出；300僅防當機安全上限 */ /* v38 runKills=本輪擊殺，入夜歸零、連續守夜累加到失敗 */
@@ -9270,6 +9270,7 @@ function addFloat(x,y,text,color,size){
  if(floats.length>=60) floats.shift();
  floats.push({x:x+rnd(-8,8),y,text,color:color||"#fff",size:size||16,t:0,life:0.95});
 }
+function spawnRing(x,y,color,maxR,life){if(rings.length>=20)rings.shift();rings.push({x,y,color,maxR,t:0,life:life||0.55});}
 function spawnArc(x,y,angle,color){
  if(arcs.length>=24) arcs.shift();
  arcs.push({x,y,angle,color,t:0,life:0.2});
@@ -11140,8 +11141,9 @@ function aoeAround(hero,radius,raw,magic,stun,knock,slowT,cx,cy){
 function explode(p){
  if(p.exploded) return; p.exploded=true;
  if(p.aoe<=0) return;
- spawnParticles(p.x,p.y,"#fb923c",30,270,0.6,5);
- spawnParticles(p.x,p.y,"#fde68a",16,180,0.5,4);
+ spawnParticles(p.x,p.y,"#fb923c",44,340,0.75,6);
+ spawnParticles(p.x,p.y,"#fde68a",24,220,0.6,4);
+ spawnRing(p.x,p.y+8,p.color||"#fb923c",p.aoe,0.55);
  noiseHit(0.25,0.16); tone(120,0.3,"sine",0.12,-60);
  const hero=p.src||heroes[0];
  if(p.fireball)addFireAtkGrowth(); /* 3.264 火球打中累積營火攻擊 */
@@ -11190,20 +11192,24 @@ function castSkillHero(h,slot,opts){
  if(t) h.face=t.x>=h.x?1:-1;
  switch(sk.kind){
   case "aoe": /* 旋風斬 */
-   spawnParticles(h.x,h.y-24,"#ffb84d",30,260,0.55,4);
-   for(let i=0;i<6;i++) spawnArc(h.x,h.y-13,i*Math.PI/3,"#ffb84d");
+   spawnParticles(h.x,h.y-24,"#ffb84d",46,320,0.7,5);
+   spawnParticles(h.x,h.y,"#d9a441",26,200,0.6,4);
+   spawnRing(h.x,h.y,"#ffb84d",sk.radius,0.6);spawnRing(h.x,h.y,"#fff3c4",sk.radius*0.7,0.45);
+   for(let i=0;i<12;i++) spawnArc(h.x,h.y-13,i*Math.PI/6,"#ffb84d");
    aoeAround(h,sk.radius,raw,false,0,26);
    break;
   case "wave": { /* 3.273 震地波：直線長260寬90 */
    const a=Math.atan2(t.y-h.y,t.x-h.x),ux=Math.cos(a),uy=Math.sin(a);
-   for(let i=1;i<=6;i++)spawnParticles(h.x+ux*i*42,h.y+uy*i*42,"#e8b64c",10,160,0.5,4);
+   for(let i=1;i<=7;i++){spawnParticles(h.x+ux*i*38,h.y+uy*i*38,"#e8b64c",14,220,0.65,5);
+    spawnParticles(h.x+ux*i*38,h.y+uy*i*38,"#fff3c4",6,140,0.5,3);}
+   spawnRing(h.x+ux*260,h.y+uy*260,"#e8b64c",70,0.55);
    for(const e of enemies.slice()){if(e.dead)continue;
     const rx=e.x-h.x,ry=e.y-h.y,along=rx*ux+ry*uy,side=Math.abs(rx*(-uy)+ry*ux);
     if(along>0&&along<=260&&side<=45+e.r){e.stun=Math.max(e.stun||0,1);damageEnemy(e,raw,false,false,14,h);}}
    break;}
   case "arrows": { /* 多重箭雨 */
    const zx=t?t.x:h.x+h.face*200, zy=t?t.y:h.y;
-   const arrowBudget={left:5}; /* 整次箭雨成長進度最多計 5 隻 */
+   spawnRing(zx,zy,"#9fe8a8",86,0.7);const arrowBudget={left:5}; /* 整次箭雨成長進度最多計 5 隻 */
    for(let i=0;i<7;i++){
     const tx=zx+rnd(-62,62),ty=zy+rnd(-30,30);
     const sx=tx+rnd(-26,26),sy=ty-230;
@@ -11213,7 +11219,7 @@ function castSkillHero(h,slot,opts){
    }
    break;}
   case "homing": { /* 3.273 追蹤箭5支 */
-   const targets=enemies.filter(e=>!e.dead).sort((x,y)=>Math.hypot(x.x-h.x,x.y-h.y)-Math.hypot(y.x-h.x,y.y-h.y));
+   spawnRing(h.x,h.y,"#7dff8a",56,0.5);const targets=enemies.filter(e=>!e.dead).sort((x,y)=>Math.hypot(x.x-h.x,x.y-h.y)-Math.hypot(y.x-h.x,y.y-h.y));
    for(let i=0;i<5;i++){const tg=targets[Math.min(i,targets.length-1)]||t;
     const a=Math.atan2((tg.y-18)-(h.y-30),tg.x-h.x)+(i-2)*0.22;
     projectiles.push({x:h.x,y:h.y-16,px:h.x,py:h.y-16,
@@ -11232,7 +11238,9 @@ function castSkillHero(h,slot,opts){
    }
    break;}
   case "frost": /* 冰霜新星 */
-   spawnParticles(h.x,h.y-20,"#9fd8ff",36,250,0.65,4);
+   spawnParticles(h.x,h.y-20,"#9fd8ff",52,300,0.8,5);
+   spawnParticles(h.x,h.y,"#e6f6ff",30,190,0.7,4);
+   spawnRing(h.x,h.y,"#9fd8ff",sk.radius,0.65);spawnRing(h.x,h.y,"#e6f6ff",sk.radius*0.65,0.5);
    aoeAround(h,sk.radius,raw,true,0.6,10,2.6);
    break;
  }
@@ -11371,6 +11379,7 @@ function update(dt){
  floats=floats.filter(f=>f.t<f.life);
  for(const a of arcs) a.t+=dt;
  arcs=arcs.filter(a=>a.t<a.life);
+ for(const r of rings)r.t+=dt; rings=rings.filter(r=>r.t<r.life);
  fire.hurtFlash=Math.max(0,fire.hurtFlash-dt);
  for(const h of activeHeroes()){
   h.hurtFlash=Math.max(0,h.hurtFlash-dt);
@@ -16373,6 +16382,12 @@ function drawWorld(g,w,h){
  drawList.sort((a,b)=>a.y-b.y);
  for(const d of drawList){g.save();try{d.fn();}catch(err){}g.restore();}
  drawFireHpBar(g); /* 3.245 營火血條最上層 */
+ for(const r of rings){const pr=r.t/r.life,rr=r.maxR*(0.25+0.75*pr);
+  g.save();g.globalCompositeOperation="lighter";g.globalAlpha=(1-pr)*0.85;
+  g.strokeStyle=r.color;g.lineWidth=7*(1-pr)+2;
+  g.beginPath();g.ellipse(r.x,r.y,rr,rr*0.45,0,0,7);g.stroke();
+  g.globalAlpha=(1-pr)*0.35;g.lineWidth=14*(1-pr)+3;
+  g.beginPath();g.ellipse(r.x,r.y,rr,rr*0.45,0,0,7);g.stroke();g.restore();}
  /* 斬擊弧（v67 弧光殘影：外暈+主弧+亮芯） */
  for(const a of arcs){
   const p=a.t/a.life;
