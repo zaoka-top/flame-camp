@@ -757,7 +757,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.301</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.302</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1637,7 +1637,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3301; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3302; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2806,15 +2806,14 @@ function ensureEquip(){
 }
 function equipItemName(it){
  if(!it)return "";
- const base=EQ_RAR[it.rar].name+(it.slot==="weapon"
-  ?EQ_WEAPON_FLAVOR[it.wcls].name:EQ_SLOT_NAME[it.slot]); /* 3.259 只剩品質名 */
+ const base=EQ_RAR[it.rar].name+EQ_SLOT_NAME[it.slot]; /* 3.302 品質名+武器/防具/飾品，簡單統一 */
  return base+" Lv"+(it.lv||1)+(it.plus>0?" +"+it.plus:"");
 }
 function equipItemIcon(it){
  if(!it)return "⬜";
- if(it.slot==="weapon")return EQ_WEAPON_FLAVOR[it.wcls].ic;
+ if(it.slot==="weapon")return "⚔️";
  if(it.slot==="armor")return "🛡️";
- return EQ_EFF[it.eff].ic;
+ return "💎"; /* 3.302 圖示統一 */
 }
 function eqEmptyBonus(){return {dmg:0,hp:0,def:0,leech:0,crit:0,cdr:0,spd:0,thorn:0,
  critDmg:0,atkSpd:0,petDmg:0,skillDmg:0,fireRegen:0,killHeal:0,drop:0,petExp:0,cozy:0,wRar:-1,setRar:-1};}
