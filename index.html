@@ -753,7 +753,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.281</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.282</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1622,7 +1622,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3281; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3282; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -9065,7 +9065,7 @@ function audio(){
  if(G.muted) return null;
  try{
   if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
-  if(AC.state!=="running") AC.resume(); /* iPhone 切背景回來可能是 interrupted，也要喚醒 */
+  if(AC.state!=="running") AC.resume(); if(typeof sfxPreload==="function")sfxPreload("night"); /* iPhone 切背景回來可能是 interrupted，也要喚醒 */
   return AC;
  }catch(e){return null;}
 }
@@ -9135,6 +9135,9 @@ function sfxPlay(name,vol,rate,delay){
   for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
   ac.decodeAudioData(arr.buffer,b=>{_sfxBuf[name]=b;play(b);},()=>{});}catch(e){}
 }
+function sfxPreload(name){if(_sfxBuf[name]||window["_pre_"+name])return;window["_pre_"+name]=1;const ac=audio();if(!ac){window["_pre_"+name]=0;return;}
+ try{const bin=atob(SFX_DATA[name]),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ ac.decodeAudioData(arr.buffer,b=>{_sfxBuf[name]=b;},()=>{});}catch(e){}}
 const SFX={
  swing(cls){sfxPlay(cls==="archer"?"bow":cls==="mage"?"mage":"swing",0.55);},
  hit(){sfxPlay("hit",0.5);},
@@ -9151,7 +9154,7 @@ const SFX={
   else sfxPlay("mage",0.6);},
  heal(){sfxPlay("loot",0.65);},
  dawn(){sfxPlay("dawn",0.75);},
- night(){if(G.muted)return;try{window._nightAudio=new Audio("data:audio/mpeg;base64,"+SFX_DATA.night);window._nightAudio.volume=1;window._nightAudio.play().catch(()=>sfxPlay("night",1.0));}catch(e){sfxPlay("night",1.0);}},
+ night(){sfxPlay("night",1.0);},
  click(){sfxPlay("click",0.6);},
  level(){sfxPlay("level",0.7);},
  coin(){sfxPlay("coin",0.65);},
