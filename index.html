@@ -751,7 +751,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.265</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.266</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -970,7 +970,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div style="font-size:13px;font-weight:900;color:var(--gold2);">選一個職業開始</div>
     <div id="createClsCards"></div>
     <button id="btnStart">點燃營火，開始守夜</button>
-    <div class="tag" style="margin:10px 0 0;font-size:12px;">左下搖桿走位・普攻自動・右下放技能</div></div>
+    <div class="tag" style="margin:10px 0 0;font-size:12px;">名字、性別、職業日後都可變更，先選一個開始就好</div><div class="tag" style="margin:4px 0 0;font-size:12px;">左下搖桿走位・普攻自動・右下放技能</div></div>
   </div></div>
 
   <div id="dawnBar">
@@ -995,6 +995,7 @@ const I18N_ID={
 "連續守夜直到失敗，屬性靠戰鬥成長。":"Bertahan malam demi malam sampai gagal; atribut tumbuh lewat bertarung.",
 "輸入角色名字":"Masukkan nama karakter","點燃營火，開始守夜":"Nyalakan api, mulai berjaga",
 "左下搖桿走位・普攻自動・右下放技能":"Joystick kiri bawah untuk bergerak・serangan otomatis・skill di kanan bawah",
+"名字、性別、職業日後都可變更，先選一個開始就好":"Nama, jenis kelamin, dan kelas bisa diganti nanti, pilih satu untuk mulai",
 "戰士":"Prajurit","弓箭手":"Pemanah","法師":"Penyihir",
 "男生":"Laki-laki","女生":"Perempuan","♂ 男生":"♂ Laki-laki","♀ 女生":"♀ Perempuan",
 "力量":"Kekuatan","敏捷":"Kelincahan","智力":"Kecerdasan","防禦":"Pertahanan",
@@ -1611,7 +1612,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3265; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3266; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
