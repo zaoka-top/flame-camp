@@ -751,7 +751,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.267</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.268</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1616,7 +1616,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3267; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3268; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2952,14 +2952,19 @@ function equipPower(wornOverride,fast){ /* 簡單戰力：屬性換算＋裝備�
  const basicDps=baseDmg*(1/1.27)*(1+b.atkSpd)*critMult;
  const skillDps=baseDmg*0.6*(1+b.skillDmg)/Math.max(0.55,1-b.cdr)*critMult;
  const petDps=baseDmg*0.5*(1+b.petDmg);
- const fireDps=Math.pow(1.1,fireLv()-1);
+ const fireDps=Math.pow(1.1,fireAtkLv()-1); /* 3.268 同步營火攻擊等級 */
  const output=basicDps+skillDps+petDps+fireDps; /* 3.259 輸出分 */
- const fireHp=40*Math.pow(1.1,fireLv()-1)*(1+b.hp);
+ const fireHp=10*Math.pow(1.1,fireHpLv()-1)*(1+b.hp); /* 3.268 同步基礎血量10與血量等級 */
  const defVal=Math.pow(1.04,fireDefLv()-1)*(1+b.def);
  const rec=b.killHeal*30+b.fireRegen*60+b.leech*5+b.thorn*4;
  const survival=fireHp*defVal/0.7*(1+rec); /* 3.259 生存分 */
- return Math.round(output+survival*0.3);
+ return output+survival*0.3; /* 3.268 戰力不四捨五入，顯示三位有效數字 */
 }
+function fmtPower(v){const n=Math.abs(+v||0);if(n===0)return "0";
+ const dec=n<1?2:(n<10?2:(n<100?1:0));
+ let t=n.toFixed(dec);const parts=t.split(".");
+ parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");
+ return (v<0?"-":"")+parts.join(".");} /* 3.268 三位有效數字＋千分位：0.31/12.4/123/1,234 */
 function equipPowerDiff(it){ /* 2.42 換上這件後總戰力實際變化（含詞條/套裝/封頂/獨特被動/圖鑑/佈置） */
  ensureEquip(); if(!it)return 0;
  const sim={weapon:G.equip.worn.weapon,armor:G.equip.worn.armor,acc:G.equip.worn.acc};
@@ -3381,8 +3386,8 @@ function equipWearBest(){ /* 2.51 一鍵穿最強：既有最強組合邏輯一�
  const best=equipBestCombo(),cur=equipPower(); /* 先算最強（圖鑑點亮）再算當前，X與面板一致 */
  const wornIds=EQ_SLOTS.map(sl=>G.equip.worn[sl]?G.equip.worn[sl].id:null);
  const bestIds=EQ_SLOTS.map(sl=>{const it=best.items.find(x=>x.slot===sl);return it?it.id:null;});
- if(best.power<=cur||wornIds.every((id,i)=>id===bestIds[i])){
-  toast("✨ 已是最強組合，戰力 "+cur+"（戰力不變）",3200);refreshEquipPanel();return false;}
+ if(best.power<cur-0.004||wornIds.every((id,i)=>id===bestIds[i])){ /* 3.268 同分也穿上，不留空位 */
+  toast("✨ 已是最強組合，戰力 "+fmtPower(cur)+"（戰力不變）",3200);refreshEquipPanel();return false;}
  const pool=[];for(const sl of EQ_SLOTS)if(G.equip.worn[sl])pool.push(G.equip.worn[sl]);
  for(const it of G.equip.bag)pool.push(it);
  const bestIdSet=new Set(best.items.map(it=>it.id));
@@ -3394,7 +3399,7 @@ function equipWearBest(){ /* 2.51 一鍵穿最強：既有最強組合邏輯一�
  heroes[0].wRar=newWorn.weapon?newWorn.weapon.rar:-1;
  clampHeroStats(heroes[0]);
  const after=equipPower();
- toast("✨ 已穿最強組合，戰力 "+cur+"→"+after,3400);
+ toast("✨ 已穿最強組合，戰力 "+fmtPower(cur)+"→"+fmtPower(after),3400);
  SFX.fanfare();save();refreshEquipPanel();refreshCultivatePanel();
  return true;}
 function equipJunkPlan(){ /* 3.262 照篩選條件分解；穿戴中/上鎖/不朽永遠保留，勾選保留最強組合 */
@@ -3494,12 +3499,12 @@ function refreshEquipPanel(){
    +(cb.hp?"・血量+"+(cb.hp*100).toFixed(1)+"%":"")
    +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
    +(cb.collector?"・🏅收藏家":"")+"）";}
- $("equipPower").textContent="⚡ 戰力 "+equipPower();
+ $("equipPower").textContent="⚡ 戰力 "+fmtPower(equipPower());
  {const bb=$("btnEquipBest"); /* 2.51 一鍵穿最強（戰力 X→Y）；面板開著才窮舉，省手機效能 */
   if(bb&&$("equipWrap")&&$("equipWrap").classList.contains("open")){
    const bestP=equipBestCombo().power,curP=equipPower();
-   $("equipPower").textContent="⚡ 戰力 "+curP;
-   bb.textContent="✨ 一鍵穿最強（戰力 "+curP+"→"+bestP+"）";
+   $("equipPower").textContent="⚡ 戰力 "+fmtPower(curP);
+   bb.textContent="✨ 一鍵穿最強（戰力 "+fmtPower(curP)+"→"+fmtPower(bestP)+"）";
    bb.disabled=phase!=="day";}}
  {const bc=$("equipBagCount");if(bc){const n=G.equip.bag.length;
   bc.textContent="🎒 背包 "+n+"/"+EQ_BAG_MAX+(n>EQ_BAG_MAX?"（超出上限）":"");
@@ -3615,8 +3620,8 @@ function refreshEquipPanel(){
   const cur=G.equip.worn[it.slot];
   const cmp=document.createElement("div");
   const pd=equipPowerDiff(it);
-  const mainTxt=pd>0?'<span class="up">戰力 +'+pd+"</span>"
-   :pd<0?'<span class="dn">戰力 '+pd+"</span>":"戰力不變"; /* 3.259 綠/紅數字 */
+  const mainTxt=pd>0.004?'<span class="up">戰力 +'+fmtPower(pd)+"</span>"
+   :pd<-0.004?'<span class="dn">戰力 '+fmtPower(pd)+"</span>":"戰力不變"; /* 3.259 綠/紅數字 */
   let sub="";
   if(cur){const a=equipItemBonus(it),b=equipItemBonus(cur);
    const key=it.slot==="weapon"?"dmg":(it.slot==="armor"?"hp":it.eff);
@@ -9351,7 +9356,7 @@ function refreshCultivatePanel(){
   const el=cultivateCardEls[h.key]; if(!el) continue;
   el.clsEl.textContent=h.def.ic+h.def.name;
   if(el.dmgEl){const dv=heroDerived(h);
-   el.dmgEl.textContent="⚡戰力 "+equipPower()+"・普攻傷害 "+dv.atk.toFixed(2);} /* 3.24 人物血量/防禦值移除（防禦移給營火） */
+   el.dmgEl.textContent="⚡戰力 "+fmtPower(equipPower())+"・普攻傷害 "+dv.atk.toFixed(2);} /* 3.24 人物血量/防禦值移除（防禦移給營火） */
   for(const c of CLASSES){
    el.btnEls[c.id].classList.toggle("sel",h.cls===c.id);
    el.btnEls[c.id].disabled=phase!=="day";
@@ -10462,7 +10467,7 @@ function refreshProfilePanel(){
   +row("👥 團體最高","第 "+(G.bestNightTeam||0)+" 晚")
   +row("⚔️ 總擊殺",(G.kills||0)+" 隻")
   +'<div class="profSec">📈 實力</div>'
-  +row("⚡ 戰力",equipPower())
+  +row("⚡ 戰力",fmtPower(equipPower()))
   +row("力量／敏捷／智力／防禦","Lv"+a.str+"／Lv"+a.agi+"／Lv"+a.int+"／Lv"+a.def)
   +row("🎒 裝備圖鑑收集",cb.lit+" / 25")
   +'<div class="profSec">🐾 寵物解鎖</div>'
@@ -10770,7 +10775,7 @@ function refreshPausePanel(){
    :"・多人（任何人可暫停全隊）";
  }
  $("pauseInfo").textContent="本輪第 "+G.night+" 晚・剩餘怪物 "+remain+
-   " 隻・🔥營火 Lv"+fireLv()+"・火焰值 "+Math.max(0,fire.hp).toFixed(1)+"/"+fireMax()+mpNote;
+   " 隻・🔥營火攻擊 Lv"+fireAtkLv()+"・血量 Lv"+fireHpLv()+"・防禦 Lv"+fireDefLv()+"・火焰值 "+Math.max(0,fire.hp).toFixed(1)+"/"+fireMax()+mpNote;
  const rb=$("btnResume");
  if(rb){
   if(MP.active&&MP.teamPaused&&!canResumeMpPause()){
