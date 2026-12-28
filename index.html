@@ -756,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.288</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.289</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1630,7 +1630,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3288; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3289; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -11088,9 +11088,13 @@ function explode(p){
  for(const e of enemies.slice()){
   if(e.dead) continue;
   if(Math.hypot(e.x-p.x,(e.y-16)-p.y)<p.aoe+e.r){
-   const grow=p.growthBudget.left>0;
-   if(grow) p.growthBudget.left--;
-   damageEnemy(e,p.dmg,p.magic!==false,false,16,hero,!grow);
+   if(p.fireball){ /* 3.289 營火火球只長營火攻擊：不給角色屬性、不吃暴擊/吸血，擊退以營火為中心 */
+    damageEnemy(e,p.dmg,true,null,16,{x:fire.x,y:fire.y},true);
+   }else{
+    const grow=p.growthBudget.left>0;
+    if(grow) p.growthBudget.left--;
+    damageEnemy(e,p.dmg,p.magic!==false,false,16,hero,!grow);
+   }
   }
  }
 }
@@ -18237,7 +18241,7 @@ window.__game={
  get floats(){return floats;},
  startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,dawnContinue,dawnRest,refreshDawnBar,maybeShowCloudGuide,dismissCloudGuide,
  openPause,resumeBattle,togglePause,surrender,refreshPausePanel,
- castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,skillRangeOk,damageHero,damageFire,damageEnemy,killEnemy,
+ castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,skillRangeOk,damageHero,damageFire,damageEnemy,killEnemy,explode,
  heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,heroManualNightMove,refreshManualNightMoves,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
