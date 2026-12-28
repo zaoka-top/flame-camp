@@ -751,7 +751,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.266</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.267</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -888,14 +888,14 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button class="roomBtn" id="btnSalvageAll">🧹 一鍵分解雜物</button></div>
     <div id="equipBestRow"><button id="btnEquipBest" type="button">✨ 一鍵穿最強</button></div>
     <div id="equipFilterRow">
-      <span>🧹 分解篩選：</span>
+      <span>🧹 分解條件（兩個都符合才分解）：</span>
       <label>Lv <input id="eqFilterLv" type="number" min="0" max="9999" step="1" value="0"> 以下</label>
       <label><select id="eqFilterRar">
         <option value="0" style="color:#ffe9b8">品質關閉</option><option value="1" style="color:#e8e8e8">普通以下</option><option value="2" style="color:#57c96b">魔法以下</option>
         <option value="3" style="color:#4da3ff">稀有以下</option><option value="4" style="color:#b07fe8">史詩以下</option><option value="5" style="color:#ff8a3d">傳奇以下</option>
         <option value="6" style="color:#ff4d4d">神話以下</option><option value="7" style="color:#ffd23e">遠古以下</option>
       </select></label>
-      <span style="opacity:.75">不朽保留</span>
+      <span style="opacity:.75">穿戴中・上鎖・不朽永遠保留</span><span>🛡️ 保留條件（勾選就保留）：</span>
       <label><input id="eqKeepAffOn" type="checkbox" checked> 保留詞綴 <input id="eqKeepAffPct" type="number" min="1" max="100" step="1" value="90" style="width:52px">% 以上</label>
       <label><input id="eqKeepPlusOn" type="checkbox" checked> 保留強化 +<input id="eqKeepPlus" type="number" min="0" max="15" step="1" value="10" style="width:44px"> 以上</label>
       <label><input id="eqKeepBestOn" type="checkbox" checked> 保留每個部位最強的一件</label>
@@ -996,6 +996,10 @@ const I18N_ID={
 "輸入角色名字":"Masukkan nama karakter","點燃營火，開始守夜":"Nyalakan api, mulai berjaga",
 "左下搖桿走位・普攻自動・右下放技能":"Joystick kiri bawah untuk bergerak・serangan otomatis・skill di kanan bawah",
 "名字、性別、職業日後都可變更，先選一個開始就好":"Nama, jenis kelamin, dan kelas bisa diganti nanti, pilih satu untuk mulai",
+"🧹 分解條件（兩個都符合才分解）：":"🧹 Syarat bongkar (keduanya cocok):",
+"🛡️ 保留條件（勾選就保留）：":"🛡️ Syarat simpan (centang = simpan):",
+"穿戴中・上鎖・不朽永遠保留":"Dipakai・terkunci・Abadi selalu disimpan",
+"保留詞綴":"Simpan afiks","保留強化":"Simpan tempa","保留每個部位最強的一件":"Simpan terkuat tiap slot",
 "戰士":"Prajurit","弓箭手":"Pemanah","法師":"Penyihir",
 "男生":"Laki-laki","女生":"Perempuan","♂ 男生":"♂ Laki-laki","♀ 女生":"♀ Perempuan",
 "力量":"Kekuatan","敏捷":"Kelincahan","智力":"Kecerdasan","防禦":"Pertahanan",
@@ -1612,7 +1616,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3266; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3267; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -3005,16 +3009,20 @@ function equipKeepByFilter(it){ /* 3.262 勾選保留：詞綴百分比/強化�
  if(f.keepAffOn&&(it.affixes||[]).some(k=>eqAffixPct(k,it)*100>=(f.keepAffPct||90)))return true;
  if(f.keepPlusOn&&(it.plus||0)>=(f.keepPlus!=null?f.keepPlus:10))return true;
  return false;}
+function equipIsSlotBest(it){const f=G.equip&&G.equip.filter;if(!f||!f.keepBestOn)return false;
+ const d=equipPowerDiff(it);if(d<=0)return false;
+ return !G.equip.bag.some(x=>x.slot===it.slot&&equipPowerDiff(x)>=d);}
 function equipFilterHit(it){ /* 3.262 任一分解條件符合且未被保留條件救下；不朽/上鎖永遠保留 */
  const f=G.equip&&G.equip.filter; if(!f||it.rar>=7||it.lock)return false;
  if(equipKeepByFilter(it))return false;
- return (f.lv>0&&(it.lv||1)<=f.lv)||(f.rar>0&&it.rar<f.rar);}
+ const lvHit=!(f.lv>0)||(it.lv||1)<=f.lv; const rarHit=!(f.rar>0)||it.rar<f.rar;
+ return (f.lv>0||f.rar>0)&&lvHit&&rarHit; /* 3.267 分解條件改「和」 */}
 let lastSettlementItem=null;
 function gainEquipItem(it,opts){ /* 入背包；滿了自動分解鐵片。回傳 "bag"|"iron" */
  ensureEquip(); it=sanitizeEquipItem(it); if(!it)return null;
  if(it.rar>=2)nightGotBlue=true;
  const newLabels=recordEquipCodex(it,{deferToast:true}); /* v75 任何獲得途徑都記錄 */
- if(!(opts&&opts.noFilter)&&equipFilterHit(it)){ /* 3.247 篩選命中：不進背包直接轉鐵片，圖鑑照樣點亮 */
+ if(!(opts&&opts.noFilter)&&equipFilterHit(it)&&!equipIsSlotBest(it)){ /* 3.267 自動轉鐵片也保護每部位最強 */
   const iron=EQ_RAR[it.rar].iron; addIron(iron,"篩選自動分解");
   autoFilterCount++; autoFilterIron+=iron;
   markEquipGone(it.id);
@@ -8748,12 +8756,14 @@ function addFireAtkGrowth(){ensureFireRecs();G.fireAtkRec.prog=(G.fireAtkRec.pro
  while(G.fireAtkRec.prog>=need){G.fireAtkRec.prog-=need;G.fireAtkRec.lv++;
   addFloat(fire.x,fire.y-80,"🔥 營火攻擊 Lv"+G.fireAtkRec.lv,"#ffd23e",18);
   need=48+(G.fireAtkRec.lv-1)*15;}}
-function grantFireHpExp(){ensureFireRecs();const exp=lastClearedNight||0;if(exp<=0)return;
- lastClearedNight=0;G.fireHpRec.prog=(G.fireHpRec.prog||0)+exp;
+function addFireHpExp(n){ensureFireRecs();if(!n||n<=0)return;
+ G.fireHpRec.prog=(G.fireHpRec.prog||0)+n;
  let need=10+(G.fireHpRec.lv-1)*4;
  while(G.fireHpRec.prog>=need){G.fireHpRec.prog-=need;G.fireHpRec.lv++;
-  need=10+(G.fireHpRec.lv-1)*4;}
- toast("🔥 營火血量經驗 +"+exp+"（血量 Lv"+G.fireHpRec.lv+"）",2600);}
+  addFloat(fire.x,fire.y-80,"🔥 營火血量 Lv"+G.fireHpRec.lv,"#ff8a3d",18);
+  need=10+(G.fireHpRec.lv-1)*4;}}
+/* 3.267 血量經驗即時：守過一晚+1馬上存檔；快速過夜跳過段整段守成功才一次給，失敗不給 */
+function grantDawnFireHp(){const n=1+(G.fireHpPending||0);G.fireHpPending=0;addFireHpExp(n);}
 function fireMax(){const b=(typeof myEquipBonus==="function"&&G.equip)?myEquipBonus():null; /* 3.24 防具血量%改加營火血量 */
  return Math.round(10*Math.pow(1.1,fireHpLv()-1) /* 3.265 基礎血量40改10 */*(1+(b?b.hp||0:0)));} /* 2.94 營火等級每級血量x1.1 */
 /* 3.24 人物防禦移給營火：舊人物防禦等級轉為營火防禦起始等級，營火被打累積成長 */
@@ -10500,7 +10510,7 @@ function armDeleteConfirm(){
 }
 /* 新的一輪：一律第 1 晚白天、角色與火焰全滿；屬性與成長進度不動 */
 function resetRunToNight1(){
- grantFireHpExp(); /* 3.264 結束本輪結算血量經驗 */
+ G.fireHpPending=0; /* 3.267 未守完的快速過夜段不給經驗 */
  G.night=1; phase="day"; dawnTimer=0; lastClearedNight=0; runNightFloor=1;
  enemies=[];projectiles=[];drops=[];spawnQueue=[];
  fire.hp=fireMax();
@@ -10628,6 +10638,7 @@ function fastSkipNight(opts){
  if(!canFastNight()) return false;
  const cleared=G.night;
  lastClearedNight=cleared;
+ G.fireHpPending=(G.fireHpPending||0)+1; /* 3.267 跳過段經驗先記著 */
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
  for(const h of activeHeroes()){
   const d=heroDerived(h);
@@ -10679,6 +10690,7 @@ function dawn(){
  if(phase!=="night"||dawnTimer>0) return false;
  const cleared=G.night;
  lastClearedNight=cleared;
+ grantDawnFireHp(); /* 3.267 守過一晚血量經驗即時 */
  recordBest(cleared);
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
  /* 連續守夜：不回大廳，停留在 night 階段短暫黎明過場，倒數完自動接下一晚 */
@@ -10704,7 +10716,7 @@ function dawn(){
 }
 function gameOver(reason){
  if(phase==="over") return;
- grantFireHpExp(); /* 3.264 失敗結算血量經驗 */
+ G.fireHpPending=0; /* 3.267 失敗不給快速過夜段經驗 */
  phase="over"; dawnTimer=0; G.deaths++;
  if(!MP.active&&G.deaths>=1&&!G.cloudGuideSeen&&!cloudAcct)pendingCloudGuide=true; /* 2.51 失敗過回大廳引導 */
  hideActionPrompt(); if(MP.active)clearMpPauseState(); paused=false;
@@ -18162,6 +18174,7 @@ function mpHandleBroadcast(ev,data){
    mpReturnToLobby("🏳️ 房主結束戰鬥","回到房間大廳，成長保留");}
   else if(data.kind==="dawn"){
    MP.fastPendingUntil=0; hideActionPrompt();
+   grantDawnFireHp(); /* 3.267 多人每人都有血量經驗 */
    equipNightSettlement(Math.round(+data.cleared)||G.night,true); /* v70 客人黎明保底 */
    G.night=Math.max(G.night,Math.round(+data.night)||G.night);
    banner("🌅 黎明・守住第 "+(data.cleared||G.night-1)+" 晚","營火回復10%，直接接下一晚",2600);
@@ -18174,6 +18187,7 @@ function mpHandleBroadcast(ev,data){
   }
   else if(data.kind==="fast"){
    MP.fastPendingUntil=0; hideActionPrompt();
+   G.fireHpPending=(G.fireHpPending||0)+1; /* 3.267 客人跳過段先記著 */
    banner("⏩ 快速過夜・第 "+data.night+" 晚・"+themeDef(viewTheme()).name,"怪物累積中，守住營火！",2400);
   }
   else if(data.kind==="fast_reject"&&data.to===CHAT_PID){
