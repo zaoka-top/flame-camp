@@ -751,7 +751,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.268</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.269</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1616,7 +1616,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3268; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3269; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -3622,11 +3622,7 @@ function refreshEquipPanel(){
   const pd=equipPowerDiff(it);
   const mainTxt=pd>0.004?'<span class="up">戰力 +'+fmtPower(pd)+"</span>"
    :pd<-0.004?'<span class="dn">戰力 '+fmtPower(pd)+"</span>":"戰力不變"; /* 3.259 綠/紅數字 */
-  let sub="";
-  if(cur){const a=equipItemBonus(it),b=equipItemBonus(cur);
-   const key=it.slot==="weapon"?"dmg":(it.slot==="armor"?"hp":it.eff);
-   const diff=(a[key]-b[key])*100;
-   sub='<div style="font-size:11px;opacity:.75">本件主數值 '+(diff>=0?"+":"")+diff.toFixed(1)+"%（僅供參考，以戰力為準）</div>";}
+  let sub=""; /* 3.269 主數值參考行拿掉 */
   cmp.innerHTML=(cur?("與穿戴中「"+equipItemName(cur)+"」比：")
    :("目前"+EQ_SLOT_NAME[it.slot]+"空缺，穿上後："))+mainTxt+sub;
   detEl.appendChild(cmp);
