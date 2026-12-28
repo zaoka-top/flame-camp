@@ -756,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.292</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.293</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1303,6 +1303,7 @@ const I18N_PATTERNS_ID=[
  [/🌙 第 (\d+) 晚・聖誕雪原/g,"🌙 Malam $1・Dataran Salju Natal"],
  [/🌙 第 (\d+) 晚・櫻花庭園/g,"🌙 Malam $1・Taman Sakura"],
  [/🌙 第 (\d+) 晚・森林/g,"🌙 Malam $1・Hutan"],
+ [/(\d+) 項開 (\d+) 項/g,"$2 dari $1 aktif"],
  [/⏩ 快速過夜・第 (\d+) 晚・聖誕雪原/g,"⏩ Lewati malam・Malam $1・Dataran Salju Natal"],
  [/⏩ 快速過夜・第 (\d+) 晚・櫻花庭園/g,"⏩ Lewati malam・Malam $1・Taman Sakura"],
  [/⏩ 快速過夜・第 (\d+) 晚・森林/g,"⏩ Lewati malam・Malam $1・Hutan"],
@@ -1631,7 +1632,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3292; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3293; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -9064,16 +9065,22 @@ const SFX_MAP={swing:["battle","basic"],bow:["battle","basic"],mage:["battle","b
  level:["alert","level"],loot:["alert","level"],drop:["alert","drop"]};
 function sfxAllowed(name){if(G.muted)return false;const m=SFX_MAP[name];if(!m)return true;
  const off=G.sfxOff||{};return !off[m[0]]&&!off[m[1]];}
+let sfxOpenCat=null; /* 3.293 收合式：一次只展開一類 */
 function renderSfxTree(){const box=$("sfxTree");if(!box)return;const off=G.sfxOff||{};
  let html="";
  for(const[cat,label,items]of SFX_TREE){
-  html+='<div class="shopRow"><div class="shopMain"><b>'+label+'</b></div><button class="buyBtn sfxTgl" data-sfx="'+cat+'">'+(off[cat]?"🔇 已關閉":"🔊 開啟中")+"</button></div>";
-  for(const[key,name]of items){
+  const onN=items.filter(([k])=>!off[k]).length,open=sfxOpenCat===cat;
+  html+='<div class="shopRow"><div class="shopMain sfxCatHead" data-cat="'+cat+'" style="cursor:pointer"><b>'+(open?"▾ ":"▸ ")+label+'</b><div>'+items.length+" 項開 "+onN+" 項</div></div>"
+   +'<button class="buyBtn sfxTgl" data-sfx="'+cat+'">'+(off[cat]?"🔇 已關閉":"🔊 開啟中")+"</button></div>";
+  if(open)for(const[key,name]of items){
    const dis=G.muted||off[cat];
    html+='<div class="shopRow" style="margin-left:22px;opacity:'+(dis?0.45:1)+'"><div class="shopMain"><div>'+name+'</div></div><button class="buyBtn sfxTgl" data-sfx="'+key+'"'+(dis?" disabled":"")+">"+(off[key]?"🔇 已關閉":"🔊 開啟中")+"</button></div>";
   }
  }
  box.innerHTML=html;
+ box.querySelectorAll(".sfxCatHead").forEach(hd=>hd.addEventListener("click",()=>{
+  sfxOpenCat=sfxOpenCat===hd.dataset.cat?null:hd.dataset.cat;renderSfxTree();SFX.click();
+ }));
  box.querySelectorAll(".sfxTgl").forEach(b=>b.addEventListener("click",()=>{
   if(!G.sfxOff)G.sfxOff={};const k=b.dataset.sfx;G.sfxOff[k]=G.sfxOff[k]?0:1;save();renderSfxTree();SFX.click();
  }));}
