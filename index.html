@@ -95,6 +95,9 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .skBtn .cdNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none;}
 .skBtn.heroDown{filter:grayscale(1) brightness(.55);}
+/* 3.286 範圍技能：怪進命中範圍鈕亮起金光，太遠變暗 */
+.skBtn.inRange{border-color:#ffd23e;box-shadow:0 0 12px rgba(255,210,62,.95),inset 0 1px 0 rgba(255,223,142,.6);}
+.skBtn.outRange{filter:grayscale(.65) brightness(.62);}
 /* 自動施法開關：技能區左邊圓鈕位置，同尺寸圓形 */
 #btnAutoCast{width:42px;height:42px;border-radius:50%;cursor:pointer;
   border:2px solid rgba(232,182,76,.75);color:#c9b48a;
@@ -753,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.285</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.286</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1439,6 +1442,9 @@ const I18N_PATTERNS_ID=[
  [/新角色：屬性全 1、成長進度全 0/g,"Karakter baru: semua atribut 1, progres pertumbuhan 0"],
  [/營火點燃/g,"Api unggun menyala"],
  [/黎明到來/g,"Fajar telah tiba"],
+ [/附近沒有敵人，「(.+?)」未施放/g,"Tidak ada musuh di dekat,「$1」tidak dipakai"],
+ [/目標太遠，「(.+?)」未施放/g,"Target terlalu jauh,「$1」tidak dipakai"],
+ [/附近沒有目標，「(.+?)」未施放/g,"Tidak ada target di dekat,「$1」tidak dipakai"],
  [/守住全部 (\d+) 晚！等待新怪物登場/g,"Semua $1 malam bertahan! Menunggu monster baru"],
  [/營火回復10%後直接接第 (\d+) 晚，新怪物：/g,"HP pulih 10%, langsung lanjut malam $1, monster baru: "],
  [/營火回復10%・3秒後自動接第 (\d+) 晚，新怪物：/g,"HP pulih 10%・otomatis lanjut malam $1 dalam 3 detik, monster baru: "],
@@ -1624,7 +1630,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3285; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3286; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -10452,6 +10458,13 @@ function refreshHUD(){
   s.mask.style.height=cd>0?clamp(cd/cdMax*100,0,100)+"%":"0%";
   const num=cd>0?String(Math.ceil(cd)):"";
   if(s._num!==num){s._num=num;s.num.textContent=num;}
+  /* 3.286 範圍技能鈕：怪進命中範圍亮起、太遠變暗（冷卻中不亮） */
+  const gated=s.sk.kind==="aoe"||s.sk.kind==="frost"||s.sk.kind==="wave";
+  const inR=gated&&phase==="night"&&cd<=0&&skillRangeOk(s.hero,s.sk);
+  const rangeState=!gated||phase!=="night"||cd>0?"":(inR?"in":"out");
+  if(s._rangeState!==rangeState){s._rangeState=rangeState;
+   s.btn.classList.toggle("inRange",rangeState==="in");
+   s.btn.classList.toggle("outRange",rangeState==="out");}
  }
 }
 
@@ -11081,12 +11094,29 @@ function explode(p){
   }
  }
 }
+/* 3.286 範圍技能命中檢查：自動/手動/客人共用，打不到不施放、不進冷卻。
+   旋風斬/冰霜新星＝自身圓半徑+怪體型；震地波＝目標260內；投射/追蹤型不擋 */
+function skillRangeOk(h,sk){
+ if(sk.kind==="aoe"||sk.kind==="frost")
+  return enemies.some(e=>!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<sk.radius+e.r);
+ if(sk.kind==="wave"){
+  const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420);
+  return !!t&&Math.hypot(t.x-h.x,t.y-h.y)<=260;
+ }
+ return true;
+}
+function skillRangeToast(h,sk){
+ const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420);
+ toast(sk.kind==="wave"&&t?"目標太遠，「"+sk.name+"」未施放"
+  :"附近沒有敵人，「"+sk.name+"」未施放",1300);
+}
 function castSkill(heroIdx,slot,opts){
  if(MP.active&&!MP.isHost){ /* 客人：送操作給房主，本地先扣冷卻求手感，snapshot 校正（2.63 技能純冷卻） */
   const h=heroes[0]; if(!h||h.downed||phase!=="night"||dawnTimer>0||MP.teamPaused)return false;
   if(heroManualNightMove(h))return false; /* 2.64 客人移動中按技能：不扣冷卻、不送 mp_skill、不排隊，放開需重按 */
   const sk0=skillDef(h.def.skills[slot]);
   if(h.cds[slot]>0)return false;
+  if(!skillRangeOk(h,sk0)){skillRangeToast(h,sk0);return false;} /* 3.286 客人打不到不送出、不扣冷卻 */
   h.cds[slot]=skillCdMax(h,sk0); h.atkAnim=0.4; SFX.skill(sk0.kind);
   mpSendInput(true);
   return chatBroadcast(CHAT_ROOM_PREFIX+CHAT.room,"mp_skill",{pid:CHAT_PID,slot:slot,s:MP.session});
@@ -11101,10 +11131,12 @@ function castSkillHero(h,slot,opts){
  if(phase!=="night"||dawnTimer>0){if(!(opts&&opts.auto))toast("🌙 夜晚迎戰時才能施放「"+sk.name+"」",1500);return false;}
  if(paused||(MP.active&&MP.teamPaused)) return false;
  if(h.cds[slot]>0) return false;
- const needTarget=(sk.kind==="wave"||sk.kind==="homing");
  const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420); /* v30 技能以自己鎖定的怪為主目標 */
- if(needTarget&&(!t||Math.hypot(t.x-h.x,t.y-h.y)>380)){
+ if(sk.kind==="homing"&&(!t||Math.hypot(t.x-h.x,t.y-h.y)>380)){
   if(!(opts&&opts.auto))toast("附近沒有目標，「"+sk.name+"」未施放",1300);return false;
+ }
+ if(!skillRangeOk(h,sk)){ /* 3.286 範圍技能打不到不施放、不進冷卻（自動與手動同一套） */
+  if(!(opts&&opts.auto))skillRangeToast(h,sk);return false;
  }
  h.cds[slot]=skillCdMax(h,sk); /* 2.63 技能純冷卻，無消耗 */
  h.atkAnim=0.4;
@@ -11196,13 +11228,13 @@ function autoCastTargetOk(h,sk){
   if(!lt||lt.dead) return false;
   return Math.hypot(lt.x-h.x,lt.y-h.y)<=(sk.kind==="dot"?380:360);
  }
+ if(sk.kind==="aoe"||sk.kind==="frost"||sk.kind==="wave")
+  return skillRangeOk(h,sk); /* 3.286 自動施法對齊實際命中距離，不再空放 */
  const t=nearestEnemyFrom(h.x,h.y,420);
  if(!t) return false;
  const dist=Math.hypot(t.x-h.x,t.y-h.y);
- if(sk.kind==="aoe"||sk.kind==="quake"||sk.kind==="frost")
-  return dist<=(sk.radius||110)+24;
  if(sk.kind==="dot") return dist<=380;
- return dist<=360; /* arrows / projectile */
+ return dist<=360; /* arrows / projectile / homing */
 }
 function autoCastCheck(){
  if(!G.created||paused||phase!=="night"||dawnTimer>0) return 0;
@@ -18206,7 +18238,7 @@ window.__game={
  get floats(){return floats;},
  startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,dawnContinue,dawnRest,refreshDawnBar,maybeShowCloudGuide,dismissCloudGuide,
  openPause,resumeBattle,togglePause,surrender,refreshPausePanel,
- castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,damageHero,damageFire,damageEnemy,killEnemy,
+ castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,skillRangeOk,damageHero,damageFire,damageEnemy,killEnemy,
  heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,heroManualNightMove,refreshManualNightMoves,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
