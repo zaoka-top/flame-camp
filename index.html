@@ -407,7 +407,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #equipWorn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px;}
 .eqSlot{position:relative;background:rgba(0,0,0,.35);border:2px dashed rgba(232,182,76,.45);border-radius:12px;
  padding:8px 4px;text-align:center;font-size:11.5px;font-weight:900;color:var(--mut);min-width:0;cursor:pointer;}
-.eqSlot b{display:block;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.eqSlot b{display:block;font-size:12.5px;color:#fff;}
+.eqSlot b.affRainbow{color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .eqSlot .eqIc{font-size:24px;line-height:1.25;}
 #equipBag{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-bottom:10px;}
 .eqCell{position:relative;background:var(--panel2);border:2px solid rgba(232,182,76,.35);border-radius:11px;
@@ -756,7 +757,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.298</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.299</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1636,7 +1637,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3298; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3299; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2223,7 +2224,7 @@ function refreshEquipCodexPanel(){
   cell.appendChild(ic);drawEquipCodexIcon(ic,slot,r,got);
   const nm=document.createElement("div");nm.className="eqCodexName";
   nm.textContent=got?(EQ_RAR[r].name+EQ_SLOT_NAME[slot]):"？？？";
-  if(got)nm.style.color=EQ_RAR[r].color;
+  if(got){if(r>=7)nm.className="eqCodexName affRainbow";else nm.style.color=EQ_RAR[r].color;}
   cell.appendChild(nm);
   const meta=document.createElement("div");meta.className="eqCodexMeta";
   meta.textContent=got?("收集 "+rec.n+" 次\n最高 Lv"+rec.maxLv):"尚未收集";
@@ -3500,7 +3501,7 @@ function refreshEquipPanel(){
   const it=G.equip.worn[slot];
   const d=document.createElement("div");
   d.className="eqSlot"+(it&&equipSelId===it.id?" sel":"");
-  if(it)d.style.borderColor=EQ_RAR[it.rar].color;
+  if(it){d.style.borderColor=EQ_RAR[it.rar].color;d.style.borderStyle="solid";if(it.rar>=7)d.style.boxShadow="0 0 14px rgba(255,110,231,.55)";}
   const ic=document.createElement("div");ic.className="eqIc";ic.textContent=equipItemIcon(it);
   const b=document.createElement("b");b.textContent=it?equipItemName(it):EQ_SLOT_NAME[slot]+"（空）";
   if(it){if(it.rar>=7)b.className="affRainbow";else b.style.color=EQ_RAR[it.rar].color;}
