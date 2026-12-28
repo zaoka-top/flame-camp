@@ -753,7 +753,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.272</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.273</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1050,7 +1050,7 @@ const I18N_ID={
 "分解":"Bongkar","保底裝備":"Perlengkapan jaminan","上鎖":"Kunci","解鎖":"Buka kunci","已上鎖":"Terkunci","已滿 +15":"Maks +15","確認合成":"Konfirmasi gabung",
 "武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas","紅色":"Merah",
 "參觀":"Kunjungi","參觀營地":"Kunjungi kemah","私密訊息":"Pesan pribadi","刪除好友":"Hapus teman","我的好友":"Temanku","好友名單":"Daftar teman","在線":"Online","刪除":"Hapus","確認刪除？":"Hapus?","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
-"商店":"Toko","🎨 營地主題":"🎨 Tema kemah","🛒 買佈置":"🛒 Beli dekorasi","基本佈置":"Dekorasi dasar","我的佈置":"Dekorasiku","全部":"Semua",
+"商店":"Toko","震地波":"Gelombang tanah","追蹤箭":"Panah pelacak","🎨 營地主題":"🎨 Tema kemah","🛒 買佈置":"🛒 Beli dekorasi","基本佈置":"Dekorasi dasar","我的佈置":"Dekorasiku","全部":"Semua",
 "完成":"Selesai","確認套用":"Terapkan","再隨機":"Acak lagi","拖曳裝飾":"Seret dekorasi",
 "勇者":"Pahlawan","最高":"Terbaik","自動施法":"Skill otomatis","技能":"Skill",
 "史萊姆":"Slime","蝙蝠":"Kelelawar","骷髏":"Tengkorak","蜘蛛":"Laba-laba","幽靈":"Hantu",
@@ -1622,7 +1622,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3272; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3273; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1743,12 +1743,12 @@ const SLOT_GUARD=[
 const SKILLS=[ /* v36 技能冷卻×1.5；技能傷害＝普攻傷害×mult（普攻傷害由職業主屬性決定，每級×1.1） */
  {id:"whirl",name:"旋風斬",ic:"🌀",attr:"str",mp:0,cd:9,kind:"aoe",magic:false,mult:1.08,radius:118,
   desc:"橫掃周圍一圈敵人並擊退。傷害＝普攻傷害×1.08。"},
- {id:"quake",name:"大地重擊",ic:"🌋",attr:"def",mp:0,cd:13.5,kind:"quake",magic:false,mult:0.75,radius:112,
-  desc:"重擊地面震暈周圍敵人並獲得護盾（護盾＝普攻傷害×2）。傷害＝普攻傷害×0.75。"},
+ {id:"quake",name:"震地波",ic:"🌋",attr:"str",mp:0,cd:12,kind:"wave",magic:false,mult:1.0,radius:260,
+  desc:"朝目標方向砸出直線衝擊波，沿途敵人受傷並暈眩1秒。傷害＝普攻傷害×1.0。"}, /* 3.273 大地重擊換震地波 */
  {id:"arrows",name:"多重箭雨",ic:"🏹",attr:"agi",mp:0,cd:13.5,kind:"arrows",magic:false,mult:0.48,
   desc:"朝目標區域射出 7 支箭，落地小範圍傷害。每箭＝普攻傷害×0.48。"},
- {id:"poison",name:"毒箭",ic:"☠️",attr:"agi",mp:0,cd:10.5,kind:"dot",magic:false,mult:0.66,
-  desc:"射出毒箭命中目標，之後中毒持續掉血 4 秒。直擊＝普攻傷害×0.66，毒傷＝普攻傷害×0.35/秒。"},
+ {id:"poison",name:"追蹤箭",ic:"🎯",attr:"agi",mp:0,cd:10,kind:"homing",magic:false,mult:0.55,
+  desc:"射出5支追蹤箭，自動追最近的敵人。每箭＝普攻傷害×0.55。"}, /* 3.273 毒箭換追蹤箭 */
  {id:"fireball",name:"火球爆裂",ic:"🔥",attr:"int",mp:0,cd:7.5,kind:"projectile",magic:true,mult:1.26,
   desc:"射出爆裂火球，命中時範圍爆炸。傷害＝普攻傷害×1.26。"},
  {id:"frost",name:"冰霜新星",ic:"❄️",attr:"int",mp:0,cd:12,kind:"frost",magic:true,mult:0.9,radius:128,
@@ -1757,7 +1757,7 @@ const SKILLS=[ /* v36 技能冷卻×1.5；技能傷害＝普攻傷害×mult（�
 const SKILL_BY_ID={}; for(const sk of SKILLS) SKILL_BY_ID[sk.id]=sk;
 const CLASSES=[
  {id:"warrior",name:"戰士",ic:"⚔️",short:"戰",role:"近戰坦克・守在營火圈前排",basic:"近戰大劍揮砍",
-  attrText:"力量",bonus:"傷害由力量決定（每級×1.1）",weapon:"greatsword",ranged:false,range:92,lockR:185,
+  attrText:"力量",bonus:"傷害由力量決定（每級×1.1）",weapon:"greatsword",ranged:false,range:64,lockR:185 /* 3.273 戰士手短 */,
   skills:["whirl","quake"],guardA:-Math.PI/2,guardR:108,formOff:[0,-62]},
  {id:"archer",name:"弓箭手",ic:"🏹",short:"弓",role:"遠程射手",basic:"遠程射箭（射程最遠）",
   attrText:"敏捷",bonus:"傷害由敏捷決定（每級×1.1）",weapon:"bow",ranged:true,range:330,lockR:300, /* 2.63 弓射程330/鎖定300 */
@@ -11176,7 +11176,7 @@ function castSkillHero(h,slot,opts){
  if(paused||(MP.active&&MP.teamPaused)) return false;
  if(h.downed){if(!(opts&&opts.auto))toast(h.def.name+"已陣亡，無法施放「"+sk.name+"」",1500);return false;}
  if(h.cds[slot]>0) return false;
- const needTarget=(sk.kind==="dot");
+ const needTarget=(sk.kind==="wave"||sk.kind==="homing");
  const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420); /* v30 技能以自己鎖定的怪為主目標 */
  if(needTarget&&(!t||Math.hypot(t.x-h.x,t.y-h.y)>380)){
   if(!(opts&&opts.auto))toast("附近沒有目標，「"+sk.name+"」未施放",1300);return false;
@@ -11194,13 +11194,13 @@ function castSkillHero(h,slot,opts){
    for(let i=0;i<6;i++) spawnArc(h.x,h.y-13,i*Math.PI/3,"#ffb84d");
    aoeAround(h,sk.radius,raw,false,0,26);
    break;
-  case "quake": /* 大地重擊 */
-   spawnParticles(h.x,h.y,"#e8b64c",36,240,0.65,5);
-   aoeAround(h,sk.radius,raw,false,1.5,20);
-   const shieldGain=d.atk*2; /* v33 護盾＝普攻傷害×2 */
-   h.shield=clamp(h.shield+shieldGain,0,d.maxHp*0.5);
-   addFloat(h.x,h.y-66,"🛡 護盾 +"+shieldGain.toFixed(1),"#9fd8ff",15);
-   break;
+  case "wave": { /* 3.273 震地波：直線長260寬90 */
+   const a=Math.atan2(t.y-h.y,t.x-h.x),ux=Math.cos(a),uy=Math.sin(a);
+   for(let i=1;i<=6;i++)spawnParticles(h.x+ux*i*42,h.y+uy*i*42,"#e8b64c",10,160,0.5,4);
+   for(const e of enemies.slice()){if(e.dead)continue;
+    const rx=e.x-h.x,ry=e.y-h.y,along=rx*ux+ry*uy,side=Math.abs(rx*(-uy)+ry*ux);
+    if(along>0&&along<=260&&side<=45+e.r){e.stun=Math.max(e.stun||0,1);damageEnemy(e,raw,false,false,14,h);}}
+   break;}
   case "arrows": { /* 多重箭雨 */
    const zx=t?t.x:h.x+h.face*200, zy=t?t.y:h.y;
    const arrowBudget={left:5}; /* 整次箭雨成長進度最多計 5 隻 */
@@ -11212,18 +11212,13 @@ function castSkillHero(h,slot,opts){
      r:7,dmg:raw,magic:false,from:"hero",src:h,color:"#9fe8a8",life:0.75,aoe:44,delay:i*0.07,growthBudget:arrowBudget});
    }
    break;}
-  case "dot": { /* 毒箭 */
-   const dotDps=d.atk*0.35; /* v33 毒傷＝普攻傷害×0.35/秒 */
-   if(Math.hypot(t.x-h.x,t.y-h.y)<=76){
-    spawnParticles(t.x,t.y-20,"#7dff8a",14,150,0.45,3.5);
-    damageEnemy(t,raw,false,crit(),6,h);
-    if(!t.dead){t.dotT=4;t.dotDps=dotDps;t.dotTick=0.5;t.dotSrc=h;}
-   }else{
-    const a=Math.atan2((t.y-18)-(h.y-30),t.x-h.x);
-    projectiles.push({x:h.x+Math.cos(a)*9,y:(h.y-16)+Math.sin(a)*9,px:h.x,py:h.y-16,
-     vx:Math.cos(a)*620,vy:Math.sin(a)*620,r:6,dmg:raw,magic:false,from:"hero",src:h,
-     color:"#7dff8a",life:0.95,aoe:0,dotT:4,dotDps,target:t,homing:5});
-   }
+  case "homing": { /* 3.273 追蹤箭5支 */
+   const targets=enemies.filter(e=>!e.dead).sort((x,y)=>Math.hypot(x.x-h.x,x.y-h.y)-Math.hypot(y.x-h.x,y.y-h.y));
+   for(let i=0;i<5;i++){const tg=targets[Math.min(i,targets.length-1)]||t;
+    const a=Math.atan2((tg.y-18)-(h.y-30),tg.x-h.x)+(i-2)*0.22;
+    projectiles.push({x:h.x,y:h.y-16,px:h.x,py:h.y-16,
+     vx:Math.cos(a)*520,vy:Math.sin(a)*520,r:6,dmg:raw,magic:false,from:"hero",src:h,
+     color:"#7dff8a",life:1.4,aoe:0,target:tg,homing:7,delay:i*0.06});}
    break;}
   case "projectile": { /* 火球爆裂 */
    if(t&&Math.hypot(t.x-h.x,t.y-h.y)<=76){
