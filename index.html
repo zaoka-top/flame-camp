@@ -756,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.286</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.287</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1630,7 +1630,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3286; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3287; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1751,7 +1751,7 @@ const SLOT_GUARD=[
 const SKILLS=[ /* v36 技能冷卻×1.5；技能傷害＝普攻傷害×mult（普攻傷害由職業主屬性決定，每級×1.1） */
  {id:"whirl",name:"旋風斬",ic:"🌀",attr:"str",mp:0,cd:9,kind:"aoe",magic:false,mult:1.08,radius:118,
   desc:"橫掃周圍一圈敵人並擊退。傷害＝普攻傷害×1.08。"},
- {id:"quake",name:"震地波",ic:"🌋",attr:"str",mp:0,cd:12,kind:"wave",magic:false,mult:1.0,radius:260,
+ {id:"quake",name:"震地波",ic:"🌋",attr:"str",mp:0,cd:12,kind:"wave",magic:false,mult:1.0,radius:200,
   desc:"朝目標方向砸出直線衝擊波，沿途敵人受傷並暈眩1秒。傷害＝普攻傷害×1.0。"}, /* 3.273 大地重擊換震地波 */
  {id:"arrows",name:"多重箭雨",ic:"🏹",attr:"agi",mp:0,cd:13.5,kind:"arrows",magic:false,mult:0.48,
   desc:"朝目標區域射出 7 支箭，落地小範圍傷害。每箭＝普攻傷害×0.48。"},
@@ -11017,7 +11017,7 @@ function heroPickTarget(h){
  updateLocks();
  return h.lock||null;
 }
-const SWEEP_EXTRA=30,SWEEP_HALF=Math.PI/3; /* 3.284 戰士扇形橫掃：距離＝射程64+30，角度120度 */
+const SWEEP_REACH=80,SWEEP_HALF=Math.PI/4; /* 3.287 戰士扇形橫掃：距離80，角度90度（3.284原94/120度太大） */
 function heroAttack(h,target){
  if(heroManualNightMove(h)) return false; /* 2.64 夜晚手動移動中不普攻 */
  const d=heroDerived(h), c=h.def;
@@ -11045,7 +11045,7 @@ function heroAttack(h,target){
  }else{
   const a=Math.atan2(target.y-h.y,target.x-h.x);
   if(arcs.length>=24)arcs.shift();
-  const reach=c.range+SWEEP_EXTRA;
+  const reach=SWEEP_REACH;
   arcs.push({x:h.x,y:h.y-12,angle:a,color:"#ffe9a3",t:0,life:0.22,fan:reach});
   for(const e of enemies.slice()){
    if(e.dead)continue;
@@ -11095,13 +11095,13 @@ function explode(p){
  }
 }
 /* 3.286 範圍技能命中檢查：自動/手動/客人共用，打不到不施放、不進冷卻。
-   旋風斬/冰霜新星＝自身圓半徑+怪體型；震地波＝目標260內；投射/追蹤型不擋 */
+   旋風斬/冰霜新星＝自身圓半徑+怪體型；震地波＝目標200內；投射/追蹤型不擋 */
 function skillRangeOk(h,sk){
  if(sk.kind==="aoe"||sk.kind==="frost")
   return enemies.some(e=>!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<sk.radius+e.r);
  if(sk.kind==="wave"){
   const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420);
-  return !!t&&Math.hypot(t.x-h.x,t.y-h.y)<=260;
+  return !!t&&Math.hypot(t.x-h.x,t.y-h.y)<=200; /* 3.287 震地波長200，發亮/自動/手動判斷同步 */
  }
  return true;
 }
@@ -11153,14 +11153,14 @@ function castSkillHero(h,slot,opts){
    for(let i=0;i<12;i++) spawnArc(h.x,h.y-13,i*Math.PI/6,"#ffb84d");
    aoeAround(h,sk.radius,raw,false,0,26);
    break;
-  case "wave": { /* 3.273 震地波：直線長260寬90 */
+  case "wave": { /* 3.287 震地波：直線長200寬90（原長260太長） */
    const a=Math.atan2(t.y-h.y,t.x-h.x),ux=Math.cos(a),uy=Math.sin(a);
-   for(let i=1;i<=7;i++){spawnParticles(h.x+ux*i*38,h.y+uy*i*38,"#e8b64c",14,220,0.65,5);
-    spawnParticles(h.x+ux*i*38,h.y+uy*i*38,"#fff3c4",6,140,0.5,3);}
-   spawnRing(h.x+ux*260,h.y+uy*260,"#e8b64c",70,0.55);
+   for(let i=1;i<=6;i++){spawnParticles(h.x+ux*i*33,h.y+uy*i*33,"#e8b64c",14,220,0.65,5);
+    spawnParticles(h.x+ux*i*33,h.y+uy*i*33,"#fff3c4",6,140,0.5,3);}
+   spawnRing(h.x+ux*200,h.y+uy*200,"#e8b64c",70,0.55);
    for(const e of enemies.slice()){if(e.dead)continue;
     const rx=e.x-h.x,ry=e.y-h.y,along=rx*ux+ry*uy,side=Math.abs(rx*(-uy)+ry*ux);
-    if(along>0&&along<=260&&side<=45+e.r){e.stun=Math.max(e.stun||0,1);damageEnemy(e,raw,false,false,14,h);}}
+    if(along>0&&along<=200&&side<=45+e.r){e.stun=Math.max(e.stun||0,1);damageEnemy(e,raw,false,false,14,h);}}
    break;}
   case "arrows": { /* 多重箭雨 */
    const zx=t?t.x:h.x+h.face*200, zy=t?t.y:h.y;
