@@ -756,12 +756,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.290</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.291</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
-      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1，自己打中成長 +2、寵物幫打 +0.5；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長。技能純冷卻、無消耗。</div></div></div>
+      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1，自己打中成長 +2、寵物幫打 +0.5；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長；營火血量守過第幾晚就 +幾經驗。快速過夜不重置技能冷卻、營火不回復。技能純冷卻、無消耗。</div></div></div>
     <div class="shopRow"><div class="shopIc">☁️</div>
       <div class="shopMain"><b>雲端存檔</b><div id="cloudState">創新帳號或讀取雲端後，進度自動儲存。</div>
       <div id="cloudForm">
@@ -1023,7 +1023,7 @@ const I18N_ID={
 "選職業入夜守營火，守住所有夜晚迎接黎明。":"Pilih kelas dan jaga api di malam hari, bertahan semua malam hingga fajar tiba.",
 "攻擊命中與被打都會累積屬性成長，永久保留。":"Menyerang dan terkena serangan menumbuhkan atribut, permanen.",
 "職業":"Kelas","大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。":"Pilih Prajurit/Pemanah/Penyihir di lobi; terkunci semalam, ganti setelah gagal.",
-"屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，自己打中成長 +2、寵物幫打 +0.5；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Serangan sendiri +2 pertumbuhan, pet membantu +0,5. Pertahanan api unggun ×1,04 per level. Skill hanya cooldown, tanpa biaya.","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
+"屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，自己打中成長 +2、寵物幫打 +0.5；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長；營火血量守過第幾晚就 +幾經驗。快速過夜不重置技能冷卻、營火不回復。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Serangan sendiri +2, pet membantu +0,5. Pertahanan api unggun ×1,04 per level. HP api unggun: pengalaman sesuai nomor malam yang dilewati. Lewati malam tidak mereset cooldown skill dan api unggun tidak pulih. Skill hanya cooldown, tanpa biaya.","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
 "雲端存檔":"Simpan awan","創新帳號或讀取雲端後，進度自動儲存。":"Setelah buat akun / muat awan, progres tersimpan otomatis.",
 "帳號":"Akun","密碼":"Kata sandi","創新帳號":"Buat akun","讀取雲端":"Muat awan","切換帳號":"Ganti akun",
 "立即同步":"Sinkron sekarang","重試同步":"Coba sinkron lagi","重新登入同步":"Login & sinkron lagi","同步中…":"Menyinkronkan…","已同步":"Tersinkron","同步失敗・點此重試":"Sinkron gagal・ketuk coba lagi","帳號已在其他裝置登入":"Akun login di perangkat lain","這台進度未同步":"Progres perangkat ini belum tersinkron","已登入":"Sudah login","進度自動儲存":"progres tersimpan otomatis",
@@ -1630,7 +1630,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3290; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3291; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8705,8 +8705,8 @@ function addFireHpExp(n){ensureFireRecs();if(!n||n<=0)return;
  while(G.fireHpRec.prog>=need){G.fireHpRec.prog-=need;G.fireHpRec.lv++;
   addFloat(fire.x,fire.y-80,"🔥 營火血量 Lv"+G.fireHpRec.lv,"#ff8a3d",18);
   need=10+(G.fireHpRec.lv-1)*4;}}
-/* 3.267 血量經驗即時：守過一晚+1馬上存檔；快速過夜跳過段整段守成功才一次給，失敗不給 */
-function grantDawnFireHp(){const n=1+(G.fireHpPending||0);G.fireHpPending=0;addFireHpExp(n);}
+/* 3.291 血量經驗：守過第幾晚就+幾；快速過夜跳過段整段守成功才一次給，失敗不給 */
+function grantDawnFireHp(){const n=Math.max(1,lastClearedNight||1)+(G.fireHpPending||0);G.fireHpPending=0;addFireHpExp(n);}
 function fireMax(){const b=(typeof myEquipBonus==="function"&&G.equip)?myEquipBonus():null; /* 3.24 防具血量%改加營火血量 */
  return Math.round(10*Math.pow(1.1,fireHpLv()-1) /* 3.265 基礎血量40改10 */*(1+(b?b.hp||0:0)));} /* 2.94 營火等級每級血量x1.1 */
 /* 3.24 人物防禦移給營火：舊人物防禦等級轉為營火防禦起始等級，營火被打累積成長 */
@@ -10621,14 +10621,13 @@ function fastSkipNight(opts){
  if(!canFastNight()) return false;
  const cleared=G.night;
  lastClearedNight=cleared;
- G.fireHpPending=(G.fireHpPending||0)+1; /* 3.267 跳過段經驗先記著 */
+ G.fireHpPending=(G.fireHpPending||0)+cleared; /* 3.291 跳過段經驗先記著（守過第幾晚+幾） */
  G.night=Math.max(cleared+1,runNightFloor); runNightFloor=G.night;
  for(const h of activeHeroes()){
   const d=heroDerived(h);
   /* 3.259 角色黎明回復拿掉 */
-  h.mp=d.maxMp; h.shield=0; h.cds=[0,0];
+  h.mp=d.maxMp; h.shield=0; /* 3.291 快速過夜有代價：不重置技能CD、營火不回復 */
  }
- fire.hp=clamp(fire.hp+fireMax()*0.10,0,fireMax()); /* 3.259 黎明回營火10% */
  /* 下一晚整批怪加入出怪佇列（與場上/佇列中的舊怪累積），先立刻進場 4 隻；
     2.35 無場上上限（僅300安全上限），該批15秒內全出、一個不少 */
  const q=buildNightQueue(G.night);
