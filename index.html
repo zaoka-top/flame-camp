@@ -491,6 +491,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 .campTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}
 .campTab,.campCat{border:1.5px solid rgba(232,182,76,.55);background:rgba(10,6,18,.7);color:var(--mut);
  border-radius:10px;padding:8px 4px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;}
+.campBigTab{border:1.5px solid rgba(232,182,76,.55);background:rgba(10,6,18,.7);color:var(--mut);border-radius:12px;padding:12px 6px;font-size:16px;font-weight:900;cursor:pointer;}
+.campBigTab.sel{background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;border-color:var(--gold);}
 .campTab.sel,.campCat.sel{background:linear-gradient(180deg,#7c5518,#4a3208);color:#fff;border-color:var(--gold);}
 #campCats{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px;}
 .campCat{padding:5px 9px;font-size:12.5px;border-radius:999px;}
@@ -751,7 +753,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.269</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.270</span></div>
     <div class="sub">選職業入夜守營火，連續守夜直到失敗回大廳。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -921,6 +923,10 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div class="sub">基本營地免費可調整・守夜賺營火幣買裝飾・買的佈置有永久加成</div>
     <div id="campHead"></div>
     <div id="campBonusLine"></div>
+    <div class="campTabs" style="grid-template-columns:1fr 1fr;margin-top:8px;">
+      <button class="campBigTab sel" data-camp-big="theme">🎨 營地主題</button>
+      <button class="campBigTab" data-camp-big="decor">🛒 買佈置</button>
+    </div>
     <div id="campThemeRow"></div>
     <div class="campTabs">
       <button class="campTab sel" data-camp-tab="shop">🛒 商店</button>
@@ -1044,7 +1050,7 @@ const I18N_ID={
 "分解":"Bongkar","保底裝備":"Perlengkapan jaminan","上鎖":"Kunci","解鎖":"Buka kunci","已上鎖":"Terkunci","已滿 +15":"Maks +15","確認合成":"Konfirmasi gabung",
 "武器":"Senjata","防具":"Armor","飾品":"Aksesori","白色":"Putih","綠色":"Hijau","藍色":"Biru","紫色":"Ungu","金色":"Emas","紅色":"Merah",
 "參觀":"Kunjungi","參觀營地":"Kunjungi kemah","私密訊息":"Pesan pribadi","刪除好友":"Hapus teman","我的好友":"Temanku","好友名單":"Daftar teman","在線":"Online","刪除":"Hapus","確認刪除？":"Hapus?","同意":"Setuju","婉拒":"Tolak","在線":"Online","離線":"Offline",
-"商店":"Toko","基本佈置":"Dekorasi dasar","我的佈置":"Dekorasiku","全部":"Semua",
+"商店":"Toko","🎨 營地主題":"🎨 Tema kemah","🛒 買佈置":"🛒 Beli dekorasi","基本佈置":"Dekorasi dasar","我的佈置":"Dekorasiku","全部":"Semua",
 "完成":"Selesai","確認套用":"Terapkan","再隨機":"Acak lagi","拖曳裝飾":"Seret dekorasi",
 "勇者":"Pahlawan","最高":"Terbaik","自動施法":"Skill otomatis","技能":"Skill",
 "史萊姆":"Slime","蝙蝠":"Kelelawar","骷髏":"Tengkorak","蜘蛛":"Laba-laba","幽靈":"Hantu",
@@ -1616,7 +1622,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3269; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3270; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -4694,7 +4700,7 @@ function awardCampCoins(night,cleared){
  G.camp.coins+=gain; campTouchCoins(); lastSettlementCoins=gain;
  return gain;
 }
-let campBuyArm=null,campSellArm=null,campTab="shop",campCat="all",campSelSpot=-1;
+let campBuyArm=null,campSellArm=null,campTab="shop",campCat="all",campSelSpot=-1,campBigTab="theme"; /* 3.270 大分類頁籤 */
 function campBuy(id){
  ensureCamp();
  const it=CAMP_BY_ID[id]; if(!it)return false;
@@ -5185,6 +5191,13 @@ function refreshCampPanel(){
   }
  }
  document.querySelectorAll(".campTab").forEach(t=>t.classList.toggle("sel",t.dataset.campTab===campTab));
+ document.querySelectorAll(".campBigTab").forEach(t=>t.classList.toggle("sel",t.dataset.campBig===campBigTab));
+ {const th=$("campThemeRow");if(th)th.style.display=campBigTab==="theme"?"":"none";
+  const tabs=document.querySelector("#campPanel .campTabs:not([style])");
+  document.querySelectorAll("#campPanel .campTabs")[1].style.display=campBigTab==="decor"?"":"none";
+  const cc=$("campCats"),cg=$("campGrid");
+  if(cc)cc.style.display=campBigTab==="decor"?"":"none";
+  if(cg)cg.style.display=campBigTab==="decor"?"":"none";}
  const catsEl=$("campCats"); if(catsEl)catsEl.style.display=campTab==="shop"?"":"none";
  document.querySelectorAll(".campCat").forEach(t=>t.classList.toggle("sel",t.dataset.campCat===campCat));
  grid.innerHTML="";
@@ -16616,6 +16629,8 @@ function bindUI(){
    if(renameArm){renameArm=null;refreshRenameUI();}});
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click();});
  })();
+ document.querySelectorAll(".campBigTab").forEach(t=>t.addEventListener("click",()=>{
+  audio();campBigTab=t.dataset.campBig;refreshCampPanel();SFX.click();}));
  document.querySelectorAll(".campTab").forEach(t=>t.addEventListener("click",()=>{
   audio();campTab=t.dataset.campTab;campBuyArm=null;refreshCampPanel();SFX.click();}));
  (function(){const cats=$("campCats");if(!cats)return;
