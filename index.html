@@ -756,12 +756,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.289</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.290</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
-      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長。技能純冷卻、無消耗。</div></div></div>
+      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.1，自己打中成長 +2、寵物幫打 +0.5；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長。技能純冷卻、無消耗。</div></div></div>
     <div class="shopRow"><div class="shopIc">☁️</div>
       <div class="shopMain"><b>雲端存檔</b><div id="cloudState">創新帳號或讀取雲端後，進度自動儲存。</div>
       <div id="cloudForm">
@@ -1023,7 +1023,7 @@ const I18N_ID={
 "選職業入夜守營火，守住所有夜晚迎接黎明。":"Pilih kelas dan jaga api di malam hari, bertahan semua malam hingga fajar tiba.",
 "攻擊命中與被打都會累積屬性成長，永久保留。":"Menyerang dan terkena serangan menumbuhkan atribut, permanen.",
 "職業":"Kelas","大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。":"Pilih Prajurit/Pemanah/Penyihir di lobi; terkunci semalam, ganti setelah gagal.",
-"屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
+"屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，自己打中成長 +2、寵物幫打 +0.5；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Serangan sendiri +2 pertumbuhan, pet membantu +0,5. Pertahanan api unggun ×1,04 per level. Skill hanya cooldown, tanpa biaya.","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
 "雲端存檔":"Simpan awan","創新帳號或讀取雲端後，進度自動儲存。":"Setelah buat akun / muat awan, progres tersimpan otomatis.",
 "帳號":"Akun","密碼":"Kata sandi","創新帳號":"Buat akun","讀取雲端":"Muat awan","切換帳號":"Ganti akun",
 "立即同步":"Sinkron sekarang","重試同步":"Coba sinkron lagi","重新登入同步":"Login & sinkron lagi","同步中…":"Menyinkronkan…","已同步":"Tersinkron","同步失敗・點此重試":"Sinkron gagal・ketuk coba lagi","帳號已在其他裝置登入":"Akun login di perangkat lain","這台進度未同步":"Progres perangkat ini belum tersinkron","已登入":"Sudah login","進度自動儲存":"progres tersimpan otomatis",
@@ -1064,7 +1064,7 @@ const I18N_ID={
 "雪山雪怪":"Yeti gunung salju","沙漠木乃伊":"Mumi gurun","火焰精靈":"Roh api","暗影獵手":"Pemburu bayangan","雷霆獅鷲":"Griffin petir","沼澤巨鱷":"Buaya rawa raksasa","水晶魔像":"Golem kristal","血月狼王":"Raja serigala bulan darah","虛空行者":"Pengembara kehampaan","遠古巨龍":"Naga kuno",
 "雪山雪怪殺手":"Pemburu Yeti gunung salju","雪山雪怪剋星":"Musuh Yeti gunung salju","雪山雪怪傳說":"Legenda Yeti gunung salju","沙漠木乃伊殺手":"Pemburu Mumi gurun","沙漠木乃伊剋星":"Musuh Mumi gurun","沙漠木乃伊傳說":"Legenda Mumi gurun","火焰精靈殺手":"Pemburu Roh api","火焰精靈剋星":"Musuh Roh api","火焰精靈傳說":"Legenda Roh api","暗影獵手殺手":"Pemburu Pemburu bayangan","暗影獵手剋星":"Musuh Pemburu bayangan","暗影獵手傳說":"Legenda Pemburu bayangan","雷霆獅鷲殺手":"Pemburu Griffin petir","雷霆獅鷲剋星":"Musuh Griffin petir","雷霆獅鷲傳說":"Legenda Griffin petir","沼澤巨鱷殺手":"Pemburu Buaya rawa raksasa","沼澤巨鱷剋星":"Musuh Buaya rawa raksasa","沼澤巨鱷傳說":"Legenda Buaya rawa raksasa","水晶魔像殺手":"Pemburu Golem kristal","水晶魔像剋星":"Musuh Golem kristal","水晶魔像傳說":"Legenda Golem kristal","血月狼王殺手":"Pemburu Raja serigala bulan darah","血月狼王剋星":"Musuh Raja serigala bulan darah","血月狼王傳說":"Legenda Raja serigala bulan darah","虛空行者殺手":"Pemburu Pengembara kehampaan","虛空行者剋星":"Musuh Pengembara kehampaan","虛空行者傳說":"Legenda Pengembara kehampaan","遠古巨龍殺手":"Pemburu Naga kuno","遠古巨龍剋星":"Musuh Naga kuno","遠古巨龍傳說":"Legenda Naga kuno",
 /* 2.63 翻譯員工實跑補漏：寵物特性/創角提示/屬性詳述（含新防禦公式） */
-"平衡型，穩定幫打":"Tipe seimbang, membantu dengan stabil","命中緩速怪物":"Serangan memperlambat monster","重擊，傷害高":"Pukulan berat, damage tinggi","遠程法術攻擊":"Serangan sihir jarak jauh","快速撲咬":"Terjangan gigitan cepat","靈活快攻":"Serangan cepat dan lincah","無視距離，隔空攻擊":"Menyerang dari jauh, tanpa batas jarak","攻速慢，傷害最高":"Serangan lambat, damage tertinggi","吸血回復營火":"Menghisap darah, menyembuhkan tuan","暗黑重劍，高傷害":"Pedang besar kegelapan, damage tinggi","遠程毒孢子":"Spora racun jarak jauh","衝撞重擊":"Tabrakan pukulan berat","毒尾緩速":"Ekor racun memperlambat","遠程冰霜緩速":"Es jarak jauh memperlambat","熔岩重拳，傷害極高":"Pukulan lava, damage sangat tinggi","極速連刺":"Tusukan beruntun sangat cepat","遠程雷擊":"Sambaran petir jarak jauh","遠古重擊，傷害最高":"Pukulan purba, damage tertinggi",
+"平衡型，穩定幫打":"Tipe seimbang, membantu dengan stabil","命中緩速怪物":"Serangan memperlambat monster","重擊，傷害高":"Pukulan berat, damage tinggi","遠程法術攻擊":"Serangan sihir jarak jauh","快速撲咬":"Terjangan gigitan cepat","靈活快攻":"Serangan cepat dan lincah","遠程隔空攻擊，距離最遠":"Serangan jarak jauh, jangkauan terjauh","攻速慢，傷害最高":"Serangan lambat, damage tertinggi","吸血回復營火":"Menghisap darah, menyembuhkan tuan","暗黑重劍，高傷害":"Pedang besar kegelapan, damage tinggi","遠程毒孢子":"Spora racun jarak jauh","衝撞重擊":"Tabrakan pukulan berat","毒尾緩速":"Ekor racun memperlambat","遠程冰霜緩速":"Es jarak jauh memperlambat","熔岩重拳，傷害極高":"Pukulan lava, damage sangat tinggi","極速連刺":"Tusukan beruntun sangat cepat","遠程雷擊":"Sambaran petir jarak jauh","遠古重擊，傷害最高":"Pukulan purba, damage tertinggi",
 "先創角才能傳訊和進房間":"Buat karakter dulu untuk chat dan masuk ruangan","先創角才能傳訊":"Buat karakter dulu untuk chat",
 "只對戰士有用：力量每升 1 級，戰士普攻與技能傷害 ×1.1（力量1=傷害1、2=1.1、3=1.21）。成長：以戰士攻擊命中累積。":"Hanya untuk Prajurit: tiap naik 1 level Kekuatan, damage serangan & skill Prajurit ×1,1 (Kekuatan 1 = damage 1, 2 = 1,1, 3 = 1,21). Tumbuh dari serangan Prajurit yang kena.","只對弓箭手有用：敏捷每升 1 級，弓箭手普攻與技能傷害 ×1.1（敏捷1=傷害1、2=1.1、3=1.21）。成長：以弓箭手攻擊命中累積。":"Hanya untuk Pemanah: tiap naik 1 level Kelincahan, damage serangan & skill Pemanah ×1,1 (Kelincahan 1 = damage 1, 2 = 1,1, 3 = 1,21). Tumbuh dari serangan Pemanah yang kena.","只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.1（智力1=傷害1、2=1.1、3=1.21）。成長：以法師攻擊命中累積。":"Hanya untuk Penyihir: tiap naik 1 level Kecerdasan, damage serangan & skill Penyihir ×1,1 (Kecerdasan 1 = damage 1, 2 = 1,1, 3 = 1,21). Tumbuh dari serangan Penyihir yang kena.","防禦每升 1 級，防禦值 ×1.04（防禦1=1、2=1.04、3≈1.08），受傷＝怪物攻擊÷防禦值（單下最多扣血量上限40%）；血量上限 +4（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。":"Tiap naik 1 level Pertahanan, nilai bertahan ×1,04 (Pertahanan 1 = 1, 2 = 1,04, 3 ≈ 1,08); damage diterima = serangan monster ÷ nilai bertahan (satu serangan maks 40% HP maks); HP maks +4 (Pertahanan 1 = 30). Tumbuh saat terkena serangan monster (ditahan perisai juga dihitung).",
 "雪拳重擊，命中緩速":"Pukulan salju, memperlambat","繃帶纏繞，命中緩速":"Lilitan perban, memperlambat","遠程火焰彈":"Bola api jarak jauh","極速連斬":"Tebasan sangat cepat","俯衝爪擊，傷害高":"Cakar menukik, damage tinggi","死亡翻滾，重擊":"Gulingan maut, pukulan berat","水晶重拳，傷害極高":"Pukulan kristal, damage sangat tinggi","血月撕咬，吸血回復營火":"Gigitan bulan darah, menyembuhkan tuan","遠程虛空彈":"Bola kehampaan jarak jauh","龍息噴吐，傷害最高":"Napas naga, damage tertinggi","尚未遇見":"Belum ditemui",
@@ -1630,7 +1630,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3289; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3290; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1848,45 +1848,45 @@ const CODEX_BONUS=[0.005,0.005,0.01,0.01,0.015]; /* 每階傷害加成（累加�
 function codexTierBonus(kills){let b=0;CODEX_GOALS.forEach((g,i)=>{if(kills>=g)b+=CODEX_BONUS[i];});return b;}
 function myCodexDmgBonus(){ensureCodex();let b=0;for(const t of ENEMY_TYPES)b+=codexTierBonus(G.codex.kills[t.type]||0);return b;}
 const PET_TRAITS={
- slime:{cd:1.2,mult:1,range:72,desc:"平衡型，穩定幫打"},
- bat:{cd:0.65,mult:0.7,range:92,desc:"攻速快，連續啄擊"},
- skeleton:{cd:1.3,mult:1.05,range:76,desc:"骨劍揮砍，傷害略高"},
- spider:{cd:1.1,mult:0.85,range:96,slow:1.2,desc:"命中緩速怪物"},
- orc:{cd:1.5,mult:1.3,range:72,desc:"重擊，傷害高"},
+ slime:{cd:1.2,mult:1,range:40,desc:"平衡型，穩定幫打"},
+ bat:{cd:0.65,mult:0.7,range:50,desc:"攻速快，連續啄擊"},
+ skeleton:{cd:1.3,mult:1.05,range:42,desc:"骨劍揮砍，傷害略高"},
+ spider:{cd:1.1,mult:0.85,range:52,slow:1.2,desc:"命中緩速怪物"},
+ orc:{cd:1.5,mult:1.3,range:40,desc:"重擊，傷害高"},
  mage:{cd:1.4,mult:1.1,range:245,ranged:true,desc:"遠程法術攻擊"},
- wolf:{cd:0.8,mult:0.8,range:92,desc:"快速撲咬"},
- goblin:{cd:0.9,mult:0.85,range:86,desc:"靈活快攻"},
- ghost:{cd:1.2,mult:1,range:9999,ranged:true,desc:"無視距離，隔空攻擊"},
- gargoyle:{cd:2.2,mult:1.9,range:82,desc:"攻速慢，傷害最高"},
- vampire:{cd:1.0,mult:1.05,range:92,leech:0.1,desc:"吸血回復營火"},
- darkknight:{cd:1.6,mult:1.45,range:86,desc:"暗黑重劍，高傷害"},
+ wolf:{cd:0.8,mult:0.8,range:50,desc:"快速撲咬"},
+ goblin:{cd:0.9,mult:0.85,range:47,desc:"靈活快攻"},
+ ghost:{cd:1.2,mult:1,range:260,ranged:true,desc:"遠程隔空攻擊，距離最遠"},
+ gargoyle:{cd:2.2,mult:1.9,range:45,desc:"攻速慢，傷害最高"},
+ vampire:{cd:1.0,mult:1.05,range:50,leech:0.1,desc:"吸血回復營火"},
+ darkknight:{cd:1.6,mult:1.45,range:47,desc:"暗黑重劍，高傷害"},
  mushroom:{cd:1.7,mult:1.1,range:210,desc:"遠程毒孢子"},
- boar:{cd:1.3,mult:1.35,range:82,desc:"衝撞重擊"},
- scorpion:{cd:1.1,mult:1.2,range:86,slow:1.2,desc:"毒尾緩速"},
+ boar:{cd:1.3,mult:1.35,range:45,desc:"衝撞重擊"},
+ scorpion:{cd:1.1,mult:1.2,range:47,slow:1.2,desc:"毒尾緩速"},
  frost:{cd:1.6,mult:1.15,range:230,slow:1.4,desc:"遠程冰霜緩速"},
- lava:{cd:2.3,mult:1.95,range:88,desc:"熔岩重拳，傷害極高"},
- assassin:{cd:0.75,mult:1.05,range:84,desc:"極速連刺"},
+ lava:{cd:2.3,mult:1.95,range:48,desc:"熔岩重拳，傷害極高"},
+ assassin:{cd:0.75,mult:1.05,range:46,desc:"極速連刺"},
  thunder:{cd:1.5,mult:1.3,range:215,desc:"遠程雷擊"},
- treant:{cd:2.4,mult:2.05,range:90,desc:"遠古重擊，傷害最高"},
- yeti:{cd:2.0,mult:1.8,range:88,slow:1.3,desc:"雪拳重擊，命中緩速"},
- mummy:{cd:1.2,mult:1.25,range:86,slow:1.1,desc:"繃帶纏繞，命中緩速"},
+ treant:{cd:2.4,mult:2.05,range:49,desc:"遠古重擊，傷害最高"},
+ yeti:{cd:2.0,mult:1.8,range:48,slow:1.3,desc:"雪拳重擊，命中緩速"},
+ mummy:{cd:1.2,mult:1.25,range:47,slow:1.1,desc:"繃帶纏繞，命中緩速"},
  flame:{cd:1.4,mult:1.45,range:225,ranged:true,desc:"遠程火焰彈"},
- hunter:{cd:0.7,mult:1.15,range:88,desc:"極速連斬"},
- griffin:{cd:1.3,mult:1.55,range:96,desc:"俯衝爪擊，傷害高"},
- croc:{cd:1.9,mult:1.85,range:88,desc:"死亡翻滾，重擊"},
- crystal:{cd:2.2,mult:2.0,range:90,desc:"水晶重拳，傷害極高"},
- bloodwolf:{cd:0.9,mult:1.4,range:94,leech:0.08,desc:"血月撕咬，吸血回復營火"},
+ hunter:{cd:0.7,mult:1.15,range:48,desc:"極速連斬"},
+ griffin:{cd:1.3,mult:1.55,range:52,desc:"俯衝爪擊，傷害高"},
+ croc:{cd:1.9,mult:1.85,range:48,desc:"死亡翻滾，重擊"},
+ crystal:{cd:2.2,mult:2.0,range:49,desc:"水晶重拳，傷害極高"},
+ bloodwolf:{cd:0.9,mult:1.4,range:51,leech:0.08,desc:"血月撕咬，吸血回復營火"},
  void:{cd:1.5,mult:1.7,range:235,ranged:true,desc:"遠程虛空彈"},
  dragon:{cd:2.0,mult:2.3,range:220,ranged:true,desc:"龍息噴吐，傷害最高"},
- cerberus:{cd:0.85,mult:1.55,range:92,desc:"三頭撕咬，極速連擊"},
+ cerberus:{cd:0.85,mult:1.55,range:50,desc:"三頭撕咬，極速連擊"},
  beholder:{cd:1.5,mult:1.85,range:240,ranged:true,desc:"遠程魔眼射線"},
  frostwyrm:{cd:1.8,mult:2.1,range:230,ranged:true,slow:1.4,desc:"遠程冰龍吐息，命中緩速"},
- titan:{cd:2.4,mult:2.5,range:92,desc:"雷霆重拳，傷害極高"},
+ titan:{cd:2.4,mult:2.5,range:50,desc:"雷霆重拳，傷害極高"},
  bloodqueen:{cd:1.3,mult:1.9,range:235,ranged:true,leech:0.1,desc:"遠程血箭，吸血回復營火"},
- hydra:{cd:1.1,mult:1.8,range:94,slow:1.3,desc:"九頭毒咬，命中緩速"},
+ hydra:{cd:1.1,mult:1.8,range:51,slow:1.3,desc:"九頭毒咬，命中緩速"},
  phoenix:{cd:1.4,mult:2.2,range:232,ranged:true,desc:"遠程暗黑火焰"},
- goldgolem:{cd:2.5,mult:2.7,range:92,desc:"黃金重拳，傷害最高"},
- devourer:{cd:1.2,mult:2.3,range:92,desc:"虛空吞噬，高傷害"},
+ goldgolem:{cd:2.5,mult:2.7,range:50,desc:"黃金重拳，傷害最高"},
+ devourer:{cd:1.2,mult:2.3,range:50,desc:"虛空吞噬，高傷害"},
  chaoslord:{cd:1.7,mult:2.8,range:242,ranged:true,desc:"遠程混沌彈，傷害最高"},
 };
 function petTrait(type){return PET_TRAITS[type]||PET_TRAITS.slime;}
@@ -2378,14 +2378,20 @@ function updatePets(dt){
      沒有其他目標才一起打主人鎖定的（不空等） */
   let target=null;
   if(phase==="night"&&dawnTimer<=0){
-   /* 3.254 每隻寵物鎖定最靠近自己的一隻怪（不搶角色鎖的、不跟同伴搶），那隻改打寵物 */
-   if(p.lockE&&(p.lockE.dead||p.lockE.lockHero||p.lockE.lockPet!==p)){if(p.lockE.lockPet===p)p.lockE.lockPet=null;p.lockE=null;}
+   /* 3.290 智能分配：怪進營火圈、離寵物300內才鎖定；威脅優先，不搶人物/同伴的怪。
+      怪一出生往營火跑，沒被攔截前不轉向 */
+   if(p.lockE&&(p.lockE.dead||p.lockE.lockHero||p.lockE.lockPet!==p||
+      Math.hypot(p.lockE.x-p.x,p.lockE.y-p.y)>380)){if(p.lockE.lockPet===p)p.lockE.lockPet=null;p.lockE=null;}
    if(!p.lockE){
-    let bd=1e18;
+    let bs=1e18;
     for(const e of enemies){
      if(e.dead||e.lockHero||e.lockPet)continue;
+     if(activeHeroes().some(o=>o.defendTarget===e||o.lock===e))continue;
+     if(enemyFireDist(e)>CAMP_R)continue;
      const d=Math.hypot(e.x-p.x,e.y-p.y);
-     if(d<bd){bd=d;p.lockE=e;}
+     if(d>300)continue;
+     const score=fireThreatScore(e)*100+d;
+     if(score<bs){bs=score;p.lockE=e;}
     }
     if(p.lockE)p.lockE.lockPet=p;
    }
@@ -2398,13 +2404,14 @@ function updatePets(dt){
    else{
     let bd=1e18;
     for(const e of enemies){
-     if(e.dead||e.lockHero||e===petKeep)continue;
+     if(e.dead||e.lockHero||e.lockPet||e===petKeep)continue;
+     if(enemyFireDist(e)>CAMP_R)continue;
      const d=Math.hypot(e.x-p.x,e.y-p.y);
-     let score=isHittingFire(e)?d:d+400;
+     if(d>300)continue;
+     let score=fireThreatScore(e)*100+d;
      if(taken.has(e))score+=600; /* 分散火力 */
      if(score<bd){bd=score;target=e;}
     }
-    if(target&&Math.hypot(target.x-h.x,target.y-h.y)>340&&trait.range<900)target=null;
     if(!target&&petLock)target=petLock;
    }
   }
@@ -2412,11 +2419,13 @@ function updatePets(dt){
   /* 移動：戰鬥靠近目標到射程，平時跟在主人身側各自偏移 */
   const off=PET_OFFSETS[pi]||PET_OFFSETS[0];
   let gx=h.x+off[0],gy=h.y+off[1];
-  if(target&&trait.range<200){
+  if(target){
    const td=Math.hypot(target.x-p.x,target.y-p.y)||1;
-   const want=Math.max(34,trait.range*0.8);
-   if(td>want){gx=target.x-(target.x-p.x)/td*want;gy=target.y-(target.y-p.y)/td*want;}
-   else{gx=p.x;gy=p.y;}
+   const want=trait.range<200?Math.max(34,trait.range*0.8):trait.range*0.8;
+   if(td>want){ /* 3.290 攔截點：怪與營火之間 */
+    const ia=Math.atan2(fire.y-target.y,fire.x-target.x);
+    gx=target.x+Math.cos(ia)*want;gy=target.y+Math.sin(ia)*want;
+   }else{gx=p.x;gy=p.y;}
    const hd=Math.hypot(gx-h.x,gy-h.y);
    if(hd>200){gx=h.x+(gx-h.x)/hd*200;gy=h.y+(gy-h.y)/hd*200;}
   }
@@ -2439,7 +2448,7 @@ function updatePets(dt){
     /* 2.72 寵物打怪增加主人屬性（damageEnemy成長） */
     if(trait.slow&&!target.dead)target.slow=Math.max(target.slow||0,trait.slow);
     spawnParticles(target.x,target.y-14,p.shiny?"#ffd23e":"#b7e4a8",5,120,0.35,3);
-    damageEnemy(target,dmg,!!trait.ranged,null,0,h,false); /* 2.72 寵物打怪累積主人主屬性 */
+    damageEnemy(target,dmg,!!trait.ranged,null,0,h,false,0.5); /* 3.290 寵物幫打主人主屬性+0.5 */
     if(trait.leech&&!h.downed){
      const d=heroDerived(h);
      fire.hp=clamp(fire.hp+dmg*trait.leech*0.01,0,fireMax()); /* 3.259 寵物吸血回營火小量 */
@@ -8758,9 +8767,9 @@ function addGrowth(hero,key,amount,opts){
  return ups;
 }
 /* v33 攻擊命中：只累積當前職業主屬性 +3（要長敏捷就切弓箭手打，副屬性不長） */
-function recordAttackHit(hero){
+function recordAttackHit(hero,amt){
  if(!hero||hero.downed) return;
- addGrowth(hero,MAIN_ATTR[hero.cls],3);
+ addGrowth(hero,MAIN_ATTR[hero.cls],amt==null?2:amt); /* 3.290 自己打中+2、寵物幫打+0.5 */
 }
 
 
@@ -10500,7 +10509,7 @@ function resetRunToNight1(){
 function makeEnemy(def,x,y,night,elite,boss){
  /* v33 小數字尺度：怪物血量每晚×1.10、攻擊每晚×1.07（配合傷害每級×1.1）；
     精英血×2.6攻×1.5、Boss血×4攻×1.6（2.63） */
- const hpMul=Math.pow(1.10,night-1)*(elite?2.6:1)*(boss?4:1)*0.5*(MP.active?(1+0.4*(mpCount()-1)):1); /* v64 多人怪血每多1人+40% */
+ const hpMul=Math.pow(1.04,night-1) /* 3.290 怪血每晚×1.04（配合成長+2/+0.5） */*(elite?2.6:1)*(boss?4:1)*0.5*(MP.active?(1+0.4*(mpCount()-1)):1); /* v64 多人怪血每多1人+40% */
  const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.6:1)*0.75; /* 2.63 首領攻擊倍率1.6 */ /* v60 單人怪攻×0.75 */
  const e={id:++enemySeq,type:def.type,name:def.name||def.type,tint:def.tint||null,variant:def.variant||0,x,y,vx:0,vy:0,r:def.r*(elite?1.25:1)*(boss?1.75:1),
   maxHp:+(def.hp*hpMul).toFixed(2),atk:+(def.atk*atkMul).toFixed(3),spd:def.spd*1.12*0.6375*rnd(0.88,1.1), /* v35 怪物移速再慢約15%（v28的0.75×0.85） */
@@ -10851,8 +10860,8 @@ function nearestEnemyFrom(x,y,maxD){
  }
  return best;
 }
-function damageEnemy(e,raw,magic,crit,knock,srcHero,noGrowth){
- if(srcHero&&!noGrowth&&e&&!e.dead) recordAttackHit(srcHero);
+function damageEnemy(e,raw,magic,crit,knock,srcHero,noGrowth,growthAmt){
+ if(srcHero&&!noGrowth&&e&&!e.dead) recordAttackHit(srcHero,growthAmt);
  if(!e||e.dead) return;
  /* v70 飾品暴擊（crit===null 為寵物/中毒，不吃暴擊吸血）；無飾品時傷害仍是公式值 */
  let dmg=raw,isCrit=false;
@@ -10920,6 +10929,12 @@ function isHittingFire(e){
  if(timeNow-(e.lastFireHitAt==null?-99:e.lastFireHitAt)<1.6) return true;
  const d=enemyFireDist(e);
  return e.ranged?d<=e.range+12:d<=84;
+}
+/* 3.290 威脅分數：正在打營火最優先，其次多久走到營火（距離/速度），越小越優先 */
+function fireThreatScore(e){
+ if(isHittingFire(e)) return -1000+enemyFireDist(e);
+ const fd=enemyFireDist(e);
+ return Math.max(0,fd-84)/Math.max(10,e.spd||40);
 }
 /* 威脅分級：0=正在打營火 1=衝向營火 2=已被角色鎖定 */
 function fireThreatTier(e){
@@ -10994,7 +11009,7 @@ function updateLocks(){
   const relock=!!h.relockNearest;
   const dt=(!relock&&h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero)?h.defendTarget:null; /* 3.242 回防目標不限正在打營火 */
   for(const e of enemies){
-   if(e.dead||e.lockHero||e.lockBreakT>0) continue;
+   if(e.dead||e.lockHero||e.lockPet||e.lockBreakT>0) continue; /* 3.290 不搶寵物鎖的怪 */
    if(dt&&e!==dt) continue;
    /* v37 不搶別人正在回防的那隻（一隻怪只被一人鎖）；放開重鎖選最近優先，不受此限 */
    if(!relock&&activeHeroes().some(o=>o!==h&&!o.downed&&!o.lock&&o.defendTarget===e)) continue;
@@ -11002,7 +11017,7 @@ function updateLocks(){
    /* 2.64 重鎖範圍取鎖定範圍與普攻射程較大者（弓330/法300射程內最近怪可直接鎖打）；
       一般自動鎖定維持 2.63 職業 lockR 不變 */
    const lockRange=relock?Math.max(h.def.lockR||LOCK_R,h.def.range+e.r):(h.def.lockR||LOCK_R);
-   if(d<=lockRange) pairs.push({h,e,d,fd:enemyFireDist(e)}); /* 3.242 以離營火距離排序 */
+   if(d<=lockRange) pairs.push({h,e,d,fd:fireThreatScore(e)}); /* 3.290 以威脅排序 */
   }
  }
  pairs.sort((a,b)=>(a.fd-b.fd)||(a.d-b.d)); /* 3.242 最靠近營火的怪優先，其次離人物近 */
@@ -11083,12 +11098,13 @@ function explode(p){
  spawnRing(p.x,p.y+8,p.color||"#fb923c",p.aoe,0.55);
  noiseHit(0.25,0.16); tone(120,0.3,"sine",0.12,-60);
  const hero=p.src||heroes[0];
- if(p.fireball)addFireAtkGrowth(); /* 3.264 火球打中累積營火攻擊 */
+ let fireHit=false; /* 3.290 營火火球打中才累積營火攻擊+3 */
  if(!p.growthBudget) p.growthBudget={left:5};
  for(const e of enemies.slice()){
   if(e.dead) continue;
   if(Math.hypot(e.x-p.x,(e.y-16)-p.y)<p.aoe+e.r){
    if(p.fireball){ /* 3.289 營火火球只長營火攻擊：不給角色屬性、不吃暴擊/吸血，擊退以營火為中心 */
+    fireHit=true;
     damageEnemy(e,p.dmg,true,null,16,{x:fire.x,y:fire.y},true);
    }else{
     const grow=p.growthBudget.left>0;
@@ -11097,6 +11113,7 @@ function explode(p){
    }
   }
  }
+ if(p.fireball&&fireHit)addFireAtkGrowth();
 }
 /* 3.286 範圍技能命中檢查：自動/手動/客人共用，打不到不施放、不進冷卻。
    旋風斬/冰霜新星＝自身圓半徑+怪體型；震地波＝目標200內；投射/追蹤型不擋 */
@@ -11389,7 +11406,7 @@ function update(dt){
  /* v37 回防指派：未鎖定的角色主動去鎖正在打營火的未鎖怪，不回守衛站位乾等。
     一隻怪只指派一人（最近優先、保留既有指派防抖動），其他人找下一隻或待命。 */
  if(phase==="night"){
-  const hitting=enemies.filter(e=>!e.dead&&!e.lockHero); /* 3.242 主動迎擊：所有未鎖怪都可指派，依離營火距離選 */
+  const hitting=enemies.filter(e=>!e.dead&&!e.lockHero&&!e.lockPet); /* 3.290 統一分配：寵物鎖的怪不重複指派 */
   const taken=new Set();
   for(const h of activeHeroes()){
    const e=h.defendTarget;
@@ -11401,7 +11418,7 @@ function update(dt){
    if(h.downed||h.lock||h.defendTarget||h.manualNightMove) continue; /* 2.64 移動中不指派回防 */
    for(const e of hitting){
     if(taken.has(e)) continue;
-    dpairs.push({h,e,d:Math.hypot(e.x-h.x,e.y-h.y),fd:enemyFireDist(e)});
+    dpairs.push({h,e,d:Math.hypot(e.x-h.x,e.y-h.y),fd:fireThreatScore(e)});
    }
   }
   dpairs.sort((a,b)=>(a.fd-b.fd)||(a.d-b.d)); /* 3.242 最靠近營火優先 */
@@ -11444,8 +11461,10 @@ function update(dt){
     goalX=target.x+Math.cos(a)*56; goalY=target.y+Math.sin(a)*56;
    }
   }else if(h.defendTarget&&!h.defendTarget.dead&&!h.defendTarget.lockHero){
-   /* v37 回防：移動到正在打營火的怪身邊，進 LOCK_R 後由 updateLocks 鎖定攻擊 */
-   goalX=h.defendTarget.x; goalY=h.defendTarget.y;
+   /* 3.290 攔截點：跑到怪與營火之間，不追怪屁股 */
+   const de=h.defendTarget,da=Math.atan2(fire.y-de.y,fire.x-de.x);
+   const dw=h.def.ranged?(h.def.id==="archer"?250:225):56;
+   goalX=de.x+Math.cos(da)*dw; goalY=de.y+Math.sin(da)*dw;
   }else if(hManual){
    goalX=h.x; goalY=h.y; /* 手動移動在下方直接套用 */
   }else if(MP.active&&h.guardX!==undefined&&h.mpOwner&&h.mpOwner!==CHAT_PID){
@@ -18258,7 +18277,7 @@ window.__game={
  chat:CHAT,chatConnect,chatHandleMessage,createRoom,joinRoom,leaveRoom,toggleReady,sendChat,chatSwitchTab,refreshChatPanel,
  MP,mpHostStart,mpEnterBattle,mpSendSnapshot,mpFlushGrowth,mpHandleBroadcast,mpGuestApplySnapshot,mpProfile,
  mpReturnToLobby,mpGuestLeaveBattle,mpRemovePlayer,castSkillHero,heroDerived,chatPresenceMembers,chatBroadcast,
- PET_TRAITS,CODEX_GOALS,freshCodex,sanitizeCodex,ensureCodex,recordCodexKill,addPetExp,petLevelCap,petEffLv,petCapForHero,petDamage,petExpNeed,
+ PET_TRAITS,CODEX_GOALS,freshCodex,sanitizeCodex,ensureCodex,recordCodexKill,addPetExp,petLevelCap,petEffLv,petCapForHero,petDamage,petExpNeed,makePet,updatePets,fireThreatScore,
  petUnlocked,petShiny,petGlow,petCrown,myCodexDmgBonus,codexTierBonus,myEquipBonus,setActivePet,syncLocalPet,syncLocalPets,refreshCodexPanel,updatePets,drawPetUnit,drawMonster,markSeen,
  petSlotCount,petSlotCountFor,petKindsUnlocked,checkPetSlotUnlocks,myPetsProfile,awardPetExp,awardAllPetsExp,
  get displayPets(){return displayPets;},PET_DMG_RATIO,PET_OFFSETS,
