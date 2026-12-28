@@ -756,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.295</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.296</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -770,8 +770,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       </div>
       <div class="cloudBtns" id="cloudLoggedRow" style="display:none;"><button class="buyBtn" id="btnCloudSync">立即同步</button><button class="buyBtn" id="btnCloudSwitch">切換帳號</button></div>
       </div></div>
+    <div class="shopRow"><div class="shopIc">🎵</div>
+      <div class="shopMain"><b>音樂</b><div>音樂總開關。</div></div>
+      <button class="buyBtn" id="btnSetMusic">🔊 開啟中</button></div>
+    <div id="musicTree"></div>
     <div class="shopRow"><div class="shopIc">🔊</div>
-      <div class="shopMain"><b>音效</b><div>遊戲音效開關。</div></div>
+      <div class="shopMain"><b>音效</b><div>音效總開關。</div></div>
       <button class="buyBtn" id="btnSetSound">🔊 開啟中</button></div>
     <div id="sfxTree"></div>
     <div class="shopRow"><div class="shopIc">📳</div>
@@ -1017,7 +1021,7 @@ const I18N_ID={
 "連續守夜・第 1 晚":"Bertahan terus・Malam 1","角色栽培":"Karakter","選職業・看屬性":"Pilih kelas・atribut",
 "暫停":"Jeda","回自己營地":"Kembali ke kemahku","鏡頭":"Kamera","回到預設鏡頭":"Reset kamera",
 "營地佈置":"Dekorasi kemah","裝備背包":"Tas perlengkapan","超出上限":"Melebihi batas","怪物圖鑑":"Ensiklopedia monster",
-"聊天大廳":"Lobi obrolan","玩法說明":"Cara bermain","音效開關":"Suara","音效":"Suara","⚔️ 戰鬥音效":"⚔️ Suara pertarungan","👆 介面音效":"👆 Suara antarmuka","🔔 提示音效":"🔔 Suara pemberitahuan","🎵 背景音":"🎵 Musik latar","夜晚背景音":"Suara latar malam","普攻":"Serangan biasa","技能":"Skill","打擊":"Pukulan","怪物死亡":"Monster mati","營火火球":"Bola api unggun","按鈕點擊":"Klik tombol","購買／金幣":"Beli/koin","裝備／分解":"Perlengkapan/urai","圖鑑翻頁":"Buku koleksi","入夜狼嚎":"Lolongan serigala","黎明／勝利":"Fajar/kemenangan","首領來襲":"Bos datang","失敗":"Gagal","升級／回復":"Naik level/pulih","掉寶":"Jarahan","🔊 開啟中":"🔊 Aktif","🔇 已關閉":"🔇 Mati","震動":"Getaran","開啟中":"Aktif","已關閉":"Mati","上排選項收合/展開":"Sembunyikan/tampilkan menu",
+"聊天大廳":"Lobi obrolan","玩法說明":"Cara bermain","音效開關":"Suara","音效":"Suara","⚔️ 戰鬥音效":"⚔️ Suara pertarungan","👆 介面音效":"👆 Suara antarmuka","🔔 提示音效":"🔔 Suara pemberitahuan","🎵 背景音":"🎵 Musik latar","夜晚背景音":"Suara latar malam","音樂":"Musik","音樂總開關。":"Sakelar utama musik.","音效總開關。":"Sakelar utama suara.","入夜音樂":"Musik malam","🔇 音樂已關閉":"🔇 Musik mati","🎵 音樂已開啟":"🎵 Musik aktif","普攻":"Serangan biasa","技能":"Skill","打擊":"Pukulan","怪物死亡":"Monster mati","營火火球":"Bola api unggun","按鈕點擊":"Klik tombol","購買／金幣":"Beli/koin","裝備／分解":"Perlengkapan/urai","圖鑑翻頁":"Buku koleksi","入夜狼嚎":"Lolongan serigala","黎明／勝利":"Fajar/kemenangan","首領來襲":"Bos datang","失敗":"Gagal","升級／回復":"Naik level/pulih","掉寶":"Jarahan","🔊 開啟中":"🔊 Aktif","🔇 已關閉":"🔇 Mati","震動":"Getaran","開啟中":"Aktif","已關閉":"Mati","上排選項收合/展開":"Sembunyikan/tampilkan menu",
 "角色名字":"Nama karakter","改名 🪙100":"Ganti nama 🪙100",
 "角色顯示名（聊天／房間同步）・登入帳號不變":"Nama tampil (obrolan/ruangan)・akun login tetap",
 "目前版本":"Versi saat ini",
@@ -1632,7 +1636,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3295; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3296; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8567,7 +8571,7 @@ function mergeEquipData(local,cloud,preferCloud,localVer,cloudVer){
 function freshAttrs(){return {str:1,agi:1,int:1,def:1};}
 function freshProgress(){return {str:0,agi:0,int:0,def:0};}
 function defaultState(){
- return {created:false,name:"勇者",gender:"m",genderAt:0,muted:false,autoCast:false,
+ return {created:false,name:"勇者",gender:"m",genderAt:0,muted:false,musicMuted:false,autoCast:false,
   classesBy:{c1:"warrior",c2:"archer",c3:"mage"},
   attrsBy:{c1:freshAttrs(),c2:freshAttrs(),c3:freshAttrs()},
   progBy:{c1:freshProgress(),c2:freshProgress(),c3:freshProgress()},
@@ -8870,7 +8874,7 @@ function load(){
    sv=JSON.parse(bak);
   }
   const d=defaultState();
-  G=Object.assign(d,sv);
+  G=Object.assign(d,sv); G.musicMuted=("musicMuted" in sv)?!!sv.musicMuted:(!!sv.muted||!!(sv.sfxOff&&sv.sfxOff.bgm)); /* 3.296 舊總靜音/背景音關閉帶到音樂 */
   {const bodyOwner=(typeof sv.saveOwner==="string"&&sv.saveOwner)?sv.saveOwner.slice(0,64):null;
    const wasInit=tabSaveOwnerInit; /* 初始載入才以存檔本體定歸屬；之後load()（applyCloudData）只在非stale時翻寫標記 */
    if(!wasInit){tabSaveOwner=bodyOwner||sharedSaveOwner();tabSaveOwnerInit=true;}
@@ -8990,8 +8994,7 @@ function load(){
 
 /* ---------- 音效（WebAudio 合成） ---------- */
 let AC=null;
-function audio(){
- if(G.muted) return null;
+function audio(){ /* 3.296 音樂與音效獨立：音效靜音不擋音樂 */
  try{
   if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
   if(AC.state!=="running") AC.resume(); if(typeof sfxPreload==="function")sfxPreload("night"); /* iPhone 切背景回來可能是 interrupted，也要喚醒 */
@@ -9027,6 +9030,7 @@ function buzz(pat){
  }catch(e){}
 }
 function refreshSettingBtns(){
+ const mb=$("btnSetMusic");if(mb)mb.textContent=G.musicMuted?"🔇 已關閉":"🔊 開啟中";
  const sb=$("btnSetSound");if(sb)sb.textContent=G.muted?"🔇 已關閉":"🔊 開啟中";
  const vb=$("btnSetVibrate");if(vb)vb.textContent=vibrateOn?"📳 開啟中":"📴 已關閉";
  if(typeof renderSfxTree==="function")renderSfxTree();
@@ -9056,25 +9060,29 @@ const _sfxBuf={},_sfxLast={};let _sfxDieN=0;
 /* 3.292 音效大品項+小品項開關 */
 const SFX_TREE=[["battle","⚔️ 戰鬥音效",[["basic","普攻"],["skill","技能"],["hit","打擊"],["die","怪物死亡"],["campfire","營火火球"]]],
 ["ui","👆 介面音效",[["click","按鈕點擊"],["buy","購買／金幣"],["equip","裝備／分解"],["book","圖鑑翻頁"]]],
-["alert","🔔 提示音效",[["night","入夜狼嚎"],["dawn","黎明／勝利"],["boss","首領來襲"],["fail","失敗"],["level","升級／回復"],["drop","掉寶"]]],
-["bgm","🎵 背景音",[["nightBgm","夜晚背景音"]]]];
+["alert","🔔 提示音效",[["night","入夜狼嚎"],["dawn","黎明／勝利"],["boss","首領來襲"],["fail","失敗"],["level","升級／回復"],["drop","掉寶"]]]]; /* 3.296 音樂獨立，入夜音樂移到音樂區 */
 const SFX_MAP={swing:["battle","basic"],wswing:["battle","basic"],bow:["battle","basic"],mage:["battle","basic"],
  whirl:["battle","skill"],quake:["battle","skill"],homing:["battle","skill"],fireboom:["battle","skill"],frost:["battle","skill"],
  hit:["battle","hit"],firehit:["battle","hit"],die:["battle","die"],fireball:["battle","campfire"],
  click:["ui","click"],buy:["ui","buy"],coin:["ui","buy"],equip:["ui","equip"],decomp:["ui","equip"],book:["ui","book"],
  night:["alert","night"],dawn:["alert","dawn"],lootHi:["alert","dawn"],boss:["alert","boss"],fail:["alert","fail"],
  level:["alert","level"],loot:["alert","level"],drop:["alert","drop"],nightBgm:["bgm","nightBgm"]};
-function sfxAllowed(name){if(G.muted)return false;const m=SFX_MAP[name];if(!m)return true;
- const off=G.sfxOff||{};return !off[m[0]]&&!off[m[1]];}
+function sfxAllowed(name){const off=G.sfxOff||{};
+ if(name==="nightBgm")return !G.musicMuted&&!off.nightBgm; /* 3.296 音樂只看音樂開關 */
+ if(G.muted)return false;const m=SFX_MAP[name];if(!m)return true;
+ return !off[m[0]]&&!off[m[1]];}
 let sfxOpenCat=null; /* 3.293 收合式：一次只展開一類 */
 function renderSfxTree(){const box=$("sfxTree");if(!box)return;const off=G.sfxOff||{};
+ const mbox=$("musicTree");
+ if(mbox)mbox.innerHTML=G.musicMuted?"":'<div class="shopRow" style="margin-left:22px"><div class="shopMain"><div>入夜音樂</div></div><button class="buyBtn sfxTgl" data-sfx="nightBgm">'+(off.nightBgm?"🔇 已關閉":"🔊 開啟中")+"</button></div>";
  let html="";
+ if(G.muted){box.innerHTML="";bindSfxToggles(mbox);return;} /* 3.296 音效總關閉：戰鬥/介面/提示縮起來不見 */
  for(const[cat,label,items]of SFX_TREE){
   const onN=items.filter(([k])=>!off[k]).length,open=sfxOpenCat===cat;
   html+='<div class="shopRow"><div class="shopMain sfxCatHead" data-cat="'+cat+'" style="cursor:pointer"><b>'+(open?"▾ ":"▸ ")+label+'</b><div>'+items.length+" 項開 "+onN+" 項</div></div>"
    +'<button class="buyBtn sfxTgl" data-sfx="'+cat+'">'+(off[cat]?"🔇 已關閉":"🔊 開啟中")+"</button></div>";
   if(open)for(const[key,name]of items){
-   const dis=G.muted||off[cat];
+   const dis=off[cat];
    html+='<div class="shopRow" style="margin-left:22px;opacity:'+(dis?0.45:1)+'"><div class="shopMain"><div>'+name+'</div></div><button class="buyBtn sfxTgl" data-sfx="'+key+'"'+(dis?" disabled":"")+">"+(off[key]?"🔇 已關閉":"🔊 開啟中")+"</button></div>";
   }
  }
@@ -9082,6 +9090,8 @@ function renderSfxTree(){const box=$("sfxTree");if(!box)return;const off=G.sfxOf
  box.querySelectorAll(".sfxCatHead").forEach(hd=>hd.addEventListener("click",()=>{
   sfxOpenCat=sfxOpenCat===hd.dataset.cat?null:hd.dataset.cat;renderSfxTree();SFX.click();
  }));
+ bindSfxToggles(box);bindSfxToggles(mbox);}
+function bindSfxToggles(box){if(!box)return;
  box.querySelectorAll(".sfxTgl").forEach(b=>b.addEventListener("click",()=>{
   if(!G.sfxOff)G.sfxOff={};const k=b.dataset.sfx;G.sfxOff[k]=G.sfxOff[k]?0:1;save();renderSfxTree();if(typeof nightBgmSync==="function")nightBgmSync();SFX.click();
  }));}
@@ -9771,14 +9781,14 @@ function normSaveTxt(d){try{const o=Object.assign({},d);
  delete o.savedAt;delete o._session;
  if(o.equipCodex&&o.equipCodex.uniq){o.equipCodex=Object.assign({},o.equipCodex);delete o.equipCodex.uniq;} /* 舊欄位不算差異 */
  return JSON.stringify(o);}catch(e){return null;}}
-function blankSaveData(){const d=defaultState();d.muted=!!G.muted;return d;}
+function blankSaveData(){const d=defaultState();d.muted=!!G.muted;d.musicMuted=!!G.musicMuted;return d;}
 function resetLocalToBlank(){ /* 2.60 成功後才重置本機為空白並顯示創角畫面（保留靜音） */
- const muted=!!G.muted;
+ const muted=!!G.muted,musicMuted=!!G.musicMuted;
  try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BAK_KEY);
   localStorage.removeItem(SAVE_KEY+"_hist");}catch(e){}
  clearSaveCookie();clearSocialResidue(); /* 空白重置清舊cookie/快照/跨帳號社交殘留 */
  lastSaveTxt=null;pendingCloudApply=null;
- G=defaultState();G.muted=muted;
+ G=defaultState();G.muted=muted;G.musicMuted=musicMuted;
  syncHeroClasses();syncLocalPet();buildHUD();
  enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
  spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
@@ -16757,8 +16767,12 @@ function bindUI(){
   try{localStorage.setItem("flameTopCollapsed",collapsed?"0":"1");}catch(e){}
   syncTopCollapse();
  });
+ $("btnSetMusic").addEventListener("click",()=>{
+  G.musicMuted=!G.musicMuted; refreshHUD(); save(); if(typeof nightBgmSync==="function")nightBgmSync();
+  toast(G.musicMuted?"🔇 音樂已關閉":"🎵 音樂已開啟",1200);
+ });
  $("btnSetSound").addEventListener("click",()=>{
-  G.muted=!G.muted; refreshHUD(); save(); if(typeof nightBgmSync==="function")nightBgmSync();
+  G.muted=!G.muted; refreshHUD(); save();
   toast(G.muted?"🔇 音效已關閉":"🔊 音效已開啟",1200);
  });
  $("btnSetVibrate").addEventListener("click",()=>{
@@ -16782,7 +16796,7 @@ function bindUI(){
   deleteArmed=false; justDeleted=true; setCloudAcct(null); /* v54 刪檔同時解除雲端連結，避免雲端進度自動還原 */
   setSaveOwner(null); lastSaveTxt=null; pendingCloudApply=null; /* 2.60 刪檔清除歸屬與本機快照，之後創新帳號必為空白 */
   pendingOldAcct=null;pendingFlushPromise=null;lastFlushedTxt=null;clearSocialResidue();
-  const muted=!!G.muted;
+  const muted=!!G.muted,musicMuted=!!G.musicMuted;
   let storageCleared=false;
   try{
    localStorage.removeItem(SAVE_KEY);
@@ -16791,7 +16805,7 @@ function bindUI(){
    document.cookie="flameCampSave=;max-age=0;path=/;SameSite=Lax"; /* v52 Cookie 一起刪 */
    storageCleared=localStorage.getItem(SAVE_KEY)===null&&localStorage.getItem(SAVE_BAK_KEY)===null;
   }catch(e){storageCleared=false;}
-  G=defaultState(); G.muted=muted;
+  G=defaultState(); G.muted=muted;G.musicMuted=musicMuted;
   syncHeroClasses(); syncLocalPet(); buildHUD(); /* v65 刪檔清圖鑑與寵物 */
   enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
   spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
@@ -16870,8 +16884,8 @@ function startGame(){
  const wasCreated=G.created;
  if(!G.created){
   /* 防禦：未創角一律從全新狀態開始，只保留輸入名字與靜音設定，舊屬性/進度不得帶入 */
-  const muted=!!G.muted;
-  G=defaultState(); G.muted=muted;
+  const muted=!!G.muted,musicMuted=!!G.musicMuted;
+  G=defaultState(); G.muted=muted;G.musicMuted=musicMuted;
   syncHeroClasses(); syncLocalPet(); buildHUD();
   enemies=[];projectiles=[];drops=[];particles=[];floats=[];arcs=[];
   spawnQueue=[];spawnTimer=0;nightTotal=0;nightKills=0;
