@@ -757,7 +757,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.300</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.301</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -880,7 +880,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <div id="codexGrid"></div>
     </div>
     <div id="equipCodexPage" style="display:none;">
-      <div class="sub">收集1次+傷害0.1%・10次+0.1%・50次+0.2%・200次+0.2%・1000次+0.3%（每格全滿+0.9%）・部位全集另有加成</div>
+      <div class="sub">收集1次+傷害0.1%・10次+0.1%・50次+0.2%・200次+0.2%・1000次+0.3%（每格全滿+0.9%）</div>
       <div id="equipCodexBonus"></div>
       <div class="codexTabs" style="margin:8px 0;">
         <button class="codexTab" id="eqSortSlot">🗡️ 依部位排序</button>
@@ -1046,7 +1046,7 @@ const I18N_ID={
 "套用誰的營火佈置":"Dekorasi kemah siapa yang dipakai",
 "怪物":"Monster","裝備":"Perlengkapan",
 "打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・500: gelar+bingkai emas・1000: warna langka",
-"收集1次+傷害0.1%・10次+0.1%・50次+0.2%・200次+0.2%・1000次+0.3%（每格全滿+0.9%）・部位全集另有加成":"Koleksi 1x damage +0,1%・10x +0,1%・50x +0,2%・200x +0,2%・1000x +0,3% (tiap kotak penuh +0,9%)・bonus koleksi lengkap","普通以下":"Biasa ke bawah","魔法以下":"Sihir ke bawah","稀有以下":"Langka ke bawah","史詩以下":"Epik ke bawah","傳奇以下":"Legenda ke bawah","神話以下":"Mitos ke bawah","遠古以下":"Kuno ke bawah","不朽保留":"Abadi disimpan","地獄三頭犬":"Anjing Neraka Berkepala Tiga","深淵魔眼":"Mata Jurang","冰封骨龍":"Naga Tulang Beku","雷霆泰坦":"Titan Petir","血色女王":"Ratu Darah","劇毒九頭蛇":"Hydra Beracun","暗黑鳳凰":"Phoenix Gelap","黃金魔像":"Golem Emas","虛空吞噬者":"Pelahap Kehampaan","混沌魔王":"Raja Iblis Kekacauan","鏡面魔偶":"Boneka Cermin","深海燈籠魚":"Ikan Lentera Laut Dalam","發條騎士":"Ksatria Pegas","漂浮面具":"Topeng Melayang","星塵水母":"Ubur-ubur Bintang","夢魘戰馬":"Kuda Perang Mimpi Buruk","珊瑚巨蟹":"Kepiting Karang Raksasa","隕石甲蟲":"Kumbang Meteorit","月蝕祭司":"Pendeta Gerhana Bulan","終夜織夢者":"Penjalin Mimpi Malam Terakhir","下一階":"Tingkat berikutnya","全滿":"Penuh","收集":"Koleksi",
+"收集1次+傷害0.1%・10次+0.1%・50次+0.2%・200次+0.2%・1000次+0.3%（每格全滿+0.9%）":"Koleksi 1x damage +0,1%・10x +0,1%・50x +0,2%・200x +0,2%・1000x +0,3% (tiap kotak penuh +0,9%)","普通以下":"Biasa ke bawah","魔法以下":"Sihir ke bawah","稀有以下":"Langka ke bawah","史詩以下":"Epik ke bawah","傳奇以下":"Legenda ke bawah","神話以下":"Mitos ke bawah","遠古以下":"Kuno ke bawah","不朽保留":"Abadi disimpan","地獄三頭犬":"Anjing Neraka Berkepala Tiga","深淵魔眼":"Mata Jurang","冰封骨龍":"Naga Tulang Beku","雷霆泰坦":"Titan Petir","血色女王":"Ratu Darah","劇毒九頭蛇":"Hydra Beracun","暗黑鳳凰":"Phoenix Gelap","黃金魔像":"Golem Emas","虛空吞噬者":"Pelahap Kehampaan","混沌魔王":"Raja Iblis Kekacauan","鏡面魔偶":"Boneka Cermin","深海燈籠魚":"Ikan Lentera Laut Dalam","發條騎士":"Ksatria Pegas","漂浮面具":"Topeng Melayang","星塵水母":"Ubur-ubur Bintang","夢魘戰馬":"Kuda Perang Mimpi Buruk","珊瑚巨蟹":"Kepiting Karang Raksasa","隕石甲蟲":"Kumbang Meteorit","月蝕祭司":"Pendeta Gerhana Bulan","終夜織夢者":"Penjalin Mimpi Malam Terakhir","下一階":"Tingkat berikutnya","全滿":"Penuh","收集":"Koleksi",
 "一鍵分解白綠":"Bongkar putih+hijau","一鍵分解雜物":"Bongkar barang sisa","確認分解":"Konfirmasi bongkar","篩選自動轉鐵片":"Filter otomatis jadi besi","品質關閉":"Kualitas mati","魔法以下":"Di bawah sihir","稀有以下":"Di bawah langka","史詩以下":"Di bawah epik","傳奇以下":"Di bawah legendaris","神話以下":"Di bawah mitos","遠古/不朽永遠保留":"Kuno/abadi selalu disimpan","篩選自動分解":"Filter bongkar otomatis","篩選設定":"Pengaturan filter","含神話裝備":"Termasuk perlengkapan mitos","含強化裝備":"Termasuk perlengkapan yang ditingkatkan","強化花的鐵片不退":"Besi peningkatan tidak kembali","拆了不能反悔":"Tidak bisa dibatalkan","取消分解":"Batal bongkar","沒有雜物可分解":"Tidak ada barang sisa","最強組合":"Kombinasi terkuat","身上穿的":"Yang dipakai","🧩 一鍵合成":"🧩 Sintesis semua","點一件裝備看數值":"Ketuk perlengkapan untuk detail","✕ 收起":"✕ Tutup","收起":"Tutup",
 "100殺解鎖寵物+傷害0.1%・500殺稱號金框+0.1%・1000殺異色+0.2%・5000殺剋星金光+0.2%・10000殺傳說皇冠+0.3%（每種全滿+0.9%）":"100 kill: hewan+damage 0,1%・500: gelar+bingkai emas+0,1%・1000: warna langka+0,2%・5000: cahaya emas+0,2%・10000: legenda+mahkota+0,3% (penuh +0,9%)",
 "打怪掉裝備（普通 8%・精英 25%・首領 60%）・連 3 晚沒藍裝以上，第 4 晚結算保底藍裝以上・裝備靠打，多餘的分解換鐵片":"Monster menjatuhkan perlengkapan (biasa 8%・elit 25%・bos 60%)・3 malam tanpa biru ke atas, malam ke-4 pasti dapat biru ke atas・bongkar yang berlebih jadi besi",
@@ -1637,7 +1637,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3300; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3301; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2191,14 +2191,7 @@ function refreshEquipCodexPanel(){
  ensureEquipCodex();
  const cx=G.equipCodex,cb=myEquipCodexBonus();
  if(bonusEl){
-  const full=[];
-  if(cb.slotFull.weapon)full.push("武器全集傷害+3%");
-  if(cb.slotFull.armor)full.push("防具全集血量+3%");
-  if(cb.slotFull.acc)full.push("飾品全集冷卻-3%");
-  bonusEl.textContent="📖 已收集 "+cb.lit+"/24・目前加成：傷害+"+(cb.dmg*100).toFixed(1)+"%"
-   +(cb.hp?"・血量+"+(cb.hp*100).toFixed(1)+"%":"")
-   +(cb.cdr?"・冷卻-"+(cb.cdr*100).toFixed(1)+"%":"")
-   +(full.length?"（"+full.join("・")+"）":"");
+  bonusEl.textContent="📖 已收集 "+cb.lit+"/24・目前加成：傷害+"+(cb.dmg*100).toFixed(1)+"%"; /* 3.301 只剩五階傷害 */
  }
  grid.textContent="";
  const slotIcon={weapon:"🗡️",armor:"🛡️",acc:"💎"};
@@ -2618,15 +2611,12 @@ function equipCodexTier(n){let t=0;for(const g of EQ_CODEX_GOALS)if(n>=g)t++;ret
 function equipCodexTierBonus(n){let b=0;EQ_CODEX_GOALS.forEach((g,i)=>{if(n>=g)b+=EQ_CODEX_BONUS[i];});return b;}
 function equipCodexBonus(cx){
  const c=cx?sanitizeEquipCodex(cx):ensureEquipCodex();
- let lit=0,tierDmg=0;const slotFull={};
+ let lit=0,tierDmg=0; /* 3.301 部位全集加成全拿掉，只剩五階傷害 */
  for(const slot of EQ_SLOTS){
   let n=0;for(let r=0;r<8;r++){const cn=c.cells[slot][r].n;if(cn>0){lit++;n++;}tierDmg+=equipCodexTierBonus(cn);}
-  slotFull[slot]=n===8; /* 3.248 八品質全集（原寫6永遠觸發不了） */
+  
  }
- return {lit:lit,slotFull:slotFull,
-  dmg:tierDmg+(slotFull.weapon?0.03:0),
-  hp:slotFull.armor?0.03:0,
-  cdr:slotFull.acc?0.03:0};
+ return {lit:lit,dmg:tierDmg,hp:0,cdr:0}; /* 3.301 單純五階傷害加成 */
 }
 function myEquipCodexBonus(){return equipCodexBonus(null);}
 let pendingEquipCodexNew=[];
