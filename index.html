@@ -756,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.287</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.288</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1630,7 +1630,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3287; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3288; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -15545,10 +15545,9 @@ function drawHeroUnit(g,h){
  /* 守護站位光圈（夜晚無怪時回守營火） */
  drawHero(g,h.x,h.y,0.46, /* v27 場景繪製縮小一半 */h.face,h.walkPhase,h.moving,h.atkAnim,h.hurtFlash,
   h.cls,null,h.def.weapon,h.gender||(h===heroes[0]?myGender():"m"));
- /* 職業圖示（角色不受傷，不畫血條） */
+ /* 3.288 編號+職業圖示全拿掉（Chen定案）；角色不受傷不畫血條，多人只留名字標籤 */
  const w=46,by=h.y-86;
- g.font="13px sans-serif";g.textAlign="center";
- g.font="bold 13px sans-serif";g.fillText((h.idx+1)+h.def.ic,h.x-w/2-13,by+8);
+ g.textAlign="center";
  if(MP.active&&h.mpName){ /* v64 多人名字標籤在血條上方，不遮血條；自己綠名＋▼ */
   const me=h.mpOwner===CHAT_PID;
   g.font="900 14px 'PingFang TC','Microsoft JhengHei',sans-serif";
