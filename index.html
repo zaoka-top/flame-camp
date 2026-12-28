@@ -756,7 +756,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.296</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.297</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1636,7 +1636,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3296; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3297; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -11046,6 +11046,101 @@ function fireThreatTier(e){
  return 2;
 }
 /* v30 人物不出營火圈：位置硬性 clamp 在 CAMP_R 內 */
+
+/* 3.297 智能自動行為（Chen 定義：照玩家操作方式打）。
+   玩家判斷＝看營火威脅選目標、走位到技能能打最多怪的位置、技能等怪群/危急才放。
+   三職業共用同一顆腦，差別在普攻射程與技能形狀（自身圓/直線/怪群中心/追蹤）。 */
+function smartThreat(e){
+ if(!e||e.dead)return 0;
+ const fd=enemyFireDist(e);
+ let w=isHittingFire(e)?12:Math.max(1,9-Math.max(0,fd-84)/Math.max(10,e.spd||40));
+ if(e.boss)w+=7;else if(e.elite)w+=3.5;
+ w+=Math.min(3,(e.atk||1)*0.4);
+ if(e.maxHp&&e.hp/e.maxHp<0.3)w+=1; /* 殘血先收掉，玩家習慣 */
+ return w;
+}
+function smartAlive(){return enemies.filter(e=>!e.dead);}
+function smartClusterAt(x,y,r){let n=0,w=0,hit=0,big=false;
+ for(const e of enemies){if(e.dead)continue;
+  if(Math.hypot(e.x-x,e.y-y)<r+e.r){n++;w+=smartThreat(e);if(isHittingFire(e))hit++;if(e.boss||e.elite)big=true;}}
+ return {n,w,hit,big};}
+function smartBestCluster(h,range,r){
+ let best=null;
+ for(const e of enemies){if(e.dead)continue;
+  if(Math.hypot(e.x-h.x,e.y-h.y)>range)continue;
+  const c=smartClusterAt(e.x,e.y,r);c.target=e;
+  if(!best||c.w>best.w||(c.w===best.w&&c.n>best.n))best=c;}
+ return best;}
+/* 技能價值判斷：回傳 {ok,target}。手動施放不走這裡，玩家按了就放。 */
+function smartSkillDecision(h,sk){
+ const alive=smartAlive(),total=alive.length;
+ if(!total)return {ok:false};
+ const fireLow=fireMax()>0&&fire.hp/fireMax()<0.4;
+ const hitting=alive.filter(e=>isHittingFire(e)).length;
+ switch(sk.kind){
+  case "aoe": case "frost": { /* 旋風斬118/冰霜新星128：自身圓，等怪聚到身邊 */
+   const c=smartClusterAt(h.x,h.y,sk.radius);
+   const ok=c.n>=3||(c.n>=2&&(c.hit>0||c.big||fireLow))||(c.n>=1&&(total<=2||(fireLow&&c.hit>0)||(c.big&&hitting>0)));
+   return {ok,target:h.lock||null,n:c.n};}
+  case "wave": { /* 震地波：選直線200x90能掃最多怪的方向 */
+   let best=null;
+   for(const e of alive){const d=Math.hypot(e.x-h.x,e.y-h.y);if(d>200||d<1)continue;
+    const ux=(e.x-h.x)/d,uy=(e.y-h.y)/d;let n=0,w=0,hit=0,big=false;
+    for(const o of alive){const rx=o.x-h.x,ry=o.y-h.y,along=rx*ux+ry*uy,side=Math.abs(rx*(-uy)+ry*ux);
+     if(along>0&&along<=200&&side<=45+o.r){n++;w+=smartThreat(o);if(isHittingFire(o))hit++;if(o.boss||o.elite)big=true;}}
+    if(!best||w>best.w)best={n,w,hit,big,target:e};}
+   if(!best)return {ok:false};
+   return {ok:best.n>=3||(best.n>=2&&(best.hit>0||best.big||fireLow))||(best.n>=1&&(best.big||total<=2||(fireLow&&best.hit>0))),target:best.target,n:best.n};}
+  case "arrows": { /* 多重箭雨：瞄怪群中心，7箭落點半徑約86 */
+   const c=smartBestCluster(h,360,100);if(!c)return {ok:false};
+   return {ok:c.n>=3||(c.n>=2&&(c.hit>0||c.big||fireLow))||total<=2,target:c.target,n:c.n};}
+  case "homing": { /* 追蹤箭5支分散：怪夠多或有首領/精英才交 */
+   const near=alive.filter(e=>Math.hypot(e.x-h.x,e.y-h.y)<=380);
+   const big=near.some(e=>e.boss||e.elite),hit=near.filter(e=>isHittingFire(e)).length;
+   const t=near.slice().sort((a,b)=>smartThreat(b)-smartThreat(a))[0]||null;
+   return {ok:near.length>=3||big||hit>=2||(near.length>=1&&total<=2),target:t,n:near.length};}
+  case "projectile": { /* 火球爆裂：瞄怪群中心爆炸半徑96，冷卻短可較自由 */
+   const c=smartBestCluster(h,360,96);if(!c)return {ok:false};
+   return {ok:c.n>=2||c.hit>0||c.big||total<=2||fireLow,target:c.target,n:c.n};}
+ }
+ return {ok:false};
+}
+/* 動態最佳站位：候選點評分＝普攻/技能罩住的威脅 - 走過去的距離 - 離營火太遠。
+   怪圍營火就回營火旁，怪從一邊成群來就往那邊靠攔截，不寫死站位。 */
+function smartGoal(h){
+ const alive=smartAlive();if(!alive.length)return null;
+ const cls=h.def.id,ranged=h.def.ranged;
+ const selfSkill=h.def.skills.map(skillDef).find(sk=>sk.kind==="aoe"||sk.kind==="frost");
+ const skillReady=selfSkill&&h.cds[h.def.skills.indexOf(selfSkill.id)]<=0;
+ const cands=[{x:h.x,y:h.y}];
+ for(const r of [70,110,150,195])for(let i=0;i<8;i++){const a=i*Math.PI/4;
+  cands.push({x:fire.x+Math.cos(a)*r,y:fire.y+Math.sin(a)*r});}
+ const top=alive.slice().sort((a,b)=>smartThreat(b)-smartThreat(a)).slice(0,6);
+ for(const e of top){const a=Math.atan2(fire.y-e.y,fire.x-e.x);
+  const off=cls==="warrior"?56:(cls==="mage"?130:190);
+  cands.push({x:e.x+Math.cos(a)*off,y:e.y+Math.sin(a)*off});
+  cands.push({x:e.x+Math.cos(a)*56,y:e.y+Math.sin(a)*56});}
+ let best=null,curScore=-1e18;
+ for(const c of cands){
+  const fd=Math.hypot(c.x-fire.x,c.y-fire.y);
+  if(fd<52||fd>CAMP_R-8)continue;
+  let score=0;
+  for(const e of alive){const d=Math.hypot(e.x-c.x,e.y-c.y),w=smartThreat(e);
+   if(d<=h.def.range+e.r)score+=w*(ranged?1:2.2);
+   if(skillReady&&d<selfSkill.radius+e.r)score+=w*1.6;
+   if(cls==="warrior"&&h.cds[1]<=0&&d<=200)score+=w*0.5; /* 震地波預備方向 */
+   if(cls==="archer"&&d<=360)score+=w*0.25; /* 箭雨/追蹤箭可及 */
+   if(cls==="mage"&&d<=360)score+=w*0.25; /* 火球可及 */
+  }
+  score-=Math.hypot(c.x-h.x,c.y-h.y)*0.035; /* 走位成本，玩家不做無謂跑動 */
+  score-=Math.max(0,fd-(ranged?175:225))*0.05; /* 不被拖到最外圍 */
+  if(c.x===h.x&&c.y===h.y)curScore=score;
+  if(!best||score>best.score)best={x:c.x,y:c.y,score};
+ }
+ if(!best)return null;
+ if(best.score<curScore+2.5)return {x:h.x,y:h.y}; /* 防抖：沒明顯更好就站定打 */
+ return best;
+}
 function clampHeroToCamp(h){
  const dx=h.x-fire.x,dy=h.y-fire.y,d=Math.hypot(dx,dy);
  if(phase==="day"){ /* 2.02 白天可逛到佈置外圍 */
@@ -11104,6 +11199,18 @@ function updateLocks(){
  for(const e of enemies){
   if(e.lockHero&&(e.dead||e.lockHero.downed||e.lockHero.lock!==e)) e.lockHero=null;
  }
+ /* 3.297 威脅切換：營火被圍打時放下外圍小怪，先回防（玩家操作），3秒防抖 */
+ for(const h of activeHeroes()){
+  if(!h.lock||h.lock.dead||h.downed||h.manualNightMove)continue;
+  if(enemyFireDist(h.lock)<=170)continue;
+  if(timeNow-(h.smartSwitchAt||-99)<3)continue;
+  const hitting=enemies.filter(e=>!e.dead&&!e.lockPet&&isHittingFire(e))
+   .sort((a,b)=>smartThreat(b)-smartThreat(a));
+  if(hitting.length){
+   if(h.lock.lockHero===h)h.lock.lockHero=null;
+   h.lock=null;h.target=null;h.defendTarget=hitting[0];h.smartSwitchAt=timeNow;
+  }
+ }
  const pairs=[];
  for(const h of activeHeroes()){
   if(h.downed||h.lock||h.manualNightMove) continue; /* 2.64 移動中不鎖定 */
@@ -11123,7 +11230,7 @@ function updateLocks(){
    if(d<=lockRange) pairs.push({h,e,d,fd:fireThreatScore(e)}); /* 3.290 以威脅排序 */
   }
  }
- pairs.sort((a,b)=>(a.fd-b.fd)||(a.d-b.d)); /* 3.242 最靠近營火的怪優先，其次離人物近 */
+ pairs.sort((a,b)=>(smartThreat(b.e)-smartThreat(a.e))||(a.d-b.d)); /* 3.297 威脅最高優先 */
  for(const pr of pairs){
   if(pr.h.lock||pr.e.lockHero||pr.h.downed||pr.e.dead||pr.h.manualNightMove) continue;
   pr.h.lock=pr.e; pr.e.lockHero=pr.h;
@@ -11255,7 +11362,7 @@ function castSkillHero(h,slot,opts){
  if(phase!=="night"||dawnTimer>0){if(!(opts&&opts.auto))toast("🌙 夜晚迎戰時才能施放「"+sk.name+"」",1500);return false;}
  if(paused||(MP.active&&MP.teamPaused)) return false;
  if(h.cds[slot]>0) return false;
- const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420); /* v30 技能以自己鎖定的怪為主目標 */
+ const t=((opts&&opts.auto&&h.smartSkillTarget&&!h.smartSkillTarget.dead)?h.smartSkillTarget:null)||(h.lock&&!h.lock.dead?h.lock:nearestEnemyFrom(h.x,h.y,420)); /* 3.297 自動施法瞄智能選的怪群/方向，手動維持鎖定目標 */
  if(sk.kind==="homing"&&(!t||Math.hypot(t.x-h.x,t.y-h.y)>380)){
   if(!(opts&&opts.auto))toast("附近沒有目標，「"+sk.name+"」未施放",1300);return false;
  }
@@ -11298,7 +11405,7 @@ function castSkillHero(h,slot,opts){
    }
    break;}
   case "homing": { /* 3.273 追蹤箭5支 */
-   spawnRing(h.x,h.y,"#7dff8a",56,0.5);const targets=enemies.filter(e=>!e.dead).sort((x,y)=>Math.hypot(x.x-h.x,x.y-h.y)-Math.hypot(y.x-h.x,y.y-h.y));
+   spawnRing(h.x,h.y,"#7dff8a",56,0.5);const targets=enemies.filter(e=>!e.dead).sort((x,y)=>(opts&&opts.auto)?smartThreat(y)-smartThreat(x):Math.hypot(x.x-h.x,x.y-h.y)-Math.hypot(y.x-h.x,y.y-h.y)); /* 3.297 自動追蹤箭先打威脅高的 */
    for(let i=0;i<5;i++){const tg=targets[Math.min(i,targets.length-1)]||t;
     const a=Math.atan2((tg.y-18)-(h.y-30),tg.x-h.x)+(i-2)*0.22;
     projectiles.push({x:h.x,y:h.y-16,px:h.x,py:h.y-16,
@@ -11371,8 +11478,11 @@ function autoCastCheck(){
   h.def.skills.forEach((sid,slot)=>{
    const sk=skillDef(sid);
    if(h.cds[slot]>0) return;
-   if(!autoCastTargetOk(h,sk)) return;
+   const dec=smartSkillDecision(h,sk); /* 3.297 技能價值判斷，不見怪就放 */
+   if(!dec.ok) return;
+   h.smartSkillTarget=dec.target||null;
    if(castSkillHero(h,slot,{auto:true})){casted++;autoCastCount++;}
+   h.smartSkillTarget=null;
   });
  }
  return casted;
@@ -11524,7 +11634,7 @@ function update(dt){
     dpairs.push({h,e,d:Math.hypot(e.x-h.x,e.y-h.y),fd:fireThreatScore(e)});
    }
   }
-  dpairs.sort((a,b)=>(a.fd-b.fd)||(a.d-b.d)); /* 3.242 最靠近營火優先 */
+  dpairs.sort((a,b)=>(smartThreat(b.e)-smartThreat(a.e))||(a.d-b.d)); /* 3.297 威脅最高優先 */
   for(const pr of dpairs){
    if(pr.h.defendTarget||taken.has(pr.e)) continue;
    pr.h.defendTarget=pr.e; taken.add(pr.e);
@@ -11545,7 +11655,9 @@ function update(dt){
   h.hp=clamp(h.hp+d.hpRegen*dt,0,d.maxHp);
   const target=(phase==="night"&&!h.manualNightMove)?(h.lock&&!h.lock.dead?h.lock:null):null; /* 2.64 移動中無鎖定目標 */
   let goalX,goalY;
-  if(target){
+  const sg=(phase==="night"&&dawnTimer<=0&&!hManual&&(target||h.defendTarget))?smartGoal(h):null;
+  if(sg){goalX=sg.x;goalY=sg.y;}
+  else if(target){
    /* v30 已鎖定：專心打自己鎖的怪，移動到攻擊距離（仍受營火圈限制） */
    const td=Math.hypot(target.x-h.x,target.y-h.y)||1;
    if(h.def.ranged){
@@ -18369,7 +18481,7 @@ window.__game={
  get floats(){return floats;},
  startNight,beginNight,dawn,fastSkipNight,canFastNight,gameOver,relight,resetRunToNight1,dawnContinue,dawnRest,refreshDawnBar,maybeShowCloudGuide,dismissCloudGuide,
  openPause,resumeBattle,togglePause,surrender,refreshPausePanel,
- castSkill,toggleAutoCast,autoCastCheck,refreshAutoCastBtn,skillRangeOk,damageHero,damageFire,damageEnemy,killEnemy,explode,
+ castSkill,toggleAutoCast,autoCastCheck,smartThreat,smartSkillDecision,smartGoal,smartClusterAt,refreshAutoCastBtn,skillRangeOk,damageHero,damageFire,damageEnemy,killEnemy,explode,
  heroAttack,heroPickTarget,isHittingFire,fireThreatTier,updateLocks,heroManualNightMove,refreshManualNightMoves,clampHeroToCamp,CAMP_R,LOCK_R,makeEnemy,drawHeroUnit,update,save,load,startGame,openPanel,
  closeAllPanels,refreshHUD,refreshCultivatePanel,refreshPhaseUI,drawWorld,resetDeleteConfirm,armDeleteConfirm,
  setInput:(x,y)=>{input.x=x;input.y=y;},isSolo,activeHeroes,mergeSoloAttrs,nightEnemyTotal,skillBtnEls,progressScore,
