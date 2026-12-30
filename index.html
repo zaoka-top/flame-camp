@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>火焰營地</title>
-<meta name="description" content="一人守營火，入夜守營火直到黎明到來。攻擊與被打累積成長，栽培你的角色。">
+<meta name="description" content="一人守營火，入夜守營火直到黎明到來。攻擊累積人物屬性、營火被打累積防禦，栽培你的角色與營火。">
 <meta property="og:title" content="火焰營地">
-<meta property="og:description" content="一人守營火，入夜守營火直到黎明到來。攻擊與被打累積成長，栽培你的角色。">
+<meta property="og:description" content="一人守營火，入夜守營火直到黎明到來。攻擊累積人物屬性、營火被打累積防禦，栽培你的角色與營火。">
 <meta property="og:type" content="website">
 <style>
 :root{
@@ -757,8 +757,8 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.310</span></div>
-    <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
+    <div class="sub">目前版本 <span id="verTag">v3.311</span></div>
+    <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中累積人物屬性，營火被打累積營火防禦，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
@@ -1019,7 +1019,7 @@ const I18N_ID={
 "角色顯示名（聊天／房間同步）・登入帳號不變":"Nama tampil (obrolan/ruangan)・akun login tetap",
 "目前版本":"Versi saat ini",
 "選職業入夜守營火，守住所有夜晚迎接黎明。":"Pilih kelas dan jaga api di malam hari, bertahan semua malam hingga fajar tiba.",
-"攻擊命中與被打都會累積屬性成長，永久保留。":"Menyerang dan terkena serangan menumbuhkan atribut, permanen.",
+"攻擊命中累積人物屬性，營火被打累積營火防禦，永久保留。":"Serangan menumbuhkan atribut karakter, api unggun yang diserang menumbuhkan pertahanan api, permanen.",
 "職業":"Kelas","大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。":"Pilih Prajurit/Pemanah/Penyihir di lobi; terkunci semalam, ganti setelah gagal.",
 "屬性成長":"Pertumbuhan atribut","力量／敏捷／智力每級傷害 ×1.1，自己打中成長 +2、寵物幫打 +0.5；營火防禦每級防禦值 ×1.04，怪物打營火傷害除以防禦值，營火被打累積成長；營火血量守過第幾晚就 +幾經驗。快速過夜不重置技能冷卻、營火不回復。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Serangan sendiri +2, pet membantu +0,5. Pertahanan api unggun ×1,04 per level. HP api unggun: pengalaman sesuai nomor malam yang dilewati. Lewati malam tidak mereset cooldown skill dan api unggun tidak pulih. Skill hanya cooldown, tanpa biaya.","力量／敏捷／智力每級傷害 ×1.1，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,1 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
 "雲端存檔":"Simpan awan","創新帳號或讀取雲端後，進度自動儲存。":"Setelah buat akun / muat awan, progres tersimpan otomatis.",
@@ -1043,7 +1043,7 @@ const I18N_ID={
 "100殺解鎖寵物+傷害0.1%・500殺稱號金框+0.1%・1000殺異色+0.2%・5000殺剋星金光+0.2%・10000殺傳說皇冠+0.3%（每種全滿+0.9%）":"100 kill: hewan+damage 0,1%・500: gelar+bingkai emas+0,1%・1000: warna langka+0,2%・5000: cahaya emas+0,2%・10000: legenda+mahkota+0,3% (penuh +0,9%)",
 "打怪掉裝備（普通 8%・精英 25%・首領 60%）・連 3 晚沒藍裝以上，第 4 晚結算保底藍裝以上・裝備靠打，多餘的分解換鐵片":"Monster menjatuhkan perlengkapan (biasa 8%・elit 25%・bos 60%)・3 malam tanpa biru ke atas, malam ke-4 pasti dapat biru ke atas・bongkar yang berlebih jadi besi",
 "依部位排序":"Urut bagian","依品質排序":"Urut kualitas","史萊姆殺手":"Pemburu Slime","史萊姆剋星":"Musuh Slime","史萊姆傳說":"Legenda Slime","蝙蝠殺手":"Pemburu Kelelawar","蝙蝠剋星":"Musuh Kelelawar","蝙蝠傳說":"Legenda Kelelawar","骷髏殺手":"Pemburu Tengkorak","骷髏剋星":"Musuh Tengkorak","骷髏傳說":"Legenda Tengkorak","蜘蛛殺手":"Pemburu Laba-laba","蜘蛛剋星":"Musuh Laba-laba","蜘蛛傳說":"Legenda Laba-laba","獸人殺手":"Pemburu Orc","獸人剋星":"Musuh Orc","獸人傳說":"Legenda Orc","法師怪殺手":"Pemburu Penyihir","法師怪剋星":"Musuh Penyihir","法師怪傳說":"Legenda Penyihir","野狼殺手":"Pemburu Serigala","野狼剋星":"Musuh Serigala","野狼傳說":"Legenda Serigala","哥布林殺手":"Pemburu Goblin","哥布林剋星":"Musuh Goblin","哥布林傳說":"Legenda Goblin","幽靈殺手":"Pemburu Hantu","幽靈剋星":"Musuh Hantu","幽靈傳說":"Legenda Hantu","石像鬼殺手":"Pemburu Gargoyle","石像鬼剋星":"Musuh Gargoyle","石像鬼傳說":"Legenda Gargoyle","吸血鬼殺手":"Pemburu Vampir","吸血鬼剋星":"Musuh Vampir","吸血鬼傳說":"Legenda Vampir","暗黑騎士殺手":"Pemburu Ksatria gelap","暗黑騎士剋星":"Musuh Ksatria gelap","暗黑騎士傳說":"Legenda Ksatria gelap","毒菇怪殺手":"Pemburu Jamur racun","毒菇怪剋星":"Musuh Jamur racun","毒菇怪傳說":"Legenda Jamur racun","烈鬃野豬殺手":"Pemburu Babi hutan api","烈鬃野豬剋星":"Musuh Babi hutan api","烈鬃野豬傳說":"Legenda Babi hutan api","沙漠毒蠍殺手":"Pemburu Kalajengking gurun","沙漠毒蠍剋星":"Musuh Kalajengking gurun","沙漠毒蠍傳說":"Legenda Kalajengking gurun","冰霜元素殺手":"Pemburu Elemen es","冰霜元素剋星":"Musuh Elemen es","冰霜元素傳說":"Legenda Elemen es","熔岩魔像殺手":"Pemburu Golem lava","熔岩魔像剋星":"Musuh Golem lava","熔岩魔像傳說":"Legenda Golem lava","暗影刺客殺手":"Pemburu Pembunuh bayangan","暗影刺客剋星":"Musuh Pembunuh bayangan","暗影刺客傳說":"Legenda Pembunuh bayangan","雷霆巨鳥殺手":"Pemburu Burung petir","雷霆巨鳥剋星":"Musuh Burung petir","雷霆巨鳥傳說":"Legenda Burung petir","遠古樹人殺手":"Pemburu Pohon kuno","遠古樹人剋星":"Musuh Pohon kuno","遠古樹人傳說":"Legenda Pohon kuno","獸人":"Orc","法師怪":"Penyihir","暗黑騎士":"Ksatria gelap","怪物衝營火——守住營火到黎明！":"Monster menyerang api——jaga api sampai fajar!","我的紀錄":"Rekor saya","紀錄":"Rekor","實力":"Kekuatan","營地":"Kemah","總擊殺":"Total kill","陣亡":"Kalah",
-"力量／敏捷／智力／防禦":"Kekuatan／Kelincahan／Kecerdasan／Pertahanan","裝備圖鑑收集":"Koleksi perlengkapan",
+"力量／敏捷／智力／營火防禦":"Kekuatan／Kelincahan／Kecerdasan／Pertahanan api","裝備圖鑑收集":"Koleksi perlengkapan",
 "寵物解鎖":"Hewan terbuka","解鎖寵物（100殺）":"Hewan terbuka (100 kill)","稱號金框（500殺）":"Gelar+bingkai emas (500 kill)",
 "異色（1000殺）":"Warna langka (1000 kill)","金光剋星（5000殺）":"Cahaya emas (5000 kill)","皇冠傳說（10000殺）":"Mahkota legenda (10000 kill)",
 "圖鑑收藏加成":"Bonus koleksi","已擁有佈置":"Dekorasi dimiliki","好友":"Teman","稱號":"Gelar","尚無":"Belum ada","點我看紀錄":"Ketuk untuk rekor",
@@ -1629,7 +1629,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3310; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3311; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -8628,14 +8628,14 @@ function derivedFor(clsId,attrsOverride,key,eqBonus){
  const a=attrsOverride||(key&&G.attrsBy[key])||G.attrsBy[clsId]||freshAttrs();
  /* v33 小數字×1.1成長：普攻傷害只由職業主屬性決定（戰士力量/弓箭手敏捷/法師智力），
     等級1=1，每升1級×1.1；其他屬性對該職業完全無效。
-    2.63 平衡A：防禦值=1.04^(防禦等級-1)，受傷=怪物攻擊÷防禦值（單下上限=血量上限40%）；
-    血量上限=26+防禦等級×4（防1=30不變）。攻速/移速固定，技能純冷卻。 */
+    3.311 角色不受傷：防禦是營火防禦（每級×1.04，怪物打營火傷害除以防禦值），
+    營火血量另一條（每級×1.1）。maxHp/defVal 僅保留欄位相容舊存檔與多人同步。 */
  const mainKey=MAIN_ATTR[clsId]||"str";
  const eq=eqBonus||equipBonusOfWorn(null); /* v70 裝備加成百分比掛現有屬性（乘算） */
  const dmg=Math.pow(1.1,Math.max(1,a[mainKey])-1)*(1+eq.dmg);
- const defVal=Math.pow(1.04,Math.max(1,a.def)-1)*(1+eq.def); /* 2.63 防禦每級×1.04 */
+ const defVal=Math.pow(1.04,fireDefLv()-1)*(1+eq.def); /* 3.311 營火防禦值 */
  return {
-  maxHp:Math.round((26+Math.max(1,a.def)*4)*(1+eq.hp)), /* 2.63 血量26+防×4，防1=30 */
+  maxHp:30, /* 3.311 角色不受傷，固定值僅供舊存檔/同步欄位相容 */
   maxMp:0, /* 2.63 技能純冷卻：欄位保留相容舊存檔/snapshot */
   atk:dmg,patk:dmg,matk:dmg,
   def:defVal,defVal,
@@ -8695,8 +8695,6 @@ function addGrowth(hero,key,amount,opts){
   let ups2=0;
   while(hero.mpProg[key]>=growthNeed(key,hero.mpAttrs[key])){
    hero.mpProg[key]-=growthNeed(key,hero.mpAttrs[key]); hero.mpAttrs[key]++; ups2++;
-   if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
-    hero.hp=clamp(hero.hp+4,0,heroDerived(hero).maxHp); /* 2.63 血量上限每級+4 */
    addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+hero.mpAttrs[key],"#ffd23e",19);SFX.level();
   }
   if(MP.active&&MP.isHost&&hero.mpOwner){
@@ -8714,8 +8712,6 @@ function addGrowth(hero,key,amount,opts){
   prog[key]-=growthNeed(key,attrs[key]);
   attrs[key]++; ups++;
   const d=heroDerived(hero);
-  if(key==="def"&&!hero.downed&&hero.hp!==null&&isFinite(hero.hp))
-   hero.hp=clamp(hero.hp+4,0,d.maxHp); /* 2.63 防禦升級血量上限+4，升級當下回+4 */
   if(!(opts&&opts.silent)){
    addFloat(hero.x,hero.y-52,ATTR_NAME[key]+" Lv"+attrs[key],"#ffd23e",19);SFX.level(); if(typeof syncLocalPets==="function"&&hero===heroes[0])syncLocalPets(); /* 2.45 屬性升級寵物自動解鎖 */
    spawnParticles(hero.x,hero.y-40,"#ffd23e",16,150,0.7,3.5);
@@ -10492,7 +10488,7 @@ function refreshProfilePanel(){
   +row("⚔️ 總擊殺",(G.kills||0)+" 隻")
   +'<div class="profSec">📈 實力</div>'
   +row("⚡ 戰力",fmtPower(equipPower()))
-  +row("力量／敏捷／智力／防禦","Lv"+a.str+"／Lv"+a.agi+"／Lv"+a.int+"／Lv"+a.def)
+  +row("力量／敏捷／智力／營火防禦","Lv"+a.str+"／Lv"+a.agi+"／Lv"+a.int+"／Lv"+fireDefLv())
   +row("🎒 裝備圖鑑收集",cb.lit+" / 24")
   +'<div class="profSec">🐾 寵物解鎖</div>'
   +row("🐾 解鎖寵物（100殺）",cnt(100)+" / "+ENEMY_TYPES.length+"")
@@ -11021,6 +11017,19 @@ function smartBestCluster(h,range,r){
   if(!best||c.w>best.w||(c.w===best.w&&c.n>best.n))best=c;}
  return best;}
 /* 技能價值判斷：回傳 {ok,target}。手動施放不走這裡，玩家按了就放。 */
+function heroInRange(h){
+ let best=null,bw=0;
+ for(const e of enemies){if(e.dead||Math.hypot(e.x-h.x,e.y-h.y)>h.def.range+e.r)continue;
+  const w=smartThreat(e);if(w>bw){bw=w;best=e;}}
+ return best;
+}
+/* 技能值得放：打到2隻以上、有首領/精英、怪正在打營火，或場上加佇列剩最後2隻（留技能沒意義） */
+function smartWorth(n,big,hit,fireLow){
+ if(n<1)return false;
+ if(n>=2||big||hit>0)return true;
+ const remain=enemies.filter(e=>!e.dead).length+((typeof spawnQueue!=="undefined"&&spawnQueue)?spawnQueue.length:0);
+ return remain<=2;
+}
 function smartSkillDecision(h,sk){
  const alive=smartAlive(),total=alive.length;
  if(!total)return {ok:false};
@@ -11029,7 +11038,7 @@ function smartSkillDecision(h,sk){
  switch(sk.kind){
   case "aoe": case "frost": { /* 旋風斬118/冰霜新星128：自身圓，等怪聚到身邊 */
    const c=smartClusterAt(h.x,h.y,sk.radius);
-   const ok=c.n>=3||(c.n>=2&&(c.hit>0||c.big||fireLow))||(c.n>=1&&(total<=2||(fireLow&&c.hit>0)||(c.big&&hitting>0)));
+   const ok=smartWorth(c.n,c.big,c.hit,fireLow);
    return {ok,target:h.lock||null,n:c.n};}
   case "wave": { /* 震地波：選直線200x90能掃最多怪的方向 */
    let best=null;
@@ -11039,18 +11048,18 @@ function smartSkillDecision(h,sk){
      if(along>0&&along<=200&&side<=45+o.r){n++;w+=smartThreat(o);if(isHittingFire(o))hit++;if(o.boss||o.elite)big=true;}}
     if(!best||w>best.w)best={n,w,hit,big,target:e};}
    if(!best)return {ok:false};
-   return {ok:best.n>=3||(best.n>=2&&(best.hit>0||best.big||fireLow))||(best.n>=1&&(best.big||total<=2||(fireLow&&best.hit>0))),target:best.target,n:best.n};}
+   return {ok:smartWorth(best.n,best.big,best.hit,fireLow),target:best.target,n:best.n};}
   case "arrows": { /* 多重箭雨：瞄怪群中心，7箭落點半徑約86 */
    const c=smartBestCluster(h,360,100);if(!c)return {ok:false};
-   return {ok:c.n>=3||(c.n>=2&&(c.hit>0||c.big||fireLow))||total<=2,target:c.target,n:c.n};}
+   return {ok:smartWorth(c.n,c.big,c.hit,fireLow),target:c.target,n:c.n};}
   case "homing": { /* 追蹤箭5支分散：怪夠多或有首領/精英才交 */
    const near=alive.filter(e=>Math.hypot(e.x-h.x,e.y-h.y)<=380);
    const big=near.some(e=>e.boss||e.elite),hit=near.filter(e=>isHittingFire(e)).length;
    const t=near.slice().sort((a,b)=>smartThreat(b)-smartThreat(a))[0]||null;
-   return {ok:near.length>=3||big||hit>=2||(near.length>=1&&total<=2),target:t,n:near.length};}
+   return {ok:smartWorth(near.length,big,hit,fireLow),target:t,n:near.length};}
   case "projectile": { /* 火球爆裂：瞄怪群中心爆炸半徑96，冷卻短可較自由 */
    const c=smartBestCluster(h,360,96);if(!c)return {ok:false};
-   return {ok:c.n>=2||c.hit>0||c.big||total<=2||fireLow,target:c.target,n:c.n};}
+   return {ok:smartWorth(c.n,c.big,c.hit,fireLow),target:c.target,n:c.n};}
  }
  return {ok:false};
 }
@@ -11280,7 +11289,8 @@ function skillRangeOk(h,sk){
  if(sk.kind==="aoe"||sk.kind==="frost")
   return enemies.some(e=>!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<sk.radius+e.r);
  if(sk.kind==="wave"){
-  const t=(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420);
+  const st=h.smartSkillTarget;
+  const t=(st&&!st.dead)?st:(h.lock&&!h.lock.dead)?h.lock:nearestEnemyFrom(h.x,h.y,420);
   return !!t&&Math.hypot(t.x-h.x,t.y-h.y)<=200; /* 3.287 震地波長200，發亮/自動/手動判斷同步 */
  }
  return true;
@@ -11642,6 +11652,12 @@ function update(dt){
   /* 2.61修 白天目標點夾480橢圓(同clampHeroToCamp)、夜晚夾CAMP_R:
      舊版一律夾275,白天逛到外圍(>275)放開時goal=h.x原地被夾回275圈邊,
      角色自動跑回最遠約205px;平滑22讓拉回更快更明顯。參觀/大廳同為白天單人路徑一併修。 */
+  h.chasing=false;
+  if(phase==="night"&&dawnTimer<=0&&!hManual&&!h.manualNightMove&&!heroInRange(h)){
+   const c=(target&&!target.dead)?target:smartAlive().sort((a,b)=>smartThreat(b)-smartThreat(a))[0];
+   if(c){const fd=enemyFireDist(c)||1,r=Math.min(CAMP_R,Math.max(60,fd-h.def.range*0.5));h.chasing=true;
+    goalX=fire.x+(c.x-fire.x)/fd*r;goalY=fire.y+(c.y-fire.y)/fd*r;}
+  }
   if(phase==="day"){
    const dc=Math.hypot(goalX-fire.x,(goalY-fire.y)/0.92);
    if(dc>480){goalX=fire.x+(goalX-fire.x)/dc*480;goalY=fire.y+(goalY-fire.y)/dc*480;}
@@ -11651,7 +11667,7 @@ function update(dt){
   }
   const gdx=goalX-h.x,gdy=goalY-h.y,gd=Math.hypot(gdx,gdy);
   let desX=0,desY=0;
-  if(gd>10){
+  if(gd>(h.chasing?1:10)){
    const sp=heroMoveSpeedOf(d)*clamp(gd/70,0.32,1); /* 2.56 自動回防同白天速度 */
    desX=gdx/gd*sp; desY=gdy/gd*sp;
    /* 2.34 繞火轉向：目標在營火對側時直線會卡在火堆邊（戰士隔火距離112打不到怪），
@@ -11688,10 +11704,10 @@ function update(dt){
    h.y=fire.y+(h.y-fire.y)/fd*46;
   }
   clampHeroToCamp(h); /* v30 人物不出營火圈 */
-  if(target&&!target.dead&&!h.manualNightMove){
-   const td=Math.hypot(target.x-h.x,target.y-h.y);
-   if(td<h.def.range+target.r) h.face=target.x>=h.x?1:-1;
-   if(h.atkTimer<=0&&td<=h.def.range+target.r) heroAttack(h,target);
+  if(phase==="night"&&dawnTimer<=0&&!h.manualNightMove){
+   const reach=e=>e&&!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<=h.def.range+e.r;
+   const hit=reach(target)?target:heroInRange(h);
+   if(hit){h.face=hit.x>=h.x?1:-1;if(h.atkTimer<=0)heroAttack(h,hit);}
   }
  }
 
@@ -11742,8 +11758,8 @@ function update(dt){
         鎖定範圍185，自動角色永遠鎖不到；鎖到後又退到營火圈外，戰士到圈邊距離155
         超過射程109打不到、鎖定不解除，場上卡滿佇列不出＝打沒停。
         新帶：接近到104、退到88以內才退（戰士射程92+怪半徑約109可命中；被分離推到圈外也會自己跟進）。 */
-     if(dist>104){desX=dx/dist*sp;desY=dy/dist*sp;}
-     else if(dist<88){desX=-dx/dist*sp*0.8;desY=-dy/dist*sp*0.8;}
+     if(dist>70){desX=dx/dist*sp;desY=dy/dist*sp;}
+     else if(dist<56){desX=-dx/dist*sp*0.8;desY=-dy/dist*sp*0.8;}
     }else if(dist>e.range*0.85){
      const sx=tx+Math.cos(e.slotAngle)*e.range*0.85;
      const sy=ty+Math.sin(e.slotAngle)*e.range*0.85;
