@@ -757,7 +757,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.311</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.312</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中累積人物屬性，營火被打累積營火防禦，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -874,7 +874,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
       <button class="codexTab" id="codexTabEquip">🎒 裝備</button>
     </div>
     <div id="monsterCodexPage">
-      <div class="sub">100殺解鎖寵物+傷害0.1%・500殺稱號金框+0.1%・1000殺異色+0.2%・5000殺剋星金光+0.2%・10000殺傳說皇冠+0.3%（每種全滿+0.9%）</div>
+      <div class="sub">100殺解鎖寵物+傷害0.1%・200殺稱號金框+0.1%・400殺異色+0.2%・800殺剋星金光+0.2%・1500殺傳說皇冠+0.3%（每種全滿+0.9%）</div>
       <div id="petSlots"></div>
       <div id="petDmgNote"></div>
       <div id="codexGrid"></div>
@@ -1037,15 +1037,15 @@ const I18N_ID={
 "準備":"Siap","開始戰鬥":"Mulai bertarung","離開房間":"Keluar ruangan",
 "套用誰的營火佈置":"Dekorasi kemah siapa yang dipakai",
 "怪物":"Monster","裝備":"Perlengkapan",
-"打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・500 隻稱號金框・1000 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・500: gelar+bingkai emas・1000: warna langka",
+"打滿 100 隻解鎖寵物（點格子出戰，最多 3 隻）・200 隻稱號金框・400 隻異色":"100 kill: buka hewan peliharaan (ketuk untuk bertarung, maks 3)・200: gelar+bingkai emas・400: warna langka",
 "收集1次+傷害0.1%・10次+0.1%・50次+0.2%・200次+0.2%・1000次+0.3%（每格全滿+0.9%）":"Koleksi 1x damage +0,1%・10x +0,1%・50x +0,2%・200x +0,2%・1000x +0,3% (tiap kotak penuh +0,9%)","普通以下":"Biasa ke bawah","魔法以下":"Sihir ke bawah","稀有以下":"Langka ke bawah","史詩以下":"Epik ke bawah","傳奇以下":"Legenda ke bawah","神話以下":"Mitos ke bawah","遠古以下":"Kuno ke bawah","不朽保留":"Abadi disimpan","地獄三頭犬":"Anjing Neraka Berkepala Tiga","深淵魔眼":"Mata Jurang","冰封骨龍":"Naga Tulang Beku","雷霆泰坦":"Titan Petir","血色女王":"Ratu Darah","劇毒九頭蛇":"Hydra Beracun","暗黑鳳凰":"Phoenix Gelap","黃金魔像":"Golem Emas","虛空吞噬者":"Pelahap Kehampaan","混沌魔王":"Raja Iblis Kekacauan","鏡面魔偶":"Boneka Cermin","深海燈籠魚":"Ikan Lentera Laut Dalam","發條騎士":"Ksatria Pegas","漂浮面具":"Topeng Melayang","星塵水母":"Ubur-ubur Bintang","夢魘戰馬":"Kuda Perang Mimpi Buruk","珊瑚巨蟹":"Kepiting Karang Raksasa","隕石甲蟲":"Kumbang Meteorit","月蝕祭司":"Pendeta Gerhana Bulan","終夜織夢者":"Penjalin Mimpi Malam Terakhir","下一階":"Tingkat berikutnya","全滿":"Penuh","收集":"Koleksi",
 "一鍵分解白綠":"Bongkar putih+hijau","一鍵分解雜物":"Bongkar barang sisa","確認分解":"Konfirmasi bongkar","篩選自動轉鐵片":"Filter otomatis jadi besi","品質關閉":"Kualitas mati","魔法以下":"Di bawah sihir","稀有以下":"Di bawah langka","史詩以下":"Di bawah epik","傳奇以下":"Di bawah legendaris","神話以下":"Di bawah mitos","遠古/不朽永遠保留":"Kuno/abadi selalu disimpan","篩選自動分解":"Filter bongkar otomatis","篩選設定":"Pengaturan filter","含神話裝備":"Termasuk perlengkapan mitos","含強化裝備":"Termasuk perlengkapan yang ditingkatkan","強化花的鐵片不退":"Besi peningkatan tidak kembali","拆了不能反悔":"Tidak bisa dibatalkan","取消分解":"Batal bongkar","沒有雜物可分解":"Tidak ada barang sisa","最強組合":"Kombinasi terkuat","身上穿的":"Yang dipakai","🧩 一鍵合成":"🧩 Sintesis semua","點一件裝備看數值":"Ketuk perlengkapan untuk detail","✕ 收起":"✕ Tutup","收起":"Tutup",
-"100殺解鎖寵物+傷害0.1%・500殺稱號金框+0.1%・1000殺異色+0.2%・5000殺剋星金光+0.2%・10000殺傳說皇冠+0.3%（每種全滿+0.9%）":"100 kill: hewan+damage 0,1%・500: gelar+bingkai emas+0,1%・1000: warna langka+0,2%・5000: cahaya emas+0,2%・10000: legenda+mahkota+0,3% (penuh +0,9%)",
+"100殺解鎖寵物+傷害0.1%・200殺稱號金框+0.1%・400殺異色+0.2%・800殺剋星金光+0.2%・1500殺傳說皇冠+0.3%（每種全滿+0.9%）":"100 kill: hewan+damage 0,1%・200: gelar+bingkai emas+0,1%・400: warna langka+0,2%・800: cahaya emas+0,2%・1500: legenda+mahkota+0,3% (penuh +0,9%)",
 "打怪掉裝備（普通 8%・精英 25%・首領 60%）・連 3 晚沒藍裝以上，第 4 晚結算保底藍裝以上・裝備靠打，多餘的分解換鐵片":"Monster menjatuhkan perlengkapan (biasa 8%・elit 25%・bos 60%)・3 malam tanpa biru ke atas, malam ke-4 pasti dapat biru ke atas・bongkar yang berlebih jadi besi",
 "依部位排序":"Urut bagian","依品質排序":"Urut kualitas","史萊姆殺手":"Pemburu Slime","史萊姆剋星":"Musuh Slime","史萊姆傳說":"Legenda Slime","蝙蝠殺手":"Pemburu Kelelawar","蝙蝠剋星":"Musuh Kelelawar","蝙蝠傳說":"Legenda Kelelawar","骷髏殺手":"Pemburu Tengkorak","骷髏剋星":"Musuh Tengkorak","骷髏傳說":"Legenda Tengkorak","蜘蛛殺手":"Pemburu Laba-laba","蜘蛛剋星":"Musuh Laba-laba","蜘蛛傳說":"Legenda Laba-laba","獸人殺手":"Pemburu Orc","獸人剋星":"Musuh Orc","獸人傳說":"Legenda Orc","法師怪殺手":"Pemburu Penyihir","法師怪剋星":"Musuh Penyihir","法師怪傳說":"Legenda Penyihir","野狼殺手":"Pemburu Serigala","野狼剋星":"Musuh Serigala","野狼傳說":"Legenda Serigala","哥布林殺手":"Pemburu Goblin","哥布林剋星":"Musuh Goblin","哥布林傳說":"Legenda Goblin","幽靈殺手":"Pemburu Hantu","幽靈剋星":"Musuh Hantu","幽靈傳說":"Legenda Hantu","石像鬼殺手":"Pemburu Gargoyle","石像鬼剋星":"Musuh Gargoyle","石像鬼傳說":"Legenda Gargoyle","吸血鬼殺手":"Pemburu Vampir","吸血鬼剋星":"Musuh Vampir","吸血鬼傳說":"Legenda Vampir","暗黑騎士殺手":"Pemburu Ksatria gelap","暗黑騎士剋星":"Musuh Ksatria gelap","暗黑騎士傳說":"Legenda Ksatria gelap","毒菇怪殺手":"Pemburu Jamur racun","毒菇怪剋星":"Musuh Jamur racun","毒菇怪傳說":"Legenda Jamur racun","烈鬃野豬殺手":"Pemburu Babi hutan api","烈鬃野豬剋星":"Musuh Babi hutan api","烈鬃野豬傳說":"Legenda Babi hutan api","沙漠毒蠍殺手":"Pemburu Kalajengking gurun","沙漠毒蠍剋星":"Musuh Kalajengking gurun","沙漠毒蠍傳說":"Legenda Kalajengking gurun","冰霜元素殺手":"Pemburu Elemen es","冰霜元素剋星":"Musuh Elemen es","冰霜元素傳說":"Legenda Elemen es","熔岩魔像殺手":"Pemburu Golem lava","熔岩魔像剋星":"Musuh Golem lava","熔岩魔像傳說":"Legenda Golem lava","暗影刺客殺手":"Pemburu Pembunuh bayangan","暗影刺客剋星":"Musuh Pembunuh bayangan","暗影刺客傳說":"Legenda Pembunuh bayangan","雷霆巨鳥殺手":"Pemburu Burung petir","雷霆巨鳥剋星":"Musuh Burung petir","雷霆巨鳥傳說":"Legenda Burung petir","遠古樹人殺手":"Pemburu Pohon kuno","遠古樹人剋星":"Musuh Pohon kuno","遠古樹人傳說":"Legenda Pohon kuno","獸人":"Orc","法師怪":"Penyihir","暗黑騎士":"Ksatria gelap","怪物衝營火——守住營火到黎明！":"Monster menyerang api——jaga api sampai fajar!","我的紀錄":"Rekor saya","紀錄":"Rekor","實力":"Kekuatan","營地":"Kemah","總擊殺":"Total kill","陣亡":"Kalah",
 "力量／敏捷／智力／營火防禦":"Kekuatan／Kelincahan／Kecerdasan／Pertahanan api","裝備圖鑑收集":"Koleksi perlengkapan",
-"寵物解鎖":"Hewan terbuka","解鎖寵物（100殺）":"Hewan terbuka (100 kill)","稱號金框（500殺）":"Gelar+bingkai emas (500 kill)",
-"異色（1000殺）":"Warna langka (1000 kill)","金光剋星（5000殺）":"Cahaya emas (5000 kill)","皇冠傳說（10000殺）":"Mahkota legenda (10000 kill)",
+"寵物解鎖":"Hewan terbuka","解鎖寵物（100殺）":"Hewan terbuka (100 kill)","稱號金框（200殺）":"Gelar+bingkai emas (200 kill)",
+"異色（400殺）":"Warna langka (400 kill)","金光剋星（800殺）":"Cahaya emas (800 kill)","皇冠傳說（1500殺）":"Mahkota legenda (1500 kill)",
 "圖鑑收藏加成":"Bonus koleksi","已擁有佈置":"Dekorasi dimiliki","好友":"Teman","稱號":"Gelar","尚無":"Belum ada","點我看紀錄":"Ketuk untuk rekor",
 "紅花叢":"Bunga merah","黃花叢":"Bunga kuning","紫花叢":"Bunga ungu","穿上":"Pakai","換下":"Lepas","強化":"Perkuat","合成升階":"Gabung naik tingkat","重洗詞條":"Acak ulang sifat",
 "分解":"Bongkar","保底裝備":"Perlengkapan jaminan","上鎖":"Kunci","解鎖":"Buka kunci","已上鎖":"Terkunci","已滿 +15":"Maks +15","確認合成":"Konfirmasi gabung",
@@ -1629,7 +1629,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3311; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3312; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1853,7 +1853,7 @@ function newMonsterForNight(night){const pool=enemyPoolForNight(night);return po
    寵物傷害依出戰數量：1隻25%、2隻各18%、3隻各15%（合計25/36/45%）×特色×1.1^(等級-1)，
    單隻上限＝主人普攻×該比例×6（1隻1.5倍、2隻1.08倍、3隻0.9倍）。
    寵物經驗：命中 +2（該隻）、主人擊殺 +5（出戰全員）；升級門檻 30×1.35^(等級-1)。 */
-const CODEX_GOALS=[100,500,1000,5000,10000]; /* 2.15 圖鑑五階：寵物/殺手/異色/剋星金光/傳說皇冠 */
+const CODEX_GOALS=[100,200,400,800,1500]; /* 3.312 圖鑑門檻降低 */ /* 2.15 圖鑑五階：寵物/殺手/異色/剋星金光/傳說皇冠 */
 const CODEX_BONUS=[0.001,0.001,0.002,0.002,0.003] /* 3.300 圖鑑每階下修 0.1/0.1/0.2/0.2/0.3%，每種全滿+0.9% */; /* 每階傷害加成（累加，一種全滿+4.5%） */
 function codexTierBonus(kills){let b=0;CODEX_GOALS.forEach((g,i)=>{if(kills>=g)b+=CODEX_BONUS[i];});return b;}
 function myCodexDmgBonus(){ensureCodex();let b=0;for(const t of ENEMY_TYPES)b+=codexTierBonus(G.codex.kills[t.type]||0);return b;}
@@ -1947,9 +1947,9 @@ function ensureCodex(){
 }
 function codexKills(type){return (G.codex&&G.codex.kills[type])||0;}
 function petUnlocked(type){return codexKills(type)>=100;}
-function petShiny(type){return codexKills(type)>=1000;} /* v74 異色門檻 */
-function petGlow(type){return codexKills(type)>=5000;} /* 2.15 5000殺寵物金光 */
-function petCrown(type){return codexKills(type)>=10000;} /* 2.15 10000殺寵物皇冠 */
+function petShiny(type){return codexKills(type)>=400;} /* v74 異色門檻 */
+function petGlow(type){return codexKills(type)>=800;} /* 2.15 5000殺寵物金光 */
+function petCrown(type){return codexKills(type)>=1500;} /* 2.15 10000殺寵物皇冠 */
 function petExpNeed(lv){return Math.round(30*Math.pow(1.35,Math.max(1,lv)-1));}
 /* 2.45 寵物有效等級上限＝四屬性最高等級（換職業不掉）；經驗照累積，屬性升級自動解鎖 */
 function petLevelCap(attrs){
@@ -2000,10 +2000,10 @@ function recordCodexKill(type,count){
  for(const goal of CODEX_GOALS){
   if(before<goal&&after>=goal){
    if(goal===100)toast("🐾 圖鑑成就："+def.name+" 打滿 100 隻，解鎖寵物！傷害+0.1%",5200);
-   else if(goal===500)toast("🏆 圖鑑成就："+def.name+" 打滿 500 隻，稱號「"+def.name+"殺手」！傷害+0.1%",5200);
-   else if(goal===1000)toast("✨ 圖鑑成就："+def.name+" 打滿 1000 隻，寵物變異色！傷害+0.2%",5200);
-   else if(goal===5000)toast("🌟 圖鑑成就："+def.name+" 打滿 5000 隻，稱號「"+def.name+"剋星」，寵物發金光！傷害+0.2%",6200);
-   else toast("👑 圖鑑成就："+def.name+" 打滿 10000 隻，稱號「"+def.name+"傳說」，寵物戴皇冠！傷害+0.3%",6200);
+   else if(goal===200)toast("🏆 圖鑑成就："+def.name+" 打滿 200 隻，稱號「"+def.name+"殺手」！傷害+0.1%",5200);
+   else if(goal===400)toast("✨ 圖鑑成就："+def.name+" 打滿 400 隻，寵物變異色！傷害+0.2%",5200);
+   else if(goal===800)toast("🌟 圖鑑成就："+def.name+" 打滿 800 隻，稱號「"+def.name+"剋星」，寵物發金光！傷害+0.2%",6200);
+   else toast("👑 圖鑑成就："+def.name+" 打滿 1500 隻，稱號「"+def.name+"傳說」，寵物戴皇冠！傷害+0.3%",6200);
    SFX.fanfare();
   }
  }
@@ -2273,7 +2273,7 @@ function refreshCodexPanel(){
   const type=def.type,kills=G.codex.kills[type],seen=!!G.codex.seen[type];
   const unlocked=kills>=100,rec=G.codex.pets[type];
   const cell=document.createElement("div");
-  cell.className="codexCell"+(kills>=10000?" rainbow":(kills>=500?" gold":""))+(unlocked?" unlocked":"")
+  cell.className="codexCell"+(kills>=1500?" rainbow":(kills>=200?" gold":""))+(unlocked?" unlocked":"")
    +(G.codex.activePets.includes(type)?" active":"");
   cell.dataset.type=type;
   const activeIdx=G.codex.activePets.indexOf(type);
@@ -2299,7 +2299,7 @@ function refreshCodexPanel(){
    '<span class="'+(kills>=g?(i===0?"got0":""):"off")+'">'+["🐾","🏆","✨","🌟","👑"][i]+"</span>").join("");
   cell.appendChild(badges);
   const title=document.createElement("div"); title.className="codexTitle";
-  title.textContent=kills>=10000?(def.name+"傳說"):kills>=5000?(def.name+"剋星"):kills>=500?(def.name+"殺手"):""; cell.appendChild(title);
+  title.textContent=kills>=1500?(def.name+"傳說"):kills>=800?(def.name+"剋星"):kills>=200?(def.name+"殺手"):""; cell.appendChild(title);
   const trait=document.createElement("div"); trait.className="codexTrait";
   trait.textContent=seen?petTrait(type).desc:"尚未遇見"; cell.appendChild(trait);
   const petLine=document.createElement("div"); petLine.className="codexPet";
@@ -2309,7 +2309,7 @@ function refreshCodexPanel(){
    petLine.appendChild(btn);
    const need=petExpNeed(rec.lv),expInt=Math.floor(rec.exp||0);
    const lv=document.createElement("div");
-   lv.textContent=(kills>=1000?" ✨異色":"")+(kills>=5000?" 🌟金光":"")+(kills>=10000?" 👑皇冠":"")+"・傷害+"+(codexTierBonus(kills)*100).toFixed(1)+"%";
+   lv.textContent=(kills>=400?" ✨異色":"")+(kills>=800?" 🌟金光":"")+(kills>=1500?" 👑皇冠":"")+"・傷害+"+(codexTierBonus(kills)*100).toFixed(1)+"%";
    petLine.appendChild(lv);
    const pbar=document.createElement("div"); pbar.className="codexPetBar";
    const pfill=document.createElement("i");
@@ -2323,9 +2323,9 @@ function refreshCodexPanel(){
   /* 用既有怪物繪製函式畫小圖；未遇見剪影、異色色相偏移＋金圈 */
   try{
    const g=cv.getContext("2d");
-   const fake=makePet(type,petEffLv(type),kills>=1000,36,50);
+   const fake=makePet(type,petEffLv(type),kills>=400,36,50);
    fake.walkPhase=1.3;
-   if(seen&&kills>=1000){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
+   if(seen&&kills>=400){try{g.filter="hue-rotate(140deg) saturate(1.6)";}catch(e){}}
    g.save(); g.scale(2,2); g.translate(36,50); g.scale(0.62,0.62); g.translate(-36,-50);
    drawMonster(g,fake);
    g.restore();
@@ -3003,7 +3003,7 @@ function spawnGroundDrop(it,x,y){
 }
 function rollMonsterDrop(e,ownerHero){ /* 房主/單機判定掉落；客人掉落通知本人 */
  const night=e.night||G.night;
- const chance=(e.boss?0.60:(e.elite?0.25:0.08)) /* 2.13 Chen 定：普通3% 精英15% 首領30% */*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0)); /* v76 佈置掉落率 */
+ const chance=(e.boss?0.60:(e.elite?0.25:0.08))*(MP.active?1:1.5) /* 3.312 單人掉落率x1.5 */ /* 2.13 Chen 定：普通3% 精英15% 首領30% */*(1+(ownerHero?equipBonusForHero(ownerHero).drop||0:0)); /* v76 佈置掉落率 */
  if(Math.random()>=chance)return null;
  const slot=rollEquipSlot(); /* 2.46 部位完全隨機 */
  const rar=rollEquipRarity(night,e.elite,e.boss,0);
@@ -10234,7 +10234,7 @@ function nightEnemyTotal(n){const base=16+n*5; /* 2.35 首領夜同公式，首�
  const solo=Math.max(6,Math.round(base*0.45));
  /* 3.257 怪數上限30（含首領）：之後只變強不變多；多人上限照比例放大 */
  const bossExtra=1; /* 3.249 首領每一晚都出現，怪數上限含首領 */
- if(!MP.active)return Math.min(solo,30-bossExtra);
+ if(!MP.active)return Math.min(solo,20-bossExtra); /* 3.312 單人上限20隻含首領 */
  const cap=Math.round(30*(1+0.6*(mpCount()-1)))-bossExtra;
  return Math.min(Math.round(solo*(1+0.6*(mpCount()-1))),cap);}
 
@@ -10492,10 +10492,10 @@ function refreshProfilePanel(){
   +row("🎒 裝備圖鑑收集",cb.lit+" / 24")
   +'<div class="profSec">🐾 寵物解鎖</div>'
   +row("🐾 解鎖寵物（100殺）",cnt(100)+" / "+ENEMY_TYPES.length+"")
-  +row("🏆 稱號金框（500殺）",cnt(500)+" / "+ENEMY_TYPES.length+"")
-  +row("✨ 異色（1000殺）",cnt(1000)+" / "+ENEMY_TYPES.length+"")
-  +row("🌟 金光剋星（5000殺）",cnt(5000)+" / "+ENEMY_TYPES.length+"")
-  +row("👑 皇冠傳說（10000殺）",cnt(10000)+" / "+ENEMY_TYPES.length+"")
+  +row("🏆 稱號金框（200殺）",cnt(200)+" / "+ENEMY_TYPES.length+"")
+  +row("✨ 異色（400殺）",cnt(400)+" / "+ENEMY_TYPES.length+"")
+  +row("🌟 金光剋星（800殺）",cnt(800)+" / "+ENEMY_TYPES.length+"")
+  +row("👑 皇冠傳說（1500殺）",cnt(1500)+" / "+ENEMY_TYPES.length+"")
   +row("🐾 圖鑑收藏加成","傷害 +"+(myCodexDmgBonus()*100).toFixed(1)+"%")
   +'<div class="profSec">🏕️ 營地</div>'
   +row("🪙 營火幣",G.camp.coins)
@@ -10557,8 +10557,8 @@ function resetRunToNight1(){
 function makeEnemy(def,x,y,night,elite,boss){
  /* v33 小數字尺度：怪物血量每晚×1.10、攻擊每晚×1.07（配合傷害每級×1.1）；
     精英血×2.6攻×1.5、Boss血×4攻×1.6（2.63） */
- const hpMul=Math.pow(1.04,night-1) /* 3.290 怪血每晚×1.04（配合成長+2/+0.5） */*(elite?2.6:1)*(boss?4:1)*0.5*(MP.active?(1+0.4*(mpCount()-1)):1); /* v64 多人怪血每多1人+40% */
- const atkMul=Math.pow(1.07,night-1)*(elite?1.5:1)*(boss?1.6:1)*0.75; /* 2.63 首領攻擊倍率1.6 */ /* v60 單人怪攻×0.75 */
+ const hpMul=Math.pow(1.04,night-1)*(MP.active?1:1.5) /* 3.312 單人怪血x1.5 */ /* 3.290 怪血每晚×1.04（配合成長+2/+0.5） */*(elite?2.6:1)*(boss?4:1)*0.5*(MP.active?(1+0.4*(mpCount()-1)):1); /* v64 多人怪血每多1人+40% */
+ const atkMul=Math.pow(1.07,night-1)*(MP.active?1:1.4) /* 3.312 單人怪攻x1.4 */*(elite?1.5:1)*(boss?1.6:1)*0.75; /* 2.63 首領攻擊倍率1.6 */ /* v60 單人怪攻×0.75 */
  const e={id:++enemySeq,type:def.type,name:def.name||def.type,tint:def.tint||null,variant:def.variant||0,x,y,vx:0,vy:0,r:def.r*(elite?1.25:1)*(boss?1.75:1),
   maxHp:+(def.hp*hpMul).toFixed(2),atk:+(def.atk*atkMul).toFixed(3),spd:def.spd*1.12*0.6375*rnd(0.88,1.1), /* v35 怪物移速再慢約15%（v28的0.75×0.85） */
   range:def.range,ranged:!!def.ranged,magic:!!def.magic,
