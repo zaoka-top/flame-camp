@@ -757,7 +757,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.303</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.304</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1637,7 +1637,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3303; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3304; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -10540,6 +10540,7 @@ function refreshProfilePanel(){
  const body=$("profileBody"); if(!body)return;
  ensureCodex(); ensureEquip(); ensureCamp();
  const a=G.attrsBy.c1||freshAttrs();
+ const cb=myEquipCodexBonus(); /* 3.304 補上遺漏定義，點名字面板才開得出來 */
  const kills=G.codex.kills;
  const cnt=g=>ENEMY_TYPES.filter(t=>(kills[t.type]||0)>=g).length;
  const titles=[];
@@ -10554,13 +10555,13 @@ function refreshProfilePanel(){
   +'<div class="profSec">📈 實力</div>'
   +row("⚡ 戰力",fmtPower(equipPower()))
   +row("力量／敏捷／智力／防禦","Lv"+a.str+"／Lv"+a.agi+"／Lv"+a.int+"／Lv"+a.def)
-  +row("🎒 裝備圖鑑收集",cb.lit+" / 25")
+  +row("🎒 裝備圖鑑收集",cb.lit+" / 24")
   +'<div class="profSec">🐾 寵物解鎖</div>'
-  +row("🐾 解鎖寵物（100殺）",cnt(100)+" / 30")
-  +row("🏆 稱號金框（500殺）",cnt(500)+" / 30")
-  +row("✨ 異色（1000殺）",cnt(1000)+" / 30")
-  +row("🌟 金光剋星（5000殺）",cnt(5000)+" / 30")
-  +row("👑 皇冠傳說（10000殺）",cnt(10000)+" / 30")
+  +row("🐾 解鎖寵物（100殺）",cnt(100)+" / "+ENEMY_TYPES.length+"")
+  +row("🏆 稱號金框（500殺）",cnt(500)+" / "+ENEMY_TYPES.length+"")
+  +row("✨ 異色（1000殺）",cnt(1000)+" / "+ENEMY_TYPES.length+"")
+  +row("🌟 金光剋星（5000殺）",cnt(5000)+" / "+ENEMY_TYPES.length+"")
+  +row("👑 皇冠傳說（10000殺）",cnt(10000)+" / "+ENEMY_TYPES.length+"")
   +row("🐾 圖鑑收藏加成","傷害 +"+(myCodexDmgBonus()*100).toFixed(1)+"%")
   +'<div class="profSec">🏕️ 營地</div>'
   +row("🪙 營火幣",G.camp.coins)
