@@ -757,7 +757,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.307</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.308</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -900,7 +900,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
     <div id="equipBestRow"><button id="btnEquipBest" type="button">✨ 一鍵穿最強</button></div>
     <div id="equipFilterRow">
       <div class="salvTitle">🧹 分解品質（打勾就分解）</div>
-      <div class="salvNote">打勾的品質：按「分解」會拆掉背包裡的，戰鬥中打到的也會自動分解換鐵片。沒打勾的留著。穿戴中和上鎖的永遠不會被分解。</div>
+      <div class="salvNote">打勾的品質：按「分解」會拆掉背包裡的，戰鬥中打到的也會自動分解換鐵片。沒打勾的留著（背包滿 40 件時，最弱的未上鎖裝備會自動分解讓位）。穿戴中和上鎖的永遠不會被分解。</div>
       <div id="salvRarGrid"><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="0"><span style="color:#e8e8e8">普通</span></label><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="1"><span style="color:#57c96b">魔法</span></label><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="2"><span style="color:#4da3ff">稀有</span></label><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="3"><span style="color:#b07fe8">史詩</span></label><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="4"><span style="color:#ff8a3d">傳奇</span></label><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="5"><span style="color:#ff4d4d">神話</span></label><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="6"><span style="color:#ffd23e">遠古</span></label><label class="salvChip"><input type="checkbox" class="eqSalvageRar" data-rar="7"><span style="color:#ff6ee7">不朽</span></label></div>
     </div>
     <div id="equipJunkConfirm" style="display:none"></div>
@@ -1003,7 +1003,7 @@ const I18N_ID={
 "輸入角色名字":"Masukkan nama karakter","點燃營火，開始守夜":"Nyalakan api, mulai berjaga",
 "左下搖桿走位・普攻自動・右下放技能":"Joystick kiri bawah untuk bergerak・serangan otomatis・skill di kanan bawah",
 "名字、性別、職業日後都可變更，先選一個開始就好":"Nama, jenis kelamin, dan kelas bisa diganti nanti, pilih satu untuk mulai",
-"🧹 分解品質（打勾就分解）":"🧹 Kualitas bongkar (centang = bongkar)","打勾的品質：按「分解」會拆掉背包裡的，戰鬥中打到的也會自動分解換鐵片。沒打勾的留著。穿戴中和上鎖的永遠不會被分解。":"Kualitas yang dicentang: tekan Bongkar untuk membongkar isi tas, dan drop saat bertarung juga otomatis dibongkar jadi besi. Yang tidak dicentang disimpan. Yang dipakai dan terkunci tidak pernah dibongkar.","🧹 分解打勾品質":"🧹 Bongkar kualitas tercentang",
+"🧹 分解品質（打勾就分解）":"🧹 Kualitas bongkar (centang = bongkar)","打勾的品質：按「分解」會拆掉背包裡的，戰鬥中打到的也會自動分解換鐵片。沒打勾的留著（背包滿 40 件時，最弱的未上鎖裝備會自動分解讓位）。穿戴中和上鎖的永遠不會被分解。":"Kualitas yang dicentang: tekan Bongkar untuk membongkar isi tas, dan drop saat bertarung juga otomatis dibongkar jadi besi. Yang tidak dicentang disimpan (saat tas penuh 40, perlengkapan terlemah yang tidak terkunci otomatis dibongkar untuk memberi tempat). Yang dipakai dan terkunci tidak pernah dibongkar.","🧹 分解打勾品質":"🧹 Bongkar kualitas tercentang",
 "🛡️ 保留條件（勾選就保留）：":"🛡️ Syarat simpan (centang = simpan):",
 "穿戴中・上鎖・不朽永遠保留":"Dipakai・terkunci・Abadi selalu disimpan",
 "保留詞綴":"Simpan afiks","保留強化":"Simpan tempa","保留每個部位最強的一件":"Simpan terkuat tiap slot",
@@ -1492,7 +1492,7 @@ const I18N_PATTERNS_ID=[
  [/戰力不變/g,"Kekuatan tempur tetap"],[/與穿戴中/g,"Dibanding yang dipakai"],
  [/目前(.+)空缺，穿上後/g,"Slot $1 kosong, setelah dipakai"],
  [/本件主數值/g,"Nilai utama item ini"],
- [/將分解 (\d+) 件雜物，得到 (\d+) 鐵片/g,"Bongkar $1 barang sisa, dapat $2 besi"],
+ [/將分解 (\d+) 件雜物，得到 (\d+) 鐵片/g,"Bongkar $1 barang sisa, dapat $2 besi"],[/將分解打勾品質的 (\d+) 件裝備，得到 (\d+) 鐵片/g,"Bongkar $1 perlengkapan kualitas tercentang, dapat $2 besi"],[/含不朽裝備 (\d+) 件，拆了不能反悔/g,"Termasuk $1 perlengkapan abadi, tidak bisa dibatalkan"],[/保留：穿戴中、上鎖的，以及沒打勾的品質/g,"Disimpan: yang dipakai, terkunci, dan kualitas yang tidak dicentang"],
  [/含紅色裝備 (\d+) 件，拆了不能反悔/g,"Termasuk $1 perlengkapan merah, tidak bisa dibatalkan"],
  [/保留：身上穿的 (\d+) 件・上鎖 (\d+) 件・等級最高 (\d+) 件・最強組合戰力 (\d+)/g,"Dipertahankan: dipakai $1・terkunci $2・level tertinggi $3・kekuatan kombinasi terkuat $4"],
  [/一鍵分解雜物 (\d+) 件，獲得 (\d+) 鐵片/g,"Bongkar $1 barang sisa, dapat $2 besi"],
@@ -1629,7 +1629,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3307; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3308; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -2650,7 +2650,7 @@ function mergeEquipCodexData(local,cloud){
    maxLv:Math.max(L.cells[slot][r].maxLv,C.cells[slot][r].maxLv)};
  return out;
 }
-function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},wornAt:0,bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true,foldHash:"",ironLog:[],gone:[],filter:{salvage:[0,0,0,0,0,0,0,0]}};} /* 3.305 分解品質打勾：1=分解該品質 */
+function freshEquip(){return {worn:{weapon:null,armor:null,acc:null},wornAt:0,bag:[],iron:0,ironAt:0,pity:0,seq:1,migrated227:true,foldHash:"",ironLog:[],gone:[],filter:{salvage:[0,0,0,0,0,0,0,0],at:0}};} /* 3.305 分解品質打勾：1=分解該品質 */
 /* 2.37 已分解/已合成消耗裝備墓碑：雲端聯集合併不可復活（老婆分解紅裝刷鐵片根源） */
 function sanitizeEquipGone(raw){const out=[],seen=new Set();
  if(Array.isArray(raw))for(const e of raw){const id=String((e&&e.id)||e||"").slice(0,40);
@@ -2772,7 +2772,7 @@ function sanitizeEquip(raw,opts){
  eq.ironAt=clamp(Math.round(+raw.ironAt)||0,0,9999999999999);
  eq.wornAt=clamp(Math.round(+raw.wornAt)||0,0,9999999999999); /* 2.47 穿戴安排時間戳 */
  eq.pity=clamp(Math.round(+raw.pity)||0,0,99);
- eq.filter={salvage:Array.from({length:8},(_,i)=>raw.filter&&Array.isArray(raw.filter.salvage)&&raw.filter.salvage[i]?1:0)}; /* 3.305 舊篩選不沿用，預設全不勾 */
+ eq.filter={salvage:Array.from({length:8},(_,i)=>raw.filter&&Array.isArray(raw.filter.salvage)&&raw.filter.salvage[i]?1:0),at:clamp(Math.round(+(raw.filter&&raw.filter.at))||0,0,9999999999999)}; /* 3.305 舊篩選不沿用，預設全不勾 */
  eq.seq=clamp(Math.round(+raw.seq)||1,1,99999999);
  eq.migrated227=true;
  return eq;
@@ -3338,7 +3338,7 @@ function equipJunkPlan(){ /* 3.262 照篩選條件分解；穿戴中/上鎖/不�
  const junk=G.equip.bag.filter(it=>equipFilterHit(it));
  return {best:best,junk:junk,
   iron:junk.reduce((t,it)=>t+EQ_RAR[it.rar].iron,0),
-  red:junk.filter(it=>it.rar===5).length,
+  red:junk.filter(it=>it.rar===7).length,
   plus:junk.filter(it=>(it.plus||0)>0).length,
   keepWorn:EQ_SLOTS.filter(sl=>G.equip.worn[sl]).length,
   keepLocked:G.equip.bag.filter(it=>it.lock).length,keepMaxLv:0};
@@ -3434,7 +3434,7 @@ function refreshEquipPanel(){
    line.textContent="🧹 將分解打勾品質的 "+a.ids.length+" 件裝備，得到 "+a.iron+" 鐵片";
    jc.appendChild(line);
    if(a.red){const rl=document.createElement("div");rl.className="junkRed";
-    rl.textContent="⚠️ 含神話裝備 "+a.red+" 件，拆了不能反悔";jc.appendChild(rl);}
+    rl.textContent="⚠️ 含不朽裝備 "+a.red+" 件，拆了不能反悔";jc.appendChild(rl);}
    if(a.plus){const pl=document.createElement("div");pl.className="junkRed";
     pl.textContent="⚠️ 含強化裝備 "+a.plus+" 件，強化花的鐵片不退";jc.appendChild(pl);}
    const kl=document.createElement("div");kl.className="junkKeep";
@@ -8514,7 +8514,7 @@ function mergeEquipData(local,cloud,preferCloud,localVer,cloudVer){
  if(L.ironAt>0||C.ironAt>0){const w=C.ironAt>L.ironAt?C:L;out.iron=w.iron;out.ironAt=w.ironAt;}
  else{out.iron=Math.max(L.iron,C.iron);out.ironAt=out.iron>0?Date.now():0;}
  out.foldHash=L.foldHash||C.foldHash||"";
- out.filter=(L.filter&&Array.isArray(L.filter.salvage)&&L.filter.salvage.some(x=>x))?L.filter:(C.filter||{salvage:[0,0,0,0,0,0,0,0]}); /* 3.305 分解打勾跟著帳號 */
+ out.filter=((L.filter&&L.filter.at||0)>(C.filter&&C.filter.at||0)?L.filter:(C.filter&&C.filter.at||0)>(L.filter&&L.filter.at||0)?C.filter:(L.filter&&Array.isArray(L.filter.salvage)&&L.filter.salvage.some(x=>x))?L.filter:(C.filter||{salvage:[0,0,0,0,0,0,0,0],at:0})); /* 3.308 打勾設定以最後操作為準，全取消不復活 */
  if(C._foldGain){out.ironAt=Date.now();
   C.ironLog.push({t:out.ironAt,d:C._foldGain,why:"套裝材料折算"});}
  {const seenLog=new Set(),logs=[];
@@ -17249,7 +17249,7 @@ function bindUI(){
  })();
  $("btnSalvageAll").addEventListener("click",()=>{audio();equipSalvageAll();});
  document.querySelectorAll(".eqSalvageRar").forEach(e=>e.addEventListener("change",()=>{
-  ensureEquip();G.equip.filter.salvage[+e.dataset.rar]=e.checked?1:0;junkSalvageArm=null;save();refreshEquipPanel();}));
+  ensureEquip();G.equip.filter.salvage[+e.dataset.rar]=e.checked?1:0;G.equip.filter.at=Math.max(Date.now(),(G.equip.filter.at||0)+1);junkSalvageArm=null;save();refreshEquipPanel();}));
  if($("btnEquipBest"))$("btnEquipBest").addEventListener("click",()=>{audio();equipWearBest();});
  if($("btnDawnContinue"))$("btnDawnContinue").addEventListener("click",()=>{audio();dawnContinue();});
  if($("btnDawnRest"))$("btnDawnRest").addEventListener("click",()=>{audio();dawnRest();});
