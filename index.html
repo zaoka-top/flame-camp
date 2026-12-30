@@ -399,10 +399,11 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
 #equipFilterRow{background:rgba(0,0,0,.35);border:1.5px solid rgba(232,182,76,.45);border-radius:12px;padding:9px 10px;margin-bottom:9px;}
 #equipFilterRow .salvTitle{font-weight:900;color:var(--gold2);font-size:14px;margin-bottom:3px;}
 #equipFilterRow .salvNote{font-size:12px;opacity:.85;line-height:1.5;margin-bottom:8px;}
-#salvRarGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+#salvRarGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
 .salvChip{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border-radius:10px;cursor:pointer;
- background:rgba(0,0,0,.35);border:1.5px solid rgba(232,182,76,.35);font-weight:900;font-size:14px;}
-.salvChip input{width:17px;height:17px;accent-color:#e8b64c;cursor:pointer;}
+ background:rgba(0,0,0,.35);border:1.5px solid rgba(232,182,76,.35);font-weight:900;font-size:13px;min-width:0;padding:0 2px;}
+.salvChip span{white-space:nowrap;}
+.salvChip input{width:15px;height:15px;flex:none;accent-color:#e8b64c;cursor:pointer;}
 .salvChip:has(input:checked){background:rgba(232,182,76,.22);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;}
 #equipJunkConfirm{background:rgba(127,29,29,.45);border:1.5px solid #f87171;border-radius:12px;
  padding:10px 12px;margin-bottom:9px;font-size:13px;font-weight:900;line-height:1.55;color:#fff;}
@@ -765,7 +766,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.305</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.306</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中與被打都會累積屬性成長，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1637,7 +1638,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3305; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3306; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
