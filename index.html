@@ -757,12 +757,12 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.317</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.318</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中累積人物屬性，營火被打累積營火防禦，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
     <div class="shopRow"><div class="shopIc">📈</div>
-      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.04，自己打中成長 +2、寵物幫打 +0.5；營火防禦值＝1＋（防禦等級－1）×0.1，怪物打營火傷害除以防禦值，營火被打一下 +1 經驗；營火血量守過第幾晚就 +幾經驗。快速過夜不重置技能冷卻、營火不回復。技能純冷卻、無消耗。</div></div></div>
+      <div class="shopMain"><b>屬性成長</b><div>力量／敏捷／智力每級傷害 ×1.08，自己打中成長 +2、寵物幫打 +0.5；營火防禦值＝1＋（防禦等級－1）×0.1，怪物打營火傷害除以防禦值，營火被打一下 +1 經驗；營火血量守過第幾晚就 +幾經驗。快速過夜不重置技能冷卻、營火不回復。技能純冷卻、無消耗。</div></div></div>
     <div class="shopRow"><div class="shopIc">☁️</div>
       <div class="shopMain"><b>雲端存檔</b><div id="cloudState">創新帳號或讀取雲端後，進度自動儲存。</div>
       <div id="cloudForm">
@@ -1021,7 +1021,7 @@ const I18N_ID={
 "選職業入夜守營火，守住所有夜晚迎接黎明。":"Pilih kelas dan jaga api di malam hari, bertahan semua malam hingga fajar tiba.",
 "攻擊命中累積人物屬性，營火被打累積營火防禦，永久保留。":"Serangan menumbuhkan atribut karakter, api unggun yang diserang menumbuhkan pertahanan api, permanen.",
 "職業":"Kelas","大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。":"Pilih Prajurit/Pemanah/Penyihir di lobi; terkunci semalam, ganti setelah gagal.",
-"屬性成長":"Pertumbuhan atribut","營火防禦值＝1＋（防禦等級－1）×0.1（1級=1、2級=1.1、11級=2、51級=6），怪物打營火的傷害除以防禦值。成長：營火被打一下 +1 經驗。":"Nilai pertahanan api = 1 + (level pertahanan - 1) x 0,1 (Lv1=1, Lv2=1,1, Lv11=2, Lv51=6). Damage monster ke api dibagi nilai pertahanan. Tumbuh: api diserang +1 pengalaman per pukulan.","力量／敏捷／智力每級傷害 ×1.04，自己打中成長 +2、寵物幫打 +0.5；營火防禦值＝1＋（防禦等級－1）×0.1，怪物打營火傷害除以防禦值，營火被打一下 +1 經驗；營火血量守過第幾晚就 +幾經驗。快速過夜不重置技能冷卻、營火不回復。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,04 per level. Serangan sendiri +2, pet membantu +0,5. Nilai pertahanan api = 1 + (level pertahanan - 1) x 0,1. Api diserang +1 pengalaman per pukulan. HP api unggun: pengalaman sesuai nomor malam yang dilewati. Lewati malam tidak mereset cooldown skill dan api unggun tidak pulih. Skill hanya cooldown, tanpa biaya.","力量／敏捷／智力每級傷害 ×1.04，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,04 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
+"屬性成長":"Pertumbuhan atribut","營火防禦值＝1＋（防禦等級－1）×0.1（1級=1、2級=1.1、11級=2、51級=6），怪物打營火的傷害除以防禦值。成長：營火被打一下 +1 經驗。":"Nilai pertahanan api = 1 + (level pertahanan - 1) x 0,1 (Lv1=1, Lv2=1,1, Lv11=2, Lv51=6). Damage monster ke api dibagi nilai pertahanan. Tumbuh: api diserang +1 pengalaman per pukulan.","力量／敏捷／智力每級傷害 ×1.08，自己打中成長 +2、寵物幫打 +0.5；營火防禦值＝1＋（防禦等級－1）×0.1，怪物打營火傷害除以防禦值，營火被打一下 +1 經驗；營火血量守過第幾晚就 +幾經驗。快速過夜不重置技能冷卻、營火不回復。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,08 per level. Serangan sendiri +2, pet membantu +0,5. Nilai pertahanan api = 1 + (level pertahanan - 1) x 0,1. Api diserang +1 pengalaman per pukulan. HP api unggun: pengalaman sesuai nomor malam yang dilewati. Lewati malam tidak mereset cooldown skill dan api unggun tidak pulih. Skill hanya cooldown, tanpa biaya.","力量／敏捷／智力每級傷害 ×1.08，防禦每級防禦值 ×1.04、血量 +4（防禦1血量30）。技能純冷卻、無消耗。":"Kekuatan/Kelincahan/Kecerdasan: damage ×1,08 per level. Pertahanan: nilai bertahan ×1,04, HP +4 per level (Pertahanan 1 = HP 30). Skill hanya cooldown, tanpa biaya.",
 "雲端存檔":"Simpan awan","創新帳號或讀取雲端後，進度自動儲存。":"Setelah buat akun / muat awan, progres tersimpan otomatis.",
 "帳號":"Akun","密碼":"Kata sandi","創新帳號":"Buat akun","讀取雲端":"Muat awan","切換帳號":"Ganti akun",
 "立即同步":"Sinkron sekarang","重試同步":"Coba sinkron lagi","重新登入同步":"Login & sinkron lagi","同步中…":"Menyinkronkan…","已同步":"Tersinkron","同步失敗・點此重試":"Sinkron gagal・ketuk coba lagi","帳號已在其他裝置登入":"Akun login di perangkat lain","這台進度未同步":"Progres perangkat ini belum tersinkron","已登入":"Sudah login","進度自動儲存":"progres tersimpan otomatis",
@@ -1064,13 +1064,13 @@ const I18N_ID={
 /* 2.63 翻譯員工實跑補漏：寵物特性/創角提示/屬性詳述（含新防禦公式） */
 "平衡型，穩定幫打":"Tipe seimbang, membantu dengan stabil","命中緩速怪物":"Serangan memperlambat monster","重擊，傷害高":"Pukulan berat, damage tinggi","遠程法術攻擊":"Serangan sihir jarak jauh","快速撲咬":"Terjangan gigitan cepat","靈活快攻":"Serangan cepat dan lincah","遠程隔空攻擊，距離最遠":"Serangan jarak jauh, jangkauan terjauh","攻速慢，傷害最高":"Serangan lambat, damage tertinggi","吸血回復營火":"Menghisap darah, menyembuhkan tuan","暗黑重劍，高傷害":"Pedang besar kegelapan, damage tinggi","遠程毒孢子":"Spora racun jarak jauh","衝撞重擊":"Tabrakan pukulan berat","毒尾緩速":"Ekor racun memperlambat","遠程冰霜緩速":"Es jarak jauh memperlambat","熔岩重拳，傷害極高":"Pukulan lava, damage sangat tinggi","極速連刺":"Tusukan beruntun sangat cepat","遠程雷擊":"Sambaran petir jarak jauh","遠古重擊，傷害最高":"Pukulan purba, damage tertinggi",
 "先創角才能傳訊和進房間":"Buat karakter dulu untuk chat dan masuk ruangan","先創角才能傳訊":"Buat karakter dulu untuk chat",
-"只對戰士有用：力量每升 1 級，戰士普攻與技能傷害 ×1.04（力量1=傷害1、2=1.04、3≈1.08）。成長：以戰士攻擊命中累積。":"Hanya untuk Prajurit: tiap naik 1 level Kekuatan, damage serangan & skill Prajurit ×1,04 (Kekuatan 1 = damage 1, 2 = 1,04, 3 = 1,08). Tumbuh dari serangan Prajurit yang kena.","只對弓箭手有用：敏捷每升 1 級，弓箭手普攻與技能傷害 ×1.04（敏捷1=傷害1、2=1.04、3≈1.08）。成長：以弓箭手攻擊命中累積。":"Hanya untuk Pemanah: tiap naik 1 level Kelincahan, damage serangan & skill Pemanah ×1,04 (Kelincahan 1 = damage 1, 2 = 1,04, 3 = 1,08). Tumbuh dari serangan Pemanah yang kena.","只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.04（智力1=傷害1、2=1.04、3≈1.08）。成長：以法師攻擊命中累積。":"Hanya untuk Penyihir: tiap naik 1 level Kecerdasan, damage serangan & skill Penyihir ×1,04 (Kecerdasan 1 = damage 1, 2 = 1,04, 3 = 1,08). Tumbuh dari serangan Penyihir yang kena.","防禦每升 1 級，防禦值 ×1.04（防禦1=1、2=1.04、3≈1.08），受傷＝怪物攻擊÷防禦值（單下最多扣血量上限40%）；血量上限 +4（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。":"Tiap naik 1 level Pertahanan, nilai bertahan ×1,04 (Pertahanan 1 = 1, 2 = 1,04, 3 ≈ 1,08); damage diterima = serangan monster ÷ nilai bertahan (satu serangan maks 40% HP maks); HP maks +4 (Pertahanan 1 = 30). Tumbuh saat terkena serangan monster (ditahan perisai juga dihitung).",
+"只對戰士有用：力量每升 1 級，戰士普攻與技能傷害 ×1.08（力量1=傷害1、2=1.08、3≈1.17）。成長：以戰士攻擊命中累積。":"Hanya untuk Prajurit: tiap naik 1 level Kekuatan, damage serangan & skill Prajurit ×1,08 (Kekuatan 1 = damage 1, 2 = 1,08, 3 = 1,17). Tumbuh dari serangan Prajurit yang kena.","只對弓箭手有用：敏捷每升 1 級，弓箭手普攻與技能傷害 ×1.08（敏捷1=傷害1、2=1.08、3≈1.17）。成長：以弓箭手攻擊命中累積。":"Hanya untuk Pemanah: tiap naik 1 level Kelincahan, damage serangan & skill Pemanah ×1,08 (Kelincahan 1 = damage 1, 2 = 1,08, 3 = 1,17). Tumbuh dari serangan Pemanah yang kena.","只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.08（智力1=傷害1、2=1.08、3≈1.17）。成長：以法師攻擊命中累積。":"Hanya untuk Penyihir: tiap naik 1 level Kecerdasan, damage serangan & skill Penyihir ×1,08 (Kecerdasan 1 = damage 1, 2 = 1,08, 3 = 1,17). Tumbuh dari serangan Penyihir yang kena.","防禦每升 1 級，防禦值 ×1.04（防禦1=1、2=1.04、3≈1.08），受傷＝怪物攻擊÷防禦值（單下最多扣血量上限40%）；血量上限 +4（防禦1=30）。成長：被怪物打中累積（護盾擋下也算）。":"Tiap naik 1 level Pertahanan, nilai bertahan ×1,04 (Pertahanan 1 = 1, 2 = 1,04, 3 ≈ 1,08); damage diterima = serangan monster ÷ nilai bertahan (satu serangan maks 40% HP maks); HP maks +4 (Pertahanan 1 = 30). Tumbuh saat terkena serangan monster (ditahan perisai juga dihitung).",
 "雪拳重擊，命中緩速":"Pukulan salju, memperlambat","繃帶纏繞，命中緩速":"Lilitan perban, memperlambat","遠程火焰彈":"Bola api jarak jauh","極速連斬":"Tebasan sangat cepat","俯衝爪擊，傷害高":"Cakar menukik, damage tinggi","死亡翻滾，重擊":"Gulingan maut, pukulan berat","水晶重拳，傷害極高":"Pukulan kristal, damage sangat tinggi","血月撕咬，吸血回復營火":"Gigitan bulan darah, menyembuhkan tuan","遠程虛空彈":"Bola kehampaan jarak jauh","龍息噴吐，傷害最高":"Napas naga, damage tertinggi","尚未遇見":"Belum ditemui",
 "打滿 100 解鎖寵物":"100 kill untuk buka hewan","點我出戰":"Ketuk: bertarung",
 "出戰中（點我休息）":"Bertarung (ketuk: istirahat)","空格・點寵物出戰":"Kosong・ketuk hewan",
 "解鎖第一隻寵物":"Buka hewan pertama","已解鎖":"Terbuka",
 "新版本":"Versi baru","點我更新":"Ketuk untuk update","稍後":"Nanti",
-"營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan","背包":"Tas","圖鑑":"Buku","聊天":"Chat","說明":"Info","收合":"Tutup","展開":"Buka","近戰橫掃・守在營火圈前排":"Penyapu jarak dekat・barisan depan api","遠程射手":"Penembak jarak jauh","遠程法術":"Sihir jarak jauh","大劍扇形橫掃":"Sapuan pedang besar","遠程射箭（射程最遠）":"Panah jarak jauh (terjauh)","遠程法術彈":"Bola sihir jarak jauh","傷害由力量決定（每級×1.04）":"Damage dari Kekuatan (×1,1/level)","傷害由敏捷決定（每級×1.04）":"Damage dari Kelincahan (×1,1/level)","傷害由智力決定（每級×1.04）":"Damage dari Kecerdasan (×1,1/level)","選一個職業開始":"Pilih kelas untuk mulai","一鍵穿最強":"Pakai terkuat","回大廳休息":"Istirahat di lobi","繼續下一晚":"Lanjut malam berikut","建立雲端帳號":"Buat akun awan","稍後再說":"Nanti saja","把進度存到雲端":"Simpan progres ke awan","第一次守夜結束了！現在進度只存在這台裝置，換手機、換瀏覽器或清掉資料就可能不見。建立雲端帳號後，進度會自動儲存，換裝置登入就能接著玩。":"Jaga malam pertama selesai! Progres hanya di perangkat ini; ganti HP/browser atau hapus data bisa hilang. Buat akun awan agar tersimpan otomatis dan bisa lanjut di perangkat lain.","免費・之後自動儲存":"Gratis・tersimpan otomatis","之後在「❓ 說明」裡也能建立":"Nanti bisa dibuat di Info","不選就自動繼續":"Otomatis lanjut jika tidak memilih","結束本輪，獎勵與成長保留・從第 1 晚重新守夜":"Putaran selesai, hadiah & pertumbuhan tetap・mulai lagi malam 1","✅ 就選戰士・點燃營火，開始守夜":"✅ Pilih Prajurit・nyalakan api, mulai berjaga","✅ 就選弓箭手・點燃營火，開始守夜":"✅ Pilih Pemanah・nyalakan api, mulai berjaga","✅ 就選法師・點燃營火，開始守夜":"✅ Pilih Penyihir・nyalakan api, mulai berjaga",
+"營火幣":"Koin api","鐵片":"Besi","戰力":"Kekuatan tempur","普攻傷害":"Damage serangan","血量":"HP","防禦值":"Nilai bertahan","背包":"Tas","圖鑑":"Buku","聊天":"Chat","說明":"Info","收合":"Tutup","展開":"Buka","近戰橫掃・守在營火圈前排":"Penyapu jarak dekat・barisan depan api","遠程射手":"Penembak jarak jauh","遠程法術":"Sihir jarak jauh","大劍扇形橫掃":"Sapuan pedang besar","遠程射箭（射程最遠）":"Panah jarak jauh (terjauh)","遠程法術彈":"Bola sihir jarak jauh","傷害由力量決定（每級×1.08）":"Damage dari Kekuatan (×1,1/level)","傷害由敏捷決定（每級×1.08）":"Damage dari Kelincahan (×1,1/level)","傷害由智力決定（每級×1.08）":"Damage dari Kecerdasan (×1,1/level)","選一個職業開始":"Pilih kelas untuk mulai","一鍵穿最強":"Pakai terkuat","回大廳休息":"Istirahat di lobi","繼續下一晚":"Lanjut malam berikut","建立雲端帳號":"Buat akun awan","稍後再說":"Nanti saja","把進度存到雲端":"Simpan progres ke awan","第一次守夜結束了！現在進度只存在這台裝置，換手機、換瀏覽器或清掉資料就可能不見。建立雲端帳號後，進度會自動儲存，換裝置登入就能接著玩。":"Jaga malam pertama selesai! Progres hanya di perangkat ini; ganti HP/browser atau hapus data bisa hilang. Buat akun awan agar tersimpan otomatis dan bisa lanjut di perangkat lain.","免費・之後自動儲存":"Gratis・tersimpan otomatis","之後在「❓ 說明」裡也能建立":"Nanti bisa dibuat di Info","不選就自動繼續":"Otomatis lanjut jika tidak memilih","結束本輪，獎勵與成長保留・從第 1 晚重新守夜":"Putaran selesai, hadiah & pertumbuhan tetap・mulai lagi malam 1","✅ 就選戰士・點燃營火，開始守夜":"✅ Pilih Prajurit・nyalakan api, mulai berjaga","✅ 就選弓箭手・點燃營火，開始守夜":"✅ Pilih Pemanah・nyalakan api, mulai berjaga","✅ 就選法師・點燃營火，開始守夜":"✅ Pilih Penyihir・nyalakan api, mulai berjaga",
 "出售一件":"Jual satu","基本佈置不能出售":"Dekorasi dasar tidak bisa dijual","半價":"setengah harga",
 "小帳篷":"Tenda kecil","大帳篷":"Tenda besar","木屋":"Rumah kayu","瞭望台":"Menara pengawas","寵物小屋":"Rumah hewan","倉庫":"Gudang","營地旗幟":"Bendera kemah","燈籠串":"Rangkaian lampion","篝火裝飾":"Dekorasi api unggun","英雄石像":"Patung pahlawan","噴泉":"Air mancur","小風車":"Kincir angin kecil","花圃":"Petak bunga","櫻花樹":"Pohon sakura","大松樹":"Pinus besar","蘑菇圈":"Lingkaran jamur","小池塘":"Kolam kecil","菜園":"Kebun sayur","木桌椅":"Meja & kursi kayu","吊床":"Hammock","書架":"Rak buku","藥草架":"Rak herbal","寶箱":"Peti harta","鞦韆":"Ayunan","魔法水晶":"Kristal sihir","魔法陣":"Lingkaran sihir","浮空燈":"Lampu melayang","傳送門裝飾":"Dekorasi portal","符文石":"Batu rune","星光燈柱":"Tiang lampu bintang","烤肉架":"Panggangan BBQ","大湯鍋":"Panci sup besar","酒桶":"Tong kayu","麵包爐":"Oven roti","小吃攤車":"Gerobak makanan","寵物食盆":"Mangkuk hewan","寵物玩具":"Mainan hewan","貓抓柱":"Tiang garukan kucing","寵物睡墊":"Alas tidur hewan","聖誕樹":"Pohon Natal","雪人":"Manusia salju","南瓜燈":"Lentera labu","煙火筒":"Tabung kembang api","節慶花燈":"Lampion festival","金色營火":"Api emas","龍骨裝飾":"Dekorasi tulang naga","小石頭":"Batu kecil","雜草叢":"Rumpun rumput liar","腳印小徑":"Jejak kaki","碎石堆":"Tumpukan kerikil","樹樁":"Tunggul pohon","草地花叢":"Bunga padang rumput","木柴堆":"Tumpukan kayu bakar","石頭圈":"Lingkaran batu","石板路":"Jalan batu","小松樹":"Pinus kecil","寵物":"Hewan","建築":"Bangunan","裝飾":"Dekorasi","自然":"Alam","生活":"Kehidupan","魔法":"Sihir","食物":"Makanan","節慶稀有":"Festival langka","自動隨機佈置（先預覽，喜歡再確認）":"Dekorasi acak otomatis (pratinjau dulu, konfirmasi jika suka)","拖曳調整位置（自由佈置）":"Seret untuk atur posisi (bebas)",
 "營地主題":"Tema kemah","森林":"Hutan","聖誕雪原":"Dataran Salju Natal","櫻花庭園":"Taman Sakura",
@@ -1629,7 +1629,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3317; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3318; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -1727,11 +1727,11 @@ const LOCK_R=185; /* v60 單人攔截範圍加大 */ /* v30 鎖定範圍：怪�
 
 const ATTRS=[
  {key:"str",name:"力量",ic:"💪",color:"#e0653a",bg:"linear-gradient(180deg,#7c2d12,#451a03)",
-  desc:"只對戰士有用：力量每升 1 級，戰士普攻與技能傷害 ×1.04（力量1=傷害1、2=1.04、3≈1.08）。成長：以戰士攻擊命中累積。"},
+  desc:"只對戰士有用：力量每升 1 級，戰士普攻與技能傷害 ×1.08（力量1=傷害1、2=1.08、3≈1.17）。成長：以戰士攻擊命中累積。"},
  {key:"agi",name:"敏捷",ic:"🌀",color:"#57c96b",bg:"linear-gradient(180deg,#14532d,#052e16)",
-  desc:"只對弓箭手有用：敏捷每升 1 級，弓箭手普攻與技能傷害 ×1.04（敏捷1=傷害1、2=1.04、3≈1.08）。成長：以弓箭手攻擊命中累積。"},
+  desc:"只對弓箭手有用：敏捷每升 1 級，弓箭手普攻與技能傷害 ×1.08（敏捷1=傷害1、2=1.08、3≈1.17）。成長：以弓箭手攻擊命中累積。"},
  {key:"int",name:"智力",ic:"🔮",color:"#b07fe8",bg:"linear-gradient(180deg,#4c1d95,#2a0a52)",
-  desc:"只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.04（智力1=傷害1、2=1.04、3≈1.08）。成長：以法師攻擊命中累積。"},
+  desc:"只對法師有用：智力每升 1 級，法師普攻與技能傷害 ×1.08（智力1=傷害1、2=1.08、3≈1.17）。成長：以法師攻擊命中累積。"},
  {key:"def",name:"防禦",ic:"🛡️",color:"#e8b64c",bg:"linear-gradient(180deg,#713f12,#422006)",
   desc:"營火防禦值＝1＋（防禦等級－1）×0.1（1級=1、2級=1.1、11級=2、51級=6），怪物打營火的傷害除以防禦值。成長：營火被打一下 +1 經驗。"},
 ];
@@ -1764,13 +1764,13 @@ const SKILLS=[ /* v36 技能冷卻×1.5；技能傷害＝普攻傷害×mult（�
 const SKILL_BY_ID={}; for(const sk of SKILLS) SKILL_BY_ID[sk.id]=sk;
 const CLASSES=[
  {id:"warrior",name:"戰士",ic:"⚔️",short:"戰",role:"近戰橫掃・守在營火圈前排",basic:"大劍扇形橫掃",
-  attrText:"力量",bonus:"傷害由力量決定（每級×1.04）",weapon:"greatsword",ranged:false,range:64,lockR:185 /* 3.273 戰士手短 */,
+  attrText:"力量",bonus:"傷害由力量決定（每級×1.08）",weapon:"greatsword",ranged:false,range:64,lockR:185 /* 3.273 戰士手短 */,
   skills:["whirl","quake"],guardA:-Math.PI/2,guardR:108,formOff:[0,-62]},
  {id:"archer",name:"弓箭手",ic:"🏹",short:"弓",role:"遠程射手",basic:"遠程射箭（射程最遠）",
-  attrText:"敏捷",bonus:"傷害由敏捷決定（每級×1.04）",weapon:"bow",ranged:true,range:330,lockR:300, /* 2.63 弓射程330/鎖定300 */
+  attrText:"敏捷",bonus:"傷害由敏捷決定（每級×1.08）",weapon:"bow",ranged:true,range:330,lockR:300, /* 2.63 弓射程330/鎖定300 */
   skills:["arrows","poison"],guardA:Math.PI*0.82,guardR:90,formOff:[-56,36]},
  {id:"mage",name:"法師",ic:"🔮",short:"法",role:"遠程法術",basic:"遠程法術彈",
-  attrText:"智力",bonus:"傷害由智力決定（每級×1.04）",weapon:"staff",ranged:true,range:300,lockR:270, /* 2.63 法射程300/鎖定270 */
+  attrText:"智力",bonus:"傷害由智力決定（每級×1.08）",weapon:"staff",ranged:true,range:300,lockR:270, /* 2.63 法射程300/鎖定270 */
   skills:["fireball","frost"],guardA:Math.PI*0.18,guardR:90,formOff:[56,36]},
 ];
 const CLASS_BY_ID={}; for(const c of CLASSES) CLASS_BY_ID[c.id]=c;
@@ -2873,7 +2873,7 @@ function equipPower(wornOverride,fast){ /* 簡單戰力：屬性換算＋裝備�
  ▲▼預測與最強組合都走這裡自動同步。寵物等級上限仍綁四屬性最高（petLevelCap 不動）。 */
  const a=G.attrsBy.c1,main=a[MAIN_ATTR[(G.classesBy&&G.classesBy.c1)||"warrior"]||"str"]||1;
  const b=myEquipBonus(wornOverride,fast);
- const baseDmg=Math.pow(1.04,main-1)*(1+b.dmg); /* 3.317 傷害每級x1.04 */
+ const baseDmg=Math.pow(1.08,main-1)*(1+b.dmg); /* 3.318 傷害每級x1.08 */
  const critMult=1+b.crit*(0.5+b.critDmg);
  const basicDps=baseDmg*(1/1.27)*(1+b.atkSpd)*critMult;
  const skillDps=baseDmg*0.6*(1+b.skillDmg)/Math.max(0.55,1-b.cdr)*critMult;
@@ -8631,7 +8631,7 @@ function derivedFor(clsId,attrsOverride,key,eqBonus){
     營火血量另一條（每級×1.1）。maxHp/defVal 僅保留欄位相容舊存檔與多人同步。 */
  const mainKey=MAIN_ATTR[clsId]||"str";
  const eq=eqBonus||equipBonusOfWorn(null); /* v70 裝備加成百分比掛現有屬性（乘算） */
- const dmg=Math.pow(1.04,Math.max(1,a[mainKey])-1)*(1+eq.dmg); /* 3.317 傷害每級x1.04 */
+ const dmg=Math.pow(1.08,Math.max(1,a[mainKey])-1)*(1+eq.dmg); /* 3.318 傷害每級x1.08 */
  const defVal=(1+(fireDefLv()-1)*0.1)*(1+eq.def); /* 3.315 防禦值等差每級+0.1 */
  return {
   maxHp:30, /* 3.311 角色不受傷，固定值僅供舊存檔/同步欄位相容 */
