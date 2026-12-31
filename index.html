@@ -757,7 +757,7 @@ html,body{margin:0;padding:0;height:100%;background:#07050d;color:var(--txt);
   <div class="panelWrap" id="infoWrap"><div class="panel">
     <button class="closeX" data-close="infoWrap">✕</button>
     <h2>❓ 玩法說明</h2>
-    <div class="sub">目前版本 <span id="verTag">v3.313</span></div>
+    <div class="sub">目前版本 <span id="verTag">v3.314</span></div>
     <div class="sub">選職業入夜守營火，守住所有夜晚迎接黎明。<br>攻擊命中累積人物屬性，營火被打累積營火防禦，永久保留。</div>
     <div class="shopRow"><div class="shopIc">🎭</div>
       <div class="shopMain"><b>職業</b><div>大廳選戰士／弓箭手／法師，入夜整輪鎖定，失敗回大廳才能換。</div></div></div>
@@ -1466,6 +1466,12 @@ const I18N_PATTERNS_ID=[
  [/弓箭手出發，守住每一晚迎接黎明/g,"Pemanah berangkat, bertahan setiap malam hingga fajar"],
  [/法師出發，守住每一晚迎接黎明/g,"Penyihir berangkat, bertahan setiap malam hingga fajar"],
  [/最高 第 (\d+) 晚/g,"Terbaik: Malam $1"],
+ [/圖鑑成就：/g,"Prestasi koleksi: "],
+ [/打滿 (\d+) 隻，解鎖寵物！傷害\+0\.1%/g,"$1 kill, hewan terbuka! Damage +0,1%"],
+ [/打滿 (\d+) 隻，稱號「(.+)」！傷害\+0\.1%/g,"$1 kill, gelar \"$2\"! Damage +0,1%"],
+ [/打滿 (\d+) 隻，寵物變異色！傷害\+0\.2%/g,"$1 kill, hewan warna langka! Damage +0,2%"],
+ [/打滿 (\d+) 隻，稱號「(.+)」，寵物發金光！傷害\+0\.2%/g,"$1 kill, gelar \"$2\", hewan bercahaya emas! Damage +0,2%"],
+ [/打滿 (\d+) 隻，稱號「(.+)」，寵物戴皇冠！傷害\+0\.3%/g,"$1 kill, gelar \"$2\", hewan bermahkota! Damage +0,3%"],
  [/第 (\d+) 晚/g,"Malam $1"],
  [/連續守夜・/g,"Bertahan terus・"],
  [/擊殺 (\d+)/g,"Kill $1"],
@@ -1505,12 +1511,6 @@ const I18N_PATTERNS_ID=[
  [/第 (\d+) 晚/g,"Malam $1"],[/(\d+) 隻/g,"$1"],[/(\d+) 次/g,"$1x"],[/(\d+) 件/g,"$1 item"],[/(\d+) 人/g,"$1 orang"],
  [/傷害 \+([0-9.]+)%/g,"damage +$1%"],
  [/圖鑑收藏加成：傷害 \+([0-9.]+)%/g,"Bonus koleksi: damage +$1%"],
- [/圖鑑成就：/g,"Prestasi koleksi: "],
- [/打滿 (\d+) 隻，解鎖寵物！傷害\+0\.1%/g,"$1 kill, hewan terbuka! Damage +0,1%"],
- [/打滿 (\d+) 隻，稱號「(.+)」！傷害\+0\.1%/g,"$1 kill, gelar \"$2\"! Damage +0,1%"],
- [/打滿 (\d+) 隻，寵物變異色！傷害\+0\.2%/g,"$1 kill, hewan warna langka! Damage +1%"],
- [/打滿 (\d+) 隻，稱號「(.+)」，寵物發金光！傷害\+1%/g,"$1 kill, gelar \"$2\", hewan bercahaya emas! Damage +1%"],
- [/打滿 (\d+) 隻，稱號「(.+)」，寵物戴皇冠！傷害\+0\.3%/g,"$1 kill, gelar \"$2\", hewan bermahkota! Damage +0,3%"],
  [/✨異色/g,"✨Langka"],[/🌟金光/g,"🌟Cahaya emas"],[/👑皇冠/g,"👑Mahkota"],
  [/・傷害\+([0-9.]+)%/g,"・damage +$1%"],
  [/・全成就/g,"・Semua prestasi"],
@@ -1629,7 +1629,7 @@ const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const irnd=(a,b)=>Math.floor(rnd(a,b+1));
-const GAME_VER=3313; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
+const GAME_VER=3314; /* 3.241起新序號：內部值=主版*1000+三位小數（3.241=3241…3.999=3999，4.000=4000） */
 function verLabel(v){return v>=1000?Math.floor(v/1000)+"."+String(v%1000).padStart(3,"0"):(v>=200?Math.floor(v/100)+"."+String(v%100).padStart(2,"0"):String(v));} /* 3.241 三位小數 */
 const SAVE_KEY="flameCampFateV1";
 const SAVE_BAK_KEY="flameCampFateV1_bak"; /* v51 備份存檔，主存檔遺失/損壞時還原 */
@@ -3078,9 +3078,8 @@ function equipNightSettlement(clearedNight,cleared){ /* 2.50 保底：連3晚守
 function equipEnhanceCost(it){ /* +11~+15 費用更高 */
  return Math.round((4+it.plus*4)*Math.pow(1.6,it.rar)*(it.plus>=10?1+(it.plus-9)*0.5:1));}
 function equipAffixLockedCount(it){return (it.affLocks||[]).filter(k=>(it.affixes||[]).includes(k)).length;}
-function equipRerollCost(it){ /* 2.41 每鎖1條費用+50% */
- const base=10+15*(it.rr||0); /* 2.74 洗詞條費用不依品質放大 */
- return Math.round(base*(1+0.5*equipAffixLockedCount(it)));}
+function equipRerollCost(it){ /* 3.314 固定價：20鐵片，鎖1條+10，不看洗過幾次 */
+ return 20+10*equipAffixLockedCount(it);}
 let equipSynthArm=null; /* 合成二次確認 */
 function synthCandidates(it){ /* 背包中同部位同稀有度材料（穿戴中不可當材料） */
  ensureEquip();
